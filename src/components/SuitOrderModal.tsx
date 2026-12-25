@@ -356,14 +356,6 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
     }
   }, [isOpen, sourceOrder, editingOrder?.id]);
 
-  useEffect(() => {
-    activeStepBtnRef.current?.scrollIntoView({
-      behavior: 'smooth',
-      inline: 'center',
-      block: 'nearest',
-    });
-  }, [currentStep]);
-
   const filteredClients = useMemo(() => {
     const q = clientSearch.trim().toLowerCase();
     if (!q) return existingClients.slice(0, 30);

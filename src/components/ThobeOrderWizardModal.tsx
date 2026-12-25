@@ -849,14 +849,10 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
     return () => document.removeEventListener('mousedown', onMouseDown);
   }, [isClientDropdownOpen]);
 
-  // Smooth scroll active step into view in stepper bar
+  // Reset viewport vertical scroll to top when switching steps (horizontal stepper scrolling is self-contained inside OrderWizardStepper)
   useEffect(() => {
-    if (entryMode === 'wizard' && activeStepBtnRef.current && stepperScrollRef.current) {
-      activeStepBtnRef.current.scrollIntoView({
-        behavior: 'smooth',
-        block: 'nearest',
-        inline: 'center',
-      });
+    if (entryMode === 'wizard' && viewportRef.current) {
+      viewportRef.current.scrollTop = 0;
     }
   }, [currentStep, entryMode]);
 
@@ -4227,12 +4223,14 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className={`${ORDER_MODAL_INSET_CLASS} rounded-2xl p-3 flex flex-col items-center justify-center text-center overflow-hidden`}>
-                      <div className="w-full h-48 flex items-center justify-center mb-2">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+                    <div className={`${ORDER_MODAL_INSET_CLASS} rounded-2xl p-3.5 flex flex-col items-center justify-center text-center overflow-hidden gap-2.5`}>
+                      <div className="w-full h-56 flex items-center justify-center">
                         <React.Suspense fallback={<div className="w-full h-full rounded-xl atelier-shimmer" />}>
                           <LazySimple2DPreview
                             compact
+                            compactLayout="showcase"
+                            showSummary={false}
                             workshopType="thobe"
                             thobeOptions={deferredThobeDesign}
                             measurements={deferredLiveMeasurements}
@@ -4241,32 +4239,39 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                           />
                         </React.Suspense>
                       </div>
-                      <h4 className="font-extrabold text-sm sm:text-base text-stone-900 dark:text-white">{garmentType}</h4>
-                      <p className="text-xs text-stone-500 dark:text-[#93A1AA] mt-0.5">
-                        {thobeDesignObject.collarName} · {thobeDesignObject.cuffName}
-                      </p>
+                      <div className="space-y-0.5">
+                        <h4 className="font-extrabold text-sm sm:text-base text-stone-900 dark:text-white">{garmentType}</h4>
+                        <p className="text-xs text-stone-500 dark:text-[#A6B6C0]">
+                          {thobeDesignObject.collarName} · {thobeDesignObject.cuffName}
+                        </p>
+                      </div>
                     </div>
 
-                    <div className="md:col-span-2 space-y-3 text-xs">
-                      <div className={`p-3 ${ORDER_MODAL_INSET_CLASS} space-y-1`}>
-                        <div className="flex items-center justify-between">
+                    <div className="md:col-span-2 space-y-3 text-xs flex flex-col justify-between">
+                      <div className={`p-3 ${ORDER_MODAL_INSET_CLASS} space-y-1.5`}>
+                        <div className="flex items-center justify-between gap-2">
                           <span className="text-stone-500 dark:text-[#93A1AA] font-bold">العميل:</span>
                           <strong className="text-stone-900 dark:text-white text-sm">{newClientName}</strong>
                         </div>
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-2">
                           <span className="text-stone-500 dark:text-[#93A1AA] font-bold">الجوال:</span>
                           <span dir="ltr" className="font-semibold text-stone-900 dark:text-white tabular-nums">{newClientPhone}</span>
                         </div>
                       </div>
 
-                      <div className={`p-3 ${ORDER_MODAL_INSET_CLASS} grid grid-cols-2 sm:grid-cols-3 gap-2 text-stone-700 dark:text-stone-300 tabular-nums`}>
-                        <div>الطول: <strong className="text-stone-900 dark:text-white">{thobeFrontLength || '—'} {thobeFrontLength ? unit : ''}</strong></div>
-                        <div>الكتف: <strong className="text-stone-900 dark:text-white">{shoulder || '—'} {shoulder ? unit : ''}</strong></div>
-                        <div>الكم: <strong className="text-stone-900 dark:text-white">{sleeveLength || '—'} {sleeveLength ? unit : ''}</strong></div>
-                        <div>الصدر: <strong className="text-stone-900 dark:text-white">{chest || '—'} {chest ? unit : ''}</strong></div>
-                        <div>الرقبة: <strong className="text-stone-900 dark:text-white">{neck || '—'} {neck ? unit : ''}</strong></div>
-                        <div>الكبك: <strong className="text-stone-900 dark:text-white">{wrist || '—'} {wrist ? unit : ''}</strong></div>
-                      </div>
+                      {(() => {
+                        const unitLabelAr = unit === 'cm' ? 'سم' : 'إنش';
+                        return (
+                          <div className={`p-3 ${ORDER_MODAL_INSET_CLASS} grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-stone-700 dark:text-stone-300 tabular-nums`}>
+                            <div>الطول: <strong className="text-stone-900 dark:text-white">{thobeFrontLength || '—'} {thobeFrontLength ? unitLabelAr : ''}</strong></div>
+                            <div>الكتف: <strong className="text-stone-900 dark:text-white">{shoulder || '—'} {shoulder ? unitLabelAr : ''}</strong></div>
+                            <div>الكم: <strong className="text-stone-900 dark:text-white">{sleeveLength || '—'} {sleeveLength ? unitLabelAr : ''}</strong></div>
+                            <div>الصدر: <strong className="text-stone-900 dark:text-white">{chest || '—'} {chest ? unitLabelAr : ''}</strong></div>
+                            <div>الرقبة: <strong className="text-stone-900 dark:text-white">{neck || '—'} {neck ? unitLabelAr : ''}</strong></div>
+                            <div>الكبك: <strong className="text-stone-900 dark:text-white">{wrist || '—'} {wrist ? unitLabelAr : ''}</strong></div>
+                          </div>
+                        );
+                      })()}
 
                       <div className={`p-3 ${ORDER_MODAL_INSET_CLASS} space-y-1 text-stone-700 dark:text-stone-300`}>
                         <div>عدد القطع: <strong className="text-stone-900 dark:text-white tabular-nums">{pieces.length}</strong></div>

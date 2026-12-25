@@ -136,7 +136,7 @@ export const ShirtVisualCustomizer: React.FC<ShirtVisualCustomizerProps> = ({
               />
             </div>
 
-            <div className="atelier-swatch-stage rounded-2xl bg-[radial-gradient(ellipse_at_top,_#F9F3E6_0%,_#EFE5D1_65%,_#E4D7BF_100%)] dark:bg-[radial-gradient(ellipse_at_top,_#182A35_0%,_#0E1A22_75%,_#091117_100%)] border border-[#C9B99B] dark:border-[#304750] p-2.5 sm:p-4 flex items-center justify-center min-h-[220px] sm:min-h-[300px] lg:min-h-[340px]">
+            <div className="atelier-swatch-stage rounded-2xl bg-[#F5F0E6]/75 dark:bg-[#0B1C19] border border-[#E2D8C4] dark:border-[#1E3B35] p-2.5 sm:p-3 flex items-center justify-center min-h-[220px] sm:min-h-[300px] lg:min-h-[340px]">
               <ShirtPreviewSVG design={deferredShirtDesign} showStudioControls />
             </div>
 

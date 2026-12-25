@@ -95,43 +95,73 @@ function sanitizeVerifierMap(
   return hasAny ? out : undefined;
 }
 
+export type CloudBootstrapProbeResult =
+  | { status: 'initialized'; flag: CloudAdminBootstrapFlag }
+  | { status: 'not_initialized' }
+  | { status: 'unreachable'; reason: string };
+
 /**
- * Reads non-secret global admin bootstrap state from Firestore (`/platformConfig/adminBootstrap`).
- * Returns null if offline, unreachable, or not initialized yet.
+ * Fail-closed probe of global admin bootstrap state in Firestore (`/platformConfig/adminBootstrap`).
+ * Explicitly distinguishes between:
+ *  - 'initialized': confirmed initialized across all devices
+ *  - 'not_initialized': Firestore explicitly confirmed the doc does not exist yet
+ *  - 'unreachable': offline, timeout, permission-denied, or network error (NEVER treat as uninitialized!)
  */
-export async function fetchCloudAdminBootstrapFlag(): Promise<CloudAdminBootstrapFlag | null> {
-  if (typeof window === 'undefined') return null;
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) return null;
+export async function probeCloudAdminBootstrap(): Promise<CloudBootstrapProbeResult> {
+  if (typeof window === 'undefined') {
+    return { status: 'unreachable', reason: 'ssr' };
+  }
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return { status: 'unreachable', reason: 'offline' };
+  }
 
   try {
     await ensureFirestoreNetworkState(true);
     const ref = doc(db, 'platformConfig', 'adminBootstrap');
-    const snap = await withTimeout(getDoc(ref), 4000, 'firestore_admin_bootstrap_get');
-    if (!snap.exists()) return null;
+    const snap = await withTimeout(getDoc(ref), 8000, 'firestore_admin_bootstrap_get');
+    if (!snap.exists()) {
+      return { status: 'not_initialized' };
+    }
     const data = snap.data();
-    if (!data || typeof data.initialized !== 'boolean') return null;
+    if (!data || typeof data.initialized !== 'boolean') {
+      return { status: 'unreachable', reason: 'invalid_doc' };
+    }
+    if (!data.initialized) {
+      return { status: 'not_initialized' };
+    }
     return {
-      id: 'adminBootstrap',
-      initialized: Boolean(data.initialized),
-      pinRequired: Boolean(data.pinRequired),
-      hasPinConfigured: Boolean(data.hasPinConfigured),
-      biometricConfigured: Boolean(data.biometricConfigured),
-      passkeyCount: typeof data.passkeyCount === 'number' ? data.passkeyCount : 0,
-      hasRecoveryCodes: Boolean(data.hasRecoveryCodes),
-      updatedAt: typeof data.updatedAt === 'string' ? data.updatedAt : new Date().toISOString(),
+      status: 'initialized',
+      flag: {
+        id: 'adminBootstrap',
+        initialized: true,
+        pinRequired: Boolean(data.pinRequired),
+        hasPinConfigured: Boolean(data.hasPinConfigured),
+        biometricConfigured: Boolean(data.biometricConfigured),
+        passkeyCount: typeof data.passkeyCount === 'number' ? data.passkeyCount : 0,
+        hasRecoveryCodes: Boolean(data.hasRecoveryCodes),
+        updatedAt: typeof data.updatedAt === 'string' ? data.updatedAt : new Date().toISOString(),
+      },
     };
   } catch (err) {
     const msg = err instanceof Error ? err.message : '';
     const code = typeof (err as { code?: unknown })?.code === 'string' ? (err as { code: string }).code : '';
-    if (code === 'permission-denied') {
-      // Expected before signing in with an authorized Google Admin session; fall back silently.
-      return null;
+    if (msg && !msg.includes('timeout') && code !== 'unavailable' && code !== 'permission-denied') {
+      console.warn('Cloud admin bootstrap probe unreachable:', msg);
     }
-    if (msg && !msg.includes('timeout') && code !== 'unavailable') {
-      console.warn('Cloud admin bootstrap probe skipped:', msg);
-    }
-    return null;
+    return {
+      status: 'unreachable',
+      reason: code || (msg.includes('timeout') ? 'timeout' : 'network_error'),
+    };
   }
+}
+
+/**
+ * Reads non-secret global admin bootstrap state from Firestore (`/platformConfig/adminBootstrap`).
+ * Returns null if unreachable or not initialized yet.
+ */
+export async function fetchCloudAdminBootstrapFlag(): Promise<CloudAdminBootstrapFlag | null> {
+  const probe = await probeCloudAdminBootstrap();
+  return probe.status === 'initialized' ? probe.flag : null;
 }
 
 /**

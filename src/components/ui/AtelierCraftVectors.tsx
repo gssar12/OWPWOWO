@@ -1737,169 +1737,9 @@ export type AtelierButtonOrnamentVariant =
   | 'success'
   | 'sky';
 
-/** زخرفة ركنية مطرزة انسيابية (تطريز خيط ذهبي متقن يتبع انحناء الزر بدقة دون تداخل) */
-const EmbroideryCornerScroll: React.FC<{
-  className?: string;
-  compact?: boolean;
-  rounded2xl?: boolean;
-}> = ({ className = '', compact = false, rounded2xl = false }) => (
-  <svg
-    viewBox="0 0 18 18"
-    fill="none"
-    aria-hidden="true"
-    className={`${
-      compact ? 'w-[12px] h-[12px]' : rounded2xl ? 'w-[15px] h-[15px]' : 'w-[13.5px] h-[13.5px]'
-    } pointer-events-none ${className}`}
-  >
-    {/* Outer sculpted embroidery arc hugging the exact physical corner radius */}
-    <path
-      d={
-        rounded2xl
-          ? 'M 1.1 16.8 V 11.2 C 1.1 5.4 5.4 1.1 11.2 1.1 H 16.8'
-          : 'M 1.1 16.4 V 9.4 C 1.1 4.6 4.6 1.1 9.4 1.1 H 16.4'
-      }
-      stroke="currentColor"
-      strokeWidth="1.15"
-      strokeOpacity="0.95"
-      strokeLinecap="round"
-    />
-    {/* Delicate inner satin-thread double arc */}
-    <path
-      d={
-        rounded2xl
-          ? 'M 3.6 14.5 V 11.2 C 3.6 6.8 6.8 3.6 11.2 3.6 H 14.5'
-          : 'M 3.5 13.8 V 9.6 C 3.5 6.1 6.1 3.5 9.6 3.5 H 13.8'
-      }
-      stroke="currentColor"
-      strokeWidth="0.72"
-      strokeOpacity="0.62"
-      strokeLinecap="round"
-    />
-    {/* Graceful couture embroidery inner swirl */}
-    <path
-      d="M 5.4 10.6 C 6.4 8.2 8.2 6.4 10.6 5.4"
-      stroke="currentColor"
-      strokeWidth="0.82"
-      strokeOpacity="0.78"
-      strokeLinecap="round"
-    />
-    {/* Sculpted corner jewel diamond nestled in the arc pocket */}
-    <path
-      d="M 5.7 4.2 L 7.2 5.7 L 5.7 7.2 L 4.2 5.7 Z"
-      fill="currentColor"
-      fillOpacity="0.94"
-    />
-    {/* Fine gold-thread Zari seed beads along the curve */}
-    <circle cx="11.8" cy="2.4" r="0.62" fill="currentColor" fillOpacity="0.78" />
-    <circle cx="2.4" cy="11.8" r="0.62" fill="currentColor" fillOpacity="0.78" />
-  </svg>
-);
-
-/** قفل التطريز الذهبي المركزي (نجمة الماس المطرزة مع غرز لؤلؤية متدرجة) */
-const EmbroideryCenterCrest: React.FC<{ className?: string; compact?: boolean }> = ({
-  className = '',
-  compact = false,
-}) => (
-  <svg
-    viewBox="0 0 72 8"
-    fill="none"
-    aria-hidden="true"
-    className={`${compact ? 'w-12' : 'w-16'} h-[7px] pointer-events-none ${className}`}
-  >
-    {/* Tapered outer embroidery thread tails */}
-    <path
-      d="M 3 4 H 19 M 53 4 H 69"
-      stroke="currentColor"
-      strokeWidth="0.72"
-      strokeOpacity="0.52"
-      strokeLinecap="round"
-      strokeDasharray="2.2 2"
-    />
-    {/* Graduated pearl stitch beads flanking the medallion */}
-    <circle cx="22.5" cy="4" r="0.68" fill="currentColor" fillOpacity="0.68" />
-    <circle cx="26.2" cy="4" r="0.92" fill="currentColor" fillOpacity="0.9" />
-    <circle cx="45.8" cy="4" r="0.92" fill="currentColor" fillOpacity="0.9" />
-    <circle cx="49.5" cy="4" r="0.68" fill="currentColor" fillOpacity="0.68" />
-    {/* Outer filigree diamond frame */}
-    <path
-      d="M 36 0.6 L 41.6 4 L 36 7.4 L 30.4 4 Z"
-      fill="currentColor"
-      fillOpacity="0.24"
-      stroke="currentColor"
-      strokeWidth="0.85"
-      strokeLinejoin="round"
-    />
-    {/* Faceted 4-point couture star core */}
-    <path
-      d="M 36 1.6 Q 36.7 3.3 39.2 4 Q 36.7 4.7 36 6.4 Q 35.3 4.7 32.8 4 Q 35.3 3.3 36 1.6 Z"
-      fill="currentColor"
-      fillOpacity="0.98"
-    />
-  </svg>
-);
-
-/** غرزة جانبية رشيقة مطرزة بخيط الزري (نحيفة تماماً داخل الهامش دون ملامسة النص) */
-const EmbroiderySideFinial: React.FC<{ className?: string }> = ({ className = '' }) => (
-  <svg
-    viewBox="0 0 8 22"
-    fill="none"
-    aria-hidden="true"
-    className={`w-[7px] h-[18px] pointer-events-none ${className}`}
-  >
-    {/* Slender vertical embroidery thread */}
-    <path
-      d="M 4 1.5 V 6.6 M 4 15.4 V 20.5"
-      stroke="currentColor"
-      strokeWidth="0.75"
-      strokeOpacity="0.68"
-      strokeLinecap="round"
-    />
-    {/* Delicate paired chevron stitches */}
-    <path
-      d="M 2.1 7.6 L 4 5.7 L 5.9 7.6 M 2.1 14.4 L 4 16.3 L 5.9 14.4"
-      stroke="currentColor"
-      strokeWidth="0.8"
-      strokeOpacity="0.85"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    {/* Central couture diamond knot */}
-    <path
-      d="M 4 8.2 L 6.3 11 L 4 13.8 L 1.7 11 Z"
-      fill="currentColor"
-      fillOpacity="0.34"
-      stroke="currentColor"
-      strokeWidth="0.8"
-      strokeLinejoin="round"
-    />
-    <circle cx="4" cy="11" r="0.88" fill="currentColor" fillOpacity="0.96" />
-  </svg>
-);
-
-/** خط التطريز الخياطي المتقطع للحواف المستقيمة (يندمج بنعومة بين الأركان بدون تداخل) */
-const EmbroideryStitchedEdge: React.FC<{
-  position: 'top' | 'bottom';
-  insetXClass: string;
-  opacityClass?: string;
-}> = ({ position, insetXClass, opacityClass = 'opacity-45 group-hover/btn:opacity-78' }) => (
-  <span
-    aria-hidden="true"
-    className={`pointer-events-none absolute ${
-      position === 'top' ? 'top-[3.5px]' : 'bottom-[3.5px]'
-    } ${insetXClass} h-[1px] transition-opacity duration-200 ${opacityClass}`}
-    style={{
-      backgroundImage:
-        'repeating-linear-gradient(90deg, currentColor 0px, currentColor 2.5px, transparent 2.5px, transparent 5.5px)',
-      maskImage:
-        'linear-gradient(90deg, transparent 0%, black 14%, black 34%, transparent 45%, transparent 55%, black 66%, black 86%, transparent 100%)',
-      WebkitMaskImage:
-        'linear-gradient(90deg, transparent 0%, black 14%, black 34%, transparent 45%, transparent 55%, black 66%, black 86%, transparent 100%)',
-    }}
-  />
-);
 
 /**
- * زخارف وتطريز دار غُرزة الفخم للأزرار (أركان مطرزة انسيابية، غرز زري متصلة، وقفل ماسي مركزي)
+ * إطار معماري رفيع ونظيف للأزرار في منصة غُرزة (بدون زخارف مزدوجة أو معينات مزدحمة)
  */
 export const AtelierButtonOrnaments: React.FC<{
   variant?: AtelierButtonOrnamentVariant;
@@ -1909,40 +1749,23 @@ export const AtelierButtonOrnaments: React.FC<{
 }> = ({ variant = 'secondary', size = 'md', rounded2xl = false }) => {
   if (variant === 'ghost') return null;
 
-  const isCompact = size === 'sm';
-  const innerRadius = rounded2xl ? 'rounded-[13px]' : 'rounded-[9.5px]';
-  const cornerTop = rounded2xl ? 'top-[2.5px]' : 'top-[2px]';
-  const cornerBottom = rounded2xl ? 'bottom-[2.5px]' : 'bottom-[2px]';
-  const cornerLeft = rounded2xl ? 'left-[2.5px]' : 'left-[2px]';
-  const cornerRight = rounded2xl ? 'right-[2.5px]' : 'right-[2px]';
-  const stitchInsetX = isCompact ? 'inset-x-[13px]' : 'inset-x-[16px]';
+  const innerRadius = rounded2xl ? 'rounded-[13px]' : 'rounded-[10px]';
 
   if (size === 'icon') {
     if (variant !== 'luxury' && variant !== 'primary' && variant !== 'sky') return null;
     const toneCls =
       variant === 'luxury'
-        ? 'border-[#FCE7B2]/52 text-[#FCE7B2]'
+        ? 'border-[#E6CE9A]/28'
         : variant === 'primary'
-        ? 'border-[#ECC882]/38 text-[#ECC882]'
-        : 'border-[#88DCE4]/36 text-[#88DCE4]';
+        ? 'border-[#E6CE9A]/22'
+        : 'border-[#9BE0E6]/24';
     return (
       <span
         data-atelier-ornament="true"
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0"
       >
-        <span
-          className={`absolute inset-[2.5px] ${innerRadius} border transition-colors duration-200 ${toneCls}`}
-        />
-        <span className={`absolute top-[1px] left-1/2 -translate-x-1/2 opacity-85 ${toneCls}`}>
-          <svg viewBox="0 0 12 6" fill="none" className="w-3 h-[6px]">
-            <path
-              d="M 6 0.6 Q 6.8 2.4 9.5 3 Q 6.8 3.6 6 5.4 Q 5.2 3.6 2.5 3 Q 5.2 2.4 6 0.6 Z"
-              fill="currentColor"
-              fillOpacity="0.92"
-            />
-          </svg>
-        </span>
+        <span className={`absolute inset-[2px] ${innerRadius} border ${toneCls}`} />
       </span>
     );
   }
@@ -1952,62 +1775,9 @@ export const AtelierButtonOrnaments: React.FC<{
       <span
         data-atelier-ornament="true"
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 text-[#F3E2BA]"
+        className="pointer-events-none absolute inset-0 z-0"
       >
-        {/* Top champagne-gold specular rim */}
-        <span className="absolute top-0 inset-x-8 h-[1px] bg-gradient-to-l from-transparent via-[#FFF7E2]/70 to-transparent" />
-        {/* Delicate inner couture hairline frame */}
-        <span
-          className={`absolute inset-[2.5px] ${innerRadius} border border-[#E6CE9A]/28 group-hover/btn:border-[#F6E6BF]/52 transition-colors duration-200`}
-        />
-        {/* Running gold-thread embroidery seams along top & bottom edges */}
-        <EmbroideryStitchedEdge
-          position="top"
-          insetXClass={stitchInsetX}
-          opacityClass="opacity-45 group-hover/btn:opacity-75"
-        />
-        <EmbroideryStitchedEdge
-          position="bottom"
-          insetXClass={stitchInsetX}
-          opacityClass="opacity-38 group-hover/btn:opacity-68"
-        />
-        {/* Four Fluid Couture Embroidery Corners (physical left/right so arcs always hug corners) */}
-        <EmbroideryCornerScroll
-          compact={isCompact}
-          rounded2xl={rounded2xl}
-          className={`absolute ${cornerTop} ${cornerLeft} opacity-68 group-hover/btn:opacity-92 transition-opacity duration-200`}
-        />
-        <EmbroideryCornerScroll
-          compact={isCompact}
-          rounded2xl={rounded2xl}
-          className={`absolute ${cornerTop} ${cornerRight} scale-x-[-1] opacity-68 group-hover/btn:opacity-92 transition-opacity duration-200`}
-        />
-        <EmbroideryCornerScroll
-          compact={isCompact}
-          rounded2xl={rounded2xl}
-          className={`absolute ${cornerBottom} ${cornerLeft} scale-y-[-1] opacity-68 group-hover/btn:opacity-92 transition-opacity duration-200`}
-        />
-        <EmbroideryCornerScroll
-          compact={isCompact}
-          rounded2xl={rounded2xl}
-          className={`absolute ${cornerBottom} ${cornerRight} scale-x-[-1] scale-y-[-1] opacity-68 group-hover/btn:opacity-92 transition-opacity duration-200`}
-        />
-        {/* Faceted Couture Embroidery Clasps at Top & Bottom Centers */}
-        <EmbroideryCenterCrest
-          compact={isCompact}
-          className="absolute top-[0.5px] left-1/2 -translate-x-1/2 text-[#FAF0D7] opacity-72 group-hover/btn:opacity-95 transition-opacity duration-200"
-        />
-        <EmbroideryCenterCrest
-          compact={isCompact}
-          className="absolute bottom-[0.5px] left-1/2 -translate-x-1/2 scale-y-[-1] text-[#E6CE9A] opacity-60 group-hover/btn:opacity-86 transition-opacity duration-200"
-        />
-        {/* Sleek Side Zari Stitch Finials (md/lg/hero only) */}
-        {!isCompact && (
-          <>
-            <EmbroiderySideFinial className="absolute top-1/2 -translate-y-1/2 left-[3.5px] text-[#F4E4C0] opacity-58 group-hover/btn:opacity-85 transition-opacity duration-200" />
-            <EmbroiderySideFinial className="absolute top-1/2 -translate-y-1/2 right-[3.5px] scale-x-[-1] text-[#F4E4C0] opacity-58 group-hover/btn:opacity-85 transition-opacity duration-200" />
-          </>
-        )}
+        <span className="absolute top-0 inset-x-6 h-[1px] bg-gradient-to-l from-transparent via-white/28 to-transparent" />
       </span>
     );
   }
@@ -2016,117 +1786,37 @@ export const AtelierButtonOrnaments: React.FC<{
     variant === 'primary' || variant === 'sky' || variant === 'success' || variant === 'danger';
 
   if (isFilled) {
-    const styleByVariant =
+    const borderByVariant =
       variant === 'primary'
-        ? {
-            text: 'text-[#F3D38F]',
-            border: 'border-[#F0CF89]/32 group-hover/btn:border-[#FAE2AD]/60',
-          }
+        ? 'border-[#E6CE9A]/18 group-hover/btn:border-[#E6CE9A]/32'
         : variant === 'sky'
-        ? {
-            text: 'text-[#A2EAEF]',
-            border: 'border-[#A2EAEF]/28 group-hover/btn:border-[#C6F4F7]/54',
-          }
+        ? 'border-[#9BE0E6]/20 group-hover/btn:border-[#9BE0E6]/34'
         : variant === 'success'
-        ? {
-            text: 'text-[#C2F9DF]',
-            border: 'border-[#C2F9DF]/28 group-hover/btn:border-[#E0FCEE]/54',
-          }
-        : {
-            text: 'text-[#FFDCE2]',
-            border: 'border-[#FFDCE2]/26 group-hover/btn:border-[#FFEDF0]/50',
-          };
+        ? 'border-[#B8F0D6]/20 group-hover/btn:border-[#B8F0D6]/34'
+        : 'border-[#FFD4DB]/18 group-hover/btn:border-[#FFD4DB]/32';
 
     return (
       <span
         data-atelier-ornament="true"
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 z-0 ${styleByVariant.text}`}
+        className="pointer-events-none absolute inset-0 z-0"
       >
-        <span className="absolute top-0 inset-x-8 h-[1px] bg-gradient-to-l from-transparent via-[#FFF6DE]/55 to-transparent" />
+        <span className="absolute top-0 inset-x-6 h-[1px] bg-gradient-to-l from-transparent via-white/22 to-transparent" />
         <span
-          className={`absolute inset-[2.5px] ${innerRadius} border transition-colors duration-200 ${styleByVariant.border}`}
+          className={`absolute inset-[2px] ${innerRadius} border transition-colors duration-200 ${borderByVariant}`}
         />
-        <EmbroideryStitchedEdge
-          position="top"
-          insetXClass={stitchInsetX}
-          opacityClass="opacity-48 group-hover/btn:opacity-80"
-        />
-        <EmbroideryStitchedEdge
-          position="bottom"
-          insetXClass={stitchInsetX}
-          opacityClass="opacity-38 group-hover/btn:opacity-70"
-        />
-        <EmbroideryCornerScroll
-          compact={isCompact}
-          rounded2xl={rounded2xl}
-          className={`absolute ${cornerTop} ${cornerLeft} opacity-86 group-hover/btn:opacity-100 transition-opacity duration-200`}
-        />
-        <EmbroideryCornerScroll
-          compact={isCompact}
-          rounded2xl={rounded2xl}
-          className={`absolute ${cornerTop} ${cornerRight} scale-x-[-1] opacity-86 group-hover/btn:opacity-100 transition-opacity duration-200`}
-        />
-        <EmbroideryCornerScroll
-          compact={isCompact}
-          rounded2xl={rounded2xl}
-          className={`absolute ${cornerBottom} ${cornerLeft} scale-y-[-1] opacity-86 group-hover/btn:opacity-100 transition-opacity duration-200`}
-        />
-        <EmbroideryCornerScroll
-          compact={isCompact}
-          rounded2xl={rounded2xl}
-          className={`absolute ${cornerBottom} ${cornerRight} scale-x-[-1] scale-y-[-1] opacity-86 group-hover/btn:opacity-100 transition-opacity duration-200`}
-        />
-        <EmbroideryCenterCrest
-          compact={isCompact}
-          className="absolute top-[0.5px] left-1/2 -translate-x-1/2 opacity-90 group-hover/btn:opacity-100 transition-opacity duration-200"
-        />
-        {(size === 'lg' || rounded2xl) && variant === 'primary' && (
-          <>
-            <EmbroiderySideFinial className="absolute top-1/2 -translate-y-1/2 left-[3.5px] opacity-65 group-hover/btn:opacity-95 transition-opacity duration-200" />
-            <EmbroiderySideFinial className="absolute top-1/2 -translate-y-1/2 right-[3.5px] scale-x-[-1] opacity-65 group-hover/btn:opacity-95 transition-opacity duration-200" />
-          </>
-        )}
       </span>
     );
   }
 
-  // Secondary / Outline: Subtle Antique-Bronze Couture Embroidery on Parchment & Dark Slate
+  // Secondary / Outline: single ultra-quiet hairline inset
   return (
     <span
       data-atelier-ornament="true"
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-0 text-[#9E7539] dark:text-[#EED08E]"
+      className="pointer-events-none absolute inset-0 z-0"
     >
-      <span
-        className={`absolute inset-[2.5px] ${innerRadius} border border-[#A67C3F]/22 group-hover/btn:border-[#A67C3F]/50 dark:border-[#EED08E]/20 dark:group-hover/btn:border-[#F7DFAA]/48 transition-colors duration-200`}
-      />
-      <EmbroideryStitchedEdge
-        position="top"
-        insetXClass={stitchInsetX}
-        opacityClass="opacity-30 group-hover/btn:opacity-58"
-      />
-      <EmbroideryCornerScroll
-        compact={isCompact}
-        rounded2xl={rounded2xl}
-        className={`absolute ${cornerTop} ${cornerLeft} opacity-62 group-hover/btn:opacity-96 transition-opacity duration-200`}
-      />
-      <EmbroideryCornerScroll
-        compact={isCompact}
-        rounded2xl={rounded2xl}
-        className={`absolute ${cornerTop} ${cornerRight} scale-x-[-1] opacity-62 group-hover/btn:opacity-96 transition-opacity duration-200`}
-      />
-      <EmbroideryCornerScroll
-        compact={isCompact}
-        rounded2xl={rounded2xl}
-        className={`absolute ${cornerBottom} ${cornerLeft} scale-y-[-1] opacity-62 group-hover/btn:opacity-96 transition-opacity duration-200`}
-      />
-      <EmbroideryCornerScroll
-        compact={isCompact}
-        rounded2xl={rounded2xl}
-        className={`absolute ${cornerBottom} ${cornerRight} scale-x-[-1] scale-y-[-1] opacity-62 group-hover/btn:opacity-96 transition-opacity duration-200`}
-      />
-      <span className="absolute top-0 inset-x-6 h-[1px] bg-gradient-to-l from-transparent via-white/90 dark:via-[#F7DFAA]/38 to-transparent" />
+      <span className="absolute top-0 inset-x-5 h-[1px] bg-gradient-to-l from-transparent via-white/60 dark:via-[#E8CFA0]/18 to-transparent" />
     </span>
   );
 };

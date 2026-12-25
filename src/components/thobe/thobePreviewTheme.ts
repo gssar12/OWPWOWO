@@ -141,12 +141,12 @@ export function computeThobeShaderPalette(
   const isLightWarmOrCream = luma > 205;
 
   // Lighting atmosphere calibration (adaptive silky sheen on darks, warm airy translucence on lights)
-  let sheenOpacity = isDark ? 0.16 : 0.34;
+  let sheenOpacity = isDark ? 0.15 : 0.25;
   let sheenColor = isCoolBlueDark
-    ? 'rgba(138, 174, 224, 0.34)'
+    ? 'rgba(138, 174, 224, 0.3)'
     : isDark
-    ? 'rgba(182, 190, 204, 0.24)'
-    : 'rgba(255, 253, 247, 0.84)';
+    ? 'rgba(182, 190, 204, 0.22)'
+    : 'rgba(255, 252, 244, 0.56)';
   let studioTint = isLightWarmOrCream
     ? 'rgba(246, 238, 222, 0.04)'
     : 'rgba(247, 241, 230, 0.035)';
@@ -165,8 +165,8 @@ export function computeThobeShaderPalette(
     : { r: 255, g: 253, b: 249 };
 
   if (effectiveLighting === 'warm') {
-    sheenColor = isDark ? 'rgba(248, 220, 164, 0.18)' : 'rgba(255, 244, 218, 0.84)';
-    studioTint = 'rgba(245, 194, 107, 0.075)';
+    sheenColor = isDark ? 'rgba(248, 220, 164, 0.16)' : 'rgba(255, 242, 214, 0.56)';
+    studioTint = 'rgba(245, 194, 107, 0.06)';
     lightShiftX = -22;
     highlightTarget = isCoolBlueDark
       ? { r: 94, g: 118, b: 160 }
@@ -177,13 +177,13 @@ export function computeThobeShaderPalette(
       shadowTarget = { r: 214, g: 199, b: 176 };
     }
   } else if (effectiveLighting === 'bright') {
-    sheenOpacity = isDark ? 0.22 : 0.44;
+    sheenOpacity = isDark ? 0.19 : 0.3;
     sheenColor = isCoolBlueDark
-      ? 'rgba(182, 208, 244, 0.34)'
+      ? 'rgba(182, 208, 244, 0.28)'
       : isDark
-      ? 'rgba(208, 216, 228, 0.28)'
-      : '#FFFFFF';
-    studioTint = 'rgba(232, 244, 252, 0.05)';
+      ? 'rgba(208, 216, 228, 0.24)'
+      : 'rgba(255, 254, 250, 0.72)';
+    studioTint = 'rgba(232, 244, 252, 0.04)';
     lightShiftX = 12;
     highlightTarget = isCoolBlueDark
       ? { r: 98, g: 138, b: 198 }

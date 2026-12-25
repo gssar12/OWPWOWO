@@ -39,8 +39,9 @@ test('pants palette adapts cleanly for jet black, navy, and ivory fabrics across
   assert.notEqual(ivoryWarm.litBase, ivoryNat.litBase, 'Warm lighting should tint ivory warmer');
 
   assert.ok(navyDim.sheenIntensity < blackBright.sheenIntensity);
-  assert.ok(getPantsLightingBackdropClass('warm').includes('255,220,162'));
-  assert.ok(getPantsLightingBackdropClass('dim').includes('16,30,36'));
+  assert.ok(getPantsLightingBackdropClass('warm').includes('#FCF3E2'));
+  assert.ok(getPantsLightingBackdropClass('dim').includes('#0C171D'));
+  assert.notEqual(getPantsLightingBackdropClass('natural'), getPantsLightingBackdropClass('bright'));
 });
 
 test('all 5 canonical cuts produce distinct widths and break profiles', () => {

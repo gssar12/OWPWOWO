@@ -46,8 +46,8 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, { hasError: bo
   render() {
     if (this.state.hasError) {
       return (
-        <div dir="rtl" className="min-h-screen bg-[#E6DBC7] flex items-center justify-center p-4 font-sans">
-          <div className="max-w-md w-full bg-[#F3EBD9] rounded-3xl border border-[#C9B99B] shadow-xl p-6 text-center space-y-4">
+        <div dir="rtl" className="min-h-screen bg-[#F5F0E6] flex items-center justify-center p-4 font-sans">
+          <div className="max-w-md w-full bg-[#FFFFFF] rounded-3xl border border-[#E3D9C6] shadow-xl p-6 text-center space-y-4">
             <div className="w-14 h-14 mx-auto rounded-2xl bg-[#B87542]/15 border border-[#B87542]/35 flex items-center justify-center text-2xl">
               ⚙️
             </div>

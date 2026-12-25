@@ -1994,6 +1994,8 @@ export const OrderReceiptModal: React.FC<OrderReceiptModalProps> = ({
                                   >
                                     <LazySimple2DPreview
                                       compact
+                                      compactLayout="showcase"
+                                      showSummary={false}
                                       forceLightSurface
                                       workshopType="thobe"
                                       thobeOptions={order.thobeDesign}

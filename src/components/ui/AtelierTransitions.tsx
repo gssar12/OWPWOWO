@@ -60,7 +60,7 @@ const AiPortalOverlayMarkup: React.FC = () => (
             cx="60"
             cy="60"
             r="54"
-            stroke="rgba(248, 213, 163, 0.78)"
+            stroke="rgba(240, 204, 152, 0.5)"
             strokeWidth="1.25"
             strokeDasharray="4 6"
           />
@@ -73,9 +73,9 @@ const AiPortalOverlayMarkup: React.FC = () => (
           />
           <defs>
             <linearGradient id="aiPortalRingGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#FFF0D4" />
-              <stop offset="50%" stopColor="#E5944D" />
-              <stop offset="100%" stopColor="#F8D5A3" />
+              <stop offset="0%" stopColor="#F2DFBF" />
+              <stop offset="50%" stopColor="#D98E4C" />
+              <stop offset="100%" stopColor="#E6C696" />
             </linearGradient>
           </defs>
         </svg>

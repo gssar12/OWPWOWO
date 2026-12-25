@@ -136,6 +136,8 @@ import {
   cacheAdminPinOfflineVerifier,
   verifyAdminPinOffline,
   verifyAdminUnifiedOffline,
+  hasAnyOfflineAdminConfigured,
+  clearOfflineAdminVault,
 } from '../src/utils/offlineAuth.ts';
 import { validateBackupFileContent } from '../src/utils/backupStorage.ts';
 import {
@@ -158,6 +160,8 @@ import {
 import {
   syncWorkshopProfileDisplayToServer,
   getPendingProfileSyncCount,
+  fetchAdminBootstrapStatus,
+  claimAdminBootstrap,
 } from '../src/utils/authStorage.ts';
 import {
   isShopSubscriptionExpired,
@@ -2043,3 +2047,36 @@ describe('Offline Sync Queues & WhatsApp Outbox', () => {
     assert.equal(getPendingWhatsAppMessages(SHOP_ID).length, 0);
   });
 });
+
+describe('Admin Cross-Device Fail-Closed Bootstrap Security', () => {
+  it('rolls back local admin vault cleanly via clearOfflineAdminVault', async () => {
+    await cacheAdminGateOfflineVerifier('SecretPass99');
+    assert.equal(hasAnyOfflineAdminConfigured(), true);
+    clearOfflineAdminVault();
+    assert.equal(hasAnyOfflineAdminConfigured(), false);
+  });
+
+  it('never opens first-time admin setup or allows local-only claim when offline', async () => {
+    const origNavDesc = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: { onLine: false },
+    });
+    try {
+      const status = await fetchAdminBootstrapStatus();
+      assert.equal(status.needsSetup, false);
+      assert.equal(status.cloudCheckFailed, true);
+
+      const claimRes = await claimAdminBootstrap({ masterPassword: 'TestPassword123' });
+      assert.equal(claimRes.success, false);
+      assert.equal(hasAnyOfflineAdminConfigured(), false);
+    } finally {
+      if (origNavDesc) {
+        Object.defineProperty(globalThis, 'navigator', origNavDesc);
+      } else {
+        delete (globalThis as any).navigator;
+      }
+    }
+  });
+});
+

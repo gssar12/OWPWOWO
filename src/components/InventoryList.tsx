@@ -294,12 +294,12 @@ const FabricCardItem = React.memo<FabricTableRowProps>(({
               isVeryLightRoll
                 ? 'bg-gradient-to-br from-[#E9DFC9] via-[#E1D4B8] to-[#D4C5A3] dark:from-[#101C23] dark:via-[#14232C] dark:to-[#0C161C] border-[#C9B796] dark:border-[#2C434F]'
                 : 'bg-gradient-to-br from-[#F4ECDC] via-[#EDE3CE] to-[#E5D8BC] dark:from-[#101C23] dark:via-[#13222A] dark:to-[#0D1820] border-[#D8C9AE] dark:border-[#2A404B]'
-            } shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]`}
+            } shadow-[inset_0_1px_0_rgba(255,255,255,0.42)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]`}
           >
             {/* Subtle cloth glow under bolt */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-2 rounded-full blur-md opacity-25 dark:opacity-30"
+              className="pointer-events-none absolute inset-2 rounded-full blur-md opacity-[0.18] dark:opacity-[0.22]"
               style={{ backgroundColor: isVeryLightRoll ? '#C5A059' : activeAccentHex }}
             />
             <AtelierFabricBolt

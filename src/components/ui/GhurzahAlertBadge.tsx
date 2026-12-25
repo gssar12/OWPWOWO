@@ -4,6 +4,7 @@ import { AnimatedCounter } from './AnimatedCounter';
 export interface GhurzahAlertBadgeProps {
   count: number;
   className?: string;
+  borderClassName?: string;
   tone?: 'rose' | 'amber' | 'emerald' | 'navy';
   ariaLabel?: string;
   size?: 'sm' | 'md';
@@ -12,6 +13,7 @@ export interface GhurzahAlertBadgeProps {
 export const GhurzahAlertBadge: React.FC<GhurzahAlertBadgeProps> = ({
   count,
   className = '',
+  borderClassName,
   tone = 'rose',
   ariaLabel,
   size = 'md',
@@ -49,16 +51,19 @@ export const GhurzahAlertBadge: React.FC<GhurzahAlertBadgeProps> = ({
 
   if (safeCount <= 0) return null;
 
+  const defaultBorder = 'border border-white/20 dark:border-black/30';
+  const appliedBorder = borderClassName ?? defaultBorder;
+
   const toneClasses = {
-    rose: 'bg-[#C42D42] text-white border border-white/20 dark:border-black/30 shadow-[0_2px_8px_-2px_rgba(196,45,66,0.5)]',
-    amber: 'bg-[#806237] text-white border border-white/20 dark:border-black/30 shadow-[0_2px_8px_-2px_rgba(128,98,55,0.34)]',
-    emerald: 'bg-[#177247] text-white border border-white/20 dark:border-black/30 shadow-[0_2px_8px_-2px_rgba(23,114,71,0.5)]',
-    navy: 'bg-[#154A52] text-white border border-white/20 dark:border-black/30 shadow-[0_2px_8px_-2px_rgba(21,74,82,0.5)]',
+    rose: `bg-[#C42D42] text-white ${appliedBorder} shadow-[0_2px_6px_-2px_rgba(196,45,66,0.48)]`,
+    amber: `bg-[#C5963E] text-[#FFFFFF] ${appliedBorder} shadow-[0_2px_6px_-2px_rgba(148,102,32,0.38)]`,
+    emerald: `bg-[#123E35] text-[#FFFFFF] ${appliedBorder} shadow-[0_2px_6px_-2px_rgba(12,42,36,0.44)]`,
+    navy: `bg-[#1B4252] text-white ${appliedBorder} shadow-[0_2px_6px_-2px_rgba(27,66,82,0.48)]`,
   }[tone];
 
   const sizeClasses =
     size === 'sm'
-      ? 'min-w-[15px] h-[15px] px-0.5 text-[9.5px]'
+      ? 'min-w-[16px] h-[16px] px-0.5 text-[9.5px]'
       : 'min-w-[18px] h-[18px] px-1 text-[10px]';
 
   return (

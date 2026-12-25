@@ -248,7 +248,7 @@ const BoardOrderCard: React.FC<BoardOrderCardProps> = React.memo(({
   return (
     <div
       onClick={() => onOpenOrder(order)}
-      className={`atelier-row-card group relative rounded-[18px] bg-gradient-to-b from-[#FEFCF7] via-[#FBF7EE] to-[#F6EFE1] dark:from-[#1B2C36] dark:via-[#17262F] dark:to-[#132028] border overflow-hidden cursor-pointer transition-[transform,border-color,box-shadow] duration-200 ease-out motion-reduce:transition-none motion-reduce:hover:translate-y-0 hover:-translate-y-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.72),0_3px_12px_-7px_rgba(21,36,44,0.1)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_6px_18px_-10px_rgba(0,0,0,0.45)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_12px_26px_-14px_rgba(21,74,82,0.2)] dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_16px_30px_-14px_rgba(0,0,0,0.68)] ${
+      className={`atelier-row-card group relative rounded-[18px] bg-gradient-to-b from-[#FEFCF7] via-[#FBF7EE] to-[#F6EFE1] dark:from-[#1B2C36] dark:via-[#17262F] dark:to-[#132028] border overflow-hidden cursor-pointer transition-[transform,border-color,box-shadow] duration-200 ease-out motion-reduce:transition-none motion-reduce:hover:translate-y-0 hover:-translate-y-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.46),0_3px_12px_-7px_rgba(21,36,44,0.1)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_6px_18px_-10px_rgba(0,0,0,0.45)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.56),0_12px_24px_-14px_rgba(21,74,82,0.18)] dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.055),0_16px_30px_-14px_rgba(0,0,0,0.65)] ${
         isOverdue
           ? 'border-rose-400/70 dark:border-rose-500/45 hover:border-rose-500/90'
           : schedule.isDueToday

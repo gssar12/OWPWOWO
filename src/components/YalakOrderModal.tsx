@@ -313,17 +313,6 @@ export const YalakOrderModal: React.FC<YalakOrderModalProps> = ({
     }
   }, [isOpen, workshopId, editingOrder?.id]);
 
-  // Smooth scroll active step into view in stepper bar
-  useEffect(() => {
-    if (activeStepBtnRef.current && stepperScrollRef.current) {
-      activeStepBtnRef.current.scrollIntoView({
-        behavior: 'smooth',
-        block: 'nearest',
-        inline: 'center',
-      });
-    }
-  }, [currentStep]);
-
   const filteredClients = useMemo(() => {
     const q = normalizeArabicText(clientSearch.trim());
     const qDigits = normalizePhoneDigits(clientSearch).replace(/\D/g, '');

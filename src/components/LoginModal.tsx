@@ -188,6 +188,10 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(() => auth.currentUser);
   const [hasLocalAdminVault, setHasLocalAdminVault] = useState(false);
   const [cloudBootstrapInitialized, setCloudBootstrapInitialized] = useState(false);
+  const [cloudCheckFailed, setCloudCheckFailed] = useState(false);
+  const [localOnlyUnsynced, setLocalOnlyUnsynced] = useState(false);
+  const [unauthorizedDomainHost, setUnauthorizedDomainHost] = useState<string | null>(null);
+  const [copiedDomainHost, setCopiedDomainHost] = useState(false);
   const [isSyncingCloudVault, setIsSyncingCloudVault] = useState(false);
   const [isCheckingAdminBootstrap, setIsCheckingAdminBootstrap] = useState(true);
   const [biometricDeviceMismatchHint, setBiometricDeviceMismatchHint] = useState(false);
@@ -311,6 +315,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
     setIsCheckingAdminBootstrap(true);
     setBiometricDeviceMismatchHint(false);
+    setUnauthorizedDomainHost(null);
+    setCopiedDomainHost(false);
 
     isPlatformBiometricAvailable().then((avail) => {
       setPlatformBiometricReady(avail || isWebAuthnSupported());
@@ -322,6 +328,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         setBackendAvailable(st.backendAvailable);
         setNeedsAdminSetup(st.needsSetup);
         setShowAdminSetupForm(st.needsSetup);
+        setCloudCheckFailed(Boolean(st.cloudCheckFailed));
+        setLocalOnlyUnsynced(Boolean(st.localOnlyUnsynced));
         setHasLocalAdminVault(Boolean(st.hasLocalAdminVault));
         setCloudBootstrapInitialized(Boolean(st.cloudBootstrapInitialized));
         setAdminPinRequired(st.pinRequired);
@@ -660,35 +668,57 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     }
   };
 
-  const ensureCloudVaultSyncedOnThisDevice = async (options?: {
-    allowServerFallbackOnAuthError?: boolean;
-  }): Promise<{
+  const refreshAdminBootstrapStatus = async () => {
+    setAdminErrorMsg('');
+    setAdminSuccessMsg('');
+    setIsCheckingAdminBootstrap(true);
+    try {
+      const st = await fetchAdminBootstrapStatus();
+      setBackendAvailable(st.backendAvailable);
+      setNeedsAdminSetup(st.needsSetup);
+      setShowAdminSetupForm(st.needsSetup);
+      setCloudCheckFailed(Boolean(st.cloudCheckFailed));
+      setLocalOnlyUnsynced(Boolean(st.localOnlyUnsynced));
+      setHasLocalAdminVault(Boolean(st.hasLocalAdminVault));
+      setCloudBootstrapInitialized(Boolean(st.cloudBootstrapInitialized));
+      setAdminPinRequired(st.pinRequired);
+      setAdminBiometricConfigured(st.biometricConfigured);
+      setAdminAuthMethod(st.biometricConfigured ? 'biometric' : 'password');
+    } finally {
+      setIsCheckingAdminBootstrap(false);
+    }
+  };
+
+  const handleCopyUnauthorizedDomain = async () => {
+    if (!unauthorizedDomainHost) return;
+    const ok = await copyTextToClipboard(unauthorizedDomainHost);
+    if (ok) {
+      setCopiedDomainHost(true);
+      window.setTimeout(() => setCopiedDomainHost(false), 2500);
+    }
+  };
+
+  const ensureCloudVaultSyncedOnThisDevice = async (): Promise<{
     ok: boolean;
     alreadyInitializedRemotely?: boolean;
-    skippedCloudDueToPopupOrDomain?: boolean;
-    warning?: string;
+    seededCloud?: boolean;
     error?: string;
   }> => {
     if (!isOnline) {
-      return { ok: true };
+      return {
+        ok: false,
+        error: 'يتطلب التحقق السحابي وتأمين كلمة المرور عبر الأجهزة اتصالاً نشطاً بالإنترنت.'
+      };
     }
     if (!isAdminGoogleUser(auth.currentUser)) {
       const gRes = await signInWithGooglePopup();
       if (!gRes.success || !gRes.user) {
-        if (
-          options?.allowServerFallbackOnAuthError &&
-          backendAvailable &&
-          (gRes.code === 'auth/unauthorized-domain' || gRes.code === 'auth/popup-blocked')
-        ) {
-          return {
-            ok: true,
-            skippedCloudDueToPopupOrDomain: true,
-            warning: gRes.error
-          };
+        if (gRes.code === 'auth/unauthorized-domain' && typeof window !== 'undefined' && window.location.hostname) {
+          setUnauthorizedDomainHost(window.location.hostname);
         }
         return {
           ok: false,
-          error: gRes.error || 'يرجى ربط حساب جوجل الخاص بالإدارة للمزامنة عبر الأجهزة.'
+          error: gRes.error || 'يرجى ربط حساب جوجل الخاص بالإدارة للمزامنة وحماية جميع الأجهزة.'
         };
       }
       setFirebaseUser(gRes.user);
@@ -699,21 +729,24 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         };
       }
     }
+    setUnauthorizedDomainHost(null);
     try {
       setIsSyncingCloudVault(true);
       const pullRes = await pullAdminAuthFromCloud();
       const st = await fetchAdminBootstrapStatus();
       setNeedsAdminSetup(st.needsSetup);
+      setCloudCheckFailed(Boolean(st.cloudCheckFailed));
+      setLocalOnlyUnsynced(Boolean(st.localOnlyUnsynced));
       setHasLocalAdminVault(Boolean(st.hasLocalAdminVault || pullRes.hasVault));
-      setCloudBootstrapInitialized(Boolean(st.cloudBootstrapInitialized));
+      setCloudBootstrapInitialized(Boolean(st.cloudBootstrapInitialized || pullRes.seededCloud));
       setAdminPinRequired(st.pinRequired);
       setAdminBiometricConfigured(st.biometricConfigured);
       if (!st.needsSetup) {
         setShowAdminSetupForm(false);
         setAdminAuthMethod(st.biometricConfigured ? 'biometric' : 'password');
-        return { ok: true, alreadyInitializedRemotely: true };
+        return { ok: true, alreadyInitializedRemotely: true, seededCloud: pullRes.seededCloud };
       }
-      return { ok: true, alreadyInitializedRemotely: false };
+      return { ok: true, alreadyInitializedRemotely: false, seededCloud: pullRes.seededCloud };
     } catch {
       return {
         ok: false,
@@ -733,14 +766,16 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       setAdminErrorMsg(syncRes.error || 'تعذر ربط حساب جوجل.');
       return;
     }
-    if (syncRes.alreadyInitializedRemotely) {
+    if (syncRes.seededCloud) {
+      setAdminSuccessMsg('تم تثبيت كلمة المرور سحابياً بنجاح! لن تظهر شاشة التعيين الأولي على أي جهاز آخر.');
+    } else if (syncRes.alreadyInitializedRemotely) {
       setAdminSuccessMsg('تم تفعيل الإدارة مسبقاً وتمت مزامنة هذا الجهاز بنجاح! يمكنك الدخول الآن.');
     } else {
-      setAdminSuccessMsg('تم ربط حساب جوجل بنجاح — سيُحفظ التفعيل لجميع أجهزتك.');
+      setAdminSuccessMsg('تم ربط حساب جوجل بنجاح — سيُحفظ التفعيل ويُقفل تلقائياً على جميع أجهزتك.');
     }
   };
 
-  // First-Run Admin Setup (Backup Password + Optional PIN + Optional Primary Biometric + Recovery Codes)
+  // First-Run Admin Setup (Strictly Cloud-Locked via Authorized Google Admin + Firestore)
   const handleClaimAdminSetup = async (e: React.FormEvent) => {
     e.preventDefault();
     setAdminErrorMsg('');
@@ -748,6 +783,10 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     const cleanPass = bootMasterPass.trim();
     const cleanPin = bootSecurityPin ? normalizeNumericDigits(bootSecurityPin).trim() : '';
 
+    if (!isOnline) {
+      setAdminErrorMsg('يتطلب تعيين كلمة مرور الإدارة لأول مرة اتصالاً بالإنترنت لتثبيتها سحابياً على جميع الأجهزة.');
+      return;
+    }
     if (cleanPass.length < 4) {
       setAdminErrorMsg('كلمة المرور الاحتياطية يجب أن لا تقل عن 4 خانات.');
       return;
@@ -760,26 +799,18 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     try {
       setIsSubmittingAuth(true);
 
-      let cloudWarning: string | undefined;
-      // Sync / link Google Admin FIRST (preserves user click gesture for popup)
-      // so activation is saved permanently across all devices, previews, and hosting domains.
-      if (isOnline) {
-        const cloudSync = await ensureCloudVaultSyncedOnThisDevice({
-          allowServerFallbackOnAuthError: backendAvailable
-        });
-        if (!cloudSync.ok) {
-          setAdminErrorMsg(cloudSync.error || 'يرجى ربط حساب جوجل لحفظ التفعيل لجميع الأجهزة.');
-          return;
-        }
-        if (cloudSync.alreadyInitializedRemotely) {
-          setAdminSuccessMsg(
-            'الإدارة مفعّلة مسبقاً وتمت مزامنة بياناتك على هذا الجهاز الآن. سجّل الدخول باستخدام البصمة أو كلمة المرور.'
-          );
-          return;
-        }
-        if (cloudSync.skippedCloudDueToPopupOrDomain) {
-          cloudWarning = cloudSync.warning;
-        }
+      // Strictly require Authorized Google Admin verification BEFORE creating first-time credentials.
+      // Never allow silent local-only fallback, so no second device can ever re-run first-time setup.
+      const cloudSync = await ensureCloudVaultSyncedOnThisDevice();
+      if (!cloudSync.ok) {
+        setAdminErrorMsg(cloudSync.error || 'يرجى تأكيد حساب جوجل المعتمد للإدارة لتثبيت كلمة المرور على جميع الأجهزة.');
+        return;
+      }
+      if (cloudSync.alreadyInitializedRemotely) {
+        setAdminSuccessMsg(
+          'الإدارة مفعّلة مسبقاً وتمت مزامنة بياناتك على هذا الجهاز الآن. سجّل الدخول باستخدام البصمة أو كلمة المرور.'
+        );
+        return;
       }
 
       let enrolledPasskey: BiometricRegistrationResult | undefined;
@@ -809,19 +840,23 @@ export const LoginModal: React.FC<LoginModalProps> = ({
           const st = await fetchAdminBootstrapStatus();
           setNeedsAdminSetup(st.needsSetup);
           setShowAdminSetupForm(st.needsSetup);
+          setCloudCheckFailed(Boolean(st.cloudCheckFailed));
+          setLocalOnlyUnsynced(Boolean(st.localOnlyUnsynced));
           setHasLocalAdminVault(Boolean(st.hasLocalAdminVault));
           setCloudBootstrapInitialized(Boolean(st.cloudBootstrapInitialized));
           setAdminPinRequired(st.pinRequired);
           setAdminBiometricConfigured(st.biometricConfigured);
           setAdminAuthMethod(st.biometricConfigured ? 'biometric' : 'password');
         }
-        setAdminErrorMsg(res.error || 'تعذر حفظ بيانات الأمان.');
+        setAdminErrorMsg(res.error || 'تعذر حفظ وتثبيت بيانات الأمان سحابياً.');
         return;
       }
 
       setNeedsAdminSetup(false);
+      setCloudCheckFailed(false);
+      setLocalOnlyUnsynced(false);
       setHasLocalAdminVault(true);
-      setCloudBootstrapInitialized(Boolean(res.cloudSynced || backendAvailable));
+      setCloudBootstrapInitialized(true);
       setAdminPinRequired(Boolean(res.pinRequired));
       setAdminBiometricConfigured(Boolean(enrolledPasskey));
       setAdminAuthMethod(enrolledPasskey ? 'biometric' : 'password');
@@ -841,16 +876,12 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         setShowAdminSetupForm(true);
         setAdminSuccessMsg(
           enrolledPasskey
-            ? res.cloudSynced
-              ? 'تم تفعيل البصمة ومزامنة التفعيل سحابياً لجميع أجهزتك بنجاح.'
-              : cloudWarning
-                ? `تم الحفظ على هذا الخادم؛ وللمزامنة الدائمة عبر كل الأجهزة: ${cloudWarning}`
-                : 'تم تفعيل البصمة كدخول أساسي وحفظ كلمة المرور الاحتياطية بنجاح.'
-            : 'تم حفظ بيانات الدخول وأكواد الاسترداد بنجاح.'
+            ? 'تم تفعيل البصمة وتثبيت كلمة المرور سحابياً عبر جميع الأجهزة بنجاح — تم إغلاق التعيين الأولي نهائياً.'
+            : 'تم تثبيت كلمة المرور وأكواد الاسترداد سحابياً عبر جميع الأجهزة بنجاح — تم إغلاق التعيين الأولي نهائياً.'
         );
       } else {
         setShowAdminSetupForm(false);
-        setAdminSuccessMsg('تم حفظ إعدادات الأمان بنجاح. يمكنك تسجيل الدخول الآن.');
+        setAdminSuccessMsg('تم تثبيت إعدادات الأمان سحابياً بنجاح. يمكنك تسجيل الدخول الآن.');
       }
     } finally {
       setIsSubmittingAuth(false);
@@ -1957,10 +1988,33 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     {adminErrorMsg && (
                       <div
                         role="alert"
-                        className="p-3.5 lg:p-3 bg-[#FDF3F4] border border-[#F1CDD1] text-[#8E2A37] text-xs font-medium rounded-2xl lg:rounded-xl flex items-center gap-2.5 atelier-fade-slide"
+                        className="p-3.5 lg:p-3 bg-[#FDF3F4] border border-[#F1CDD1] text-[#8E2A37] text-xs font-medium rounded-2xl lg:rounded-xl space-y-2 atelier-fade-slide"
                       >
-                        <AlertCircle className="w-4 h-4 text-[#C24554] shrink-0" />
-                        <span>{adminErrorMsg}</span>
+                        <div className="flex items-center gap-2.5">
+                          <AlertCircle className="w-4 h-4 text-[#C24554] shrink-0" />
+                          <span>{adminErrorMsg}</span>
+                        </div>
+                        {unauthorizedDomainHost && (
+                          <div className="pt-2 border-t border-[#F1CDD1]/80 space-y-2 text-[11px] text-[#6E1F2A]">
+                            <p className="leading-relaxed">
+                              لحماية التعيين الأولي عبر جميع الأجهزة، أضف هذا النطاق في{' '}
+                              <span className="font-bold">Firebase Console &gt; Authentication &gt; Settings &gt; Authorized domains</span>:
+                            </p>
+                            <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white border border-[#EBC0C6]">
+                              <span dir="ltr" className="font-mono text-[11px] font-bold text-[#0E2C33] truncate">
+                                {unauthorizedDomainHost}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={handleCopyUnauthorizedDomain}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F4EEE3] hover:bg-[#E7DCC9] text-[#0E2C33] font-bold text-[11px] shrink-0 cursor-pointer transition-colors"
+                              >
+                                {copiedDomainHost ? <Check className="w-3.5 h-3.5 text-[#1F8F5A]" /> : <Copy className="w-3.5 h-3.5 text-[#8C6134]" />}
+                                <span>{copiedDomainHost ? 'تم النسخ' : 'نسخ النطاق'}</span>
+                              </button>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     )}
 
@@ -2246,13 +2300,67 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       </div>
                     )}
 
-                    {!hasLocalAdminVault && (cloudBootstrapInitialized || !backendAvailable) && (
+                    {cloudCheckFailed && !hasLocalAdminVault && (
+                      <div className="p-4 rounded-2xl bg-[#FDF7EC] border border-[#E7CFA1] text-[#5C431C] text-xs leading-relaxed space-y-3 atelier-fade-slide">
+                        <div className="flex items-start gap-2.5">
+                          <ShieldAlert className="w-4 h-4 text-[#9E7438] shrink-0 mt-0.5" />
+                          <div className="space-y-1">
+                            <div className="font-extrabold text-[#0E2C33]">
+                              تعذر التحقق من حالة الأمان السحابية
+                            </div>
+                            <p className="text-[11px] leading-relaxed">
+                              لأمان المنصة ومنع أي جهاز غير مصرح له من إعادة تعيين كلمة المرور، تم إيقاف التعيين الأولي تلقائياً حتى يتم الاتصال بالسحابة والتحقق.
+                            </p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={refreshAdminBootstrapStatus}
+                          disabled={isCheckingAdminBootstrap}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0E2C33] hover:bg-[#133A43] text-[#FAF7F1] font-bold text-[11px] cursor-pointer transition-colors"
+                        >
+                          <ShieldCheck className="w-3.5 h-3.5 text-[#DFC2A0]" />
+                          <span>إعادة التحقق من السحابة الآن</span>
+                        </button>
+                      </div>
+                    )}
+
+                    {localOnlyUnsynced && hasLocalAdminVault && (
+                      <div className="p-3.5 rounded-2xl bg-[#FDF7EC] border border-[#E7CFA1] text-[#5C431C] text-[11px] leading-relaxed flex flex-col gap-2 atelier-fade-slide">
+                        <div className="flex items-start gap-2">
+                          <ShieldAlert className="w-4 h-4 text-[#9E7438] shrink-0 mt-0.5" />
+                          <span>
+                            <span className="font-extrabold text-[#0E2C33]">تنبيه أمان مهم: </span>
+                            كلمة مرور الإدارة محفوظة على هذا الجهاز فقط ولم تُثبّت في السحابة بعد. اضغط للتثبيت السحابي الآن لقفل التعيين الأولي على باقي الأجهزة نهائياً.
+                          </span>
+                        </div>
+                        {isOnline && (
+                          <div>
+                            <button
+                              type="button"
+                              disabled={isSyncingCloudVault || isSubmittingAuth}
+                              onClick={handleLinkGoogleForAdminSync}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0E2C33] hover:bg-[#133A43] text-[#FAF7F1] font-bold text-[11px] cursor-pointer transition-colors"
+                            >
+                              {isSyncingCloudVault ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#DFC2A0]" />
+                              ) : (
+                                <ShieldCheck className="w-3.5 h-3.5 text-[#DFC2A0]" />
+                              )}
+                              <span>تثبيت كلمة المرور سحابياً الآن لقفل باقي الأجهزة</span>
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {!hasLocalAdminVault && !cloudCheckFailed && (cloudBootstrapInitialized || !backendAvailable) && (
                       <div className="p-3 rounded-2xl bg-[#F4EEE3] border border-[#DFD4C0] text-[#4B4439] text-[11px] leading-relaxed flex flex-col gap-2">
                         <div>
                           <span className="font-bold text-[#0E2C33]">
-                            {cloudBootstrapInitialized ? 'الإدارة مفعّلة ومثبّتة مسبقاً: ' : 'مزامنة جهاز جديد: '}
+                            {cloudBootstrapInitialized ? 'الإدارة مفعّلة ومحمية سحابياً: ' : 'مزامنة جهاز جديد: '}
                           </span>
-                          اضغط للدخول وستتم مزامنة بيانات الأمان من حساب جوجل الخاص بالإدارة تلقائياً على هذا الجهاز، أو قم بالمزامنة أولاً.
+                          التعيين الأولي مغلق نهائياً عبر جميع الأجهزة. سجّل الدخول بحساب جوجل المعتمد للإدارة لمزامنة هذا الجهاز ثم أدخل كلمة المرور.
                         </div>
                         {isOnline && (
                           <div>
@@ -2267,10 +2375,32 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                               ) : (
                                 <ShieldCheck className="w-3.5 h-3.5 text-[#1F8F5A]" />
                               )}
-                              <span>مزامنة هذا الجهاز الآن بحساب جوجل</span>
+                              <span>تأكيد حساب الإدارة ومزامنة هذا الجهاز الآن</span>
                             </button>
                           </div>
                         )}
+                      </div>
+                    )}
+
+                    {unauthorizedDomainHost && !isAdminSetupVisible && (
+                      <div className="p-3.5 rounded-2xl bg-[#FDF3F4] border border-[#F1CDD1] text-[#6E1F2A] text-[11px] space-y-2 atelier-fade-slide">
+                        <p className="leading-relaxed">
+                          لتفعيل التحقق السحابي على هذا الرابط، أضف النطاق التالي في{' '}
+                          <span className="font-bold">Firebase Console &gt; Authentication &gt; Settings &gt; Authorized domains</span>:
+                        </p>
+                        <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white border border-[#EBC0C6]">
+                          <span dir="ltr" className="font-mono text-[11px] font-bold text-[#0E2C33] truncate">
+                            {unauthorizedDomainHost}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={handleCopyUnauthorizedDomain}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F4EEE3] hover:bg-[#E7DCC9] text-[#0E2C33] font-bold text-[11px] shrink-0 cursor-pointer transition-colors"
+                          >
+                            {copiedDomainHost ? <Check className="w-3.5 h-3.5 text-[#1F8F5A]" /> : <Copy className="w-3.5 h-3.5 text-[#8C6134]" />}
+                            <span>{copiedDomainHost ? 'تم النسخ' : 'نسخ النطاق'}</span>
+                          </button>
+                        </div>
                       </div>
                     )}
 

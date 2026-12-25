@@ -54,6 +54,7 @@ export interface Simple2DPreviewProps {
   measurements?: Partial<ClientMeasurements> | null;
   initialShowMeasurements?: boolean;
   compact?: boolean;
+  compactLayout?: 'row' | 'showcase';
   showControls?: boolean;
   showSummary?: boolean;
   className?: string;
@@ -97,6 +98,7 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
   measurements = null,
   initialShowMeasurements = false,
   compact = false,
+  compactLayout = 'row',
   showControls = true,
   showSummary = true,
   className = '',
@@ -427,6 +429,64 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
   if (compact) {
     const compactSide = viewSide || viewAngle;
     const isCompactBack = compactSide === 'back';
+
+    if (compactLayout === 'showcase') {
+      return (
+        <div
+          className={`flex flex-col items-center justify-center gap-2.5 w-full ${className}`}
+        >
+          <div
+            className={`w-full flex-1 min-h-[176px] max-h-[260px] rounded-2xl p-3 flex items-center justify-center overflow-hidden ${
+              forceLightSurface
+                ? 'bg-gradient-to-b from-[#FBF8F1] via-[#F2EADD] to-[#E9DEC9]'
+                : 'bg-gradient-to-b from-[#FBF8F1] via-[#F2EADD] to-[#E9DEC9] dark:from-[#162730] dark:via-[#101E26] dark:to-[#0C171D]'
+            }`}
+          >
+            <div className="h-full max-h-[232px] w-full flex items-center justify-center">
+              <ThobeCompactSvg
+                effectiveColor={effectiveColor}
+                palette={palette}
+                isCompactBack={isCompactBack}
+                collarStyle={collarStyle}
+                placketStyle={placketStyle}
+                pocketStyle={pocketStyle}
+                cuffStyle={cuffStyle}
+                sleeveStyle={sleeveStyle}
+                backPleatStyle={thobeOptions?.backPleatStyle}
+              />
+            </div>
+          </div>
+
+          {showSummary && (
+            <div className="text-center space-y-0.5 w-full px-1">
+              <div className="inline-flex items-center justify-center gap-1.5 max-w-full">
+                <span
+                  className={`w-2.5 h-2.5 rounded-full border shrink-0 ${
+                    forceLightSurface ? 'border-[#C9B99B]' : 'border-[#C9B99B] dark:border-[#3E5358]'
+                  }`}
+                  style={{ backgroundColor: effectiveColor }}
+                />
+                <h5
+                  className={`text-xs font-extrabold truncate ${
+                    forceLightSurface ? 'text-[#111820]' : 'text-[#111820] dark:text-white'
+                  }`}
+                >
+                  {title || (isKidMode ? 'ثوب أطفال' : 'ثوب رجالي')}
+                </h5>
+              </div>
+              <p
+                className={`text-[11px] truncate font-medium ${
+                  forceLightSurface ? 'text-[#626B73]' : 'text-[#626B73] dark:text-[#A6B6C0]'
+                }`}
+              >
+                {colorName} · {collarName} · {cuffName}
+              </p>
+            </div>
+          )}
+        </div>
+      );
+    }
+
     return (
       <div
         className={`flex items-center gap-3.5 rounded-2xl p-3 border ${
@@ -566,12 +626,12 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
           style={{
             background:
               effectiveLighting === 'warm'
-                ? 'radial-gradient(ellipse 46% 42% at 38% 8%, rgba(255, 236, 198, 0.28) 0%, rgba(255, 236, 198, 0) 76%)'
+                ? 'radial-gradient(ellipse 46% 42% at 38% 8%, rgba(255, 236, 198, 0.18) 0%, rgba(255, 236, 198, 0) 76%)'
                 : effectiveLighting === 'bright'
-                ? 'radial-gradient(ellipse 52% 46% at 54% 4%, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0) 76%)'
+                ? 'radial-gradient(ellipse 52% 46% at 54% 4%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 76%)'
                 : effectiveLighting === 'dim'
-                ? 'radial-gradient(ellipse 42% 40% at 44% 8%, rgba(226, 232, 240, 0.11) 0%, rgba(226, 232, 240, 0) 74%)'
-                : 'radial-gradient(ellipse 48% 44% at 46% 6%, rgba(255, 253, 248, 0.24) 0%, rgba(255, 253, 248, 0) 76%)',
+                ? 'radial-gradient(ellipse 42% 40% at 44% 8%, rgba(226, 232, 240, 0.09) 0%, rgba(226, 232, 240, 0) 74%)'
+                : 'radial-gradient(ellipse 48% 44% at 46% 6%, rgba(255, 253, 248, 0.15) 0%, rgba(255, 253, 248, 0) 76%)',
           }}
         />
       </div>
@@ -1227,6 +1287,7 @@ function areSimple2DPreviewPropsEqual(
 ): boolean {
   if (
     prev.compact !== next.compact ||
+    prev.compactLayout !== next.compactLayout ||
     prev.showControls !== next.showControls ||
     prev.showSummary !== next.showSummary ||
     prev.className !== next.className ||

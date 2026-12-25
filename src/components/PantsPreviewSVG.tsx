@@ -475,6 +475,30 @@ const PantsSvgDefs: React.FC<WeaveAndDefsProps> = ({
         <stop offset="56%" stopColor="#0F172A" stopOpacity="0.36" />
         <stop offset="100%" stopColor="#0F172A" stopOpacity="0" />
       </radialGradient>
+
+      {/* Bespoke Atelier Spotlight Halo (lifts dark/navy cloth cleanly from backdrop) */}
+      <radialGradient id={`${uid}_atelierHalo`} cx="50%" cy="40%" r="48%">
+        <stop offset="0%" stopColor="#E6CFA3" stopOpacity={palette.isDark ? '0.20' : '0.13'} />
+        <stop offset="46%" stopColor="#C4A265" stopOpacity={palette.isDark ? '0.07' : '0.04'} />
+        <stop offset="82%" stopColor="#C4A265" stopOpacity="0" />
+        <stop offset="100%" stopColor="#C4A265" stopOpacity="0" />
+      </radialGradient>
+
+      {/* Delicate Studio Horizon & Pedestal Shimmer */}
+      <linearGradient id={`${uid}_pedestalLine`} x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stopColor="#C4A265" stopOpacity="0" />
+        <stop offset="22%" stopColor="#C4A265" stopOpacity="0.36" />
+        <stop offset="50%" stopColor="#D9BE89" stopOpacity="0.58" />
+        <stop offset="78%" stopColor="#C4A265" stopOpacity="0.36" />
+        <stop offset="100%" stopColor="#C4A265" stopOpacity="0" />
+      </linearGradient>
+
+      {/* Couture Hang-Tag Royal Petrol Cardstock */}
+      <linearGradient id={`${uid}_hangTagGrad`} x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stopColor="#1B5660" />
+        <stop offset="65%" stopColor="#123D45" />
+        <stop offset="100%" stopColor="#0B292F" />
+      </linearGradient>
     </defs>
   );
 };
@@ -625,6 +649,14 @@ const SinglePantsCanvas: React.FC<SinglePantsCanvasProps> = ({
       <circle cx={x} cy={y} r={r} fill={`url(#${uid}_btnGrad)`} stroke={palette.buttonRim} strokeWidth="0.68" />
       <circle cx={x} cy={y} r={r * 0.72} fill="none" stroke="rgba(0,0,0,0.28)" strokeWidth="0.45" />
       <circle cx={x} cy={y} r={r * 0.62} fill="none" stroke="rgba(255,255,255,0.26)" strokeWidth="0.38" />
+      {/* Subtle natural buffalo-horn marbling swirl */}
+      <path
+        d={`M ${x - r * 0.55} ${y + r * 0.15} Q ${x - r * 0.08} ${y - r * 0.42}, ${x + r * 0.48} ${y - r * 0.18}`}
+        fill="none"
+        stroke="rgba(255,244,224,0.24)"
+        strokeWidth="0.52"
+        strokeLinecap="round"
+      />
       {/* 4 micro pinholes & cross-thread */}
       {[
         [-0.28, -0.28],
@@ -641,7 +673,7 @@ const SinglePantsCanvas: React.FC<SinglePantsCanvasProps> = ({
         strokeLinecap="round"
         opacity="0.82"
       />
-      <circle cx={x - r * 0.34} cy={y - r * 0.34} r={r * 0.18} fill="#FFFFFF" opacity="0.48" />
+      <circle cx={x - r * 0.34} cy={y - r * 0.34} r={r * 0.18} fill="#FFFFFF" opacity="0.52" />
     </g>
   );
 
@@ -685,6 +717,32 @@ const SinglePantsCanvas: React.FC<SinglePantsCanvasProps> = ({
         {/* Brass end-ferrule caps */}
         <rect x={cx - barHalf} y={barY - 2.2} width="3.8" height="7.4" rx="1.6" fill={`url(#${uid}_brassMetal)`} opacity="0.92" />
         <rect x={cx + barHalf - 3.8} y={barY - 2.2} width="3.8" height="7.4" rx="1.6" fill={`url(#${uid}_brassMetal)`} opacity="0.92" />
+        {/* Engraved miniature gold maison nameplate on turned walnut bar */}
+        {!isSide && (
+          <g opacity="0.88">
+            <rect
+              x={cx - 12}
+              y={barY - 0.6}
+              width="24"
+              height="4.4"
+              rx="1.1"
+              fill="#2B160B"
+              stroke="#C4A265"
+              strokeWidth="0.38"
+            />
+            <text
+              x={cx}
+              y={barY + 2.75}
+              textAnchor="middle"
+              fill="#E8CFA0"
+              fontSize="3.4"
+              fontWeight="700"
+              letterSpacing="0.4"
+            >
+              GHURZA
+            </text>
+          </g>
+        )}
 
         {/* Brass wire stems & felt-lined chamfered clamps */}
         {clampPositions.map((clx, idx) => (
@@ -699,6 +757,78 @@ const SinglePantsCanvas: React.FC<SinglePantsCanvasProps> = ({
             <line x1={clx - 0.8} y1={targetWaistTop + 4.4} x2={clx + 0.8} y2={targetWaistTop + 4.4} stroke="#5B3D12" strokeWidth="0.45" />
           </g>
         ))}
+
+        {/* Signature Bespoke Maison Hang-Tag dangling gracefully on gold silk cord (left tip for asymmetric RTL balance) */}
+        {!isSide && !isLoupeClone && (() => {
+          const anchorX = cx - barHalf + 2;
+          const anchorY = barY + 5.2;
+          return (
+            <g transform={`translate(${anchorX}, ${anchorY}) rotate(-11)`}>
+              {/* Gold silk braided cord */}
+              <path
+                d="M 0 0 Q -2.2 6, 1.5 13"
+                fill="none"
+                stroke="#C4A265"
+                strokeWidth="0.65"
+                strokeLinecap="round"
+              />
+              {/* Soft cast shadow */}
+              <rect
+                x="-6.6"
+                y="13.2"
+                width="16.2"
+                height="24.2"
+                rx="2"
+                fill="rgba(0,0,0,0.22)"
+                filter={`url(#${uid}_blurXs)`}
+              />
+              {/* Chamfered royal-petrol hang-tag card */}
+              <path
+                d="M -4 12 L 7 12 L 9.5 15 L 9.5 35.2 Q 9.5 36.8, 7.9 36.8 L -4.9 36.8 Q -6.5 36.8, -6.5 35.2 L -6.5 15 Z"
+                fill={`url(#${uid}_hangTagGrad)`}
+                stroke="#C4A265"
+                strokeWidth="0.6"
+              />
+              {/* Inner antique-gold hairline border */}
+              <rect
+                x="-4.6"
+                y="15.8"
+                width="12.2"
+                height="19"
+                rx="1"
+                fill="none"
+                stroke="#D9BE89"
+                strokeWidth="0.32"
+                opacity="0.72"
+              />
+              {/* Brass eyelet grommet */}
+              <circle cx="1.5" cy="14" r="1.25" fill="#0B292F" stroke="#E6C87A" strokeWidth="0.55" />
+              {/* Embossed Ghorzah signature */}
+              <text
+                x="1.5"
+                y="25.2"
+                textAnchor="middle"
+                fill="#F7EEDB"
+                fontSize="4.6"
+                fontWeight="700"
+              >
+                غُرزة
+              </text>
+              <line x1="-2.2" y1="27.8" x2="5.2" y2="27.8" stroke="#C4A265" strokeWidth="0.35" opacity="0.75" />
+              <text
+                x="1.5"
+                y="32"
+                textAnchor="middle"
+                fill="#D9BE89"
+                fontSize="2.55"
+                fontWeight="600"
+                letterSpacing="0.3"
+              >
+                ATELIER
+              </text>
+            </g>
+          );
+        })()}
       </g>
     );
   };
@@ -939,26 +1069,53 @@ const SinglePantsCanvas: React.FC<SinglePantsCanvasProps> = ({
             opacity="0.28"
           />
         ))}
-        {/* Woven Ghorzah bespoke label — cleanly centered & fully visible */}
-        <rect
-          x={cx - 14.5}
-          y={waistTop - 9.4}
-          width="29"
-          height="7.6"
-          rx="1.2"
-          fill="#154A52"
-          stroke="#C5A059"
-          strokeWidth="0.55"
+        {/* Subtle interior French-bearer pearl button */}
+        <circle
+          cx={cx - 26}
+          cy={waistTop - 2.8}
+          r="2.1"
+          fill="#EFE7D6"
+          stroke="#A8844A"
+          strokeWidth="0.4"
+          opacity="0.82"
         />
+        <circle cx={cx - 26.5} cy={waistTop - 3.2} r="0.32" fill="#5A4A38" opacity="0.7" />
+        <circle cx={cx - 25.5} cy={waistTop - 2.4} r="0.32" fill="#5A4A38" opacity="0.7" />
+
+        {/* Woven Ghorzah bespoke label — cleanly centered with corner gold bar-tacks */}
+        <rect
+          x={cx - 16}
+          y={waistTop - 10.6}
+          width="32"
+          height="9.4"
+          rx="1.3"
+          fill="#154A52"
+          stroke="#C4A265"
+          strokeWidth="0.58"
+        />
+        {/* Corner golden hand-tacks */}
+        <line x1={cx - 14.4} y1={waistTop - 9} x2={cx - 14.4} y2={waistTop - 2.8} stroke="#D9BE89" strokeWidth="0.5" opacity="0.82" />
+        <line x1={cx + 14.4} y1={waistTop - 9} x2={cx + 14.4} y2={waistTop - 2.8} stroke="#D9BE89" strokeWidth="0.5" opacity="0.82" />
         <text
           x={cx}
-          y={waistTop - 3.9}
+          y={waistTop - 5.2}
           textAnchor="middle"
           fill="#F9F3E6"
-          fontSize="4.8"
+          fontSize="4.9"
           fontWeight="700"
         >
           غُرزة
+        </text>
+        <text
+          x={cx}
+          y={waistTop - 2.1}
+          textAnchor="middle"
+          fill="#D9BE89"
+          fontSize="2.25"
+          fontWeight="600"
+          letterSpacing="0.5"
+        >
+          BESPOKE
         </text>
       </g>
     );
@@ -1895,18 +2052,32 @@ const SinglePantsCanvas: React.FC<SinglePantsCanvasProps> = ({
     const isCuffed = d.hemStyle === 'turn_up_cuff';
     const isElastic = d.hemStyle === 'elastic_hem';
 
+    const floorY = Math.min(410, showShoes ? s.shoeBaseY + 3 : s.hemY + 18);
+
     return (
       <g>
-        {/* Studio floor shadow */}
-        {!compact && (
-          <ellipse
-            cx={s.centerX + (showShoes ? 14 : 2)}
-            cy={Math.min(410, showShoes ? s.shoeBaseY + 3 : s.hemY + 18)}
-            rx={showShoes ? 68 : 48}
-            ry="8.5"
-            fill={`url(#${uid}_floorShadow)`}
-            opacity={palette.isDark ? 0.34 : 0.17}
-          />
+        {/* Luxury Studio Spotlight Halo & Grounded Pedestal Horizon */}
+        {!compact && !isLoupeClone && (
+          <g className="pointer-events-none">
+            <ellipse cx={s.centerX} cy="186" rx="112" ry="158" fill={`url(#${uid}_atelierHalo)`} />
+            <line x1="22" y1={floorY - 1} x2="258" y2={floorY - 1} stroke={`url(#${uid}_pedestalLine)`} strokeWidth="0.7" />
+            <ellipse
+              cx={s.centerX + (showShoes ? 14 : 2)}
+              cy={floorY}
+              rx={showShoes ? 78 : 56}
+              ry="10"
+              fill={`url(#${uid}_floorShadow)`}
+              opacity={palette.isDark ? 0.34 : 0.16}
+            />
+            <ellipse
+              cx={s.centerX + (showShoes ? 12 : 2)}
+              cy={floorY - 1}
+              rx={showShoes ? 46 : 32}
+              ry="4.2"
+              fill={`url(#${uid}_floorShadow)`}
+              opacity={palette.isDark ? 0.42 : 0.2}
+            />
+          </g>
         )}
 
         {renderHanger(s.waistTop - 0.5, s.backWaistX + 2, s.frontWaistX - 2)}
@@ -2606,17 +2777,41 @@ const SinglePantsCanvas: React.FC<SinglePantsCanvasProps> = ({
         renderSideProfileContent()
       ) : (
         <>
-          {/* Studio Floor Drop Shadow */}
-          {!compact && (
-            <ellipse
-              cx={cx}
-              cy={Math.min(410, showShoes ? Math.max(hemY + 26, 398) : hemY + 18)}
-              rx={showShoes ? 92 : 82}
-              ry="9.5"
-              fill={`url(#${uid}_floorShadow)`}
-              opacity={palette.isDark ? 0.34 : 0.17}
-            />
-          )}
+          {/* Luxury Bespoke Atelier Studio Scenography (Halo + Drafting Scale Ticks + Grounded Pedestal) */}
+          {!compact && !isLoupeClone && (() => {
+            const floorY = Math.min(410, showShoes ? Math.max(hemY + 26, 398) : hemY + 18);
+            return (
+              <g className="pointer-events-none">
+                {/* Soft figure-ground spotlight halo */}
+                <ellipse cx={cx} cy="190" rx="124" ry="164" fill={`url(#${uid}_atelierHalo)`} />
+                {/* Whisper-faint bespoke pattern drafting scale ticks along outer left studio margin */}
+                <g opacity="0.22" stroke="#A8844A" strokeWidth="0.6">
+                  <line x1="14" y1="62" x2="14" y2="362" strokeDasharray="1 5" />
+                  {[70, 120, 170, 220, 270, 320, 360].map((ty, idx) => (
+                    <line key={ty} x1="10" y1={ty} x2={idx % 2 === 0 ? '17' : '15'} y2={ty} />
+                  ))}
+                </g>
+                {/* Grounded atelier floor horizon & dual-layer velvet ambient shadow */}
+                <line x1="20" y1={floorY - 1} x2="260" y2={floorY - 1} stroke={`url(#${uid}_pedestalLine)`} strokeWidth="0.72" />
+                <ellipse
+                  cx={cx}
+                  cy={floorY}
+                  rx={showShoes ? 98 : 88}
+                  ry="10.2"
+                  fill={`url(#${uid}_floorShadow)`}
+                  opacity={palette.isDark ? 0.34 : 0.16}
+                />
+                <ellipse
+                  cx={cx}
+                  cy={floorY - 0.8}
+                  rx={showShoes ? 64 : 56}
+                  ry="4.2"
+                  fill={`url(#${uid}_floorShadow)`}
+                  opacity={palette.isDark ? 0.44 : 0.21}
+                />
+              </g>
+            );
+          })()}
 
           {/* Cut Comparison Reference Ghost Outline (Regular Fit) */}
           {ghostPath && (
@@ -3095,12 +3290,12 @@ const PantsPreviewSVGComponent: React.FC<PantsPreviewSVGProps> = ({
     if (tiltWrapperRef.current) {
       tiltWrapperRef.current.style.transform = active
         ? `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`
-        : 'perspective(900px) rotateX(0deg) rotateY(0deg)';
+        : '';
     }
     if (glareRef.current) {
       glareRef.current.style.opacity = active ? '1' : '0';
       if (active) {
-        glareRef.current.style.background = `radial-gradient(circle 220px at ${gx.toFixed(1)}% ${gy.toFixed(1)}%, rgba(255,255,255,0.18), transparent 72%)`;
+        glareRef.current.style.background = `radial-gradient(circle 220px at ${gx.toFixed(1)}% ${gy.toFixed(1)}%, rgba(255,255,255,0.12), transparent 72%)`;
       }
     }
   }, []);
@@ -3433,13 +3628,13 @@ const PantsPreviewSVGComponent: React.FC<PantsPreviewSVGProps> = ({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         onPointerLeave={handlePointerLeave}
-        className={`relative w-full flex items-center justify-center overflow-hidden rounded-2xl transition-colors duration-300 ${lightingBackdropClass} ${
+        className={`relative w-full flex items-center justify-center overflow-hidden rounded-2xl border border-[#C4A265]/28 dark:border-[#C4A265]/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.32)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] transition-colors duration-300 ${lightingBackdropClass} ${
           showLoupe
             ? 'cursor-crosshair touch-none'
             : showStudioControls && viewMode !== 'dual'
               ? 'cursor-grab active:cursor-grabbing'
               : ''
-        } ${fitStage ? 'py-2 lg:py-1 lg:flex-1 lg:min-h-0' : 'py-2.5'}`}
+        } ${fitStage ? 'py-2 lg:py-1 lg:flex-1 lg:min-h-0' : viewMode === 'side' ? 'pt-9 pb-2.5' : 'py-2.5'}`}
       >
         <div
           ref={glareRef}
@@ -3447,9 +3642,45 @@ const PantsPreviewSVGComponent: React.FC<PantsPreviewSVGProps> = ({
           style={{ opacity: 0 }}
         />
 
+        {/* Delicate Architectural Corner Filigree Brackets */}
+        <span aria-hidden="true" className="pointer-events-none absolute top-2.5 start-2.5 h-3.5 w-3.5 border-t border-s border-[#C4A265]/50 rounded-ts-sm" />
+        <span aria-hidden="true" className="pointer-events-none absolute top-2.5 end-2.5 h-3.5 w-3.5 border-t border-e border-[#C4A265]/50 rounded-te-sm" />
+        <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 start-2.5 h-3.5 w-3.5 border-b border-s border-[#C4A265]/50 rounded-bs-sm" />
+        <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 end-2.5 h-3.5 w-3.5 border-b border-e border-[#C4A265]/50 rounded-be-sm" />
+
+        {/* Tactile Live Fabric Swatch Medallion (clickable to toggle 2.6× Loupe) */}
+        {showStudioControls && viewMode !== 'dual' && !showLoupe && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleLoupe();
+            }}
+            title="انقر لتفعيل عدسة فحص القماش 2.6×"
+            className="group absolute top-2.5 start-2.5 z-10 flex items-center gap-1.5 rounded-full border border-[#C4A265]/40 bg-[#FBF7EE]/92 dark:bg-[#0D1C24]/92 ps-1.5 pe-2.5 py-1 shadow-[0_6px_16px_rgba(21,74,82,0.1)] dark:shadow-[0_6px_16px_rgba(0,0,0,0.38)] transition-all duration-200 hover:border-[#C4A265]/80 hover:scale-[1.02] cursor-pointer"
+          >
+            <span
+              className="relative h-5 w-5 shrink-0 rounded-full border border-[#C4A265]/85 shadow-inner overflow-hidden"
+              style={{
+                background: `radial-gradient(circle at 30% 25%, ${palette.highlightColor} 0%, ${palette.litBase} 52%, ${palette.deepShadeColor} 100%)`,
+              }}
+            >
+              <span className="absolute inset-0 bg-[repeating-linear-gradient(135deg,rgba(255,255,255,0.12)_0px,rgba(255,255,255,0.12)_1px,transparent_1px,transparent_3px)]" />
+            </span>
+            <span className="flex flex-col items-start text-start leading-tight">
+              <span className="text-[9.5px] font-bold text-[#154A52] dark:text-[#EFE4CE] max-w-[92px] truncate">
+                {d.fabricColorName}
+              </span>
+              <span className="text-[8px] font-medium text-[#7B623B] dark:text-[#B9A074] max-w-[96px] truncate">
+                {fabricPhysics.labelAr}
+              </span>
+            </span>
+          </button>
+        )}
+
         {/* Cut comparison legend when active */}
         {showCutCompare && dims.canonicalCut !== 'regular_fit' && viewMode !== 'side' && (
-          <div className="pointer-events-none absolute bottom-2 start-2 z-10 inline-flex items-center gap-1.5 rounded-lg bg-[#154A52]/92 px-2 py-1 text-[10px] font-bold text-[#F9F3E6] backdrop-blur-sm">
+          <div className="pointer-events-none absolute bottom-2.5 start-3 z-10 inline-flex items-center gap-1.5 rounded-lg border border-[#C4A265]/40 bg-[#154A52]/92 px-2.5 py-1 text-[10px] font-bold text-[#F9F3E6] backdrop-blur-sm">
             <span className="inline-block h-0.5 w-3 border-t border-dashed border-[#C4A265]" />
             <span>خط المقارنة: Regular Fit</span>
           </div>
@@ -3504,7 +3735,7 @@ const PantsPreviewSVGComponent: React.FC<PantsPreviewSVGProps> = ({
                 className="h-full w-full block"
               />
               {/* Subtle convex optical glass reflection & tailoring reticle */}
-              <div className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_22%,rgba(255,255,255,0.24)_0%,transparent_48%)] ring-1 ring-inset ring-black/15" />
+              <div className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_22%,rgba(255,255,255,0.16)_0%,transparent_48%)] ring-1 ring-inset ring-black/15" />
               <div className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-[#C4A265]/35" />
               <div className="pointer-events-none absolute inset-y-0 left-1/2 w-px bg-[#C4A265]/35" />
               <span
@@ -3519,10 +3750,9 @@ const PantsPreviewSVGComponent: React.FC<PantsPreviewSVGProps> = ({
 
         <div
           ref={tiltWrapperRef}
-          className={`w-full flex items-center justify-center transition-transform duration-200 ease-out will-change-transform ${
+          className={`w-full flex items-center justify-center transition-transform duration-200 ease-out ${
             fitStage ? 'lg:h-full lg:min-h-0' : ''
           }`}
-          style={{ transform: 'perspective(900px) rotateX(0deg) rotateY(0deg)' }}
         >
           {viewMode === 'dual' ? (
             <div className="grid w-full grid-cols-2 gap-1.5 px-1 sm:gap-3 sm:px-2">
@@ -3611,13 +3841,14 @@ const PantsPreviewSVGComponent: React.FC<PantsPreviewSVGProps> = ({
       {showStudioControls && (
         <div
           className={`${
-            fitStage ? 'space-y-1.5 pt-2' : 'space-y-2 pt-2'
-          } border-t border-[#C9B99B]/55 dark:border-[#2E4249] shrink-0`}
+            fitStage ? 'space-y-1.5 pt-2.5' : 'space-y-2.5 pt-2.5'
+          } border-t border-[#C4A265]/35 dark:border-[#2A4049] shrink-0`}
         >
           {!fitStage && (
-            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 px-0.5 text-[11px] text-stone-600 dark:text-[#9CB0B9]">
-              <span className="font-bold text-[#154A52] dark:text-[#E8DFD0] truncate">
-                {specSummary.cutEnglish} · {specSummary.riseLabel} · {fabricPhysics.labelAr}
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 px-1 text-[11px] text-stone-600 dark:text-[#9CB0B9]">
+              <span className="inline-flex items-center gap-1.5 font-bold text-[#154A52] dark:text-[#EFE4CE] truncate">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#C4A265] shrink-0" />
+                <span className="truncate">{specSummary.cutEnglish} · {specSummary.riseLabel} · {fabricPhysics.labelAr}</span>
               </span>
               <span className="truncate text-[10.5px]">
                 {showLoupe

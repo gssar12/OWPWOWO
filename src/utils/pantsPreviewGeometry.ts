@@ -198,14 +198,14 @@ export function getZoomViewBox(
 export function getPantsLightingBackdropClass(lighting: PantsPreviewLighting): string {
   switch (lighting) {
     case 'warm':
-      return 'bg-[radial-gradient(ellipse_at_50%_14%,rgba(255,220,162,0.38)_0%,rgba(218,162,92,0.1)_48%,rgba(34,20,10,0.06)_100%)] dark:bg-[radial-gradient(ellipse_at_50%_14%,rgba(214,158,86,0.24)_0%,rgba(120,76,34,0.1)_50%,rgba(8,10,14,0.35)_100%)]';
+      return 'bg-gradient-to-b from-[#FCF3E2] via-[#F3E5CD] to-[#E9D7B9] dark:from-[#1D1B17] dark:via-[#121619] dark:to-[#0A1014]';
     case 'bright':
-      return 'bg-[radial-gradient(ellipse_at_50%_10%,rgba(255,255,255,0.68)_0%,rgba(244,248,252,0.24)_52%,rgba(20,60,66,0.02)_100%)] dark:bg-[radial-gradient(ellipse_at_50%_10%,rgba(220,238,244,0.22)_0%,rgba(44,78,90,0.1)_52%,rgba(8,16,22,0.12)_100%)]';
+      return 'bg-gradient-to-b from-[#FFFFFF] via-[#F6F5F1] to-[#ECEAE2] dark:from-[#172F39] dark:via-[#10222A] dark:to-[#0B171D]';
     case 'dim':
-      return 'bg-[radial-gradient(ellipse_at_50%_30%,rgba(255,244,224,0.06)_0%,rgba(16,30,36,0.18)_62%,rgba(8,16,22,0.32)_100%)] dark:bg-[radial-gradient(ellipse_at_50%_28%,rgba(197,160,89,0.08)_0%,rgba(5,10,15,0.42)_65%,rgba(2,5,8,0.68)_100%)]';
+      return 'bg-gradient-to-b from-[#DED6C7] via-[#D1C7B6] to-[#C2B7A4] dark:from-[#0C171D] dark:via-[#071015] dark:to-[#04090C]';
     case 'natural':
     default:
-      return 'bg-[radial-gradient(ellipse_at_50%_12%,rgba(255,252,244,0.32)_0%,rgba(232,220,198,0.08)_55%,rgba(21,74,82,0.03)_100%)] dark:bg-[radial-gradient(ellipse_at_50%_12%,rgba(120,211,220,0.06)_0%,rgba(21,74,82,0.08)_55%,rgba(5,11,16,0.22)_100%)]';
+      return 'bg-gradient-to-b from-[#FAF5EB] via-[#F3ECDE] to-[#EAE0CE] dark:from-[#11262F] dark:via-[#0B1920] dark:to-[#081217]';
   }
 }
 

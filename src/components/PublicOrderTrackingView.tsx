@@ -593,7 +593,8 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                     showControls={false}
                     showSummary={false}
                     compact
-                    className="w-full max-w-[300px]"
+                    compactLayout="showcase"
+                    className="w-full max-w-[240px]"
                   />
                 )}
               </React.Suspense>

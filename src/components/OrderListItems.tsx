@@ -403,7 +403,7 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
           onOpenOrder(order);
         }
       }}
-      className={`atelier-row-card group relative rounded-[20px] border flex flex-col cursor-pointer transition-[border-color,transform,box-shadow] duration-200 ease-out motion-reduce:transition-none motion-reduce:hover:translate-y-0 bg-gradient-to-b from-[#FEFCF7] via-[#FBF7EE] to-[#F6EFE1] dark:from-[#1B2C36] dark:via-[#17262F] dark:to-[#132028] shadow-[inset_0_1px_0_rgba(255,255,255,0.72),0_3px_14px_-8px_rgba(21,36,44,0.1)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.045),0_6px_20px_-10px_rgba(0,0,0,0.48)] hover:-translate-y-0.5 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_14px_30px_-16px_rgba(21,74,82,0.2)] dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_18px_36px_-16px_rgba(0,0,0,0.68)] ${
+      className={`atelier-row-card group relative rounded-[20px] border flex flex-col cursor-pointer transition-[border-color,transform,box-shadow] duration-200 ease-out motion-reduce:transition-none motion-reduce:hover:translate-y-0 bg-gradient-to-b from-[#FEFCF7] via-[#FBF7EE] to-[#F6EFE1] dark:from-[#1B2C36] dark:via-[#17262F] dark:to-[#132028] shadow-[inset_0_1px_0_rgba(255,255,255,0.46),0_3px_14px_-8px_rgba(21,36,44,0.1)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_6px_20px_-10px_rgba(0,0,0,0.46)] hover:-translate-y-0.5 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.56),0_14px_28px_-16px_rgba(21,74,82,0.18)] dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.055),0_18px_34px_-16px_rgba(0,0,0,0.65)] ${
         isMenuOpen ? 'z-30' : ''
       } ${
         isSelected

@@ -66,6 +66,7 @@ import {
   type OfflinePasskeyCredential,
   setOfflineAdminGateUnlocked,
   isOfflineAdminGateUnlocked,
+  clearOfflineAdminVault,
   purgeAllOfflineAuthVerifiers,
   normalizeNumericDigits,
   normalizeAuthIdentifier,
@@ -91,7 +92,7 @@ import {
 import { dispatchLocalWorkshopMutation, runWithoutCloudMutationEvent } from './syncEvents';
 import { auth, isAdminGoogleUser } from '../lib/firebase';
 import {
-  fetchCloudAdminBootstrapFlag,
+  probeCloudAdminBootstrap,
   pullAdminAuthFromCloud,
   pushAdminAuthToCloud
 } from '../services/adminCloudAuthService';
@@ -231,7 +232,10 @@ const buildOfflineBootstrapFallback = () => {
   const hasRecoveryCodes = hasOfflineAdminRecoveryCodes();
   return {
     backendAvailable: false,
-    needsSetup: !hasAnyAdmin,
+    // Fail-closed: NEVER allow first-time admin setup while offline!
+    needsSetup: false,
+    cloudCheckFailed: !hasAnyAdmin,
+    localOnlyUnsynced: false,
     cloudBootstrapInitialized: false,
     hasLocalAdminVault: hasAnyAdmin,
     envConfigured: false,
@@ -254,16 +258,21 @@ const buildCloudAwareOfflineBootstrapFallback = async () => {
   if (isAdminGoogleUser(auth.currentUser)) {
     await pullAdminAuthFromCloud().catch(() => null);
   }
-  const cloudFlag = await fetchCloudAdminBootstrapFlag();
+  const probe = await probeCloudAdminBootstrap();
   const localFallback = buildOfflineBootstrapFallback();
-  if (cloudFlag?.initialized) {
+  const localHasVault = localFallback.hasLocalAdminVault;
+
+  if (probe.status === 'initialized') {
+    const cloudFlag = probe.flag;
     runtimePinRequiredFlag = cloudFlag.pinRequired;
     setOfflineAdminPinRequired(cloudFlag.pinRequired);
     return {
       ...localFallback,
       needsSetup: false,
+      cloudCheckFailed: false,
+      localOnlyUnsynced: false,
       cloudBootstrapInitialized: true,
-      hasLocalAdminVault: localFallback.hasLocalAdminVault,
+      hasLocalAdminVault: localHasVault,
       pinRequired: cloudFlag.pinRequired,
       hasPinConfigured: cloudFlag.hasPinConfigured || localFallback.hasPinConfigured,
       requirePinSetting: cloudFlag.pinRequired,
@@ -272,12 +281,35 @@ const buildCloudAwareOfflineBootstrapFallback = async () => {
       hasRecoveryCodes: cloudFlag.hasRecoveryCodes || localFallback.hasRecoveryCodes
     };
   }
-  return localFallback;
+
+  if (probe.status === 'not_initialized') {
+    return {
+      ...localFallback,
+      // Only allow first-time setup when Firestore EXPLICITLY confirmed no admin exists yet
+      needsSetup: !localHasVault,
+      cloudCheckFailed: false,
+      localOnlyUnsynced: localHasVault,
+      cloudBootstrapInitialized: false,
+      hasLocalAdminVault: localHasVault
+    };
+  }
+
+  // probe.status === 'unreachable' -> Fail-closed! Never open first-time setup.
+  return {
+    ...localFallback,
+    needsSetup: false,
+    cloudCheckFailed: !localHasVault,
+    localOnlyUnsynced: false,
+    cloudBootstrapInitialized: false,
+    hasLocalAdminVault: localHasVault
+  };
 };
 
 export async function fetchAdminBootstrapStatus(): Promise<{
   backendAvailable: boolean;
   needsSetup: boolean;
+  cloudCheckFailed?: boolean;
+  localOnlyUnsynced?: boolean;
   cloudBootstrapInitialized?: boolean;
   hasLocalAdminVault?: boolean;
   envConfigured: boolean;
@@ -307,18 +339,30 @@ export async function fetchAdminBootstrapStatus(): Promise<{
           return buildCloudAwareOfflineBootstrapFallback();
         }
         const serverNeedsSetup = Boolean(data?.needsSetup);
+        const envConfigured = Boolean(data?.envConfigured || data?.envMasterPasswordSet);
         if (isAdminGoogleUser(auth.currentUser) && (serverNeedsSetup || !hasAnyOfflineAdminConfigured())) {
           await pullAdminAuthFromCloud().catch(() => null);
         }
-        const cloudFlag = await fetchCloudAdminBootstrapFlag();
+        const probe = await probeCloudAdminBootstrap();
+        const cloudFlag = probe.status === 'initialized' ? probe.flag : null;
         const localHasVault = hasAnyOfflineAdminConfigured();
 
         // Auto-seed Firestore if server/local is already initialized and Google Admin is linked
-        if (!serverNeedsSetup && localHasVault && !cloudFlag?.initialized && isAdminGoogleUser(auth.currentUser)) {
+        if (
+          (!serverNeedsSetup || localHasVault) &&
+          probe.status === 'not_initialized' &&
+          localHasVault &&
+          isAdminGoogleUser(auth.currentUser)
+        ) {
           void pushAdminAuthToCloud().catch(() => false);
         }
 
         const effectiveInitialized = !serverNeedsSetup || Boolean(cloudFlag?.initialized) || localHasVault;
+        // Fail-closed: only allow first-time setup if Firestore explicitly confirmed not_initialized
+        const cloudCheckFailed = !effectiveInitialized && probe.status === 'unreachable';
+        const needsSetup = !effectiveInitialized && probe.status === 'not_initialized';
+        const localOnlyUnsynced = localHasVault && probe.status === 'not_initialized' && !envConfigured;
+
         const pinReq =
           serverNeedsSetup && cloudFlag?.initialized
             ? Boolean(cloudFlag.pinRequired)
@@ -332,10 +376,12 @@ export async function fetchAdminBootstrapStatus(): Promise<{
         );
         return {
           backendAvailable: true,
-          needsSetup: !effectiveInitialized,
+          needsSetup,
+          cloudCheckFailed,
+          localOnlyUnsynced,
           cloudBootstrapInitialized: Boolean(cloudFlag?.initialized),
           hasLocalAdminVault: localHasVault,
-          envConfigured: Boolean(data?.envConfigured),
+          envConfigured,
           envMasterPasswordSet: Boolean(data?.envMasterPasswordSet),
           envGatePasscodeSet: Boolean(data?.envGatePasscodeSet),
           hasCustomPortalPasscode: Boolean(data?.hasCustomPortalPasscode),
@@ -502,11 +548,55 @@ export async function claimAdminBootstrap(payload: {
   hasRecoveryCodes?: boolean;
   cloudSynced?: boolean;
   alreadyInitialized?: boolean;
+  requiresGoogleAdmin?: boolean;
   error?: string;
 }> {
   const cleanPass = payload.masterPassword.trim();
   const cleanPortal = payload.portalPasscode?.trim() || '';
   const cleanPin = payload.securityPin ? normalizeNumericDigits(payload.securityPin).trim() : '';
+
+  // 1. Fail-closed: NEVER allow offline / local-only first-time admin bootstrap
+  if (isDeviceOffline()) {
+    return {
+      success: false,
+      error: 'يتطلب تعيين كلمة مرور الإدارة لأول مرة اتصالاً بالإنترنت وتأكيد حساب الإدارة السحابي حتى لا يتمكن أي جهاز آخر من إعادة التعيين.'
+    };
+  }
+
+  if (cleanPass.length < 4) {
+    return { success: false, error: 'كلمة المرور يجب أن لا تقل عن 4 خانات.' };
+  }
+  if (cleanPortal && cleanPortal.length < 4) {
+    return { success: false, error: 'كلمة مرور البوابة المبدئية يجب أن لا تقل عن 4 خانات.' };
+  }
+  if (cleanPin && !/^\d{4,8}$/.test(cleanPin)) {
+    return { success: false, error: 'رمز PIN (في حال إدخاله) يجب أن يتكون من 4 إلى 8 أرقام.' };
+  }
+
+  // 2. Fail-closed check against Firestore BEFORE claiming
+  const probeBefore = await probeCloudAdminBootstrap();
+  if (probeBefore.status === 'initialized') {
+    return {
+      success: false,
+      alreadyInitialized: true,
+      error: 'تم تفعيل كلمة مرور الإدارة مسبقاً على جهاز آخر ولا يمكن إعادة التعيين. يرجى تسجيل الدخول.'
+    };
+  }
+  if (probeBefore.status === 'unreachable') {
+    return {
+      success: false,
+      error: 'تعذر التحقق من حالة الأمان السحابية في السحابة. تأكد من اتصالك بالإنترنت ثم أعد المحاولة.'
+    };
+  }
+
+  // 3. Require verified Owner Google account so Firestore rules lock the system globally across all devices
+  if (!isAdminGoogleUser(auth.currentUser)) {
+    return {
+      success: false,
+      requiresGoogleAdmin: true,
+      error: 'لحماية لوحة الإدارة عبر جميع الأجهزة، يجب تأكيد حساب جوجل المعتمد للإدارة قبل تعيين كلمة المرور لأول مرة.'
+    };
+  }
 
   const persistLocalBootstrapCaches = async () => {
     await cacheAdminGateOfflineVerifier(cleanPass);
@@ -534,63 +624,36 @@ export async function claimAdminBootstrap(payload: {
     }
   };
 
-  const applyOfflineBootstrapSetup = async () => {
-    if (hasAnyOfflineAdminConfigured()) {
-      return { success: false, alreadyInitialized: true, error: 'تمت تهيئة إعدادات أمان الإدارة مسبقاً على هذا المتصفح.' };
-    }
-    if (!isDeviceOffline()) {
-      const cloudFlag = await fetchCloudAdminBootstrapFlag();
-      if (cloudFlag?.initialized) {
-        return {
-          success: false,
-          alreadyInitialized: true,
-          error: 'تم تفعيل أمان الإدارة مسبقاً على جهاز آخر. يرجى تسجيل الدخول أو المزامنة بحساب جوجل.'
-        };
-      }
-    }
-    if (cleanPass.length < 4) {
-      return { success: false, error: 'كلمة المرور يجب أن لا تقل عن 4 خانات.' };
-    }
-    if (cleanPin && !/^\d{4,8}$/.test(cleanPin)) {
-      return { success: false, error: 'رمز PIN (في حال إدخاله) يجب أن يتكون من 4 إلى 8 أرقام.' };
-    }
-    const pinRequired = Boolean(cleanPin);
-    runtimePinRequiredFlag = pinRequired;
-    setOfflineAdminPinRequired(pinRequired);
-    await persistLocalBootstrapCaches();
-    let cloudSynced = false;
-    if (!isDeviceOffline() && isAdminGoogleUser(auth.currentUser)) {
-      try {
-        cloudSynced = await pushAdminAuthToCloud();
-      } catch {
-        cloudSynced = false;
-      }
-    }
-    invalidateCachedGet('admin:bootstrap-status');
-    return {
-      success: true,
-      pinRequired,
-      hasCustomPortalPasscode: Boolean(cleanPortal),
-      biometricConfigured: Boolean(payload.passkey),
-      hasRecoveryCodes: Boolean(payload.recoveryCodes?.length),
-      cloudSynced
-    };
-  };
+  const pinRequired = Boolean(cleanPin);
+  runtimePinRequiredFlag = pinRequired;
+  setOfflineAdminPinRequired(pinRequired);
+  await persistLocalBootstrapCaches();
 
-  if (isDeviceOffline()) {
-    return applyOfflineBootstrapSetup();
+  // 4. Atomically commit global bootstrap lock + salted verifier vault to Firestore.
+  // If cloud commit fails, ROLL BACK local cache immediately so no device ever gets a false local-only setup!
+  let cloudSynced = false;
+  try {
+    cloudSynced = await pushAdminAuthToCloud();
+  } catch {
+    cloudSynced = false;
   }
 
-  try {
-    const cloudFlagBefore = await fetchCloudAdminBootstrapFlag();
-    if (cloudFlagBefore?.initialized) {
-      return {
-        success: false,
-        alreadyInitialized: true,
-        error: 'تم تفعيل أمان الإدارة مسبقاً على جهاز آخر. يرجى تسجيل الدخول أو المزامنة بحساب جوجل.'
-      };
-    }
+  if (!cloudSynced) {
+    clearOfflineAdminVault();
+    runtimePinRequiredFlag = null;
+    invalidateCachedGet('admin:bootstrap-status');
+    return {
+      success: false,
+      error: 'تعذر تثبيت كلمة المرور سحابياً في قاعدة البيانات. لم يتم الحفظ محلياً لمنع تكرار التعيين من أجهزة أخرى — تحقق من الاتصال وصلاحية حساب الإدارة ثم أعد المحاولة.'
+    };
+  }
 
+  // 5. Best-effort mirror to Express server if available (non-fatal on static deploys or production 403)
+  let serverPinRequired = pinRequired;
+  let serverHasCustomPortal = Boolean(cleanPortal);
+  let serverBiometric = Boolean(payload.passkey);
+  let serverRecovery = Boolean(payload.recoveryCodes?.length);
+  try {
     const resp = await fetchWithTimeout('/api/admin/bootstrap-claim', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -598,43 +661,27 @@ export async function claimAdminBootstrap(payload: {
         ...payload,
         ...(cleanPin ? { securityPin: cleanPin } : {})
       })
-    });
+    }, 3500);
     const data = await resp.json().catch(() => ({}));
-    if (isOfflineOrGatewayFailure(resp, data)) {
-      return applyOfflineBootstrapSetup();
+    if (resp.ok && data?.success) {
+      serverPinRequired = Boolean(data?.pinRequired);
+      serverHasCustomPortal = Boolean(data?.hasCustomPortalPasscode || cleanPortal);
+      serverBiometric = Boolean(data?.biometricConfigured || payload.passkey);
+      serverRecovery = Boolean(data?.hasRecoveryCodes || payload.recoveryCodes?.length);
     }
-    // On production preview containers without ADMIN_BOOTSTRAP_TOKEN, server open bootstrap returns 403;
-    // when Google Admin is linked (or locally), fall back to cloud-backed vault setup cleanly.
-    if (resp.status === 403 && !cloudFlagBefore?.initialized) {
-      return applyOfflineBootstrapSetup();
-    }
-    if (!resp.ok || !data?.success) {
-      return {
-        success: false,
-        alreadyInitialized: resp.status === 409,
-        error: data?.error || 'تعذر حفظ بيانات الأمان الأولية.'
-      };
-    }
-    const pinRequired = Boolean(data?.pinRequired);
-    runtimePinRequiredFlag = pinRequired;
-    setOfflineAdminPinRequired(pinRequired);
-    await persistLocalBootstrapCaches();
-    let cloudSynced = false;
-    if (isAdminGoogleUser(auth.currentUser)) {
-      cloudSynced = await pushAdminAuthToCloud().catch(() => false);
-    }
-    invalidateCachedGet('admin:bootstrap-status');
-    return {
-      success: true,
-      pinRequired,
-      hasCustomPortalPasscode: Boolean(data?.hasCustomPortalPasscode),
-      biometricConfigured: Boolean(data?.biometricConfigured || payload.passkey),
-      hasRecoveryCodes: Boolean(data?.hasRecoveryCodes || payload.recoveryCodes?.length),
-      cloudSynced
-    };
   } catch {
-    return applyOfflineBootstrapSetup();
+    // Firestore cloud lock is already committed and authoritative across all devices
   }
+
+  invalidateCachedGet('admin:bootstrap-status');
+  return {
+    success: true,
+    pinRequired: serverPinRequired,
+    hasCustomPortalPasscode: serverHasCustomPortal,
+    biometricConfigured: serverBiometric,
+    hasRecoveryCodes: serverRecovery,
+    cloudSynced: true
+  };
 }
 
 function normalizeAdminLoginUsername(raw: string): string {
@@ -728,20 +775,30 @@ export async function loginAdminUnifiedOnServer(payload: {
     const resolvedAccountId = matchedAdmin?.id || res.resolvedAccountId || `admin-${resolvedRole.toLowerCase()}`;
     if (!res.hasCached) {
       if (!hasAnyOfflineAdminConfigured()) {
-        if (!isDeviceOffline()) {
-          const cloudFlag = await fetchCloudAdminBootstrapFlag();
-          if (cloudFlag?.initialized) {
-            return {
-              success: false,
-              needsCloudSync: true,
-              error: 'تم تفعيل الإدارة مسبقاً على جهاز آخر. يرجى التحقق بحساب جوجل الخاص بالإدارة لمزامنة هذا الجهاز.'
-            };
-          }
+        if (isDeviceOffline()) {
+          return {
+            success: false,
+            error: 'الجهاز غير متصل بالإنترنت ولم تتم مزامنة بوابة الإدارة على هذا الجهاز بعد. اتصل بالإنترنت لتسجيل الدخول.'
+          };
+        }
+        const probe = await probeCloudAdminBootstrap();
+        if (probe.status === 'initialized') {
+          return {
+            success: false,
+            needsCloudSync: true,
+            error: 'تم تفعيل الإدارة مسبقاً على جهاز آخر. يرجى التحقق بحساب جوجل الخاص بالإدارة لمزامنة هذا الجهاز.'
+          };
+        }
+        if (probe.status === 'unreachable') {
+          return {
+            success: false,
+            error: 'تعذر التحقق من حالة الأمان السحابية حالياً. تحقق من الاتصال ثم أعد المحاولة.'
+          };
         }
         return {
           success: false,
           needsSetup: true,
-          error: 'لم تُعيّن بيانات دخول الإدارة على هذا المتصفح بعد — يرجى إكمال التهيئة الأولية الآن.'
+          error: 'لم تُعيّن بيانات دخول الإدارة بعد — يرجى إكمال التهيئة الأولية بحساب الإدارة المعتمد.'
         };
       }
       return {
@@ -1223,12 +1280,18 @@ export async function loginAdminBiometricOnServer(): Promise<{
         localPasskeys = getOfflineAdminPasskeys();
       }
       if (localPasskeys.length === 0) {
-        const cloudFlag = await fetchCloudAdminBootstrapFlag();
-        if (cloudFlag?.initialized) {
+        const probe = await probeCloudAdminBootstrap();
+        if (probe.status === 'initialized') {
           return {
             success: false,
             needsCloudSync: true,
             error: 'تم تفعيل الإدارة مسبقاً على جهاز آخر. يرجى المزامنة بحساب جوجل الخاص بالإدارة أولاً.'
+          };
+        }
+        if (probe.status === 'unreachable') {
+          return {
+            success: false,
+            error: 'تعذر التحقق من حالة الأمان السحابية حالياً. تحقق من الاتصال ثم أعد المحاولة.'
           };
         }
       }
@@ -1477,12 +1540,18 @@ export async function loginAdminRecoveryOnServer(recoveryCode: string): Promise<
         await pullAdminAuthFromCloud().catch(() => null);
       }
       if (!hasOfflineAdminRecoveryCodes()) {
-        const cloudFlag = await fetchCloudAdminBootstrapFlag();
-        if (cloudFlag?.initialized && !hasAnyOfflineAdminConfigured()) {
+        const probe = await probeCloudAdminBootstrap();
+        if (probe.status === 'initialized' && !hasAnyOfflineAdminConfigured()) {
           return {
             success: false,
             needsCloudSync: true,
             error: 'تم تفعيل الإدارة مسبقاً على جهاز آخر. يرجى المزامنة بحساب جوجل الخاص بالإدارة أولاً.'
+          };
+        }
+        if (probe.status === 'unreachable' && !hasAnyOfflineAdminConfigured()) {
+          return {
+            success: false,
+            error: 'تعذر التحقق من حالة الأمان السحابية حالياً. تحقق من الاتصال ثم أعد المحاولة.'
           };
         }
       }

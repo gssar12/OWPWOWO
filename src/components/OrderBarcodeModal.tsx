@@ -630,9 +630,10 @@ export const OrderBarcodeModal: React.FC<OrderBarcodeModalProps> = ({
                       thobeOptions={normalizedThobeDesign}
                       viewSide={thobeViewSide}
                       compact
+                      compactLayout="showcase"
                       showControls={false}
                       showSummary={false}
-                      className="w-full max-w-[260px]"
+                      className="w-full max-w-[220px]"
                     />
                   )}
                 </React.Suspense>

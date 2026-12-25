@@ -2347,7 +2347,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                           style={{
                             backgroundColor: sw.hex,
                             backgroundImage:
-                              'radial-gradient(circle at 30% 28%, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0) 62%)',
+                              'radial-gradient(circle at 30% 28%, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0) 62%)',
                           }}
                         />
                       );
@@ -2383,7 +2383,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                           style={{
                             backgroundColor: sw.hex,
                             backgroundImage:
-                              'radial-gradient(circle at 30% 28%, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0) 62%)',
+                              'radial-gradient(circle at 30% 28%, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0) 62%)',
                           }}
                         />
                       );
@@ -2645,7 +2645,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                                 style={{
                                   backgroundColor: sw.hex,
                                   backgroundImage:
-                                    'radial-gradient(circle at 30% 28%, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0) 62%)',
+                                    'radial-gradient(circle at 30% 28%, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0) 62%)',
                                 }}
                               />
                             );
@@ -2680,7 +2680,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                                 style={{
                                   backgroundColor: sw.hex,
                                   backgroundImage:
-                                    'radial-gradient(circle at 30% 28%, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0) 62%)',
+                                    'radial-gradient(circle at 30% 28%, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0) 62%)',
                                 }}
                               />
                             );

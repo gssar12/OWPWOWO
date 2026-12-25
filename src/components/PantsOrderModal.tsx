@@ -310,14 +310,6 @@ export const PantsOrderModal: React.FC<PantsOrderModalProps> = ({
     }
   }, [isOpen, editingOrder?.id, sourceOrder]);
 
-  useEffect(() => {
-    activeStepBtnRef.current?.scrollIntoView({
-      behavior: 'smooth',
-      inline: 'center',
-      block: 'nearest',
-    });
-  }, [currentStep]);
-
   const filteredClients = useMemo(() => {
     const q = clientSearch.trim().toLowerCase();
     if (!q) return existingClients.slice(0, 30);
@@ -1039,7 +1031,7 @@ export const PantsOrderModal: React.FC<PantsOrderModalProps> = ({
                   </div>
 
                   {!showDesktopSpecs ? (
-                    <div className="studio-svg-stage atelier-swatch-stage rounded-2xl bg-[radial-gradient(ellipse_at_top,_#F9F3E6_0%,_#EFE5D1_65%,_#E4D7BF_100%)] dark:bg-[radial-gradient(ellipse_at_top,_#182A35_0%,_#0E1A22_75%,_#091117_100%)] border border-[#C9B99B] dark:border-[#304750] p-3.5 sm:p-4 flex items-center justify-center min-h-[260px] sm:min-h-[360px]">
+                    <div className="studio-svg-stage atelier-swatch-stage rounded-2xl bg-[radial-gradient(ellipse_at_top,_#FCF7EC_0%,_#F1E7D4_62%,_#E6DAC2_100%)] dark:bg-[radial-gradient(ellipse_at_top,_#172B36_0%,_#0D1A22_74%,_#081016_100%)] border border-[#C4A265]/55 dark:border-[#2C454F] ring-1 ring-inset ring-[#C4A265]/20 shadow-[0_14px_38px_-18px_rgba(21,74,82,0.22)] dark:shadow-[0_18px_42px_-18px_rgba(0,0,0,0.65)] p-3.5 sm:p-4 flex items-center justify-center min-h-[260px] sm:min-h-[360px]">
                       <PantsPreviewSVG
                         design={deferredDesign}
                         measurements={measurements}

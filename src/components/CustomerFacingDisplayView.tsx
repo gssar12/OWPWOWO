@@ -285,7 +285,8 @@ export const CustomerFacingDisplayView: React.FC<CustomerFacingDisplayViewProps>
             showControls={false}
             showSummary={false}
             compact
-            className="w-full max-w-[340px]"
+            compactLayout="showcase"
+            className="w-full max-w-[260px]"
           />
         )}
       </React.Suspense>

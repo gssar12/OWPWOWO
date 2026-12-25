@@ -892,7 +892,7 @@ const SuitJacketPreviewSVGComponent: React.FC<SuitJacketPreviewSVGProps> = ({
     if (glareRef.current) {
       glareRef.current.style.opacity = active ? '1' : '0';
       if (active) {
-        glareRef.current.style.background = `radial-gradient(circle 200px at ${gx.toFixed(1)}% ${gy.toFixed(1)}%, rgba(255,255,255,0.18), transparent 72%)`;
+        glareRef.current.style.background = `radial-gradient(circle 200px at ${gx.toFixed(1)}% ${gy.toFixed(1)}%, rgba(255,255,255,0.12), transparent 72%)`;
       }
     }
   }, []);

@@ -4155,8 +4155,8 @@ export default function App() {
     return (
       <React.Suspense
         fallback={
-          <div className="min-h-screen bg-[#E6DBC7] dark:bg-[#121E26] flex flex-col items-center justify-center p-6 text-center font-sans" dir="rtl">
-            <div className="w-10 h-10 rounded-full border-2 border-[#CC7233] border-t-transparent animate-spin mb-3" />
+          <div className="min-h-screen bg-[#F5F0E6] dark:bg-[#121E26] flex flex-col items-center justify-center p-6 text-center font-sans" dir="rtl">
+            <div className="w-10 h-10 rounded-full border-2 border-[#C5963E] border-t-transparent animate-spin mb-3" />
             <p className="text-xs font-bold text-[#525E68] dark:text-[#D0DBE2]">جاري تحميل حالة الطلب وتفاصيل التصميم...</p>
           </div>
         }
@@ -4213,7 +4213,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#E6DBC7] dark:bg-[#121E26] flex flex-col font-sans selection:bg-[#826438] selection:text-white w-full max-w-full overflow-x-hidden">
+    <div className="min-h-screen bg-[#F5F0E6] dark:bg-[#121E26] flex flex-col font-sans selection:bg-[#C5963E] selection:text-white w-full max-w-full overflow-x-hidden">
       <ScrollProgressBar />
       <BackToTopButton />
       {/* Audited Simulation / Support Impersonation Status Banner */}

@@ -434,7 +434,7 @@ export const GraduationDesignControls: React.FC<GraduationDesignControlsProps> =
               resolved.robeCut === preset.design.robeCut;
             const threadSwatchHex = resolveThreadColor(preset.threadColor).hex;
             const silkSheen =
-              'radial-gradient(circle at 30% 28%, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0) 64%)';
+              'radial-gradient(circle at 30% 28%, rgba(255,255,255,0.26) 0%, rgba(255,255,255,0) 64%)';
             return (
               <button
                 key={preset.id}

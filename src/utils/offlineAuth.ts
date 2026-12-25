@@ -922,6 +922,20 @@ export function isOfflineAdminGateUnlocked(): boolean {
   return false;
 }
 
+export function clearOfflineAdminVault(): void {
+  memoryOfflineAdminGate = false;
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem(ADMIN_OFFLINE_VAULT_KEY);
+    }
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.removeItem(OFFLINE_ADMIN_GATE_SS_KEY);
+    }
+  } catch {
+    // ignore
+  }
+}
+
 export function purgeAllOfflineAuthVerifiers(): void {
   memoryOfflineAdminGate = false;
   try {

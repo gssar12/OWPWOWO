@@ -1080,7 +1080,7 @@ export const ThobeOrderDetailModal: React.FC<ThobeOrderDetailModalProps> = ({
                     >
                       {/* Smoothly Filling Progress Bar Line */}
                       <div
-                        className="h-full bg-gradient-to-l from-[#154A52] via-[#B55E24] to-[#CC7233] dark:from-[#2D7380] dark:via-[#D47E3D] dark:to-[#E5944D] rounded-full transition-all duration-300 ease-out motion-reduce:transition-none shadow-[0_0_8px_rgba(204,114,51,0.30)]"
+                        className="h-full bg-gradient-to-l from-[#154A52] via-[#B55E24] to-[#CC7233] dark:from-[#2D7380] dark:via-[#D47E3D] dark:to-[#E5944D] rounded-full transition-all duration-300 ease-out motion-reduce:transition-none shadow-[0_0_6px_rgba(184,128,72,0.18)]"
                         style={{ width: `${progressPct}%` }}
                       />
                     </div>
@@ -2409,15 +2409,17 @@ export const ThobeOrderDetailModal: React.FC<ThobeOrderDetailModalProps> = ({
                 />
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
-                  <div className="flex flex-col items-center justify-center rounded-2xl bg-[#EDF2F6]/70 dark:bg-[#0C161D] border border-[#CFDCE4] dark:border-[#304750] p-3">
-                    <React.Suspense fallback={<div className="w-full min-h-[160px] rounded-xl atelier-shimmer" />}>
+                  <div className="flex flex-col items-center justify-center rounded-2xl border border-[#DFD2BA] dark:border-[#304750] overflow-hidden p-2 bg-[#FAF5EA] dark:bg-[#101C24]">
+                    <React.Suspense fallback={<div className="w-full min-h-[210px] rounded-xl atelier-shimmer" />}>
                       <LazySimple2DPreview
                         compact
+                        compactLayout="showcase"
+                        showSummary={true}
                         workshopType="thobe"
                         thobeOptions={thobeDesign}
                         measurements={currentOrder.measurements || client?.measurements}
-                        title="معاينة تفصيل الثوب"
-                        className="h-full min-h-[160px] w-full"
+                        title={currentOrder.garmentType || 'معاينة تفصيل الثوب'}
+                        className="w-full"
                       />
                     </React.Suspense>
                   </div>
@@ -2919,7 +2921,7 @@ export const ThobeOrderDetailModal: React.FC<ThobeOrderDetailModalProps> = ({
             />
           ) : shirtOrder ? (
             <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
-              <div className="md:col-span-6 rounded-2xl border border-[#CFDCE4] dark:border-[#304750] bg-[radial-gradient(ellipse_at_top,_#F8FAFC_0%,_#E6ECF2_65%,_#DCE4EC_100%)] dark:bg-[radial-gradient(ellipse_at_top,_#162630_0%,_#0D1820_75%,_#091117_100%)] p-4 sm:p-5 flex items-center justify-center">
+              <div className="md:col-span-6 rounded-2xl border border-[#E2D8C4] dark:border-[#1E3B35] bg-[#F5F0E6]/75 dark:bg-[#0B1C19] p-3 sm:p-3.5 flex items-center justify-center">
                 <ShirtPreviewSVG design={shirtDesign} showStudioControls />
               </div>
               <div className="md:col-span-6 space-y-4">

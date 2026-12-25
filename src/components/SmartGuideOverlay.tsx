@@ -503,13 +503,13 @@ export const SmartGuideOverlay: React.FC<SmartGuideOverlayProps> = ({
             height: targetBox.height,
             backgroundColor: 'transparent',
             boxShadow:
-              '0 0 0 2.5px #E5944D, 0 0 0 6px rgba(229, 148, 77, 0.28), 0 0 0 9999px rgba(9, 19, 25, 0.56)',
+              '0 0 0 2px #DC8F4A, 0 0 0 5px rgba(220, 143, 74, 0.2), 0 0 0 9999px rgba(9, 19, 25, 0.54)',
           }}
         >
           {/* Subtle Corner Beacon Pulse */}
           <span className="absolute -top-1.5 -right-1.5 flex h-3.5 w-3.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#F0B173] opacity-75" />
-            <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-[#E5944D] border border-white shadow-sm" />
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#E6B882] opacity-50" />
+            <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-[#D98E4C] border border-[#FAF5EA] shadow-sm" />
           </span>
         </div>
       ) : (

@@ -976,7 +976,7 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
               size="md"
               onClick={onOpenNewOrder}
               leftIcon={<Plus className="w-4 h-4 stroke-[2.5] shrink-0" />}
-              className="col-span-2 sm:order-3 sm:w-auto min-h-[44px] px-5 atelier-gold-sheen border border-amber-200/45 shadow-[0_8px_20px_-8px_rgba(204,114,51,0.55)] whitespace-nowrap motion-reduce:transition-none"
+              className="col-span-2 sm:order-3 sm:w-auto min-h-[44px] px-5 atelier-gold-sheen border border-amber-200/35 shadow-[0_8px_18px_-8px_rgba(130,92,42,0.34)] whitespace-nowrap motion-reduce:transition-none"
             >
               <span>طلب جديد</span>
             </Button>

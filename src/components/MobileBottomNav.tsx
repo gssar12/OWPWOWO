@@ -49,10 +49,10 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   };
 
   const navBtnClass = (isActive: boolean) =>
-    `relative flex-1 min-w-0 min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl transition-all duration-200 ease-out motion-reduce:transition-none cursor-pointer select-none touch-manipulation active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#CC7233] ${
+    `relative flex-1 min-w-0 min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl transition-all duration-200 ease-out motion-reduce:transition-none cursor-pointer select-none touch-manipulation active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#C5963E] ${
       isActive
-        ? 'text-[#154A52] dark:text-[#F0B173] font-black'
-        : 'text-[#4F565B] dark:text-[#B8C6CF] hover:text-[#171C20] dark:hover:text-white font-bold'
+        ? 'text-[#123E35] dark:text-[#ECCD8B] font-black'
+        : 'text-[#3A4240] dark:text-[#A9BCC2] hover:text-[#121817] dark:hover:text-white font-bold'
     }`;
 
   const isOtherSectionActive = !['dashboard', 'orders', 'clients'].includes(activeTab);
@@ -61,7 +61,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
     <nav
       dir="rtl"
       aria-label="التنقل السريع للجوال"
-      className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#F3EBD9]/[0.98] dark:bg-[#0C161D]/[0.98] border-t border-[#C9B99B] dark:border-[#304750] shadow-[0_-4px_16px_-4px_rgba(15,27,35,0.14)] dark:shadow-[0_-4px_18px_-4px_rgba(0,0,0,0.48)] pb-[env(safe-area-inset-bottom)] no-print"
+      className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FFFFFF]/[0.97] dark:bg-[#0B1618]/[0.98] backdrop-blur-md border-t border-[#E3D9C6] dark:border-[#243A40] shadow-[inset_0_1px_0_rgba(255,255,255,0.88),0_-6px_20px_-6px_rgba(12,42,36,0.1)] dark:shadow-[inset_0_1px_0_rgba(232,201,134,0.12),0_-8px_24px_-6px_rgba(0,0,0,0.62)] pb-[env(safe-area-inset-bottom)] no-print"
     >
       <div className="ghorzah-mobile-bottom-nav-row flex items-center justify-between h-[56px] px-1.5 gap-1">
         {/* الرئيسية */}
@@ -75,7 +75,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         >
           <span
             aria-hidden="true"
-            className={`absolute top-0 w-8 h-[2.5px] rounded-b-full bg-[#8F7043] dark:bg-[#D9BE89] shadow-[0_1px_6px_rgba(143,112,67,0.28)] dark:shadow-[0_1px_6px_rgba(217,190,137,0.32)] transition-all duration-200 ease-out motion-reduce:transition-none ${
+            className={`absolute top-0 w-8 h-[2.5px] rounded-b-full bg-gradient-to-l from-[#C5963E] to-[#E8C986] shadow-[0_1px_6px_rgba(197,150,62,0.34)] transition-all duration-200 ease-out motion-reduce:transition-none ${
               activeTab === 'dashboard'
                 ? 'opacity-100 scale-x-100 translate-y-0'
                 : 'opacity-0 scale-x-50 -translate-y-0.5 pointer-events-none'
@@ -83,11 +83,11 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           />
           <span
             aria-hidden="true"
-            className={`absolute inset-x-1 inset-y-0.5 rounded-lg bg-[#CC7233]/10 dark:bg-[#F0B173]/12 transition-opacity duration-200 ease-out motion-reduce:transition-none pointer-events-none ${
+            className={`absolute inset-x-1 inset-y-0.5 rounded-lg bg-[#123E35]/8 dark:bg-[#E8C986]/12 transition-opacity duration-200 ease-out motion-reduce:transition-none pointer-events-none ${
               activeTab === 'dashboard' ? 'opacity-100' : 'opacity-0'
             }`}
           />
-          <LayoutDashboard className="relative z-10 w-[18px] h-[18px] shrink-0 transition-transform duration-200 ease-out motion-reduce:transition-none" />
+          <LayoutDashboard className="relative z-10 w-[18px] h-[18px] stroke-[1.75] shrink-0 transition-transform duration-200 ease-out motion-reduce:transition-none" />
           <span className="relative z-10 ghorzah-mobile-nav-label text-[10.5px] leading-tight truncate max-w-full transition-colors duration-200 ease-out motion-reduce:transition-none">
             الرئيسية
           </span>
@@ -104,7 +104,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         >
           <span
             aria-hidden="true"
-            className={`absolute top-0 w-8 h-[2.5px] rounded-b-full bg-[#8F7043] dark:bg-[#D9BE89] shadow-[0_1px_6px_rgba(143,112,67,0.28)] dark:shadow-[0_1px_6px_rgba(217,190,137,0.32)] transition-all duration-200 ease-out motion-reduce:transition-none ${
+            className={`absolute top-0 w-8 h-[2.5px] rounded-b-full bg-gradient-to-l from-[#C5963E] to-[#E8C986] shadow-[0_1px_6px_rgba(197,150,62,0.34)] transition-all duration-200 ease-out motion-reduce:transition-none ${
               activeTab === 'orders'
                 ? 'opacity-100 scale-x-100 translate-y-0'
                 : 'opacity-0 scale-x-50 -translate-y-0.5 pointer-events-none'
@@ -112,14 +112,14 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           />
           <span
             aria-hidden="true"
-            className={`absolute inset-x-1 inset-y-0.5 rounded-lg bg-[#CC7233]/10 dark:bg-[#F0B173]/12 transition-opacity duration-200 ease-out motion-reduce:transition-none pointer-events-none ${
+            className={`absolute inset-x-1 inset-y-0.5 rounded-lg bg-[#123E35]/8 dark:bg-[#E8C986]/12 transition-opacity duration-200 ease-out motion-reduce:transition-none pointer-events-none ${
               activeTab === 'orders' ? 'opacity-100' : 'opacity-0'
             }`}
           />
           <div className="relative z-10">
-            <ClipboardList className="w-[18px] h-[18px] shrink-0 transition-transform duration-200 ease-out motion-reduce:transition-none" />
+            <ClipboardList className="w-[18px] h-[18px] stroke-[1.75] shrink-0 transition-transform duration-200 ease-out motion-reduce:transition-none" />
             {urgentOrdersCount > 0 && (
-              <span className="absolute -top-1 -left-2 min-w-[16px] h-[16px] px-0.5 rounded-full bg-[#C42D42] text-white text-[10px] font-black flex items-center justify-center tabular-nums leading-none">
+              <span className="absolute -top-1.5 -left-2 min-w-[17px] h-[17px] px-0.5 rounded-full bg-[#C42D42] border-2 border-[#FFFFFF] dark:border-[#0B1618] text-white text-[9.5px] font-bold flex items-center justify-center tabular-nums leading-none">
                 {urgentOrdersCount > 9 ? '9+' : urgentOrdersCount}
               </span>
             )}
@@ -144,10 +144,10 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           }}
           onPointerDown={() => preloadModal('thobe')}
           aria-label="إنشاء طلب جديد"
-          className="shrink-0 min-w-[68px] h-[42px] px-3 rounded-xl bg-gradient-to-l from-[#154A52] to-[#1B5C66] dark:from-[#B1531B] dark:to-[#944414] text-white border border-[#E5944D]/55 shadow-md flex items-center justify-center gap-1 text-[11.5px] font-black cursor-pointer active:scale-95 transition-transform motion-reduce:transition-none"
+          className="shrink-0 min-w-[68px] h-[42px] px-3 btn-new-order flex items-center justify-center gap-1 text-[11.5px] cursor-pointer active:scale-95 transition-transform motion-reduce:transition-none"
         >
-          <Plus className="w-4 h-4 text-[#F0B173] dark:text-white shrink-0 stroke-[2.5]" />
-          <span>جديد</span>
+          <Plus className="relative z-[2] w-4 h-4 text-[#FFFFFF] shrink-0 stroke-[2]" />
+          <span className="relative z-[2]">جديد</span>
         </button>
 
         {/* العملاء */}
@@ -161,7 +161,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         >
           <span
             aria-hidden="true"
-            className={`absolute top-0 w-8 h-[2.5px] rounded-b-full bg-[#8F7043] dark:bg-[#D9BE89] shadow-[0_1px_6px_rgba(143,112,67,0.28)] dark:shadow-[0_1px_6px_rgba(217,190,137,0.32)] transition-all duration-200 ease-out motion-reduce:transition-none ${
+            className={`absolute top-0 w-8 h-[2.5px] rounded-b-full bg-gradient-to-l from-[#C5963E] to-[#E8C986] shadow-[0_1px_6px_rgba(197,150,62,0.34)] transition-all duration-200 ease-out motion-reduce:transition-none ${
               activeTab === 'clients'
                 ? 'opacity-100 scale-x-100 translate-y-0'
                 : 'opacity-0 scale-x-50 -translate-y-0.5 pointer-events-none'
@@ -169,11 +169,11 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           />
           <span
             aria-hidden="true"
-            className={`absolute inset-x-1 inset-y-0.5 rounded-lg bg-[#CC7233]/10 dark:bg-[#F0B173]/12 transition-opacity duration-200 ease-out motion-reduce:transition-none pointer-events-none ${
+            className={`absolute inset-x-1 inset-y-0.5 rounded-lg bg-[#123E35]/8 dark:bg-[#E8C986]/12 transition-opacity duration-200 ease-out motion-reduce:transition-none pointer-events-none ${
               activeTab === 'clients' ? 'opacity-100' : 'opacity-0'
             }`}
           />
-          <Users className="relative z-10 w-[18px] h-[18px] shrink-0 transition-transform duration-200 ease-out motion-reduce:transition-none" />
+          <Users className="relative z-10 w-[18px] h-[18px] stroke-[1.75] shrink-0 transition-transform duration-200 ease-out motion-reduce:transition-none" />
           <span className="relative z-10 ghorzah-mobile-nav-label text-[10.5px] leading-tight truncate max-w-full transition-colors duration-200 ease-out motion-reduce:transition-none">
             العملاء
           </span>
@@ -189,7 +189,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
         >
           <span
             aria-hidden="true"
-            className={`absolute top-0 w-8 h-[2.5px] rounded-b-full bg-[#8F7043] dark:bg-[#D9BE89] shadow-[0_1px_6px_rgba(143,112,67,0.28)] dark:shadow-[0_1px_6px_rgba(217,190,137,0.32)] transition-all duration-200 ease-out motion-reduce:transition-none ${
+            className={`absolute top-0 w-8 h-[2.5px] rounded-b-full bg-gradient-to-l from-[#C5963E] to-[#E8C986] shadow-[0_1px_6px_rgba(197,150,62,0.34)] transition-all duration-200 ease-out motion-reduce:transition-none ${
               isOtherSectionActive
                 ? 'opacity-100 scale-x-100 translate-y-0'
                 : 'opacity-0 scale-x-50 -translate-y-0.5 pointer-events-none'
@@ -197,11 +197,11 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           />
           <span
             aria-hidden="true"
-            className={`absolute inset-x-1 inset-y-0.5 rounded-lg bg-[#CC7233]/10 dark:bg-[#F0B173]/12 transition-opacity duration-200 ease-out motion-reduce:transition-none pointer-events-none ${
+            className={`absolute inset-x-1 inset-y-0.5 rounded-lg bg-[#123E35]/8 dark:bg-[#E8C986]/12 transition-opacity duration-200 ease-out motion-reduce:transition-none pointer-events-none ${
               isOtherSectionActive ? 'opacity-100' : 'opacity-0'
             }`}
           />
-          <Menu className="relative z-10 w-[18px] h-[18px] shrink-0 transition-transform duration-200 ease-out motion-reduce:transition-none" />
+          <Menu className="relative z-10 w-[18px] h-[18px] stroke-[1.75] shrink-0 transition-transform duration-200 ease-out motion-reduce:transition-none" />
           <span className="relative z-10 ghorzah-mobile-nav-label text-[10.5px] leading-tight truncate max-w-full transition-colors duration-200 ease-out motion-reduce:transition-none">
             الأقسام
           </span>

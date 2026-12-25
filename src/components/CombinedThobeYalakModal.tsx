@@ -2327,7 +2327,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
                 />
               </div>
 
-              <div className="studio-svg-stage rounded-2xl bg-[radial-gradient(ellipse_at_top,_#F8FAFC_0%,_#E6ECF2_65%,_#DCE4EC_100%)] dark:bg-[radial-gradient(ellipse_at_top,_#162630_0%,_#0D1820_75%,_#091117_100%)] border border-[#CFDCE4] dark:border-[#304750] p-3.5 flex items-center justify-center min-h-[230px] sm:min-h-[320px]">
+              <div className="studio-svg-stage rounded-2xl bg-[#F5F0E6]/75 dark:bg-[#0B1C19] border border-[#E2D8C4] dark:border-[#1E3B35] p-2.5 sm:p-3 flex items-center justify-center min-h-[230px] sm:min-h-[320px]">
                 <ShirtPreviewSVG design={deferredShirtPreview} showStudioControls />
               </div>
 
