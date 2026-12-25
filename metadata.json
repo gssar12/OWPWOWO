@@ -1,0 +1,8 @@
+{
+  "name": "XXمنصة خيّاط السحابية لإدارة المشاغل والخياطة",
+  "description": "منصة سحابية فائقة السلاسة والوضوح لإدارة مشاغل الخياطة الرجالية والنسائية، إدارة الطلبات والمقاسات، ومخزون الأقمشة مع لوحة تحكم إدارية عليا",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

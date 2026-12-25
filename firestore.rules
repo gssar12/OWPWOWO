@@ -1,0 +1,1038 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // 1. Global Safety Net: Default-deny all unmapped paths
+    // =========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // 2. Global Security Primitives
+    // =========================================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTrackingToken(token) {
+      return token is string && token.size() >= 20 && token.size() <= 68 && token.matches('^trk_[A-Za-z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdminTokenOnly() {
+      return isSignedIn() &&
+        (request.auth.token.email in ['gssar982@gmail.com', 'xxgssar123@gmail.com', 'imamal.nawawi.mosque@gmail.com', 'asem0177556@gmail.com']) &&
+        request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isAdminTokenOnly() || (
+        isSignedIn() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isDocOwner() {
+      return isSignedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    function isIncomingOwner() {
+      return isSignedIn() && incoming().ownerId == request.auth.uid;
+    }
+
+    function isWorkshopOwnerByGet(workshopId) {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/workshops/$(workshopId)).data.ownerId == request.auth.uid;
+    }
+
+    function isWorkshopActiveByGet(workshopId) {
+      return get(/databases/$(database)/documents/workshops/$(workshopId)).data.subscriptionStatus in ['active', 'trial'];
+    }
+
+    function isActiveWorkshopOwner(workshopId) {
+      return isWorkshopOwnerByGet(workshopId) && isWorkshopActiveByGet(workshopId);
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalNumber(data, field) {
+      return !(field in data) || (data[field] is number && data[field] >= 0);
+    }
+
+    function isOptionalBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    function isOptionalMap(data, field) {
+      return !(field in data) || (data[field] is map && data[field].keys().size() <= 60);
+    }
+
+    function isOptionalList(data, field) {
+      return !(field in data) || (
+        data[field] is list &&
+        data[field].size() <= 200 &&
+        (data[field].size() == 0 || data[field][0] is map)
+      );
+    }
+
+    function isOptionalIsoDate(data, field) {
+      return !(field in data) || (
+        data[field] is string &&
+        data[field].size() <= 64 &&
+        data[field].matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}.*$')
+      );
+    }
+
+    function isValidShopFeatures(data) {
+      return !('featuresEnabled' in data) || (
+        data.featuresEnabled is map &&
+        data.featuresEnabled.keys().hasOnly([
+          'fabricCalculator', 'tailorGuide', 'thobeCustomizer',
+          'whatsappAlerts', 'dataExport', 'staffManagement'
+        ]) &&
+        isOptionalBool(data.featuresEnabled, 'fabricCalculator') &&
+        isOptionalBool(data.featuresEnabled, 'tailorGuide') &&
+        isOptionalBool(data.featuresEnabled, 'thobeCustomizer') &&
+        isOptionalBool(data.featuresEnabled, 'whatsappAlerts') &&
+        isOptionalBool(data.featuresEnabled, 'dataExport') &&
+        isOptionalBool(data.featuresEnabled, 'staffManagement')
+      );
+    }
+
+    function isValidShopProductTypes(data) {
+      return !('availableProductTypes' in data) || (
+        data.availableProductTypes is map &&
+        data.availableProductTypes.keys().hasOnly(['thobe', 'yalak', 'shirt', 'pants', 'suit']) &&
+        isOptionalBool(data.availableProductTypes, 'thobe') &&
+        isOptionalBool(data.availableProductTypes, 'yalak') &&
+        isOptionalBool(data.availableProductTypes, 'shirt') &&
+        isOptionalBool(data.availableProductTypes, 'pants') &&
+        isOptionalBool(data.availableProductTypes, 'suit') &&
+        (
+          data.availableProductTypes.get('thobe', true) == true ||
+          data.availableProductTypes.get('yalak', true) == true ||
+          data.availableProductTypes.get('shirt', true) == true ||
+          data.availableProductTypes.get('pants', true) == true ||
+          data.availableProductTypes.get('suit', true) == true
+        )
+      );
+    }
+
+    function isWorkshopProductTypeEnabled(workshopId, orderData) {
+      return !( 'availableProductTypes' in get(/databases/$(database)/documents/workshops/$(workshopId)).data ) ||
+        !( get(/databases/$(database)/documents/workshops/$(workshopId)).data.availableProductTypes is map ) ||
+        (
+          (orderData.type == 'yalak' || orderData.get('category', 'thobe') == 'yalak')
+            ? get(/databases/$(database)/documents/workshops/$(workshopId)).data.availableProductTypes.get('yalak', true) == true
+            : orderData.get('category', 'thobe') in ['shirt', 'pants', 'suit']
+              ? get(/databases/$(database)/documents/workshops/$(workshopId)).data.availableProductTypes.get(orderData.get('category', 'thobe'), true) == true
+              : get(/databases/$(database)/documents/workshops/$(workshopId)).data.availableProductTypes.get('thobe', true) == true
+        );
+    }
+
+    function isOptionalFabricColorMode(data) {
+      return !('colorTrackingMode' in data) || (
+        data.colorTrackingMode is string &&
+        data.colorTrackingMode in ['none', 'total_only', 'per_color']
+      );
+    }
+
+    function isOptionalFabricSeason(data) {
+      return !('season' in data) || (
+        data.season is string &&
+        data.season in ['summer', 'winter', 'all_season']
+      );
+    }
+
+    function isOptionalFabricColorsList(data) {
+      return !('colors' in data) || (
+        data.colors is list &&
+        data.colors.size() <= 100 &&
+        (
+          data.colors.size() == 0 || (
+            data.colors[0] is map &&
+            data.colors[0].keys().hasAll(['id', 'name', 'colorHex']) &&
+            data.colors[0].keys().hasOnly(['id', 'name', 'colorHex', 'quantity', 'isHidden', 'createdAt', 'updatedAt']) &&
+            data.colors[0].id is string && data.colors[0].id.size() > 0 && data.colors[0].id.size() <= 128 &&
+            data.colors[0].name is string && data.colors[0].name.size() > 0 && data.colors[0].name.size() <= 80 &&
+            data.colors[0].colorHex is string && data.colors[0].colorHex.size() <= 20 &&
+            isOptionalNumber(data.colors[0], 'quantity') &&
+            isOptionalBool(data.colors[0], 'isHidden') &&
+            isOptionalString(data.colors[0], 'createdAt', 64) &&
+            isOptionalString(data.colors[0], 'updatedAt', 64)
+          )
+        )
+      );
+    }
+
+    // =========================================================================
+    // 3. Domain Schema Validators (Eight Pillars)
+    // =========================================================================
+    function isValidWorkshop(data, workshopId) {
+      return data.keys().hasAll(['id', 'name', 'type', 'ownerId', 'subscriptionPlan', 'subscriptionStatus', 'lastSyncedAt']) &&
+        data.keys().hasOnly([
+          'id', 'name', 'tagline', 'type', 'phone', 'city', 'address', 'currency',
+          'vatNumber', 'commercialRegister', 'ownerId', 'subscriptionPlan',
+          'subscriptionStatus', 'subscriptionStartDate', 'subscriptionEndDate',
+          'isTrial', 'featuresEnabled', 'availableProductTypes', 'createdAt', 'updatedAt', 'lastSyncedAt'
+        ]) &&
+        data.id == workshopId &&
+        isValidId(data.ownerId) &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+        data.type == 'thobe' &&
+        data.subscriptionPlan in ['trial', 'basic', 'pro', 'enterprise', 'monthly', 'quarterly', 'yearly'] &&
+        data.subscriptionStatus in ['active', 'suspended', 'expired', 'trial'] &&
+        data.lastSyncedAt is timestamp && data.lastSyncedAt == request.time &&
+        isOptionalString(data, 'tagline', 160) &&
+        isOptionalString(data, 'phone', 30) &&
+        isOptionalString(data, 'city', 60) &&
+        isOptionalString(data, 'address', 200) &&
+        isOptionalString(data, 'currency', 10) &&
+        isOptionalString(data, 'vatNumber', 30) &&
+        isOptionalString(data, 'commercialRegister', 30) &&
+        isOptionalIsoDate(data, 'subscriptionStartDate') &&
+        isOptionalIsoDate(data, 'subscriptionEndDate') &&
+        isOptionalBool(data, 'isTrial') &&
+        isValidShopFeatures(data) &&
+        isValidShopProductTypes(data) &&
+        isOptionalIsoDate(data, 'createdAt') &&
+        isOptionalIsoDate(data, 'updatedAt');
+    }
+
+    function isValidClient(data, workshopId, clientId) {
+      return data.keys().hasAll(['id', 'workshopId', 'ownerId', 'name', 'phone', 'category', 'lastSyncedAt']) &&
+        data.keys().hasOnly([
+          'id', 'workshopId', 'ownerId', 'name', 'phone', 'category', 'notes',
+          'address', 'city', 'branchId', 'parentClientId', 'parentClientName', 'parentRelation',
+          'measurements', 'yalakMeasurements',
+          'totalOrdersCount', 'totalSpent', 'dueBalance', 'createdAt', 'updatedAt', 'lastSyncedAt'
+        ]) &&
+        data.id == clientId &&
+        data.workshopId == workshopId &&
+        isValidId(data.ownerId) &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+        data.phone is string && data.phone.size() <= 30 &&
+        data.category in ['thobe', 'abaya', 'yalak', 'dress', 'suit', 'shirt_pants', 'custom'] &&
+        data.lastSyncedAt is timestamp && data.lastSyncedAt == request.time &&
+        isOptionalString(data, 'notes', 500) &&
+        isOptionalString(data, 'address', 200) &&
+        isOptionalString(data, 'city', 60) &&
+        isOptionalString(data, 'branchId', 128) &&
+        isOptionalString(data, 'parentClientId', 128) &&
+        isOptionalString(data, 'parentClientName', 100) &&
+        isOptionalString(data, 'parentRelation', 60) &&
+        isOptionalMap(data, 'measurements') &&
+        isOptionalMap(data, 'yalakMeasurements') &&
+        isOptionalNumber(data, 'totalOrdersCount') &&
+        isOptionalNumber(data, 'totalSpent') &&
+        isOptionalNumber(data, 'dueBalance') &&
+        isOptionalIsoDate(data, 'createdAt') &&
+        isOptionalIsoDate(data, 'updatedAt');
+    }
+
+    function isValidOrder(data, workshopId, orderId) {
+      return data.keys().hasAll([
+          'id', 'workshopId', 'ownerId', 'orderNumber', 'clientId',
+          'clientName', 'clientPhone', 'type', 'status', 'totalPrice', 'lastSyncedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'workshopId', 'ownerId', 'orderNumber', 'clientId', 'clientName',
+          'clientPhone', 'type', 'category', 'garmentType',
+          'branchId', 'branchName', 'familyGroupId', 'familyGroupName', 'paymentMethod',
+          'thobeModel', 'thobeModelName', 'designSnapshot',
+          'fabricSource', 'fabricColor',
+          'inventoryFabricId', 'inventoryFabricName', 'inventoryFabricColorId',
+          'inventoryFabricColorName', 'inventoryFabricColorHex', 'inventoryUsedQuantity',
+          'inventoryDeducted',
+          'fabricDetails', 'fabricMeters', 'fabricLocation', 'status', 'isUrgent',
+          'totalPrice', 'deposit', 'paidAmount', 'remainingPrice', 'remainingAmount',
+          'isFabricScrapped', 'scrappedQuantity', 'fabricScrappedReason',
+          'fabricScrappedAt', 'fabricScrappedBy',
+          'measurements', 'thobeDesign', 'yalakDetails', 'yalakMeasurements',
+          'combinedGroupId', 'linkedOrderId', 'linkedOrderNumber',
+          'trackingToken', 'statusHistory',
+          'payments', 'receivedDate', 'fittingDate', 'deliveryDate', 'notes',
+          'createdAt', 'updatedAt', 'lastSyncedAt'
+        ]) &&
+        data.id == orderId &&
+        data.workshopId == workshopId &&
+        isValidId(data.ownerId) &&
+        data.orderNumber is string && data.orderNumber.size() > 0 && data.orderNumber.size() <= 50 &&
+        data.clientId is string && data.clientId.size() > 0 && data.clientId.size() <= 128 &&
+        data.clientName is string && data.clientName.size() > 0 && data.clientName.size() <= 100 &&
+        data.clientPhone is string && data.clientPhone.size() <= 30 &&
+        data.type in ['thobe', 'yalak'] &&
+        data.status in ['received', 'cutting', 'sewing', 'fitting', 'ready', 'delivered', 'cancelled'] &&
+        data.totalPrice is number && data.totalPrice >= 0 &&
+        data.lastSyncedAt is timestamp && data.lastSyncedAt == request.time &&
+        isOptionalString(data, 'category', 40) &&
+        isOptionalString(data, 'garmentType', 80) &&
+        isOptionalString(data, 'branchId', 128) &&
+        isOptionalString(data, 'branchName', 100) &&
+        isOptionalString(data, 'familyGroupId', 128) &&
+        isOptionalString(data, 'familyGroupName', 100) &&
+        isOptionalString(data, 'paymentMethod', 40) &&
+        isOptionalString(data, 'thobeModel', 80) &&
+        isOptionalString(data, 'thobeModelName', 100) &&
+        isOptionalString(data, 'designSnapshot', 500) &&
+        isOptionalString(data, 'fabricSource', 40) &&
+        isOptionalString(data, 'fabricColor', 80) &&
+        isOptionalString(data, 'inventoryFabricId', 128) &&
+        isOptionalString(data, 'inventoryFabricName', 120) &&
+        isOptionalString(data, 'inventoryFabricColorId', 128) &&
+        isOptionalString(data, 'inventoryFabricColorName', 80) &&
+        isOptionalString(data, 'inventoryFabricColorHex', 20) &&
+        isOptionalNumber(data, 'inventoryUsedQuantity') &&
+        isOptionalBool(data, 'inventoryDeducted') &&
+        isOptionalString(data, 'fabricDetails', 300) &&
+        isOptionalNumber(data, 'fabricMeters') &&
+        isOptionalString(data, 'fabricLocation', 100) &&
+        isOptionalBool(data, 'isUrgent') &&
+        isOptionalNumber(data, 'deposit') &&
+        isOptionalNumber(data, 'paidAmount') &&
+        isOptionalNumber(data, 'remainingPrice') &&
+        isOptionalNumber(data, 'remainingAmount') &&
+        isOptionalBool(data, 'isFabricScrapped') &&
+        isOptionalNumber(data, 'scrappedQuantity') &&
+        isOptionalString(data, 'fabricScrappedReason', 300) &&
+        isOptionalIsoDate(data, 'fabricScrappedAt') &&
+        isOptionalString(data, 'fabricScrappedBy', 100) &&
+        isOptionalMap(data, 'measurements') &&
+        isOptionalMap(data, 'thobeDesign') &&
+        isOptionalMap(data, 'yalakDetails') &&
+        isOptionalMap(data, 'yalakMeasurements') &&
+        isOptionalString(data, 'combinedGroupId', 128) &&
+        isOptionalString(data, 'linkedOrderId', 128) &&
+        isOptionalString(data, 'linkedOrderNumber', 50) &&
+        (!('trackingToken' in data) || isValidTrackingToken(data.trackingToken)) &&
+        isOptionalList(data, 'statusHistory') &&
+        isOptionalList(data, 'payments') &&
+        isOptionalIsoDate(data, 'receivedDate') &&
+        isOptionalIsoDate(data, 'fittingDate') &&
+        isOptionalIsoDate(data, 'deliveryDate') &&
+        isOptionalString(data, 'notes', 500) &&
+        isOptionalIsoDate(data, 'createdAt') &&
+        isOptionalIsoDate(data, 'updatedAt');
+    }
+
+    function isValidPublicTracking(data, trackingToken) {
+      return data.keys().hasAll([
+          'trackingToken', 'workshopId', 'ownerId', 'orderId', 'orderNumber',
+          'type', 'status', 'lastSyncedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'trackingToken', 'workshopId', 'ownerId', 'orderId', 'orderNumber',
+          'type', 'garmentType', 'fabricDetails', 'fabricColor', 'status',
+          'isUrgent', 'receivedDate', 'fittingDate', 'deliveryDate',
+          'statusHistory', 'thobeDesign', 'yalakDetails',
+          'shopName', 'shopCity', 'shopTagline', 'shopPhone', 'shopWhatsapp',
+          'updatedAt', 'lastSyncedAt'
+        ]) &&
+        data.trackingToken == trackingToken &&
+        isValidTrackingToken(data.trackingToken) &&
+        isValidId(data.workshopId) &&
+        isValidId(data.ownerId) &&
+        isValidId(data.orderId) &&
+        data.orderNumber is string && data.orderNumber.size() > 0 && data.orderNumber.size() <= 50 &&
+        data.type in ['thobe', 'yalak'] &&
+        data.status in ['received', 'cutting', 'sewing', 'fitting', 'ready', 'delivered', 'cancelled'] &&
+        data.lastSyncedAt is timestamp && data.lastSyncedAt == request.time &&
+        isOptionalString(data, 'garmentType', 80) &&
+        isOptionalString(data, 'fabricDetails', 200) &&
+        isOptionalString(data, 'fabricColor', 60) &&
+        isOptionalBool(data, 'isUrgent') &&
+        isOptionalIsoDate(data, 'receivedDate') &&
+        isOptionalIsoDate(data, 'fittingDate') &&
+        isOptionalIsoDate(data, 'deliveryDate') &&
+        isOptionalList(data, 'statusHistory') &&
+        isOptionalMap(data, 'thobeDesign') &&
+        isOptionalMap(data, 'yalakDetails') &&
+        isOptionalString(data, 'shopName', 100) &&
+        isOptionalString(data, 'shopCity', 60) &&
+        isOptionalString(data, 'shopTagline', 160) &&
+        isOptionalString(data, 'shopPhone', 30) &&
+        isOptionalString(data, 'shopWhatsapp', 30) &&
+        isOptionalIsoDate(data, 'updatedAt');
+    }
+
+    function isValidFabric(data, workshopId, fabricId) {
+      return data.keys().hasAll([
+          'id', 'workshopId', 'ownerId', 'name', 'quantity',
+          'unit', 'minAlertThreshold', 'lastSyncedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'workshopId', 'ownerId', 'name', 'category',
+          'skuCode', 'supplierName', 'originCountry', 'composition', 'season', 'fabricWidthCm',
+          'color', 'colorHex', 'colorTrackingMode', 'colors',
+          'quantity', 'unit', 'purchasePrice', 'sellingPrice', 'minAlertThreshold', 'location', 'imageUrl',
+          'notes', 'lastInventoryDate', 'createdAt', 'updatedAt', 'lastSyncedAt'
+        ]) &&
+        data.id == fabricId &&
+        data.workshopId == workshopId &&
+        isValidId(data.ownerId) &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+        data.quantity is number && data.quantity >= 0 &&
+        data.unit in ['meter', 'yard', 'roll', 'piece'] &&
+        data.minAlertThreshold is number && data.minAlertThreshold >= 0 &&
+        data.lastSyncedAt is timestamp && data.lastSyncedAt == request.time &&
+        isOptionalString(data, 'category', 80) &&
+        isOptionalString(data, 'skuCode', 40) &&
+        isOptionalString(data, 'supplierName', 100) &&
+        isOptionalString(data, 'originCountry', 60) &&
+        isOptionalString(data, 'composition', 100) &&
+        isOptionalFabricSeason(data) &&
+        (!('fabricWidthCm' in data) || (data.fabricWidthCm is number && data.fabricWidthCm >= 0 && data.fabricWidthCm <= 500)) &&
+        isOptionalString(data, 'color', 60) &&
+        isOptionalString(data, 'colorHex', 20) &&
+        isOptionalFabricColorMode(data) &&
+        isOptionalFabricColorsList(data) &&
+        isOptionalNumber(data, 'purchasePrice') &&
+        isOptionalNumber(data, 'sellingPrice') &&
+        isOptionalString(data, 'location', 100) &&
+        isOptionalString(data, 'imageUrl', 60000) &&
+        isOptionalString(data, 'notes', 500) &&
+        isOptionalIsoDate(data, 'lastInventoryDate') &&
+        isOptionalIsoDate(data, 'createdAt') &&
+        isOptionalIsoDate(data, 'updatedAt');
+    }
+
+    function isValidExpense(data, workshopId, expenseId) {
+      return data.keys().hasAll([
+          'id', 'workshopId', 'ownerId', 'title', 'category',
+          'amount', 'date', 'paymentMethod', 'recordedBy', 'createdAt', 'lastSyncedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'workshopId', 'ownerId', 'title', 'category', 'amount', 'date',
+          'paymentMethod', 'referenceNumber', 'note', 'recordedBy',
+          'createdAt', 'updatedAt', 'lastSyncedAt'
+        ]) &&
+        data.id == expenseId &&
+        data.workshopId == workshopId &&
+        isValidId(data.ownerId) &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 160 &&
+        data.category in ['salaries', 'rent_utilities', 'fabrics_supplies', 'maintenance', 'marketing', 'other'] &&
+        data.amount is number && data.amount >= 0 &&
+        data.date is string && data.date.size() > 0 && data.date.size() <= 32 &&
+        data.paymentMethod in ['cash', 'card', 'transfer'] &&
+        data.recordedBy is string && data.recordedBy.size() > 0 && data.recordedBy.size() <= 100 &&
+        data.createdAt is string && data.createdAt.size() <= 64 &&
+        data.lastSyncedAt is timestamp && data.lastSyncedAt == request.time &&
+        isOptionalString(data, 'referenceNumber', 80) &&
+        isOptionalString(data, 'note', 500) &&
+        isOptionalIsoDate(data, 'updatedAt');
+    }
+
+    function isValidMovement(data, workshopId, movementId) {
+      return data.keys().hasAll([
+          'id', 'workshopId', 'ownerId', 'fabricId', 'fabricName', 'type',
+          'quantity', 'quantityBefore', 'quantityAfter', 'unit', 'date',
+          'reason', 'performedBy', 'lastSyncedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'workshopId', 'ownerId', 'fabricId', 'fabricName',
+          'fabricColorId', 'fabricColorName', 'type',
+          'quantity', 'quantityBefore', 'quantityAfter', 'unit', 'date',
+          'reason', 'performedBy', 'notes', 'orderId', 'orderNumber',
+          'createdAt', 'updatedAt', 'lastSyncedAt'
+        ]) &&
+        data.id == movementId &&
+        data.workshopId == workshopId &&
+        isValidId(data.ownerId) &&
+        data.fabricId is string && data.fabricId.size() > 0 && data.fabricId.size() <= 128 &&
+        data.fabricName is string && data.fabricName.size() > 0 && data.fabricName.size() <= 120 &&
+        data.type in ['in', 'out', 'adjustment', 'waste', 'return', 'order_consumption', 'initial'] &&
+        data.quantity is number && data.quantity >= 0 &&
+        data.quantityBefore is number && data.quantityBefore >= 0 &&
+        data.quantityAfter is number && data.quantityAfter >= 0 &&
+        data.unit is string && data.unit.size() <= 30 &&
+        data.date is string && data.date.size() <= 64 &&
+        data.reason is string && data.reason.size() <= 300 &&
+        data.performedBy is string && data.performedBy.size() <= 100 &&
+        data.lastSyncedAt is timestamp && data.lastSyncedAt == request.time &&
+        isOptionalString(data, 'fabricColorId', 128) &&
+        isOptionalString(data, 'fabricColorName', 80) &&
+        isOptionalString(data, 'notes', 500) &&
+        isOptionalString(data, 'orderId', 128) &&
+        isOptionalString(data, 'orderNumber', 50) &&
+        isOptionalIsoDate(data, 'createdAt') &&
+        isOptionalIsoDate(data, 'updatedAt');
+    }
+
+    function isValidAudit(data, workshopId, auditId) {
+      return data.keys().hasAll([
+          'id', 'workshopId', 'ownerId', 'sessionNumber', 'date', 'time',
+          'auditorName', 'status', 'scope', 'totalItemsCount', 'matchedCount',
+          'shortageCount', 'surplusCount', 'totalShortageQty', 'totalSurplusQty',
+          'totalShortageValue', 'totalSurplusValue', 'netFinancialVariance',
+          'items', 'lastSyncedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'workshopId', 'ownerId', 'sessionNumber', 'date', 'time',
+          'auditorName', 'status', 'scope', 'totalItemsCount', 'matchedCount',
+          'shortageCount', 'surplusCount', 'totalShortageQty', 'totalSurplusQty',
+          'totalShortageValue', 'totalSurplusValue', 'netFinancialVariance',
+          'notes', 'items', 'completedAt', 'approvedBy',
+          'createdAt', 'updatedAt', 'lastSyncedAt'
+        ]) &&
+        data.id == auditId &&
+        data.workshopId == workshopId &&
+        isValidId(data.ownerId) &&
+        data.sessionNumber is string && data.sessionNumber.size() > 0 && data.sessionNumber.size() <= 50 &&
+        data.date is string && data.date.size() <= 32 &&
+        data.time is string && data.time.size() <= 32 &&
+        data.auditorName is string && data.auditorName.size() <= 100 &&
+        data.status in ['draft', 'in_progress', 'completed'] &&
+        data.scope in ['all', 'thobe_fabrics', 'low_stock'] &&
+        data.totalItemsCount is number && data.totalItemsCount >= 0 &&
+        data.matchedCount is number && data.matchedCount >= 0 &&
+        data.shortageCount is number && data.shortageCount >= 0 &&
+        data.surplusCount is number && data.surplusCount >= 0 &&
+        data.totalShortageQty is number && data.totalShortageQty >= 0 &&
+        data.totalSurplusQty is number && data.totalSurplusQty >= 0 &&
+        data.totalShortageValue is number && data.totalShortageValue >= 0 &&
+        data.totalSurplusValue is number && data.totalSurplusValue >= 0 &&
+        data.netFinancialVariance is number &&
+        data.items is list && data.items.size() <= 300 &&
+        (data.items.size() == 0 || data.items[0] is map) &&
+        data.lastSyncedAt is timestamp && data.lastSyncedAt == request.time &&
+        isOptionalString(data, 'notes', 500) &&
+        isOptionalIsoDate(data, 'completedAt') &&
+        isOptionalString(data, 'approvedBy', 100) &&
+        isOptionalIsoDate(data, 'createdAt') &&
+        isOptionalIsoDate(data, 'updatedAt');
+    }
+
+    function isValidSetting(data, workshopId, settingId) {
+      return data.keys().hasAll(['id', 'workshopId', 'ownerId', 'lastSyncedAt']) &&
+        data.keys().hasOnly([
+          'id', 'workshopId', 'ownerId', 'preferences', 'currency',
+          'customYalakModels', 'pendingWhatsApp',
+          'createdAt', 'updatedAt', 'lastSyncedAt'
+        ]) &&
+        data.id == settingId &&
+        data.workshopId == workshopId &&
+        isValidId(data.ownerId) &&
+        data.lastSyncedAt is timestamp && data.lastSyncedAt == request.time &&
+        isOptionalMap(data, 'preferences') &&
+        isOptionalString(data, 'currency', 10) &&
+        isOptionalList(data, 'customYalakModels') &&
+        isOptionalList(data, 'pendingWhatsApp') &&
+        isOptionalIsoDate(data, 'createdAt') &&
+        isOptionalIsoDate(data, 'updatedAt');
+    }
+
+    function isValidPlatformWorkshop(data, shopId) {
+      return data.keys().hasAll([
+          'id', 'name', 'isActive', 'planId',
+          'subscriptionStartDate', 'subscriptionEndDate', 'updatedAt', 'lastSyncedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'name', 'ownerName', 'username', 'tagline', 'commercialReg', 'taxNumber',
+          'city', 'address', 'phone', 'whatsapp', 'workshopType', 'businessType',
+          'planId', 'planName', 'planDurationDays', 'subscriptionPeriod',
+          'subscriptionStartDate', 'subscriptionEndDate', 'isTrial', 'autoRenew',
+          'isActive', 'status', 'suspensionReason', 'adminNotes',
+          'maxStaffAllowed', 'maxOrdersMonthly', 'featuresEnabled', 'availableProductTypes',
+          'createdAt', 'updatedAt', 'lastSyncedAt'
+        ]) &&
+        data.id == shopId &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+        data.isActive is bool &&
+        data.planId in ['trial', 'basic', 'pro', 'enterprise', 'monthly', 'quarterly', 'yearly'] &&
+        data.subscriptionStartDate is string && data.subscriptionStartDate.size() <= 32 &&
+        data.subscriptionEndDate is string && data.subscriptionEndDate.size() <= 32 &&
+        data.updatedAt is string && data.updatedAt.size() <= 64 &&
+        data.lastSyncedAt is timestamp && data.lastSyncedAt == request.time &&
+        isOptionalString(data, 'ownerName', 100) &&
+        isOptionalString(data, 'username', 60) &&
+        isOptionalString(data, 'tagline', 160) &&
+        isOptionalString(data, 'commercialReg', 40) &&
+        isOptionalString(data, 'taxNumber', 40) &&
+        isOptionalString(data, 'city', 60) &&
+        isOptionalString(data, 'address', 200) &&
+        isOptionalString(data, 'phone', 30) &&
+        isOptionalString(data, 'whatsapp', 30) &&
+        isOptionalString(data, 'workshopType', 20) &&
+        isOptionalString(data, 'businessType', 40) &&
+        isOptionalString(data, 'planName', 80) &&
+        isOptionalNumber(data, 'planDurationDays') &&
+        isOptionalString(data, 'subscriptionPeriod', 30) &&
+        isOptionalBool(data, 'isTrial') &&
+        isOptionalBool(data, 'autoRenew') &&
+        isOptionalString(data, 'status', 30) &&
+        isOptionalString(data, 'suspensionReason', 300) &&
+        isOptionalString(data, 'adminNotes', 500) &&
+        isOptionalNumber(data, 'maxStaffAllowed') &&
+        (!('maxOrdersMonthly' in data) || data.maxOrdersMonthly == 'unlimited' || (data.maxOrdersMonthly is number && data.maxOrdersMonthly >= 0)) &&
+        isValidShopFeatures(data) &&
+        isValidShopProductTypes(data) &&
+        isOptionalIsoDate(data, 'createdAt');
+    }
+
+    function isValidPlatformAccount(data, userId) {
+      return data.keys().hasAll([
+          'id', 'name', 'username', 'email', 'role', 'shopId', 'shopName',
+          'isActive', 'passwordHash', 'createdAt', 'updatedAt', 'lastSyncedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'name', 'username', 'email', 'phone', 'role', 'shopId', 'shopName',
+          'avatar', 'isActive', 'passwordHash', 'createdAt', 'updatedAt', 'lastSyncedAt'
+        ]) &&
+        data.id == userId &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+        data.username is string && data.username.size() >= 3 && data.username.size() <= 40 &&
+        data.username.matches('^[a-zA-Z0-9_.-]+$') &&
+        data.email is string && data.email.size() <= 120 &&
+        data.role in ['owner', 'tailor', 'receptionist'] &&
+        isValidId(data.shopId) &&
+        data.shopName is string && data.shopName.size() > 0 && data.shopName.size() <= 100 &&
+        data.isActive is bool &&
+        data.passwordHash is string && data.passwordHash.size() >= 165 && data.passwordHash.size() <= 200 &&
+        data.passwordHash.matches('^scrypt\\$[a-f0-9A-F]{32}\\$[a-f0-9A-F]{128}$') &&
+        data.createdAt is string && data.createdAt.size() <= 64 &&
+        data.updatedAt is string && data.updatedAt.size() <= 64 &&
+        data.lastSyncedAt is timestamp && data.lastSyncedAt == request.time &&
+        isOptionalString(data, 'phone', 30) &&
+        isOptionalString(data, 'avatar', 500);
+    }
+
+    function isSaltedVerifierMap(v) {
+      return v is map &&
+        v.keys().hasAll(['salt', 'hashHex', 'algo', 'iterations', 'updatedAt']) &&
+        v.keys().hasOnly(['salt', 'hashHex', 'algo', 'iterations', 'updatedAt']) &&
+        v.salt is string && v.salt.size() > 0 && v.salt.size() <= 128 &&
+        v.hashHex is string && v.hashHex.size() > 0 && v.hashHex.size() <= 256 &&
+        v.algo in ['pbkdf2-sha256', 'sha256-iter'] &&
+        v.iterations is number && v.iterations >= 1 && v.iterations <= 1000000 &&
+        v.updatedAt is string && v.updatedAt.size() <= 64;
+    }
+
+    function isOptionalSaltedVerifier(data, field) {
+      return !(field in data) || isSaltedVerifierMap(data[field]);
+    }
+
+    function isOptionalPasskeysList(data) {
+      return !('passkeys' in data) || (
+        data.passkeys is list &&
+        data.passkeys.size() <= 30 &&
+        (
+          data.passkeys.size() == 0 || (
+            data.passkeys[0] is map &&
+            data.passkeys[0].keys().hasAll(['id', 'publicKeySpkiB64', 'alg', 'adminId', 'role', 'label', 'createdAt']) &&
+            data.passkeys[0].keys().hasOnly(['id', 'publicKeySpkiB64', 'alg', 'adminId', 'role', 'label', 'createdAt', 'lastUsedAt']) &&
+            data.passkeys[0].id is string && data.passkeys[0].id.size() > 0 && data.passkeys[0].id.size() <= 512 &&
+            data.passkeys[0].publicKeySpkiB64 is string && data.passkeys[0].publicKeySpkiB64.size() > 0 && data.passkeys[0].publicKeySpkiB64.size() <= 2048 &&
+            data.passkeys[0].alg is number &&
+            data.passkeys[0].adminId is string && data.passkeys[0].adminId.size() <= 128 &&
+            data.passkeys[0].role in ['SUPER_ADMIN', 'ADMIN', 'STAFF'] &&
+            data.passkeys[0].label is string && data.passkeys[0].label.size() <= 120 &&
+            data.passkeys[0].createdAt is string && data.passkeys[0].createdAt.size() <= 64 &&
+            isOptionalString(data.passkeys[0], 'lastUsedAt', 64)
+          )
+        )
+      );
+    }
+
+    function isOptionalRecoveryCodesList(data) {
+      return !('recoveryCodes' in data) || (
+        data.recoveryCodes is list &&
+        data.recoveryCodes.size() <= 20 &&
+        (
+          data.recoveryCodes.size() == 0 ||
+          isSaltedVerifierMap(data.recoveryCodes[0])
+        )
+      );
+    }
+
+    function isValidPlatformAdminBootstrap(data, configId) {
+      return data.keys().hasAll([
+          'id', 'initialized', 'pinRequired', 'hasPinConfigured',
+          'biometricConfigured', 'passkeyCount', 'hasRecoveryCodes', 'updatedAt', 'lastSyncedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'initialized', 'pinRequired', 'hasPinConfigured',
+          'biometricConfigured', 'passkeyCount', 'hasRecoveryCodes', 'updatedAt', 'lastSyncedAt'
+        ]) &&
+        data.id == configId &&
+        configId == 'adminBootstrap' &&
+        data.initialized is bool &&
+        data.pinRequired is bool &&
+        data.hasPinConfigured is bool &&
+        data.biometricConfigured is bool &&
+        data.passkeyCount is number && data.passkeyCount >= 0 && data.passkeyCount <= 50 &&
+        data.hasRecoveryCodes is bool &&
+        data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 64 &&
+        data.lastSyncedAt is timestamp && data.lastSyncedAt == request.time;
+    }
+
+    function isValidPlatformAdminAuthVault(data, vaultId) {
+      return data.keys().hasAll(['id', 'pinRequired', 'updatedAt', 'lastSyncedAt']) &&
+        data.keys().hasOnly([
+          'id', 'pinRequired', 'portalPasscode', 'gate', 'globalPin',
+          'rolePins', 'rolePasswords', 'accountPasswords', 'usernameMap',
+          'passkeys', 'recoveryCodes', 'updatedAt', 'lastSyncedAt'
+        ]) &&
+        data.id == vaultId &&
+        vaultId == 'primary' &&
+        data.pinRequired is bool &&
+        isOptionalSaltedVerifier(data, 'portalPasscode') &&
+        isOptionalSaltedVerifier(data, 'gate') &&
+        isOptionalSaltedVerifier(data, 'globalPin') &&
+        isOptionalMap(data, 'rolePins') &&
+        isOptionalMap(data, 'rolePasswords') &&
+        isOptionalMap(data, 'accountPasswords') &&
+        isOptionalMap(data, 'usernameMap') &&
+        isOptionalPasskeysList(data) &&
+        isOptionalRecoveryCodesList(data) &&
+        data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 64 &&
+        data.lastSyncedAt is timestamp && data.lastSyncedAt == request.time;
+    }
+
+    // =========================================================================
+    // 4. Admins Collection (Read-only for self-verification)
+    // =========================================================================
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+
+    // =========================================================================
+    // 5. Workshops Collection (Multi-Tenant Root)
+    // =========================================================================
+    match /workshops/{workshopId} {
+      allow get: if isSignedIn() && isValidId(workshopId) && (isDocOwner() || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdminTokenOnly());
+      allow create: if isVerifiedUser() && isValidId(workshopId) && isIncomingOwner() &&
+        (isAdmin() || (
+          incoming().subscriptionPlan == 'trial' &&
+          incoming().subscriptionStatus == 'trial' &&
+          (!('isTrial' in incoming()) || incoming().isTrial == true) &&
+          !('featuresEnabled' in incoming()) &&
+          !('availableProductTypes' in incoming())
+        )) &&
+        isValidWorkshop(incoming(), workshopId);
+      allow update: if isVerifiedUser() && isValidId(workshopId) && (isDocOwner() || isAdmin()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().id == existing().id &&
+        (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt) &&
+        (
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'tagline', 'type', 'phone', 'city', 'address', 'currency',
+              'vatNumber', 'commercialRegister', 'subscriptionPlan',
+              'subscriptionStatus', 'subscriptionStartDate', 'subscriptionEndDate',
+              'isTrial', 'featuresEnabled', 'availableProductTypes', 'updatedAt', 'lastSyncedAt'
+            ])
+          ) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'tagline', 'type', 'phone', 'city', 'address', 'currency',
+            'vatNumber', 'commercialRegister', 'updatedAt', 'lastSyncedAt'
+          ])
+        ) &&
+        isValidWorkshop(incoming(), workshopId);
+      allow delete: if isAdmin();
+
+      // =======================================================================
+      // 6. Clients Subcollection
+      // =======================================================================
+      match /clients/{clientId} {
+        allow get: if isSignedIn() && isValidId(workshopId) && isValidId(clientId) &&
+          (isDocOwner() || isAdmin() || isWorkshopOwnerByGet(workshopId));
+        allow list: if isSignedIn() && isValidId(workshopId) &&
+          (resource.data.ownerId == request.auth.uid || isAdminTokenOnly());
+        allow create: if isVerifiedUser() && isValidId(workshopId) && isValidId(clientId) &&
+          isIncomingOwner() && isValidClient(incoming(), workshopId, clientId) &&
+          (isActiveWorkshopOwner(workshopId) || isAdmin());
+        allow update: if isVerifiedUser() && isValidId(workshopId) && isValidId(clientId) &&
+          (isDocOwner() || isAdmin()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().workshopId == existing().workshopId &&
+          incoming().id == existing().id &&
+          (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'phone', 'category', 'notes', 'address', 'city',
+            'branchId', 'parentClientId', 'parentClientName', 'parentRelation',
+            'measurements', 'yalakMeasurements',
+            'totalOrdersCount', 'totalSpent', 'dueBalance',
+            'updatedAt', 'lastSyncedAt'
+          ]) &&
+          isValidClient(incoming(), workshopId, clientId) &&
+          (isActiveWorkshopOwner(workshopId) || isAdmin());
+        allow delete: if isVerifiedUser() && isValidId(workshopId) && isValidId(clientId) &&
+          (isActiveWorkshopOwner(workshopId) || isAdmin());
+      }
+
+      // =======================================================================
+      // 7. Orders Subcollection
+      // =======================================================================
+      match /orders/{orderId} {
+        allow get: if isSignedIn() && isValidId(workshopId) && isValidId(orderId) &&
+          (isDocOwner() || isAdmin() || isWorkshopOwnerByGet(workshopId));
+        allow list: if isSignedIn() && isValidId(workshopId) &&
+          (resource.data.ownerId == request.auth.uid || isAdminTokenOnly());
+        allow create: if isVerifiedUser() && isValidId(workshopId) && isValidId(orderId) &&
+          isIncomingOwner() && isValidOrder(incoming(), workshopId, orderId) &&
+          isWorkshopProductTypeEnabled(workshopId, incoming()) &&
+          (isActiveWorkshopOwner(workshopId) || isAdmin());
+        allow update: if isVerifiedUser() && isValidId(workshopId) && isValidId(orderId) &&
+          (isDocOwner() || isAdmin()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().workshopId == existing().workshopId &&
+          incoming().id == existing().id &&
+          incoming().type == existing().type &&
+          (incoming().get('category', existing().type) == existing().get('category', existing().type) || isAdmin()) &&
+          (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'orderNumber', 'clientId', 'clientName', 'clientPhone', 'type', 'category',
+            'garmentType', 'branchId', 'branchName', 'familyGroupId', 'familyGroupName',
+            'paymentMethod', 'thobeModel', 'thobeModelName', 'designSnapshot',
+            'fabricSource', 'fabricColor', 'inventoryFabricId',
+            'inventoryFabricName', 'inventoryFabricColorId', 'inventoryFabricColorName',
+            'inventoryFabricColorHex', 'inventoryUsedQuantity', 'inventoryDeducted',
+            'fabricDetails', 'fabricMeters', 'fabricLocation',
+            'status', 'isUrgent', 'totalPrice',
+            'deposit', 'paidAmount', 'remainingPrice', 'remainingAmount',
+            'isFabricScrapped', 'scrappedQuantity', 'fabricScrappedReason',
+            'fabricScrappedAt', 'fabricScrappedBy',
+            'measurements', 'thobeDesign', 'yalakDetails', 'yalakMeasurements',
+            'combinedGroupId', 'linkedOrderId', 'linkedOrderNumber',
+            'trackingToken', 'statusHistory',
+            'payments', 'receivedDate', 'fittingDate', 'deliveryDate', 'notes',
+            'updatedAt', 'lastSyncedAt'
+          ]) &&
+          isValidOrder(incoming(), workshopId, orderId) &&
+          (isActiveWorkshopOwner(workshopId) || isAdmin());
+        allow delete: if isVerifiedUser() && isValidId(workshopId) && isValidId(orderId) &&
+          (isActiveWorkshopOwner(workshopId) || isAdmin());
+      }
+
+      // =======================================================================
+      // 8. Fabrics Subcollection
+      // =======================================================================
+      match /fabrics/{fabricId} {
+        allow get: if isSignedIn() && isValidId(workshopId) && isValidId(fabricId) &&
+          (isDocOwner() || isAdmin() || isWorkshopOwnerByGet(workshopId));
+        allow list: if isSignedIn() && isValidId(workshopId) &&
+          (resource.data.ownerId == request.auth.uid || isAdminTokenOnly());
+        allow create: if isVerifiedUser() && isValidId(workshopId) && isValidId(fabricId) &&
+          isIncomingOwner() && isValidFabric(incoming(), workshopId, fabricId) &&
+          (isActiveWorkshopOwner(workshopId) || isAdmin());
+        allow update: if isVerifiedUser() && isValidId(workshopId) && isValidId(fabricId) &&
+          (isDocOwner() || isAdmin()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().workshopId == existing().workshopId &&
+          incoming().id == existing().id &&
+          (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'category',
+            'skuCode', 'supplierName', 'originCountry', 'composition', 'season', 'fabricWidthCm',
+            'color', 'colorHex', 'colorTrackingMode', 'colors',
+            'quantity', 'unit', 'purchasePrice', 'sellingPrice', 'minAlertThreshold', 'location', 'imageUrl', 'notes',
+            'lastInventoryDate', 'updatedAt', 'lastSyncedAt'
+          ]) &&
+          isValidFabric(incoming(), workshopId, fabricId) &&
+          (isActiveWorkshopOwner(workshopId) || isAdmin());
+        allow delete: if isVerifiedUser() && isValidId(workshopId) && isValidId(fabricId) &&
+          (isActiveWorkshopOwner(workshopId) || isAdmin());
+      }
+
+      // =======================================================================
+      // 9. Expenses Subcollection
+      // =======================================================================
+      match /expenses/{expenseId} {
+        allow get: if isSignedIn() && isValidId(workshopId) && isValidId(expenseId) &&
+          (isDocOwner() || isAdmin() || isWorkshopOwnerByGet(workshopId));
+        allow list: if isSignedIn() && isValidId(workshopId) &&
+          (resource.data.ownerId == request.auth.uid || isAdminTokenOnly());
+        allow create: if isVerifiedUser() && isValidId(workshopId) && isValidId(expenseId) &&
+          isIncomingOwner() && isValidExpense(incoming(), workshopId, expenseId) &&
+          (isActiveWorkshopOwner(workshopId) || isAdmin());
+        allow update: if isVerifiedUser() && isValidId(workshopId) && isValidId(expenseId) &&
+          (isDocOwner() || isAdmin()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().workshopId == existing().workshopId &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'category', 'amount', 'date', 'paymentMethod',
+            'referenceNumber', 'note', 'recordedBy', 'updatedAt', 'lastSyncedAt'
+          ]) &&
+          isValidExpense(incoming(), workshopId, expenseId) &&
+          (isActiveWorkshopOwner(workshopId) || isAdmin());
+        allow delete: if isVerifiedUser() && isValidId(workshopId) && isValidId(expenseId) &&
+          (isActiveWorkshopOwner(workshopId) || isAdmin());
+      }
+
+      // =======================================================================
+      // 10. Stock Movements Subcollection
+      // =======================================================================
+      match /movements/{movementId} {
+        allow get: if isSignedIn() && isValidId(workshopId) && isValidId(movementId) &&
+          (isDocOwner() || isAdmin() || isWorkshopOwnerByGet(workshopId));
+        allow list: if isSignedIn() && isValidId(workshopId) &&
+          (resource.data.ownerId == request.auth.uid || isAdminTokenOnly());
+        allow create: if isVerifiedUser() && isValidId(workshopId) && isValidId(movementId) &&
+          isIncomingOwner() && isValidMovement(incoming(), workshopId, movementId) &&
+          (isActiveWorkshopOwner(workshopId) || isAdmin());
+        allow update: if isVerifiedUser() && isValidId(workshopId) && isValidId(movementId) &&
+          (isDocOwner() || isAdmin()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().workshopId == existing().workshopId &&
+          incoming().id == existing().id &&
+          (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'notes', 'reason', 'updatedAt', 'lastSyncedAt'
+          ]) &&
+          isValidMovement(incoming(), workshopId, movementId) &&
+          (isActiveWorkshopOwner(workshopId) || isAdmin());
+        allow delete: if isVerifiedUser() && isValidId(workshopId) && isValidId(movementId) &&
+          (isActiveWorkshopOwner(workshopId) || isAdmin());
+      }
+
+      // =======================================================================
+      // 11. Inventory Audit Sessions Subcollection
+      // =======================================================================
+      match /audits/{auditId} {
+        allow get: if isSignedIn() && isValidId(workshopId) && isValidId(auditId) &&
+          (isDocOwner() || isAdmin() || isWorkshopOwnerByGet(workshopId));
+        allow list: if isSignedIn() && isValidId(workshopId) &&
+          (resource.data.ownerId == request.auth.uid || isAdminTokenOnly());
+        allow create: if isVerifiedUser() && isValidId(workshopId) && isValidId(auditId) &&
+          isIncomingOwner() && isValidAudit(incoming(), workshopId, auditId) &&
+          (isActiveWorkshopOwner(workshopId) || isAdmin());
+        allow update: if isVerifiedUser() && isValidId(workshopId) && isValidId(auditId) &&
+          (isDocOwner() || isAdmin()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().workshopId == existing().workshopId &&
+          incoming().id == existing().id &&
+          (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'notes', 'approvedBy', 'status', 'updatedAt', 'lastSyncedAt'
+          ]) &&
+          isValidAudit(incoming(), workshopId, auditId) &&
+          (isActiveWorkshopOwner(workshopId) || isAdmin());
+        allow delete: if isVerifiedUser() && isValidId(workshopId) && isValidId(auditId) &&
+          (isActiveWorkshopOwner(workshopId) || isAdmin());
+      }
+
+      // =======================================================================
+      // 12. Workshop Settings Subcollection
+      // =======================================================================
+      match /settings/{settingId} {
+        allow get: if isSignedIn() && isValidId(workshopId) && isValidId(settingId) &&
+          (isDocOwner() || isAdmin() || isWorkshopOwnerByGet(workshopId));
+        allow list: if isSignedIn() && isValidId(workshopId) &&
+          (resource.data.ownerId == request.auth.uid || isAdminTokenOnly());
+        allow create: if isVerifiedUser() && isValidId(workshopId) && isValidId(settingId) &&
+          isIncomingOwner() && isValidSetting(incoming(), workshopId, settingId) &&
+          (isActiveWorkshopOwner(workshopId) || isAdmin());
+        allow update: if isVerifiedUser() && isValidId(workshopId) && isValidId(settingId) &&
+          (isDocOwner() || isAdmin()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().workshopId == existing().workshopId &&
+          incoming().id == existing().id &&
+          (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'preferences', 'currency', 'customYalakModels', 'pendingWhatsApp',
+            'updatedAt', 'lastSyncedAt'
+          ]) &&
+          isValidSetting(incoming(), workshopId, settingId) &&
+          (isActiveWorkshopOwner(workshopId) || isAdmin());
+        allow delete: if isVerifiedUser() && isValidId(workshopId) && isValidId(settingId) &&
+          (isActiveWorkshopOwner(workshopId) || isAdmin());
+      }
+    }
+
+    // =========================================================================
+    // 13. Public QR Order Tracking Documents (Zero PII, Exact Token Get Only)
+    // =========================================================================
+    match /publicTracking/{trackingToken} {
+      allow get: if isValidTrackingToken(trackingToken);
+      allow list: if false;
+      allow create: if isVerifiedUser() && isValidTrackingToken(trackingToken) &&
+        isIncomingOwner() && isValidPublicTracking(incoming(), trackingToken) &&
+        (isWorkshopOwnerByGet(incoming().workshopId) || isAdmin());
+      allow update: if isVerifiedUser() && isValidTrackingToken(trackingToken) &&
+        (isDocOwner() || isAdmin() || isWorkshopOwnerByGet(existing().workshopId)) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().workshopId == existing().workshopId &&
+        incoming().trackingToken == existing().trackingToken &&
+        incoming().orderId == existing().orderId &&
+        isValidPublicTracking(incoming(), trackingToken);
+      allow delete: if isVerifiedUser() && isValidTrackingToken(trackingToken) &&
+        (isDocOwner() || isAdmin() || isWorkshopOwnerByGet(existing().workshopId));
+    }
+
+    // =========================================================================
+    // 14. Admin Platform Vault (Workshops & Accounts w/ scrypt Hashes; Admin Only)
+    // =========================================================================
+    match /platformWorkshops/{shopId} {
+      allow get: if isAdmin() && isValidId(shopId);
+      allow list: if isAdminTokenOnly();
+      allow create: if isAdmin() && isValidId(shopId) &&
+        isValidPlatformWorkshop(incoming(), shopId);
+      allow update: if isAdmin() && isValidId(shopId) &&
+        incoming().id == existing().id &&
+        (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt) &&
+        isValidPlatformWorkshop(incoming(), shopId);
+      allow delete: if isAdmin() && isValidId(shopId);
+    }
+
+    match /platformAccounts/{userId} {
+      allow get: if isAdmin() && isValidId(userId);
+      allow list: if isAdminTokenOnly();
+      allow create: if isAdmin() && isValidId(userId) &&
+        isValidPlatformAccount(incoming(), userId);
+      allow update: if isAdmin() && isValidId(userId) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        isValidPlatformAccount(incoming(), userId);
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // =========================================================================
+    // 15. Cross-Device Admin Bootstrap Flag & Admin-Only Auth Verifier Vault
+    // =========================================================================
+    match /platformConfig/{configId} {
+      allow get: if isValidId(configId) && configId == 'adminBootstrap';
+      allow list: if false;
+      allow create: if isVerifiedUser() && isAdmin() && isValidId(configId) &&
+        isValidPlatformAdminBootstrap(incoming(), configId);
+      allow update: if isVerifiedUser() && isAdmin() && isValidId(configId) &&
+        incoming().id == existing().id &&
+        isValidPlatformAdminBootstrap(incoming(), configId);
+      allow delete: if isVerifiedUser() && isAdmin() && isValidId(configId) && configId == 'adminBootstrap';
+    }
+
+    match /platformAdminVault/{vaultId} {
+      allow get: if isVerifiedUser() && isAdmin() && isValidId(vaultId) && vaultId == 'primary';
+      allow list: if false;
+      allow create: if isVerifiedUser() && isAdmin() && isValidId(vaultId) &&
+        isValidPlatformAdminAuthVault(incoming(), vaultId);
+      allow update: if isVerifiedUser() && isAdmin() && isValidId(vaultId) &&
+        incoming().id == existing().id &&
+        isValidPlatformAdminAuthVault(incoming(), vaultId);
+      allow delete: if isVerifiedUser() && isAdmin() && isValidId(vaultId) && vaultId == 'primary';
+    }
+  }
+}

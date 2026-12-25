@@ -1,0 +1,1080 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  ClipboardCheck,
+  Clock,
+  Flame,
+  Layers,
+  MessageCircle,
+  PackageCheck,
+  Phone,
+  RefreshCw,
+  Ruler,
+  Scissors,
+  Shirt,
+  Star,
+  XCircle,
+} from 'lucide-react';
+import { OrderStatus, PublicOrderTrackingData } from '../types';
+import { ORDER_STATUS_CONFIG } from '../data/mockData';
+import { fetchPublicOrderTracking } from '../utils/trackingSyncClient';
+import { normalizeThobeDesign } from '../utils/thobeGeometry';
+import { normalizeYalakDesign } from '../utils/yalakGeometry';
+import { normalizeShirtDesign } from '../data/shirtOptions';
+import { normalizePantsDesign } from '../data/pantsOptions';
+import { normalizeSuitOrderDetails } from '../data/suitOptions';
+import { ShirtPreviewSVG } from './ShirtPreviewSVG';
+import { PantsPreviewSVG } from './PantsPreviewSVG';
+import { SuitJacketPreviewSVG } from './SuitJacketPreviewSVG';
+import { SuitVestPreviewSVG } from './SuitVestPreviewSVG';
+import { NecktiePreviewSVG } from './NecktiePreviewSVG';
+import { getWhatsAppDirectUrl } from '../utils/phoneUtils';
+import { openSafeExternalUrl } from '../utils/navigationUtils';
+import { GhorzahEmblem } from './AppLogo';
+import {
+  Button,
+  SectionHeading,
+  SegmentedTabs,
+  StatStrip,
+  StatusBadge,
+} from './ui/DesignSystem';
+import {
+  AtelierCornerCrests,
+  AtelierQualitySeal,
+  AtelierTapeRulerTrim,
+} from './ui/AtelierCraftVectors';
+import { lazyWithRetry } from '../utils/lazyWithRetry';
+import { toast } from './ui/ToastNotification';
+import {
+  getOrderRating,
+  OrderCustomerRating,
+  saveOrderRating,
+} from '../utils/orderRatingsStorage';
+
+const LazySimple2DPreview = lazyWithRetry(() =>
+  import('./Simple2DPreview').then((m) => ({ default: m.Simple2DPreview }))
+);
+const LazyYalakPreviewStudio = lazyWithRetry(() =>
+  import('./YalakPreviewStudio').then((m) => ({ default: m.YalakPreviewStudio }))
+);
+
+interface PublicOrderTrackingViewProps {
+  trackingToken: string;
+  onExitTracking?: () => void;
+}
+
+const TIMELINE_STAGES: Array<{
+  status: OrderStatus;
+  title: string;
+  desc: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  {
+    status: 'received',
+    title: 'استلام الطلب والقماش',
+    desc: 'تم تسجيل الطلب واعتماد المواصفات في المشغل.',
+    icon: ClipboardCheck,
+  },
+  {
+    status: 'cutting',
+    title: 'مرحلة القص',
+    desc: 'يقوم المعلم بقص القماش وفق القياسات المعتمدة.',
+    icon: Scissors,
+  },
+  {
+    status: 'sewing',
+    title: 'الخياطة والتجميع',
+    desc: 'جاري تنفيذ الحياكة والياقة والأكمام والتفاصيل.',
+    icon: Layers,
+  },
+  {
+    status: 'fitting',
+    title: 'البروفة والقياس',
+    desc: 'القطعة جاهزة للتجربة الأولية وضبط المقاس.',
+    icon: Ruler,
+  },
+  {
+    status: 'ready',
+    title: 'جاهز للاستلام',
+    desc: 'تم الكي والفحص النهائي وطلبك جاهز للاستلام.',
+    icon: PackageCheck,
+  },
+  {
+    status: 'delivered',
+    title: 'تم التسليم',
+    desc: 'تشرّفنا بخدمتك، ملبوس العافية.',
+    icon: CheckCircle2,
+  },
+];
+
+function getStatusBadgeTone(
+  status: OrderStatus
+): 'amber' | 'indigo' | 'sky' | 'purple' | 'emerald' | 'neutral' | 'rose' {
+  switch (status) {
+    case 'received':
+      return 'amber';
+    case 'cutting':
+      return 'indigo';
+    case 'sewing':
+      return 'sky';
+    case 'fitting':
+      return 'purple';
+    case 'ready':
+      return 'emerald';
+    case 'cancelled':
+      return 'rose';
+    default:
+      return 'neutral';
+  }
+}
+
+function formatArabicDateTime(iso?: string): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
+  try {
+    return d.toLocaleString('ar-SA-u-nu-latn', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  } catch {
+    return iso.slice(0, 16).replace('T', ' ');
+  }
+}
+
+export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = ({
+  trackingToken,
+  onExitTracking,
+}) => {
+  const [tracking, setTracking] = useState<PublicOrderTrackingData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [thobeViewSide, setThobeViewSide] = useState<'front' | 'back'>('front');
+
+  const isDark =
+    typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
+
+  const loadTracking = useCallback(
+    async (isRefresh = false) => {
+      if (isRefresh) setRefreshing(true);
+      else setLoading(true);
+
+      const res = await fetchPublicOrderTracking(trackingToken);
+      setTracking(res.data);
+
+      setLoading(false);
+      setRefreshing(false);
+    },
+    [trackingToken]
+  );
+
+  useEffect(() => {
+    void loadTracking(false);
+  }, [loadTracking]);
+
+  const currentStageIdx = useMemo(() => {
+    if (!tracking) return 0;
+    const idx = TIMELINE_STAGES.findIndex((s) => s.status === tracking.status);
+    return idx >= 0 ? idx : 0;
+  }, [tracking]);
+
+  const progressPercent = useMemo(() => {
+    if (!tracking) return 0;
+    if (tracking.status === 'cancelled') return 0;
+    return Math.round(((currentStageIdx + 1) / TIMELINE_STAGES.length) * 100);
+  }, [tracking, currentStageIdx]);
+
+  const historyByStatus = useMemo(() => {
+    const map = new Map<string, { timestamp: string; notes?: string }>();
+    if (!tracking?.statusHistory) return map;
+    for (const item of tracking.statusHistory) {
+      map.set(item.status, { timestamp: item.timestamp, notes: item.notes });
+    }
+    return map;
+  }, [tracking]);
+
+  const normalizedThobeDesign = useMemo(() => {
+    if (
+      !tracking ||
+      tracking.type === 'yalak' ||
+      tracking.type === 'shirt' ||
+      tracking.type === 'suit' ||
+      tracking.type === 'pants' ||
+      tracking.type === 'necktie'
+    ) {
+      return undefined;
+    }
+    return normalizeThobeDesign(tracking.thobeDesign, tracking.garmentType);
+  }, [tracking]);
+
+  const normalizedYalakDesign = useMemo(() => {
+    if (!tracking || tracking.type !== 'yalak') return undefined;
+    return normalizeYalakDesign(tracking.yalakDetails);
+  }, [tracking]);
+
+  const normalizedShirtDesign = useMemo(() => {
+    if (!tracking || tracking.type !== 'shirt') return undefined;
+    return normalizeShirtDesign(tracking.shirtDetails);
+  }, [tracking]);
+
+  const normalizedPantsDesign = useMemo(() => {
+    if (!tracking || tracking.type !== 'pants') return undefined;
+    return normalizePantsDesign(tracking.pantsDetails);
+  }, [tracking]);
+
+  const normalizedSuitDetails = useMemo(() => {
+    if (!tracking || tracking.type !== 'suit') return undefined;
+    return normalizeSuitOrderDetails(tracking.suitDetails, tracking.status);
+  }, [tracking]);
+
+  const [savedRating, setSavedRating] = useState<OrderCustomerRating | null>(null);
+  const [selectedStars, setSelectedStars] = useState<number>(5);
+  const [ratingComment, setRatingComment] = useState<string>('');
+  const [isEditingRating, setIsEditingRating] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!tracking) return;
+    const existing = getOrderRating(tracking.orderId, tracking.trackingToken);
+    setSavedRating(existing);
+    if (existing) {
+      setSelectedStars(existing.rating);
+      setRatingComment(existing.comment || '');
+      setIsEditingRating(false);
+    }
+  }, [tracking?.orderId, tracking?.trackingToken]);
+
+  const handleSubmitRating = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!tracking) return;
+    const saved = saveOrderRating({
+      orderId: tracking.orderId,
+      trackingToken: tracking.trackingToken,
+      orderNumber: tracking.orderNumber,
+      rating: selectedStars,
+      comment: ratingComment,
+    });
+    setSavedRating(saved);
+    setIsEditingRating(false);
+    toast.success('شكراً لتقييمك!', 'تم حفظ تقييمك وإرساله لإدارة المشغل');
+  };
+
+  const handleContactWhatsApp = () => {
+    if (!tracking) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      toast.info('المراسلة عبر واتساب غير متاحة دون إنترنت — يمكنك الاتصال بالمشغل هاتفياً');
+      return;
+    }
+    const phone = tracking.shopWhatsapp || tracking.shopPhone;
+    if (!phone) return;
+    const msg = `السلام عليكم، أستفسر عن طلبي رقم #${tracking.orderNumber} (${tracking.garmentType})`;
+    const url = getWhatsAppDirectUrl(phone, msg);
+    if (url) openSafeExternalUrl(url);
+  };
+
+  if (loading) {
+    return (
+      <div
+        dir="rtl"
+        className="min-h-[100dvh] bg-[#E6DBC7] dark:bg-[#192730] flex flex-col items-center justify-center p-6 text-center font-sans"
+      >
+        <div className="atelier-card p-8 max-w-sm w-full flex flex-col items-center gap-3">
+          <GhorzahEmblem className="w-12 h-12 rounded-2xl" isDark={isDark} />
+          <h1 className="text-base font-black text-[#111820] dark:text-white">
+            جاري تحميل بطاقة تتبع الطلب...
+          </h1>
+          <p className="text-xs text-[#626B73] dark:text-[#93A1AA]">
+            يتم التحقق من الباركود وجلب المرحلة الحالية وشكل التفصيل
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!tracking) {
+    return (
+      <div
+        dir="rtl"
+        className="min-h-[100dvh] bg-[#E6DBC7] dark:bg-[#192730] flex flex-col items-center justify-center p-5 font-sans"
+      >
+        <div className="atelier-card max-w-md w-full p-6 sm:p-8 text-center space-y-4">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-[#C44B5C]/12 dark:bg-[#C44B5C]/15 border border-[#C44B5C]/30 flex items-center justify-center text-[#992F3E] dark:text-[#E28592]">
+            <XCircle className="w-7 h-7" />
+          </div>
+          <h1 className="text-lg font-black text-[#111820] dark:text-white">
+            تعذر العثور على بيانات هذا الباركود
+          </h1>
+          <p className="text-xs sm:text-sm text-[#626B73] dark:text-[#C5CDD2] leading-relaxed">
+            قد يكون رمز التتبع غير صحيح أو لم تتم مزامنته بعد، أو تم إلغاء الطلب. يرجى التواصل مع المشغل لإعادة إرسال رابط الباركود.
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-2">
+            <Button
+              type="button"
+              variant="primary"
+              size="md"
+              leftIcon={<RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />}
+              onClick={() => void loadTracking(true)}
+              className="w-full sm:w-auto"
+            >
+              إعادة المحاولة
+            </Button>
+            {onExitTracking && (
+              <Button
+                type="button"
+                variant="outline"
+                size="md"
+                rightIcon={<ArrowRight className="w-4 h-4" />}
+                onClick={onExitTracking}
+                className="w-full sm:w-auto"
+              >
+                العودة لإدارة المشغل
+              </Button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const currentCfg = ORDER_STATUS_CONFIG[tracking.status];
+  const isCancelled = tracking.status === 'cancelled';
+  const contactPhone = tracking.shopWhatsapp || tracking.shopPhone;
+
+  return (
+    <div
+      dir="rtl"
+      className="min-h-[100dvh] bg-[#E6DBC7] dark:bg-[#192730] text-[#111820] dark:text-[#C5CDD2] flex flex-col font-sans"
+    >
+      {/* Top Bar matching Navbar.tsx language */}
+      <header className="sticky top-0 z-30 w-full bg-[#F3EBD9]/[0.98] dark:bg-[#0F1B23]/[0.98] border-b border-[#C9B99B] dark:border-[#334448]">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <GhorzahEmblem className="w-9 h-9 rounded-xl shrink-0" isDark={isDark} />
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-sm sm:text-base font-black text-[#111820] dark:text-white truncate">
+                {tracking.shopName}
+              </span>
+              {tracking.shopCity && (
+                <>
+                  <span className="hidden sm:inline text-[#D4DEE5] dark:text-[#3E5358]">·</span>
+                  <span className="hidden sm:inline text-xs font-semibold text-[#626B73] dark:text-[#93A1AA] truncate">
+                    {tracking.shopCity}
+                  </span>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void loadTracking(true)}
+              disabled={refreshing}
+              leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />}
+            >
+              تحديث الحالة
+            </Button>
+            {onExitTracking && (
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                onClick={onExitTracking}
+                rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
+              >
+                بوابة المشغل
+              </Button>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-5">
+        {/* 1. Order Summary & Stage Pipeline Card (Matches ThobeOrderDetailModal Header + Pipeline) */}
+        <section
+          aria-label="ملخص حالة الطلب"
+          className="relative overflow-hidden atelier-card atelier-luxe-frame atelier-copper-edge-highlight p-4 sm:p-6 space-y-5"
+        >
+          <AtelierCornerCrests tone="subtle" />
+          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <AtelierQualitySeal className="w-8 h-8 text-[#CC7233] dark:text-[#F0B173] shrink-0" />
+                <h1 className="text-lg sm:text-2xl font-black text-[#111820] dark:text-white tracking-tight">
+                  متابعة طلب التفصيل <bdi dir="ltr" className="tabular-nums">#{tracking.orderNumber}</bdi>
+                </h1>
+                <StatusBadge tone={getStatusBadgeTone(tracking.status)} size="sm">
+                  {currentCfg?.label || tracking.status}
+                </StatusBadge>
+                {tracking.isUrgent && !isCancelled && (
+                  <StatusBadge tone="rose" size="xs" icon={<Flame className="w-3 h-3" />}>
+                    مستعجل
+                  </StatusBadge>
+                )}
+              </div>
+              <p className="text-xs sm:text-sm text-[#52585D] dark:text-[#93A1AA]">
+                {isCancelled
+                  ? 'تم إلغاء هذا الطلب — يرجى التواصل مع المشغل لمزيد من التفاصيل.'
+                  : `${TIMELINE_STAGES[currentStageIdx]?.title}: ${TIMELINE_STAGES[currentStageIdx]?.desc}`}
+              </p>
+            </div>
+
+            {!isCancelled && (
+              <div className="shrink-0 text-right sm:text-left">
+                <span className="block text-[11px] font-bold text-[#52585D] dark:text-[#93A1AA]">
+                  نسبة الإنجاز
+                </span>
+                <strong className="text-xl sm:text-2xl font-black text-[#8B5128] dark:text-[#C0AA96] tabular-nums">
+                  {progressPercent}%
+                </strong>
+              </div>
+            )}
+          </div>
+
+          <StatStrip
+            items={[
+              {
+                label: 'رقم الطلب',
+                value: <bdi dir="ltr" className="tabular-nums">#{tracking.orderNumber}</bdi>,
+                tone: 'amber',
+              },
+              {
+                label: 'نوع التفصيل',
+                value: tracking.garmentType,
+                hint: tracking.fabricDetails,
+              },
+              {
+                label: 'تاريخ الاستلام',
+                value: <bdi dir="ltr" className="tabular-nums">{tracking.receivedDate}</bdi>,
+                hint: tracking.fittingDate ? `البروفة: ${tracking.fittingDate}` : undefined,
+              },
+              {
+                label: 'التسليم المتوقع',
+                value: isCancelled ? 'ملغي' : tracking.deliveryDate ? <bdi dir="ltr" className="tabular-nums">{tracking.deliveryDate}</bdi> : 'حسب الموعد المعتمد',
+                tone: isCancelled ? 'rose' : 'emerald',
+              },
+            ]}
+          />
+
+          {/* Numbered Horizontal Stage Stepper (Matches ThobeOrderDetailModal stage bar) */}
+          {!isCancelled && (
+            <div className="space-y-2.5">
+              <div className="w-full bg-[#EEF2F5] dark:bg-[#22353E] rounded-full h-2 overflow-hidden">
+                <div
+                  className="bg-[#B87542] h-2 rounded-full transition-all duration-300"
+                  style={{ width: `${progressPercent}%` }}
+                />
+              </div>
+
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar overscroll-x-contain py-1">
+                {TIMELINE_STAGES.map((stage, idx) => {
+                  const isCurrent = idx === currentStageIdx;
+                  const isPassed = idx < currentStageIdx;
+                  return (
+                    <div
+                      key={stage.status}
+                      className={`flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-xl text-xs font-bold whitespace-nowrap shrink-0 border ${
+                        isCurrent
+                          ? 'bg-[#143C42] text-white border-[#143C42] dark:bg-[#B87542] dark:text-white dark:border-[#B87542]'
+                          : isPassed
+                            ? 'bg-[#65B58F]/15 text-[#226345] dark:text-[#65B58F] border-[#65B58F]/35'
+                            : 'bg-[#FAFAF8] dark:bg-[#0F1B23] text-[#626B73] dark:text-[#93A1AA] border-[#D4DEE5] dark:border-[#334448]'
+                      }`}
+                    >
+                      <span>
+                        {idx + 1}. {ORDER_STATUS_CONFIG[stage.status]?.label || stage.title}
+                      </span>
+                      {isPassed && <Check className="w-3.5 h-3.5 shrink-0" />}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* 2. Balanced Two-Column Grid: Visual Garment Preview + Clean Timeline */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          {/* Column 1: Visual Garment Design Preview */}
+          <section
+            aria-label="شكل وتفاصيل التصميم"
+            className="lg:col-span-6 atelier-card p-5 flex flex-col justify-between gap-4"
+          >
+            <SectionHeading
+              title="شكل وتفاصيل التفصيل"
+              subtitle={`${tracking.garmentType} · ${tracking.fabricDetails}`}
+              icon={<Shirt className="w-4 h-4" />}
+              actions={
+                tracking.type !== 'yalak' &&
+                tracking.type !== 'shirt' &&
+                tracking.type !== 'suit' &&
+                tracking.type !== 'pants' &&
+                tracking.type !== 'necktie' ? (
+                  <SegmentedTabs
+                    size="sm"
+                    value={thobeViewSide}
+                    onChange={setThobeViewSide}
+                    items={[
+                      { id: 'front', label: 'الأمام' },
+                      { id: 'back', label: 'الخلف' },
+                    ]}
+                  />
+                ) : undefined
+              }
+            />
+
+            <div className="relative overflow-hidden flex-1 atelier-measurement-paper bg-[#FAFAF8] dark:bg-[#0F1B23] rounded-2xl border border-[#D4DEE5] dark:border-[#334448] p-4 flex items-center justify-center min-h-[320px]">
+              <AtelierTapeRulerTrim className="absolute top-0 inset-x-0 opacity-45" />
+              <React.Suspense
+                fallback={
+                  <div className="py-16 text-xs text-[#626B73] dark:text-[#93A1AA] font-bold">
+                    جاري تجهيز معاينة شكل التفصيل...
+                  </div>
+                }
+              >
+                {tracking.type === 'yalak' ? (
+                  <LazyYalakPreviewStudio
+                    compact={false}
+                    showControls={false}
+                    showSummary={false}
+                    initialLayerMode="yalak_only"
+                    yalakDesign={normalizedYalakDesign}
+                    className="w-full max-w-[300px]"
+                  />
+                ) : tracking.type === 'shirt' ? (
+                  <ShirtPreviewSVG
+                    design={normalizedShirtDesign}
+                    className="w-full max-w-[270px]"
+                  />
+                ) : tracking.type === 'suit' && normalizedSuitDetails ? (
+                  <div className={`w-full grid gap-3 items-end ${normalizedSuitDetails.hasVest && normalizedSuitDetails.vest ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2'}`}>
+                    <div className="flex flex-col items-center gap-1.5">
+                      <SuitJacketPreviewSVG design={normalizedSuitDetails.jacket.design} compact className="w-full max-w-[180px]" />
+                      <StatusBadge tone={getStatusBadgeTone(normalizedSuitDetails.jacket.status)} size="xs">
+                        الجاكيت: {ORDER_STATUS_CONFIG[normalizedSuitDetails.jacket.status]?.label}
+                      </StatusBadge>
+                    </div>
+                    <div className="flex flex-col items-center gap-1.5">
+                      <PantsPreviewSVG design={normalizedSuitDetails.pants.design} compact className="w-full max-w-[170px]" />
+                      <StatusBadge tone={getStatusBadgeTone(normalizedSuitDetails.pants.status)} size="xs">
+                        البنطال: {ORDER_STATUS_CONFIG[normalizedSuitDetails.pants.status]?.label}
+                      </StatusBadge>
+                    </div>
+                    {normalizedSuitDetails.hasVest && normalizedSuitDetails.vest && (
+                      <div className="flex flex-col items-center gap-1.5">
+                        <SuitVestPreviewSVG design={normalizedSuitDetails.vest.design} compact className="w-full max-w-[165px]" />
+                        <StatusBadge tone={getStatusBadgeTone(normalizedSuitDetails.vest.status)} size="xs">
+                          الصديري: {ORDER_STATUS_CONFIG[normalizedSuitDetails.vest.status]?.label}
+                        </StatusBadge>
+                      </div>
+                    )}
+                  </div>
+                ) : tracking.type === 'pants' ? (
+                  <PantsPreviewSVG
+                    design={normalizedPantsDesign}
+                    className="w-full max-w-[270px]"
+                  />
+                ) : tracking.type === 'necktie' ? (
+                  <NecktiePreviewSVG
+                    design={tracking.necktieDetails}
+                    className="w-full max-w-[270px]"
+                  />
+                ) : (
+                  <LazySimple2DPreview
+                    workshopType="thobe"
+                    thobeOptions={normalizedThobeDesign}
+                    viewSide={thobeViewSide}
+                    showControls={false}
+                    showSummary={false}
+                    compact
+                    className="w-full max-w-[300px]"
+                  />
+                )}
+              </React.Suspense>
+            </div>
+
+            {/* Clean Unboxed Design Specification Summary */}
+            <div className="border-t border-[#D4DEE5] dark:border-[#334448] pt-3.5 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2.5 text-xs">
+              <div>
+                <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                  القماش المعتمد
+                </span>
+                <strong className="font-bold text-[#111820] dark:text-white">
+                  {tracking.fabricDetails}
+                </strong>
+              </div>
+
+              {tracking.type === 'yalak' && normalizedYalakDesign ? (
+                <>
+                  <div>
+                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      موديل اليلق
+                    </span>
+                    <strong className="font-bold text-[#111820] dark:text-white">
+                      {normalizedYalakDesign.modelName}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      الياقة وفتحة الأمام
+                    </span>
+                    <strong className="font-bold text-[#111820] dark:text-white">
+                      {normalizedYalakDesign.collarName} · {normalizedYalakDesign.frontOpeningName}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      الجيوب والحواف
+                    </span>
+                    <strong className="font-bold text-[#111820] dark:text-white">
+                      {normalizedYalakDesign.pocketName} · {normalizedYalakDesign.edgeTrimName}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      اللون الأساسي
+                    </span>
+                    <strong className="inline-flex items-center gap-1.5 font-bold text-[#111820] dark:text-white">
+                      <span
+                        className="w-3 h-3 rounded-full border border-black/20 shrink-0"
+                        style={{ backgroundColor: normalizedYalakDesign.faceOneColor }}
+                      />
+                      <span>{normalizedYalakDesign.faceOneColorName}</span>
+                    </strong>
+                  </div>
+                  {normalizedYalakDesign.isReversible && normalizedYalakDesign.faceTwoColorName && (
+                    <div>
+                      <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                        الوجه الثاني
+                      </span>
+                      <strong className="inline-flex items-center gap-1.5 font-bold text-[#111820] dark:text-white">
+                        <span
+                          className="w-3 h-3 rounded-full border border-black/20 shrink-0"
+                          style={{ backgroundColor: normalizedYalakDesign.faceTwoColor }}
+                        />
+                        <span>{normalizedYalakDesign.faceTwoColorName}</span>
+                      </strong>
+                    </div>
+                  )}
+                </>
+              ) : tracking.type === 'shirt' && normalizedShirtDesign ? (
+                <>
+                  <div>
+                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      لون القميص
+                    </span>
+                    <strong className="inline-flex items-center gap-1.5 font-bold text-[#111820] dark:text-white">
+                      <span
+                        className="w-3 h-3 rounded-full border border-black/20 shrink-0"
+                        style={{ backgroundColor: normalizedShirtDesign.fabricColor }}
+                      />
+                      <span>{normalizedShirtDesign.fabricColorName}</span>
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      الياقة والأساور
+                    </span>
+                    <strong className="font-bold text-[#111820] dark:text-white">
+                      {normalizedShirtDesign.collarName} · {normalizedShirtDesign.cuffName}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      إغلاق الأسورة
+                    </span>
+                    <strong className="font-bold text-[#111820] dark:text-white">
+                      {normalizedShirtDesign.cuffClosureName}
+                      {normalizedShirtDesign.cuffClosure === 'cufflink' && ` (${normalizedShirtDesign.cufflinkName})`}
+                    </strong>
+                    {normalizedShirtDesign.cuffClosure === 'cufflink' && normalizedShirtDesign.cufflinkNote && (
+                      <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA] mt-0.5">
+                        {normalizedShirtDesign.cufflinkNote}
+                      </span>
+                    )}
+                  </div>
+                  <div>
+                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      الردة والجيب والأزرار
+                    </span>
+                    <strong className="font-bold text-[#111820] dark:text-white">
+                      {normalizedShirtDesign.placketName || 'مرد أمامي كلاسيكي'} · {normalizedShirtDesign.pocketName} · {normalizedShirtDesign.buttonTypeName}
+                    </strong>
+                  </div>
+                </>
+              ) : tracking.type === 'suit' && normalizedSuitDetails ? (
+                <>
+                  <div>
+                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      مكونات البدلة
+                    </span>
+                    <strong className="font-bold text-[#111820] dark:text-white">
+                      {normalizedSuitDetails.hasVest ? 'جاكيت + بنطال + صديري (3 قطع)' : 'جاكيت + بنطال (قطعتان)'}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      تفاصيل الجاكيت
+                    </span>
+                    <strong className="inline-flex items-center gap-1.5 font-bold text-[#111820] dark:text-white">
+                      <span
+                        className="w-3 h-3 rounded-full border border-black/20 shrink-0"
+                        style={{ backgroundColor: normalizedSuitDetails.jacket.design.fabricColor }}
+                      />
+                      <span>
+                        {normalizedSuitDetails.jacket.design.collarName} · {normalizedSuitDetails.jacket.design.frontOpeningName} · {normalizedSuitDetails.jacket.design.sleeveName}
+                      </span>
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      تفاصيل البنطال
+                    </span>
+                    <strong className="font-bold text-[#111820] dark:text-white">
+                      {normalizedSuitDetails.pants.design.cutName} · {normalizedSuitDetails.pants.design.riseName || normalizedSuitDetails.pants.design.waistName} · {normalizedSuitDetails.pants.design.pleatName || 'بدون ثنيات'} · {normalizedSuitDetails.pants.design.hemName}
+                    </strong>
+                  </div>
+                </>
+              ) : tracking.type === 'pants' && normalizedPantsDesign ? (
+                <>
+                  <div>
+                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      لون البنطال
+                    </span>
+                    <strong className="inline-flex items-center gap-1.5 font-bold text-[#111820] dark:text-white">
+                      <span
+                        className="w-3 h-3 rounded-full border border-black/20 shrink-0"
+                        style={{ backgroundColor: normalizedPantsDesign.fabricColor }}
+                      />
+                      <span>{normalizedPantsDesign.fabricColorName}</span>
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      قصة البنطلون وارتفاع الخصر
+                    </span>
+                    <strong className="font-bold text-[#111820] dark:text-white">
+                      {normalizedPantsDesign.cutName} · {normalizedPantsDesign.riseName}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      الثنيات ونهاية البنطلون
+                    </span>
+                    <strong className="font-bold text-[#111820] dark:text-white">
+                      {normalizedPantsDesign.pleatName} · {normalizedPantsDesign.hemName}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      الجيوب وخط الكي والإغلاق
+                    </span>
+                    <strong className="font-bold text-[#111820] dark:text-white">
+                      {normalizedPantsDesign.pocketName} · {normalizedPantsDesign.creaseName} · {normalizedPantsDesign.closureName}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      نوع القماش
+                    </span>
+                    <strong className="font-bold text-[#111820] dark:text-white">
+                      {normalizedPantsDesign.fabricTypeName}
+                    </strong>
+                  </div>
+                </>
+              ) : tracking.type === 'necktie' && tracking.necktieDetails ? (
+                <>
+                  <div>
+                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      نوع الكرفتة
+                    </span>
+                    <strong className="font-bold text-[#111820] dark:text-white">
+                      {tracking.necktieDetails.tieTypeLabel}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      اللون والنقشة
+                    </span>
+                    <strong className="inline-flex items-center gap-1.5 font-bold text-[#111820] dark:text-white">
+                      <span
+                        className="w-3 h-3 rounded-full border border-black/20 shrink-0"
+                        style={{ backgroundColor: tracking.necktieDetails.colorHex }}
+                      />
+                      <span>
+                        {tracking.necktieDetails.colorName} · {tracking.necktieDetails.patternName}
+                      </span>
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      الخامة والكمية
+                    </span>
+                    <strong className="font-bold text-[#111820] dark:text-white">
+                      {tracking.necktieDetails.material} · {tracking.necktieDetails.quantity} قطعة
+                    </strong>
+                  </div>
+                </>
+              ) : normalizedThobeDesign ? (
+                <>
+                  <div>
+                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      لون الثوب
+                    </span>
+                    <strong className="inline-flex items-center gap-1.5 font-bold text-[#111820] dark:text-white">
+                      <span
+                        className="w-3 h-3 rounded-full border border-black/20 shrink-0"
+                        style={{ backgroundColor: normalizedThobeDesign.thobeColor || '#F8FAFC' }}
+                      />
+                      <span>{normalizedThobeDesign.thobeColorName || 'أبيض كلاسيكي'}</span>
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      القصة والياقة
+                    </span>
+                    <strong className="font-bold text-[#111820] dark:text-white">
+                      {normalizedThobeDesign.cutName || 'سعودي'} ·{' '}
+                      {normalizedThobeDesign.collarName || 'قلابي'}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      الأكمام والجبزور
+                    </span>
+                    <strong className="font-bold text-[#111820] dark:text-white">
+                      {normalizedThobeDesign.cuffName || 'سادة'} ·{' '}
+                      {normalizedThobeDesign.placketName || 'مخفي'}
+                    </strong>
+                  </div>
+                </>
+              ) : null}
+            </div>
+          </section>
+
+          {/* Column 2: Clean Hairline Production Timeline & Workshop Contact */}
+          <section
+            aria-label="سجل مراحل التفصيل"
+            className="lg:col-span-6 atelier-card p-5 flex flex-col justify-between gap-4"
+          >
+            <div className="space-y-4">
+              <SectionHeading
+                title="سجل مراحل التنفيذ"
+                subtitle={`تاريخ استلام الطلب: ${tracking.receivedDate}`}
+                icon={<Clock className="w-4 h-4" />}
+              />
+
+              <ol className="divide-y divide-[#E4EBEF] dark:divide-[#334448]">
+                {TIMELINE_STAGES.map((stage, idx) => {
+                  const Icon = stage.icon;
+                  const isDone = !isCancelled && idx < currentStageIdx;
+                  const isCurrent = !isCancelled && idx === currentStageIdx;
+                  const historyItem = historyByStatus.get(stage.status);
+
+                  return (
+                    <li
+                      key={stage.status}
+                      className={`flex items-start gap-3.5 py-3.5 first:pt-1 last:pb-1 transition-colors ${
+                        isCurrent ? 'bg-[#B87542]/10 dark:bg-[#B87542]/15 -mx-2 px-2 rounded-xl' : ''
+                      } ${!isDone && !isCurrent ? 'opacity-60' : ''}`}
+                    >
+                      <div
+                        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
+                          isCurrent
+                            ? 'bg-[#B87542] text-white border-[#A36334]'
+                            : isDone
+                              ? 'bg-[#2F7D59] text-white border-[#2F7D59]'
+                              : 'bg-[#EEF2F5] dark:bg-[#0F1B23] text-[#8E9BA4] dark:text-[#6C7B85] border-[#D4DEE5] dark:border-[#334448]'
+                        }`}
+                      >
+                        {isDone ? <Check className="w-4 h-4" /> : <Icon className="w-4 h-4" />}
+                      </div>
+
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <span className="text-xs sm:text-sm font-black text-[#111820] dark:text-white">
+                            {idx + 1}. {stage.title}
+                          </span>
+                          {isCurrent && (
+                            <StatusBadge tone="amber" size="xs">
+                              المرحلة الحالية
+                            </StatusBadge>
+                          )}
+                          {isDone && (
+                            <span className="text-[11px] font-bold text-[#226345] dark:text-[#65B58F]">
+                              مكتملة
+                            </span>
+                          )}
+                        </div>
+
+                        <p className="text-xs text-[#626B73] dark:text-[#C5CDD2] mt-0.5 leading-relaxed">
+                          {stage.desc}
+                        </p>
+
+                        {historyItem?.timestamp && (isDone || isCurrent) && (
+                          <div className="text-[11px] text-[#626B73] dark:text-[#93A1AA] mt-1 font-semibold tabular-nums">
+                            آخر تحديث: {formatArabicDateTime(historyItem.timestamp)}
+                          </div>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+
+            {/* Customer Rating & Feedback Card (#73) */}
+            {(tracking.status === 'delivered' || tracking.status === 'ready') && (
+              <div className="pt-4 border-t border-[#D4DEE5] dark:border-[#334448]">
+                <div className="rounded-2xl border border-amber-300/60 dark:border-amber-500/35 bg-amber-50/70 dark:bg-amber-950/25 p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div>
+                      <h3 className="text-xs sm:text-sm font-black text-[#111820] dark:text-white flex items-center gap-1.5">
+                        <Star className="w-4 h-4 text-amber-500 fill-amber-400 shrink-0" />
+                        <span>قيّم تجربتك مع {tracking.shopName}</span>
+                      </h3>
+                      <p className="text-[11px] text-[#525E68] dark:text-[#A6B6C0] mt-0.5">
+                        رأيك يساعدنا على تطوير جودة التفصيل ودقة المواعيد
+                      </p>
+                    </div>
+                    {savedRating && !isEditingRating && (
+                      <button
+                        type="button"
+                        onClick={() => setIsEditingRating(true)}
+                        className="text-[11px] font-black text-[#154A52] dark:text-[#78D3DC] hover:underline cursor-pointer"
+                      >
+                        تعديل التقييم
+                      </button>
+                    )}
+                  </div>
+
+                  {savedRating && !isEditingRating ? (
+                    <div className="rounded-xl bg-white/85 dark:bg-[#132028] border border-amber-200/80 dark:border-[#304750] p-3 space-y-1.5">
+                      <div className="flex items-center gap-1">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <Star
+                            key={star}
+                            className={`w-4 h-4 ${
+                              star <= savedRating.rating
+                                ? 'text-amber-500 fill-amber-400'
+                                : 'text-stone-300 dark:text-[#3E5358]'
+                            }`}
+                          />
+                        ))}
+                        <span className="text-xs font-black text-amber-800 dark:text-amber-300 mr-1.5">
+                          تم إرسال تقييمك ({savedRating.rating}/5) ✓
+                        </span>
+                      </div>
+                      {savedRating.comment && (
+                        <p className="text-xs text-[#3C464E] dark:text-[#D0DBE2]">
+                          «{savedRating.comment}»
+                        </p>
+                      )}
+                    </div>
+                  ) : (
+                    <form onSubmit={handleSubmitRating} className="space-y-2.5">
+                      <div className="flex items-center gap-1.5" role="radiogroup" aria-label="تقييم الطلب بالنجوم">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <button
+                            key={star}
+                            type="button"
+                            onClick={() => setSelectedStars(star)}
+                            aria-label={`${star} نجوم`}
+                            aria-pressed={selectedStars === star}
+                            className="p-1.5 rounded-lg hover:bg-amber-200/50 dark:hover:bg-amber-500/20 transition-transform active:scale-95 cursor-pointer"
+                          >
+                            <Star
+                              className={`w-6 h-6 transition-colors ${
+                                star <= selectedStars
+                                  ? 'text-amber-500 fill-amber-400'
+                                  : 'text-stone-300 dark:text-[#3E5358]'
+                              }`}
+                            />
+                          </button>
+                        ))}
+                        <span className="text-xs font-black text-amber-800 dark:text-amber-300 mr-2 tabular-nums">
+                          {selectedStars} / 5
+                        </span>
+                      </div>
+                      <textarea
+                        rows={2}
+                        value={ratingComment}
+                        onChange={(e) => setRatingComment(e.target.value)}
+                        placeholder="أضف ملاحظتك حول جودة القماش أو دقة التفصيل (اختياري)..."
+                        className="kh-input w-full px-3 py-2 text-xs font-medium resize-none"
+                      />
+                      <div className="flex items-center justify-end gap-2">
+                        {isEditingRating && (
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => setIsEditingRating(false)}
+                          >
+                            إلغاء
+                          </Button>
+                        )}
+                        <Button type="submit" variant="luxury" size="sm">
+                          إرسال التقييم
+                        </Button>
+                      </div>
+                    </form>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Direct Workshop Contact Bar */}
+            {contactPhone && (
+              <div className="pt-4 border-t border-[#D4DEE5] dark:border-[#334448] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-xs font-black text-[#111820] dark:text-white">
+                    استفسار حول الطلب؟
+                  </div>
+                  <div className="text-[11px] text-[#626B73] dark:text-[#93A1AA] truncate">
+                    تواصل مباشرة مع فريق {tracking.shopName}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Button
+                    type="button"
+                    variant="success"
+                    size="sm"
+                    leftIcon={<MessageCircle className="w-4 h-4" />}
+                    onClick={handleContactWhatsApp}
+                  >
+                    واتساب المشغل
+                  </Button>
+                  {tracking.shopPhone && (
+                    <a
+                      href={`tel:${tracking.shopPhone.replace(/[^\d+]/g, '')}`}
+                      className="min-h-[40px] px-3.5 rounded-xl border border-[#D4DEE5] dark:border-[#334448] bg-[#EEF2F5] dark:bg-[#0F1B23] hover:bg-[#E1E9EE] dark:hover:bg-[#22353E] text-[#111820] dark:text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+                    >
+                      <Phone className="w-3.5 h-3.5 text-[#8B5128] dark:text-[#C0AA96]" />
+                      <span>اتصال</span>
+                    </a>
+                  )}
+                </div>
+              </div>
+            )}
+          </section>
+        </div>
+      </main>
+
+      <footer className="mt-auto border-t border-[#C9B99B] dark:border-[#334448] bg-[#F3EBD9]/90 dark:bg-[#0F1B23] py-4 text-center text-xs text-[#626B73] dark:text-[#93A1AA]">
+        <div className="max-w-6xl mx-auto px-4 flex flex-wrap items-center justify-between gap-2">
+          <span className="font-bold text-[#111820] dark:text-[#C5CDD2]">
+            {tracking.shopName}
+          </span>
+          <span>متابعة الطلبات السحابية © {new Date().getFullYear()}</span>
+        </div>
+      </footer>
+    </div>
+  );
+};
