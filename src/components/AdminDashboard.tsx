@@ -15,7 +15,7 @@ import {
   AlertTriageRecord, AlertTriageStatus
 } from '../types';
 import {
-  getVerifiedAdminSession, clearAdminSession, hasAdminPermission,
+  getVerifiedAdminSession, setOfflineVerifiedAdminSession, clearAdminSession, hasAdminPermission,
   getAdminAccounts, createAdminAccount, updateAdminAccount,
   deleteAdminAccount, ROLE_DEFAULT_PERMISSIONS, ROLE_LABELS, PERMISSION_LABELS,
   PERMISSION_CATEGORIES, ALL_ADMIN_PERMISSIONS, ADMIN_ROLE_PRESETS
@@ -76,6 +76,7 @@ import {
   auth,
   FirebaseUser,
   isAdminGoogleUser,
+  isTemporaryNetlifyBypassHost,
   signInWithGooglePopup,
   signOutFirebase,
   subscribeToFirebaseAuth
@@ -98,7 +99,7 @@ import {
   resolveAuthorizedAdminTab
 } from '../utils/adminNavigation';
 import { Button, ModalShell, OptionTile, SegmentedTabs, Select, StatusBadge } from './ui/DesignSystem';
-import { normalizeNumericDigits } from '../utils/offlineAuth';
+import { normalizeNumericDigits, setOfflineAdminGateUnlocked } from '../utils/offlineAuth';
 import { copyTextToClipboard } from '../utils/clipboard';
 import { lazyWithRetry, LazyChunkErrorBoundary } from '../utils/lazyWithRetry';
 
@@ -207,8 +208,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onLoginAsUser,
   onStartSimulation
 }) => {
-  const [isGateUnlocked, setIsGateUnlocked] = useState<boolean>(() => isPortalGateUnlocked());
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => isAdminAuthenticated());
+  const isTempBypassHost = isTemporaryNetlifyBypassHost();
+  const [isGateUnlocked, setIsGateUnlocked] = useState<boolean>(() => {
+    if (isTempBypassHost) {
+      setOfflineAdminGateUnlocked(true);
+      return true;
+    }
+    return isPortalGateUnlocked();
+  });
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    if (isTempBypassHost) {
+      setOfflineAdminGateUnlocked(true);
+      setOfflineVerifiedAdminSession({
+        role: 'SUPER_ADMIN',
+        adminId: 'admin-super-primary'
+      });
+      setAdminAuthenticated(true, 'SUPER_ADMIN');
+      return true;
+    }
+    return isAdminAuthenticated();
+  });
   const [roleToUpdatePassword, setRoleToUpdatePassword] = useState<'SUPER_ADMIN' | 'ADMIN' | 'STAFF'>('SUPER_ADMIN');
   const [roleFactorToUpdate, setRoleFactorToUpdate] = useState<'password' | 'pin' | 'mfaKey'>('password');
   const [newRoleFactorValue, setNewRoleFactorValue] = useState<string>('');
@@ -330,7 +349,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [inactivitySaveSuccess, setInactivitySaveSuccess] = useState<string>('');
 
   // RBAC and Sensitive Actions state
-  const [adminSession, setAdminSession] = useState<AdminSession | null>(() => getVerifiedAdminSession());
+  const [adminSession, setAdminSession] = useState<AdminSession | null>(() => {
+    const existing = getVerifiedAdminSession();
+    if (existing) return existing;
+    if (isTempBypassHost) {
+      return setOfflineVerifiedAdminSession({
+        role: 'SUPER_ADMIN',
+        adminId: 'admin-super-primary'
+      });
+    }
+    return null;
+  });
 
   // Strict RBAC route guard: ensure activeTab is always permitted for current session
   useEffect(() => {
@@ -1953,6 +1982,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   const handleConnectGoogleCloudVault = async () => {
+    if (isTempBypassHost) {
+      return;
+    }
     setIsVaultSyncing(true);
     try {
       const res = await signInWithGooglePopup();

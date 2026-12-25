@@ -45,7 +45,7 @@ import {
   WorkshopBootstrapStatus
 } from '../utils/authStorage';
 import { generateSecureId, lockPortalGate } from '../utils/cryptoSecurity';
-import { ROLE_LABELS } from '../utils/rbacSecurity';
+import { ROLE_LABELS, setOfflineVerifiedAdminSession } from '../utils/rbacSecurity';
 import { setAdminAuthenticated } from '../utils/adminStorage';
 import { applyDisplaySettings, getWorkshopPreferences } from '../utils/themeStorage';
 import { GhorzahEmblem } from './AppLogo';
@@ -67,6 +67,7 @@ import { copyTextToClipboard } from '../utils/clipboard';
 import {
   auth,
   isAdminGoogleUser,
+  isTemporaryNetlifyBypassHost,
   signInWithGooglePopup,
   subscribeToFirebaseAuth,
   type FirebaseUser
@@ -143,6 +144,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   isForcedLock = false
 }) => {
   const { isOnline } = useOnlineStatus();
+  const isTempBypassHost = isTemporaryNetlifyBypassHost();
   const [isAdminMode, setIsAdminMode] = useState<boolean>(initialTab === 'admin');
   const [introPhase, setIntroPhase] = useState<IntroPhase>('entering');
 
@@ -307,38 +309,50 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     setOfflineAdminGateUnlocked(false);
     lockPortalGate();
 
-    const adminLock = getLockoutStatus('offline_admin_unified');
-    if (adminLock.isLocked) {
-      setAdminLockoutSec(adminLock.remainingSeconds);
-      setAdminLockoutTotalSec(Math.max(60, adminLock.remainingSeconds));
-    }
+    if (isTempBypassHost) {
+      setAdminLockoutSec(0);
+      setIsCheckingAdminBootstrap(false);
+      setBiometricDeviceMismatchHint(false);
+      setUnauthorizedDomainHost(null);
+      setCopiedDomainHost(false);
+      setCloudCheckFailed(false);
+      setLocalOnlyUnsynced(false);
+      setNeedsAdminSetup(false);
+      setShowAdminSetupForm(false);
+    } else {
+      const adminLock = getLockoutStatus('offline_admin_unified');
+      if (adminLock.isLocked) {
+        setAdminLockoutSec(adminLock.remainingSeconds);
+        setAdminLockoutTotalSec(Math.max(60, adminLock.remainingSeconds));
+      }
 
-    setIsCheckingAdminBootstrap(true);
-    setBiometricDeviceMismatchHint(false);
-    setUnauthorizedDomainHost(null);
-    setCopiedDomainHost(false);
+      setIsCheckingAdminBootstrap(true);
+      setBiometricDeviceMismatchHint(false);
+      setUnauthorizedDomainHost(null);
+      setCopiedDomainHost(false);
 
-    isPlatformBiometricAvailable().then((avail) => {
-      setPlatformBiometricReady(avail || isWebAuthnSupported());
-      setBootEnableBiometric(avail);
-    });
-
-    fetchAdminBootstrapStatus()
-      .then((st) => {
-        setBackendAvailable(st.backendAvailable);
-        setNeedsAdminSetup(st.needsSetup);
-        setShowAdminSetupForm(st.needsSetup);
-        setCloudCheckFailed(Boolean(st.cloudCheckFailed));
-        setLocalOnlyUnsynced(Boolean(st.localOnlyUnsynced));
-        setHasLocalAdminVault(Boolean(st.hasLocalAdminVault));
-        setCloudBootstrapInitialized(Boolean(st.cloudBootstrapInitialized));
-        setAdminPinRequired(st.pinRequired);
-        setAdminBiometricConfigured(st.biometricConfigured);
-        setAdminAuthMethod(st.biometricConfigured ? 'biometric' : 'password');
-      })
-      .finally(() => {
-        setIsCheckingAdminBootstrap(false);
+      isPlatformBiometricAvailable().then((avail) => {
+        setPlatformBiometricReady(avail || isWebAuthnSupported());
+        setBootEnableBiometric(avail);
       });
+
+      fetchAdminBootstrapStatus()
+        .then((st) => {
+          setBackendAvailable(st.backendAvailable);
+          setNeedsAdminSetup(st.needsSetup);
+          setShowAdminSetupForm(st.needsSetup);
+          setCloudCheckFailed(Boolean(st.cloudCheckFailed));
+          setLocalOnlyUnsynced(Boolean(st.localOnlyUnsynced));
+          setHasLocalAdminVault(Boolean(st.hasLocalAdminVault));
+          setCloudBootstrapInitialized(Boolean(st.cloudBootstrapInitialized));
+          setAdminPinRequired(st.pinRequired);
+          setAdminBiometricConfigured(st.biometricConfigured);
+          setAdminAuthMethod(st.biometricConfigured ? 'biometric' : 'password');
+        })
+        .finally(() => {
+          setIsCheckingAdminBootstrap(false);
+        });
+    }
 
     fetchWorkshopBootstrapStatus().then((wksSt) => {
       if (wksSt.demoWorkshop) {
@@ -553,9 +567,51 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     }
   };
 
+  const enterWorkshopDirectlyOnTempHost = async () => {
+    setErrorMsg('');
+    setAdminErrorMsg('');
+    try {
+      setIsSubmittingAuth(true);
+      const res = await loginDemoWorkshopOnServer();
+      const targetUser: User = res.user || {
+        id: 'user-demo-owner',
+        name: 'أبو خالد — مشغل الوسام الملكي',
+        email: 'alwessam@ghorzah.sa',
+        role: 'owner',
+        phone: '0501234567',
+        avatar: '',
+        shopId: 'shop-demo-1',
+        shopName: 'مشغل الوسام الملكي للخياطة الرجالية'
+      };
+      setCurrentUser(targetUser);
+      onLoginSuccess(targetUser);
+      onClose();
+    } finally {
+      setIsSubmittingAuth(false);
+    }
+  };
+
+  const enterAdminDirectlyOnTempHost = () => {
+    setErrorMsg('');
+    setAdminErrorMsg('');
+    setUnauthorizedDomainHost(null);
+    setOfflineAdminGateUnlocked(true);
+    setOfflineVerifiedAdminSession({
+      role: 'SUPER_ADMIN',
+      adminId: 'admin-super-primary'
+    });
+    setAdminAuthenticated(true, 'SUPER_ADMIN');
+    onClose();
+    onOpenAdmin?.();
+  };
+
   // Workshop authentication
   const handleWorkshopLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isTempBypassHost) {
+      await enterWorkshopDirectlyOnTempHost();
+      return;
+    }
     setErrorMsg('');
     const cleanId = normalizeNumericDigits(identifier).trim();
     const cleanPass = password.trim();
@@ -758,6 +814,10 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   };
 
   const handleLinkGoogleForAdminSync = async () => {
+    if (isTempBypassHost) {
+      enterAdminDirectlyOnTempHost();
+      return;
+    }
     setAdminErrorMsg('');
     setAdminSuccessMsg('');
     setBiometricDeviceMismatchHint(false);
@@ -778,6 +838,10 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   // First-Run Admin Setup (Strictly Cloud-Locked via Authorized Google Admin + Firestore)
   const handleClaimAdminSetup = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isTempBypassHost) {
+      enterAdminDirectlyOnTempHost();
+      return;
+    }
     setAdminErrorMsg('');
     setAdminSuccessMsg('');
     const cleanPass = bootMasterPass.trim();
@@ -908,6 +972,10 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
   // Primary Biometric Sign-In (Fingerprint / Face ID / Windows Hello)
   const handleAdminBiometricLogin = async () => {
+    if (isTempBypassHost) {
+      enterAdminDirectlyOnTempHost();
+      return;
+    }
     setAdminErrorMsg('');
     setAdminSuccessMsg('');
     setBiometricDeviceMismatchHint(false);
@@ -970,6 +1038,10 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   // Recovery Code Sign-In
   const handleAdminRecoveryLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isTempBypassHost) {
+      enterAdminDirectlyOnTempHost();
+      return;
+    }
     setAdminErrorMsg('');
     setAdminSuccessMsg('');
     const cleanCode = recoveryCodeInput.trim();
@@ -1025,6 +1097,10 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   // Direct Admin Sign-In
   const handleAdminLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isTempBypassHost) {
+      enterAdminDirectlyOnTempHost();
+      return;
+    }
     setAdminErrorMsg('');
     setAdminSuccessMsg('');
 
@@ -1481,6 +1557,10 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     role="tab"
                     aria-selected={!isAdminMode}
                     onClick={() => {
+                      if (isTempBypassHost) {
+                        void enterWorkshopDirectlyOnTempHost();
+                        return;
+                      }
                       setIsAdminMode(false);
                       setErrorMsg('');
                       setAdminErrorMsg('');
@@ -1503,6 +1583,10 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     role="tab"
                     aria-selected={isAdminMode}
                     onClick={() => {
+                      if (isTempBypassHost) {
+                        enterAdminDirectlyOnTempHost();
+                        return;
+                      }
                       setIsAdminMode(true);
                       setShowAdminSetupForm(needsAdminSetup);
                       setErrorMsg('');
@@ -1942,6 +2026,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   <form
                     key="tab-admin-setup"
                     onSubmit={handleClaimAdminSetup}
+                    noValidate={isTempBypassHost}
                     className={`space-y-4 text-right atelier-fade-slide ${
                       isRevealed ? 'login-stagger-4' : 'opacity-0'
                     }`}
@@ -1994,7 +2079,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           <AlertCircle className="w-4 h-4 text-[#C24554] shrink-0" />
                           <span>{adminErrorMsg}</span>
                         </div>
-                        {unauthorizedDomainHost && (
+                        {unauthorizedDomainHost && !isTempBypassHost && (
                           <div className="pt-2 border-t border-[#F1CDD1]/80 space-y-2 text-[11px] text-[#6E1F2A]">
                             <p className="leading-relaxed">
                               لحماية التعيين الأولي عبر جميع الأجهزة، أضف هذا النطاق في{' '}
@@ -2300,7 +2385,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       </div>
                     )}
 
-                    {cloudCheckFailed && !hasLocalAdminVault && (
+                    {cloudCheckFailed && !hasLocalAdminVault && !isTempBypassHost && (
                       <div className="p-4 rounded-2xl bg-[#FDF7EC] border border-[#E7CFA1] text-[#5C431C] text-xs leading-relaxed space-y-3 atelier-fade-slide">
                         <div className="flex items-start gap-2.5">
                           <ShieldAlert className="w-4 h-4 text-[#9E7438] shrink-0 mt-0.5" />
@@ -2325,7 +2410,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       </div>
                     )}
 
-                    {localOnlyUnsynced && hasLocalAdminVault && (
+                    {localOnlyUnsynced && hasLocalAdminVault && !isTempBypassHost && (
                       <div className="p-3.5 rounded-2xl bg-[#FDF7EC] border border-[#E7CFA1] text-[#5C431C] text-[11px] leading-relaxed flex flex-col gap-2 atelier-fade-slide">
                         <div className="flex items-start gap-2">
                           <ShieldAlert className="w-4 h-4 text-[#9E7438] shrink-0 mt-0.5" />
@@ -2354,7 +2439,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       </div>
                     )}
 
-                    {!hasLocalAdminVault && !cloudCheckFailed && (cloudBootstrapInitialized || !backendAvailable) && (
+                    {!hasLocalAdminVault && !cloudCheckFailed && !isTempBypassHost && (cloudBootstrapInitialized || !backendAvailable) && (
                       <div className="p-3 rounded-2xl bg-[#F4EEE3] border border-[#DFD4C0] text-[#4B4439] text-[11px] leading-relaxed flex flex-col gap-2">
                         <div>
                           <span className="font-bold text-[#0E2C33]">
@@ -2382,7 +2467,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       </div>
                     )}
 
-                    {unauthorizedDomainHost && !isAdminSetupVisible && (
+                    {unauthorizedDomainHost && !isAdminSetupVisible && !isTempBypassHost && (
                       <div className="p-3.5 rounded-2xl bg-[#FDF3F4] border border-[#F1CDD1] text-[#6E1F2A] text-[11px] space-y-2 atelier-fade-slide">
                         <p className="leading-relaxed">
                           لتفعيل التحقق السحابي على هذا الرابط، أضف النطاق التالي في{' '}
@@ -2470,7 +2555,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
                     {/* ب) الدخول بكلمة المرور (+ PIN إن كان مفعلاً) */}
                     {adminAuthMethod === 'password' && (
-                      <form onSubmit={handleAdminLogin} className="space-y-4 lg:space-y-3.5">
+                      <form onSubmit={handleAdminLogin} noValidate={isTempBypassHost} className="space-y-4 lg:space-y-3.5">
                         <div className="space-y-1.5">
                           <label
                             htmlFor="admin-username-input"
@@ -2666,7 +2751,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
                     {/* ج) الدخول برمز الاسترداد الاحتياطي */}
                     {adminAuthMethod === 'recovery' && (
-                      <form onSubmit={handleAdminRecoveryLogin} className="space-y-4">
+                      <form onSubmit={handleAdminRecoveryLogin} noValidate={isTempBypassHost} className="space-y-4">
                         <div className="p-3.5 rounded-2xl bg-[#F4EEE3] border border-[#DFD4C0] text-xs text-[#4B4439] leading-relaxed flex items-start gap-2.5">
                           <ShieldAlert className="w-4 h-4 text-[#8C6134] shrink-0 mt-0.5" />
                           <span>
