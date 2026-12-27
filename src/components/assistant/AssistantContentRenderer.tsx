@@ -46,7 +46,7 @@ export const renderInlineMarkup = (text: string): React.ReactNode => {
       return (
         <code
           key={i}
-          className="px-1.5 py-0.5 mx-0.5 rounded-md bg-[#EAE0CE] dark:bg-[#1B2B34] text-[#154A52] dark:text-[#9FD0D7] font-mono text-[12.5px] tabular-nums border border-[#D4C4A8] dark:border-[#2C404B]"
+          className="px-1.5 py-0.5 mx-0.5 rounded-md bg-[#EAE0CE] dark:bg-[#1B2B34] text-[#1B5363] dark:text-[#9FD0D7] font-mono text-[12.5px] tabular-nums border border-[#D4C4A8] dark:border-[#2C404B]"
         >
           {part.slice(1, -1)}
         </code>
@@ -276,7 +276,7 @@ export const WhatsAppQuoteBlock: React.FC<{
             <button
               type="button"
               onClick={onOpenWhatsApp}
-              className="inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-[30px] px-3 sm:px-2.5 py-1 rounded-xl sm:rounded-lg bg-[#FAFDFB] dark:bg-[#1B2C24] hover:bg-[#177247] hover:text-white border border-[#B5D0C1] dark:border-[#284237] text-xs font-semibold text-[#183828] dark:text-[#CBE5D8] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-[30px] px-3 sm:px-2.5 py-1 rounded-xl sm:rounded-lg bg-[#FAFDFB] dark:bg-[#1B2C24] hover:bg-[#264B53] hover:text-white border border-[#B5D0C1] dark:border-[#284237] text-xs font-semibold text-[#183828] dark:text-[#CBE5D8] transition-colors cursor-pointer"
             >
               <ExternalLink className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
               <span>واتساب</span>
@@ -285,7 +285,7 @@ export const WhatsAppQuoteBlock: React.FC<{
           <button
             type="button"
             onClick={handleCopyQuote}
-            className="inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-[30px] px-3 sm:px-2.5 py-1 rounded-xl sm:rounded-lg bg-[#FAFDFB] dark:bg-[#1B2C24] hover:bg-[#177247] hover:text-white border border-[#B5D0C1] dark:border-[#284237] text-xs font-bold text-[#183828] dark:text-[#DCE4EA] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-[30px] px-3 sm:px-2.5 py-1 rounded-xl sm:rounded-lg bg-[#FAFDFB] dark:bg-[#1B2C24] hover:bg-[#264B53] hover:text-white border border-[#B5D0C1] dark:border-[#284237] text-xs font-bold text-[#183828] dark:text-[#DCE4EA] transition-colors cursor-pointer"
           >
             {copied ? (
               <>
@@ -328,7 +328,7 @@ export const EditorialCalloutBlock: React.FC<{
       ? {
           container:
             'border-[#B4CDD1] dark:border-[#29444B] bg-[#EEF5F6] dark:bg-[#122228]',
-          iconColor: 'text-[#154A52] dark:text-[#8AC0C7]',
+          iconColor: 'text-[#1B5363] dark:text-[#8AC0C7]',
           titleColor: 'text-[#0F3F47] dark:text-[#A4D4DB]',
           textColor: 'text-[#152429] dark:text-[#E2EEF0]',
           defaultTitle: 'الخلاصة',
@@ -338,8 +338,8 @@ export const EditorialCalloutBlock: React.FC<{
       ? {
           container:
             'border-[#D8C8AE] dark:border-[#2C3E49] bg-[#FBF7EE] dark:bg-[#15232C]',
-          iconColor: 'text-[#A8531B] dark:text-[#E5944D]',
-          titleColor: 'text-[#7C4015] dark:text-[#F0B173]',
+          iconColor: 'text-[#A8531B] dark:text-[#E08A3C]',
+          titleColor: 'text-[#7C4015] dark:text-[#F0A85E]',
           textColor: 'text-[#24201A] dark:text-[#E3EBF0]',
           defaultTitle: 'ملاحظة',
           Icon: Lightbulb,
@@ -347,8 +347,8 @@ export const EditorialCalloutBlock: React.FC<{
       : {
           container:
             'border-[#D9CCB5] dark:border-[#273944] bg-[#F8F3E8] dark:bg-[#14212A]',
-          iconColor: 'text-[#154A52] dark:text-[#8AC0C7]',
-          titleColor: 'text-[#154A52] dark:text-[#9FD0D7]',
+          iconColor: 'text-[#1B5363] dark:text-[#8AC0C7]',
+          titleColor: 'text-[#1B5363] dark:text-[#9FD0D7]',
           textColor: 'text-[#1D2830] dark:text-[#DFE8EE]',
           defaultTitle: undefined,
           Icon: Info,
@@ -400,7 +400,7 @@ export const MarkdownTableArtifact: React.FC<{
     <div className="my-3 rounded-2xl border border-[#D4C5AC] dark:border-[#263843] bg-[#FBF7EE] dark:bg-[#14212A] overflow-hidden shadow-2xs">
       <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 bg-[#EFE6D5] dark:bg-[#192832] border-b border-[#DACBB2] dark:border-[#263843]">
         <div className="flex items-center gap-1.5 text-xs font-bold text-[#3B342B] dark:text-[#A4B7C2] min-w-0">
-          <Table2 className="w-3.5 h-3.5 text-[#154A52] dark:text-[#8AC0C7] shrink-0" />
+          <Table2 className="w-3.5 h-3.5 text-[#1B5363] dark:text-[#8AC0C7] shrink-0" />
           <span className="truncate">جدول منظم</span>
           <span aria-hidden="true">·</span>
           <span className="tabular-nums shrink-0">{rows.length} صف</span>
@@ -411,7 +411,7 @@ export const MarkdownTableArtifact: React.FC<{
           <button
             type="button"
             onClick={() => setMobileViewMode((v) => (v === 'cards' ? 'table' : 'cards'))}
-            className="sm:hidden inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1 rounded-xl bg-[#FBF7EE] dark:bg-[#14212A] border border-[#D4C5AC] dark:border-[#2A3D49] text-[11.5px] font-semibold text-[#154A52] dark:text-[#9FD0D7] cursor-pointer"
+            className="sm:hidden inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1 rounded-xl bg-[#FBF7EE] dark:bg-[#14212A] border border-[#D4C5AC] dark:border-[#2A3D49] text-[11.5px] font-semibold text-[#1B5363] dark:text-[#9FD0D7] cursor-pointer"
             aria-label={mobileViewMode === 'cards' ? 'عرض كجدول' : 'عرض كبطاقات'}
           >
             {mobileViewMode === 'cards' ? (
@@ -460,7 +460,7 @@ export const MarkdownTableArtifact: React.FC<{
                   <span className="text-[11px] font-semibold text-[#665C4E] dark:text-[#8EA1AD] shrink-0">
                     {leadHeader}
                   </span>
-                  <span className="text-[14px] font-bold text-[#154A52] dark:text-[#9FD0D7] text-left [overflow-wrap:anywhere]">
+                  <span className="text-[14px] font-bold text-[#1B5363] dark:text-[#9FD0D7] text-left [overflow-wrap:anywhere]">
                     {renderInlineMarkup(leadCell)}
                   </span>
                 </div>
@@ -493,7 +493,7 @@ export const MarkdownTableArtifact: React.FC<{
               {headers.map((h, hIdx) => (
                 <th
                   key={hIdx}
-                  className="px-4 py-2.5 font-bold text-[#154A52] dark:text-[#9FD0D7] whitespace-nowrap"
+                  className="px-4 py-2.5 font-bold text-[#1B5363] dark:text-[#9FD0D7] whitespace-nowrap"
                 >
                   {renderInlineMarkup(h)}
                 </th>
@@ -641,8 +641,8 @@ export const EditorialChartArtifact: React.FC<{ rawLine: string }> = React.memo(
   return (
     <div className="my-3 rounded-2xl border border-[#D4C5AC] dark:border-[#263843] bg-[#FBF7EE] dark:bg-[#14212A] overflow-hidden shadow-2xs">
       <div className="flex items-center justify-between gap-2 px-4 py-2.5 bg-[#EFE6D5] dark:bg-[#192832] border-b border-[#DACBB2] dark:border-[#263843]">
-        <div className="flex items-center gap-2 text-xs font-bold text-[#154A52] dark:text-[#9FD0D7]">
-          <BarChart3 className="w-3.5 h-3.5 text-[#A8531B] dark:text-[#E5944D] shrink-0" />
+        <div className="flex items-center gap-2 text-xs font-bold text-[#1B5363] dark:text-[#9FD0D7]">
+          <BarChart3 className="w-3.5 h-3.5 text-[#A8531B] dark:text-[#E08A3C] shrink-0" />
           <span>{title}</span>
         </div>
         <span className="text-[11px] font-medium text-[#5A5145] dark:text-[#91A4B0] tabular-nums">
@@ -660,7 +660,7 @@ export const EditorialChartArtifact: React.FC<{ rawLine: string }> = React.memo(
                 <span className="font-semibold text-[#1B252D] dark:text-[#E2EAEF] truncate">
                   {entry.label}
                 </span>
-                <span className="tabular-nums text-[#4E463B] dark:text-[#9CB0BC] shrink-0">
+                <span className="tabular-nums text-[#4E463B] dark:text-[#A9B7C0] shrink-0">
                   <strong className="font-bold text-[#141F26] dark:text-white">
                     {entry.value.toLocaleString('en-US')}
                   </strong>
@@ -673,8 +673,8 @@ export const EditorialChartArtifact: React.FC<{ rawLine: string }> = React.memo(
                 <div
                   className={`ai-bar-grow h-full rounded-full ${
                     isPrimary
-                      ? 'bg-[#C46728] dark:bg-[#E5944D]'
-                      : 'bg-[#154A52] dark:bg-[#3A8490]'
+                      ? 'bg-[#C46728] dark:bg-[#E08A3C]'
+                      : 'bg-[#1B5363] dark:bg-[#3A8490]'
                   }`}
                   style={{ width: `${widthPct}%` }}
                 />
@@ -741,8 +741,8 @@ export const ThinkingAccordion: React.FC<{
         <Brain
           className={`w-3.5 h-3.5 shrink-0 ${
             isThinking
-              ? 'text-[#A8531B] dark:text-[#E5944D]'
-              : 'text-[#154A52] dark:text-[#8AC0C7]'
+              ? 'text-[#A8531B] dark:text-[#E08A3C]'
+              : 'text-[#1B5363] dark:text-[#8AC0C7]'
           }`}
         />
         <span>{label}</span>
@@ -761,9 +761,9 @@ export const ThinkingAccordion: React.FC<{
             {steps.map((step, i) => (
               <div
                 key={i}
-                className="flex items-start gap-2 text-[12px] text-[#4C443A] dark:text-[#9CB0BC] leading-relaxed tabular-nums"
+                className="flex items-start gap-2 text-[12px] text-[#4C443A] dark:text-[#A9B7C0] leading-relaxed tabular-nums"
               >
-                <span className="text-[#A8531B] dark:text-[#E5944D] mt-0.5 shrink-0">·</span>
+                <span className="text-[#A8531B] dark:text-[#E08A3C] mt-0.5 shrink-0">·</span>
                 <span>{step}</span>
               </div>
             ))}
@@ -926,7 +926,7 @@ export const FormattedAssistantContent = React.memo<FormattedAssistantContentPro
           blocks.push(
             <h5
               key={`hd-${idx}`}
-              className="text-[14.5px] font-bold text-[#9E4F1B] dark:text-[#E5944D] pt-1.5 leading-snug"
+              className="text-[14.5px] font-bold text-[#A65C1B] dark:text-[#E08A3C] pt-1.5 leading-snug"
             >
               {renderInlineMarkup(headingText)}
             </h5>
@@ -967,7 +967,7 @@ export const FormattedAssistantContent = React.memo<FormattedAssistantContentPro
                     item.nested ? 'pr-6' : ''
                   }`}
                 >
-                  <span className="w-6 h-6 mt-0.5 rounded-lg bg-[#154A52]/10 dark:bg-[#E5944D]/15 border border-[#154A52]/18 dark:border-[#E5944D]/25 font-bold text-[12.5px] text-[#154A52] dark:text-[#E5944D] tabular-nums shrink-0 flex items-center justify-center">
+                  <span className="w-6 h-6 mt-0.5 rounded-lg bg-[#1B5363]/10 dark:bg-[#E08A3C]/15 border border-[#1B5363]/18 dark:border-[#E08A3C]/25 font-bold text-[12.5px] text-[#1B5363] dark:text-[#E08A3C] tabular-nums shrink-0 flex items-center justify-center">
                     {item.num}
                   </span>
                   <div className="flex-1 min-w-0 tabular-nums [overflow-wrap:anywhere] break-words">
@@ -1029,7 +1029,7 @@ export const FormattedAssistantContent = React.memo<FormattedAssistantContentPro
                     className={`rounded-full shrink-0 mt-[0.74rem] ${
                       item.nested
                         ? 'w-1 h-1 bg-[#7A6F60] dark:bg-[#6E8490]'
-                        : 'w-1.5 h-1.5 bg-[#B55B1E] dark:bg-[#E5944D]'
+                        : 'w-1.5 h-1.5 bg-[#B55B1E] dark:bg-[#E08A3C]'
                     }`}
                   />
                   <div className="flex-1 min-w-0 tabular-nums [overflow-wrap:anywhere] break-words">
@@ -1072,7 +1072,7 @@ export const FormattedAssistantContent = React.memo<FormattedAssistantContentPro
           {isCurrentStreaming && isLastParagraphBlock && (
             <span
               aria-hidden="true"
-              className="ai-stream-cursor inline-block w-[2.5px] h-[1.05em] align-middle rounded-full bg-[#B55B1E] dark:bg-[#E5944D] mr-1"
+              className="ai-stream-cursor inline-block w-[2.5px] h-[1.05em] align-middle rounded-full bg-[#B55B1E] dark:bg-[#E08A3C] mr-1"
             />
           )}
         </p>

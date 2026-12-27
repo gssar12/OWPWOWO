@@ -1,12 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
+import { resolveBackToTopVisibility } from '../utils/scrollVisibility';
 
-export const ScrollProgressBar: React.FC = () => {
+const ScrollProgressBarComponent: React.FC = () => {
   const barRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     let rafId = 0;
+    let resizeRafId = 0;
     let maxScroll = 0;
 
     const recalcMaxScroll = () => {
@@ -28,9 +30,17 @@ export const ScrollProgressBar: React.FC = () => {
       }
     };
 
+    const scheduleRecalc = (alsoUpdate = false) => {
+      if (resizeRafId) return;
+      resizeRafId = window.requestAnimationFrame(() => {
+        resizeRafId = 0;
+        recalcMaxScroll();
+        if (alsoUpdate) updateProgress();
+      });
+    };
+
     const onResize = () => {
-      recalcMaxScroll();
-      onScroll();
+      scheduleRecalc(true);
     };
 
     recalcMaxScroll();
@@ -41,7 +51,7 @@ export const ScrollProgressBar: React.FC = () => {
     let ro: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined' && document.body) {
       ro = new ResizeObserver(() => {
-        recalcMaxScroll();
+        scheduleRecalc(false);
       });
       ro.observe(document.body);
     }
@@ -51,6 +61,7 @@ export const ScrollProgressBar: React.FC = () => {
       window.removeEventListener('resize', onResize);
       ro?.disconnect();
       if (rafId) window.cancelAnimationFrame(rafId);
+      if (resizeRafId) window.cancelAnimationFrame(resizeRafId);
     };
   }, []);
 
@@ -62,14 +73,17 @@ export const ScrollProgressBar: React.FC = () => {
       <div
         ref={barRef}
         style={{ transform: 'scaleX(0)', transformOrigin: 'right center', opacity: 0 }}
-        className="h-full w-full bg-gradient-to-l from-[#CC7233] via-[#F0B173] to-[#154A52] transition-opacity duration-150 will-change-transform"
+        className="h-full w-full bg-gradient-to-l from-[#E08A3C] via-[#F0A85E] to-[#1E2B33] transition-opacity duration-150 will-change-transform"
       />
     </div>
   );
 };
 
-export const BackToTopButton: React.FC = () => {
+export const ScrollProgressBar = React.memo(ScrollProgressBarComponent);
+
+const BackToTopButtonComponent: React.FC = () => {
   const [visible, setVisible] = useState(false);
+  const prevScrollYRef = useRef<number>(typeof window !== 'undefined' ? window.scrollY : 0);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -77,9 +91,18 @@ export const BackToTopButton: React.FC = () => {
 
     const checkScroll = () => {
       rafId = 0;
-      const threshold = window.innerWidth < 768 ? 520 : 360;
-      const shouldShow = window.scrollY > threshold;
-      setVisible((prev) => (prev === shouldShow ? prev : shouldShow));
+      const scrollY = window.scrollY;
+      const prevScrollY = prevScrollYRef.current;
+      prevScrollYRef.current = scrollY;
+      setVisible((prev) => {
+        const next = resolveBackToTopVisibility({
+          scrollY,
+          prevScrollY,
+          viewportWidth: window.innerWidth,
+          currentlyVisible: prev,
+        });
+        return prev === next ? prev : next;
+      });
     };
 
     const onScroll = () => {
@@ -112,13 +135,15 @@ export const BackToTopButton: React.FC = () => {
       onClick={handleScrollTop}
       aria-label="العودة إلى الأعلى"
       title="العودة إلى الأعلى"
-      className={`fixed bottom-4 md:bottom-6 right-3 md:right-auto md:left-6 z-25 w-9 h-9 md:w-11 md:h-11 rounded-xl md:rounded-2xl bg-[#0F1B23]/92 dark:bg-[#154A52]/95 text-[#F0B173] border border-[#E5944D]/55 shadow-lg hover:bg-[#154A52] dark:hover:bg-[#1E616B] flex items-center justify-center cursor-pointer no-print transition-[opacity,transform,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+      className={`fixed bottom-20 md:bottom-6 right-3 md:right-auto md:left-6 z-25 w-11 h-11 rounded-full bg-[#1E2B33]/95 dark:bg-[#1E2B33]/95 text-[#F4DC9F] border-[1.5px] border-[#E08A3C]/85 shadow-[0_8px_22px_-6px_rgba(20,30,38,0.45)] hover:bg-[#264B53] dark:hover:bg-[#264B53] flex items-center justify-center cursor-pointer no-print transition-[opacity,transform,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
         visible
           ? 'opacity-100 translate-y-0 pointer-events-auto'
           : 'opacity-0 translate-y-3 pointer-events-none'
       }`}
     >
-      <ArrowUp className="w-4 h-4 md:w-4.5 md:h-4.5 stroke-[2.3]" />
+      <ArrowUp className="w-4.5 h-4.5 stroke-[2.3]" />
     </button>
   );
 };
+
+export const BackToTopButton = React.memo(BackToTopButtonComponent);

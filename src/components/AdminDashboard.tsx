@@ -15,7 +15,7 @@ import {
   AlertTriageRecord, AlertTriageStatus
 } from '../types';
 import {
-  getVerifiedAdminSession, setOfflineVerifiedAdminSession, clearAdminSession, hasAdminPermission,
+  getVerifiedAdminSession, isOfflineAdminSessionActive, clearAdminSession, hasAdminPermission,
   getAdminAccounts, createAdminAccount, updateAdminAccount,
   deleteAdminAccount, ROLE_DEFAULT_PERMISSIONS, ROLE_LABELS, PERMISSION_LABELS,
   PERMISSION_CATEGORIES, ALL_ADMIN_PERMISSIONS, ADMIN_ROLE_PRESETS
@@ -99,7 +99,8 @@ import {
   resolveAuthorizedAdminTab
 } from '../utils/adminNavigation';
 import { Button, ModalShell, OptionTile, SegmentedTabs, Select, StatusBadge } from './ui/DesignSystem';
-import { normalizeNumericDigits, setOfflineAdminGateUnlocked } from '../utils/offlineAuth';
+import { normalizeNumericDigits, hasAnyOfflineAdminConfigured } from '../utils/offlineAuth';
+import { getAdminBearerToken } from '../utils/sessionTokens';
 import { copyTextToClipboard } from '../utils/clipboard';
 import { lazyWithRetry, LazyChunkErrorBoundary } from '../utils/lazyWithRetry';
 
@@ -160,7 +161,7 @@ const AdminTabSkeleton: React.FC = () => (
       {[1, 2, 3, 4].map((k) => (
         <div
           key={k}
-          className={`atelier-stagger-${k} h-28 rounded-2xl bg-[#1B2B34] border border-[#304750] atelier-luxe-frame p-4 flex flex-col justify-between`}
+          className={`atelier-stagger-${k} h-28 rounded-2xl bg-[#1B2B34] border border-[#345E67] atelier-luxe-frame p-4 flex flex-col justify-between`}
         >
           <div className="flex items-center justify-between gap-2">
             <div className="h-3 w-24 rounded-md atelier-shimmer" />
@@ -172,14 +173,14 @@ const AdminTabSkeleton: React.FC = () => (
       ))}
     </div>
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <div className="lg:col-span-7 h-72 rounded-2xl bg-[#1B2B34] border border-[#304750] atelier-luxe-frame p-5 space-y-4">
+      <div className="lg:col-span-7 h-72 rounded-2xl bg-[#1B2B34] border border-[#345E67] atelier-luxe-frame p-5 space-y-4">
         <div className="flex items-center justify-between">
           <div className="h-4 w-44 rounded-lg atelier-shimmer" />
           <div className="h-6 w-24 rounded-lg atelier-shimmer" />
         </div>
         <div className="h-44 rounded-xl atelier-shimmer opacity-80" />
       </div>
-      <div className="lg:col-span-5 h-72 rounded-2xl bg-[#1B2B34] border border-[#304750] atelier-luxe-frame p-5 space-y-3">
+      <div className="lg:col-span-5 h-72 rounded-2xl bg-[#1B2B34] border border-[#345E67] atelier-luxe-frame p-5 space-y-3">
         <div className="h-4 w-36 rounded-lg atelier-shimmer" />
         {[1, 2, 3, 4].map((row) => (
           <div key={row} className="h-11 rounded-xl atelier-shimmer opacity-80" />
@@ -209,25 +210,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onStartSimulation
 }) => {
   const isTempBypassHost = isTemporaryNetlifyBypassHost();
-  const [isGateUnlocked, setIsGateUnlocked] = useState<boolean>(() => {
-    if (isTempBypassHost) {
-      setOfflineAdminGateUnlocked(true);
-      return true;
-    }
-    return isPortalGateUnlocked();
-  });
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    if (isTempBypassHost) {
-      setOfflineAdminGateUnlocked(true);
-      setOfflineVerifiedAdminSession({
-        role: 'SUPER_ADMIN',
-        adminId: 'admin-super-primary'
-      });
-      setAdminAuthenticated(true, 'SUPER_ADMIN');
-      return true;
-    }
-    return isAdminAuthenticated();
-  });
+  const hasStaleUnconfiguredOfflineSession =
+    !getAdminBearerToken() && isOfflineAdminSessionActive() && !hasAnyOfflineAdminConfigured();
+  if (hasStaleUnconfiguredOfflineSession) {
+    clearAdminSession();
+    setAdminAuthenticated(false);
+  }
+  const [isGateUnlocked, setIsGateUnlocked] = useState<boolean>(() =>
+    hasStaleUnconfiguredOfflineSession ? false : isPortalGateUnlocked()
+  );
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() =>
+    hasStaleUnconfiguredOfflineSession ? false : isAdminAuthenticated()
+  );
   const [roleToUpdatePassword, setRoleToUpdatePassword] = useState<'SUPER_ADMIN' | 'ADMIN' | 'STAFF'>('SUPER_ADMIN');
   const [roleFactorToUpdate, setRoleFactorToUpdate] = useState<'password' | 'pin' | 'mfaKey'>('password');
   const [newRoleFactorValue, setNewRoleFactorValue] = useState<string>('');
@@ -349,17 +343,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [inactivitySaveSuccess, setInactivitySaveSuccess] = useState<string>('');
 
   // RBAC and Sensitive Actions state
-  const [adminSession, setAdminSession] = useState<AdminSession | null>(() => {
-    const existing = getVerifiedAdminSession();
-    if (existing) return existing;
-    if (isTempBypassHost) {
-      return setOfflineVerifiedAdminSession({
-        role: 'SUPER_ADMIN',
-        adminId: 'admin-super-primary'
-      });
-    }
-    return null;
-  });
+  const [adminSession, setAdminSession] = useState<AdminSession | null>(() =>
+    hasStaleUnconfiguredOfflineSession ? null : getVerifiedAdminSession()
+  );
 
   // Strict RBAC route guard: ensure activeTab is always permitted for current session
   useEffect(() => {
@@ -2504,7 +2490,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   return (
-    <div className="dark min-h-screen bg-[#192730] text-[#FFFFFF] flex font-sans selection:bg-amber-500 selection:text-[#0A171D] overflow-x-hidden">
+    <div className="dark min-h-screen bg-[#192730] text-[#FFFFFF] flex font-sans selection:bg-amber-500 selection:text-[#141E26] overflow-x-hidden">
       {toastMessage && (
         <div className="fixed top-5 left-1/2 -translate-x-1/2 z-70 px-5 py-3 bg-[#1D2B33] text-white text-xs font-black rounded-2xl shadow-2xl border border-amber-500/40 flex items-center gap-2.5 animate-in fade-in slide-in-from-top-3">
           <Sparkles className="w-4 h-4 text-amber-400" />
@@ -2520,23 +2506,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       )}
 
       <aside className={`
-        fixed lg:sticky top-0 right-0 z-50 h-[100dvh] w-72 bg-gradient-to-b from-[#0E1A22] via-[#0F1B23] to-[#0C161D] border-l border-[#304750] shadow-[0_0_40px_rgba(0,0,0,0.35)] flex flex-col justify-between transition-transform duration-200 ease-in-out shrink-0
+        fixed lg:sticky top-0 right-0 z-50 h-[100dvh] w-72 bg-gradient-to-b from-[#1E2B33] via-[#1E2B33] to-[#141E26] border-l border-[#345E67] shadow-[0_0_40px_rgba(0,0,0,0.35)] flex flex-col justify-between transition-transform duration-200 ease-in-out shrink-0
         ${isSidebarOpenMobile ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'}
       `}>
         <div className="min-h-0 flex flex-col flex-1">
-          <div className="relative overflow-hidden p-4 sm:p-5 border-b border-[#2C414B] flex items-center justify-between shrink-0 bg-[#0D1820]">
+          <div className="relative overflow-hidden p-4 sm:p-5 border-b border-[#345E67] flex items-center justify-between shrink-0 bg-[#0D1820]">
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 atelier-silk-grid opacity-30" />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 inset-x-6 h-[1.5px] bg-gradient-to-l from-transparent via-[#E5944D]/65 to-transparent"
+              className="pointer-events-none absolute top-0 inset-x-6 h-[1.5px] bg-gradient-to-l from-transparent via-[#E08A3C]/65 to-transparent"
             />
             <div className="relative z-10 flex items-center gap-3 min-w-0">
-              <div className="atelier-medallion w-10 h-10 rounded-2xl ghorzah-logo-box ghorzah-dark-logo border border-[#E5944D]/45 shadow-[0_6px_16px_rgba(0,0,0,0.35)] flex items-center justify-center shrink-0">
+              <div className="atelier-medallion w-10 h-10 rounded-2xl ghorzah-logo-box ghorzah-dark-logo border border-[#E08A3C]/45 shadow-[0_6px_16px_rgba(0,0,0,0.35)] flex items-center justify-center shrink-0">
                 <TailorLogoMark className="w-6.5 h-6.5" isDark={true} />
               </div>
               <div className="min-w-0">
                 <h2 className="text-sm sm:text-[15px] font-black text-white tracking-tight truncate">غرزة — الإدارة العليا</h2>
-                <p className="text-[11px] font-semibold text-[#E5944D] mt-0.5 truncate">
+                <p className="text-[11px] font-semibold text-[#E08A3C] mt-0.5 truncate">
                   بوابة الحوكمة والتشغيل
                 </p>
               </div>
@@ -2545,7 +2531,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <button
               type="button"
               onClick={() => setIsSidebarOpenMobile(false)}
-              className="relative z-10 lg:hidden w-10 h-10 rounded-xl flex items-center justify-center text-[#93A1AA] hover:text-white hover:bg-[#192831] cursor-pointer transition-colors"
+              className="relative z-10 lg:hidden w-10 h-10 rounded-xl flex items-center justify-center text-[#93A1AA] hover:text-white hover:bg-[#1E2B33] cursor-pointer transition-colors"
               aria-label="إغلاق القائمة"
             >
               <X className="w-5 h-5" />
@@ -2566,7 +2552,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     onClick={() => toggleNavGroup(group.id)}
                     aria-expanded={!isCollapsed}
                     className={`w-full px-2.5 py-1.5 rounded-lg flex items-center justify-between text-[11px] font-bold transition-colors cursor-pointer ${
-                      hasActiveItem ? 'text-[#F0B173]' : 'text-[#7F94A0] hover:text-[#D0DBE2]'
+                      hasActiveItem ? 'text-[#F0A85E]' : 'text-[#7F94A0] hover:text-[#D0DBE2]'
                     }`}
                   >
                     <span className="truncate">{group.title}</span>
@@ -2608,7 +2594,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             className={`group w-full flex items-center justify-between gap-2 px-3 py-2 min-h-[38px] rounded-xl text-xs transition-all duration-150 cursor-pointer ${
                               isActive
                                 ? 'bg-gradient-to-l from-[#8A6B3E] via-[#7A5E36] to-[#634B2A] text-[#FFFDF8] font-bold border border-[#D9BE89]/40 shadow-[0_5px_14px_rgba(92,68,34,0.28),inset_0_1px_0_rgba(255,248,232,0.2)]'
-                                : 'text-[#C5CDD2] font-bold hover:text-white hover:bg-[#17262F] border border-transparent hover:border-[#2C414B]'
+                                : 'text-[#C5CDD2] font-bold hover:text-white hover:bg-[#1E2B33] border border-transparent hover:border-[#345E67]'
                             }`}
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
@@ -2616,7 +2602,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 className={`w-4 h-4 shrink-0 transition-transform duration-150 ${
                                   isActive
                                     ? 'text-white'
-                                    : 'text-[#E5944D]/85 group-hover:text-[#F0B173] group-hover:scale-105'
+                                    : 'text-[#E08A3C]/85 group-hover:text-[#F0A85E] group-hover:scale-105'
                                 }`}
                               />
                               <span className="truncate">{item.label}</span>
@@ -2639,12 +2625,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </nav>
         </div>
 
-        <div className="p-3.5 border-t border-[#2C414B] space-y-2.5 bg-gradient-to-b from-[#132028] to-[#0D171E] shrink-0">
+        <div className="p-3.5 border-t border-[#345E67] space-y-2.5 bg-gradient-to-b from-[#1E2B33] to-[#141E26] shrink-0">
           {/* Active Admin Profile Card */}
-          <div className="relative overflow-hidden p-2.5 rounded-2xl bg-[#192730] border border-[#304750] atelier-luxe-frame flex items-center justify-between">
+          <div className="relative overflow-hidden p-2.5 rounded-2xl bg-[#192730] border border-[#345E67] atelier-luxe-frame flex items-center justify-between">
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 inset-x-5 h-[1px] bg-gradient-to-l from-transparent via-[#E5944D]/45 to-transparent"
+              className="pointer-events-none absolute top-0 inset-x-5 h-[1px] bg-gradient-to-l from-transparent via-[#E08A3C]/45 to-transparent"
             />
             <div className="flex items-center gap-2.5 min-w-0">
               <RoleInsignia role={adminSession?.role || 'STAFF'} size="md" />
@@ -2653,7 +2639,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   {adminSession?.admin?.name || ROLE_LABELS[adminSession?.role || 'STAFF'].title}
                 </div>
                 <div className={`text-[10px] font-mono font-medium truncate ${
-                  adminSession?.role === 'SUPER_ADMIN' ? 'text-[#F0B173]' :
+                  adminSession?.role === 'SUPER_ADMIN' ? 'text-[#F0A85E]' :
                   adminSession?.role === 'ADMIN' ? 'text-sky-400' : 'text-emerald-400'
                 }`}>
                   {ROLE_LABELS[adminSession?.role || 'STAFF'].levelLabel}
@@ -2696,10 +2682,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 bg-[#0F1B23]/92 backdrop-blur-md border-b border-[#2E434D] px-3 sm:px-6 lg:px-7 py-2.5 relative">
+        <header className="sticky top-0 z-30 bg-[#1E2B33]/92 backdrop-blur-md border-b border-[#345E67] px-3 sm:px-6 lg:px-7 py-2.5 relative">
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-0 inset-x-12 h-[1px] bg-gradient-to-l from-transparent via-[#E5944D]/35 to-transparent"
+            className="pointer-events-none absolute bottom-0 inset-x-12 h-[1px] bg-gradient-to-l from-transparent via-[#E08A3C]/35 to-transparent"
           />
           {/* Calm 3-Zone Enterprise Top Bar */}
           <div className="flex items-center justify-between gap-2.5 sm:gap-4">
@@ -2708,7 +2694,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setIsSidebarOpenMobile(true)}
-                className="lg:hidden w-10 h-10 shrink-0 flex items-center justify-center bg-[#192730] hover:bg-[#22353E] text-[#F0B173] rounded-xl border border-[#304750] cursor-pointer transition-colors"
+                className="lg:hidden w-10 h-10 shrink-0 flex items-center justify-center bg-[#192730] hover:bg-[#22353E] text-[#F0A85E] rounded-xl border border-[#345E67] cursor-pointer transition-colors"
                 aria-label="فتح القائمة الجانبية"
               >
                 <Menu className="w-5 h-5" />
@@ -2735,7 +2721,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <button
                         type="button"
                         onClick={() => navigateToTab(crumb.tab!)}
-                        className="px-1.5 py-0.5 rounded-lg text-[#93A1AA] hover:text-[#F0B173] hover:bg-[#192730] font-bold transition-colors cursor-pointer whitespace-nowrap"
+                        className="px-1.5 py-0.5 rounded-lg text-[#93A1AA] hover:text-[#F0A85E] hover:bg-[#192730] font-bold transition-colors cursor-pointer whitespace-nowrap"
                       >
                         {crumb.label}
                       </button>
@@ -2757,14 +2743,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <button
               type="button"
               onClick={() => setIsCommandPaletteOpen(true)}
-              className="group hidden md:flex items-center justify-between gap-3 flex-1 max-w-md px-3.5 py-2 min-h-[38px] rounded-xl bg-[#132028] hover:bg-[#192831] border border-[#2F454F] hover:border-[#E5944D]/50 shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)] text-xs text-[#93A1AA] hover:text-[#D0DBE2] transition-all duration-150 cursor-pointer"
+              className="group hidden md:flex items-center justify-between gap-3 flex-1 max-w-md px-3.5 py-2 min-h-[38px] rounded-xl bg-[#1E2B33] hover:bg-[#1E2B33] border border-[#345E67] hover:border-[#E08A3C]/50 shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)] text-xs text-[#93A1AA] hover:text-[#D0DBE2] transition-all duration-150 cursor-pointer"
               aria-label="بحث شامل في المنصة"
             >
               <span className="flex items-center gap-2 truncate">
-                <Search className="w-3.5 h-3.5 text-[#E5944D] group-hover:scale-110 transition-transform shrink-0" />
+                <Search className="w-3.5 h-3.5 text-[#E08A3C] group-hover:scale-110 transition-transform shrink-0" />
                 <span className="truncate">ابحث في الورش، الاشتراكات، المستخدمين، الفواتير، التذاكر...</span>
               </span>
-              <kbd className="px-1.5 py-0.5 rounded-md bg-[#0C161D] border border-[#304750] shadow-[0_1px_0_rgba(255,255,255,0.08)] text-[10px] font-mono text-[#A9BCC7] shrink-0">
+              <kbd className="px-1.5 py-0.5 rounded-md bg-[#141E26] border border-[#345E67] shadow-[0_1px_0_rgba(255,255,255,0.08)] text-[10px] font-mono text-[#A9BCC7] shrink-0">
                 ⌘K
               </kbd>
             </button>
@@ -2775,11 +2761,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setIsCommandPaletteOpen(true)}
-                className="md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-[#192730] hover:bg-[#22353E] border border-[#304750] text-[#D0DBE2] cursor-pointer transition-colors"
+                className="md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-[#192730] hover:bg-[#22353E] border border-[#345E67] text-[#D0DBE2] cursor-pointer transition-colors"
                 aria-label="بحث شامل"
                 title="بحث شامل"
               >
-                <Search className="w-4 h-4 text-[#E5944D]" />
+                <Search className="w-4 h-4 text-[#E08A3C]" />
               </button>
 
               {canAccessAdminTab('alerts', hasAdminPermission) && (
@@ -2789,7 +2775,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   className={`relative w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center rounded-xl border cursor-pointer transition-all duration-150 ${
                     activeTab === 'alerts'
                       ? 'bg-gradient-to-b from-[#8A6B3E] to-[#6A502B] border-[#D9BE89]/42 text-[#FFFDF8] shadow-[0_4px_12px_rgba(92,68,34,0.3)]'
-                      : 'bg-[#192730] hover:bg-[#22353E] border-[#304750] hover:border-[#4A6570] text-[#D0DBE2]'
+                      : 'bg-[#192730] hover:bg-[#22353E] border-[#345E67] hover:border-[#4A6570] text-[#D0DBE2]'
                   }`}
                   aria-label="التنبيهات"
                   title="مركز التنبيهات"
@@ -2806,17 +2792,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => void handleGlobalRefresh()}
-                className="hidden sm:flex w-9 h-9 items-center justify-center bg-[#192730] hover:bg-[#22353E] text-[#D0DBE2] hover:text-white rounded-xl border border-[#304750] hover:border-[#4A6570] cursor-pointer transition-all duration-150"
+                className="hidden sm:flex w-9 h-9 items-center justify-center bg-[#192730] hover:bg-[#22353E] text-[#D0DBE2] hover:text-white rounded-xl border border-[#345E67] hover:border-[#4A6570] cursor-pointer transition-all duration-150"
                 aria-label="تحديث البيانات"
                 title="تحديث البيانات من الخادم"
               >
-                <RefreshCw className="w-4 h-4 text-[#E5944D]" />
+                <RefreshCw className="w-4 h-4 text-[#E08A3C]" />
               </button>
 
               <button
                 type="button"
                 onClick={handleManualLockSession}
-                className="w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center bg-[#192730] hover:bg-[#22353E] text-[#E5944D] hover:text-[#F0B173] rounded-xl border border-[#304750] hover:border-[#E5944D]/45 cursor-pointer transition-all duration-150"
+                className="w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center bg-[#192730] hover:bg-[#22353E] text-[#E08A3C] hover:text-[#F0A85E] rounded-xl border border-[#345E67] hover:border-[#E08A3C]/45 cursor-pointer transition-all duration-150"
                 aria-label="قفل الجلسة"
                 title="قفل فوري للجلسة"
               >
@@ -3502,7 +3488,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         {/* Compact Thumb-Friendly Mobile Bottom Dock (<768px only) */}
         <nav
           aria-label="التنقل السريع للجوال"
-          className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0D1820]/94 backdrop-blur-md border-t border-[#2E434D] shadow-[0_-8px_24px_rgba(0,0,0,0.35)] px-2 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))]"
+          className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0D1820]/94 backdrop-blur-md border-t border-[#345E67] shadow-[0_-8px_24px_rgba(0,0,0,0.35)] px-2 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))]"
         >
           <div className="grid grid-cols-5 gap-1">
             {(
@@ -3524,14 +3510,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     onClick={() => navigateToTab(item.id)}
                     className={`relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold transition-all duration-150 cursor-pointer ${
                       isActive
-                        ? 'text-[#F0B173] bg-[#192831] border border-[#E5944D]/30'
+                        ? 'text-[#F0A85E] bg-[#1E2B33] border border-[#E08A3C]/30'
                         : 'text-[#93A1AA] hover:text-white border border-transparent'
                     }`}
                   >
                     {isActive && (
                       <span
                         aria-hidden="true"
-                        className="absolute top-0 w-5 h-[2px] rounded-full bg-[#E5944D]"
+                        className="absolute top-0 w-5 h-[2px] rounded-full bg-[#E08A3C]"
                       />
                     )}
                     <Icon className="w-4 h-4 mb-0.5" />
@@ -4015,7 +4001,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
 
           {/* Optional Custom Account Password */}
-          <div className="p-3 bg-[#0F1B23] rounded-xl border border-[#334448] space-y-2">
+          <div className="p-3 bg-[#1E2B33] rounded-xl border border-[#334448] space-y-2">
             <div className="flex items-center justify-between gap-2">
               <label className="font-bold text-[#C5CDD2]">
                 كلمة مرور مخصصة للحساب (اختياري — اتركه فارغاً لاستخدام كلمة المرور الموحدة)
@@ -4051,7 +4037,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
 
           {/* Enterprise Customizable RBAC Role Presets */}
-          <div className="p-3 bg-[#0F1B23] rounded-xl border border-[#334448] space-y-2">
+          <div className="p-3 bg-[#1E2B33] rounded-xl border border-[#334448] space-y-2">
             <div className="text-[11px] font-black text-amber-300">
               قوالب الأدوار المؤسسية الجاهزة (قابلة للتخصيص الكامل أدناه):
             </div>
@@ -4116,7 +4102,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 رتبة المدير العام الأعلى (SUPER ADMIN) تمتلك تلقائياً جميع الصلاحيات الـ {ALL_ADMIN_PERMISSIONS.length} بما فيها الحوكمة العليا وتفويض الحسابات.
               </div>
             ) : (
-              <div className="bg-[#0F1B23] p-3 rounded-xl border border-[#334448] max-h-60 overflow-y-auto overscroll-contain space-y-3">
+              <div className="bg-[#1E2B33] p-3 rounded-xl border border-[#334448] max-h-60 overflow-y-auto overscroll-contain space-y-3">
                 {PERMISSION_CATEGORIES.map((group) => (
                   <div key={group.category} className="space-y-1.5">
                     <div className="text-[10px] font-black text-amber-400 border-b border-[#334448] pb-1">
@@ -4274,7 +4260,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               }}
               className="space-y-4 text-xs"
             >
-              <div className="p-3.5 bg-[#0F1B23] rounded-2xl border border-[#334448] space-y-1.5 text-[#C5CDD2]">
+              <div className="p-3.5 bg-[#1E2B33] rounded-2xl border border-[#334448] space-y-1.5 text-[#C5CDD2]">
                 <div className="flex items-center justify-between">
                   <span className="text-[#93A1AA]">تاريخ الانتهاء الحالي:</span>
                   <span className="font-mono tabular-nums font-bold text-white">{customDaysModalShop.subscriptionEndDate}</span>
@@ -4724,7 +4710,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* شاشة قفل الجلسة عند الخمول أو القفل اليدوي (Admin Inactivity Lock Overlay)*/}
       {/* ========================================================================= */}
       {isSessionAutoLocked && (
-        <div className="fixed inset-0 z-50 bg-[#0A171D]/[0.96] flex items-center justify-center p-4 select-text animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 bg-[#141E26]/[0.96] flex items-center justify-center p-4 select-text animate-in fade-in duration-150">
           <div className="relative w-full max-w-md bg-[#1D2B33] border border-amber-500/40 rounded-3xl p-6 sm:p-8 shadow-2xl text-center text-white animate-in zoom-in-95 duration-200">
             {/* الشعار والقفل */}
             <div className="w-16 h-16 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center mb-3.5">
@@ -4741,7 +4727,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </p>
 
             {/* بطاقة الحساب الإداري الحالي */}
-            <div className="my-3.5 p-3 rounded-2xl bg-[#0F1B23] border border-[#334448] flex items-center justify-between text-xs text-right">
+            <div className="my-3.5 p-3 rounded-2xl bg-[#1E2B33] border border-[#334448] flex items-center justify-between text-xs text-right">
               <div className="flex items-center gap-2.5">
                 <RoleInsignia role={adminSession?.role || 'SUPER_ADMIN'} size="sm" />
                 <div>
@@ -4824,7 +4810,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               ? 'border-amber-500 bg-amber-500/20 text-white'
                               : isCurrent
                               ? 'border-amber-400 bg-[#22353E] ring-1 ring-amber-500/35'
-                              : 'border-[#334448] bg-[#0F1B23] text-[#93A1AA]'
+                              : 'border-[#334448] bg-[#1E2B33] text-[#93A1AA]'
                           }`}
                         >
                           {isFilled ? (lockScreenShowPin ? digit : '●') : ''}
@@ -4871,7 +4857,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <button
                       type="button"
                       onClick={() => setLockScreenPinInput('')}
-                      className="py-2 min-h-[44px] bg-[#0F1B23] hover:bg-[#22353E] text-[#93A1AA] border border-[#334448] rounded-xl text-[10px] font-sans font-bold transition-colors cursor-pointer"
+                      className="py-2 min-h-[44px] bg-[#1E2B33] hover:bg-[#22353E] text-[#93A1AA] border border-[#334448] rounded-xl text-[10px] font-sans font-bold transition-colors cursor-pointer"
                     >
                       مسح
                     </button>
@@ -4890,7 +4876,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <button
                       type="button"
                       onClick={() => setLockScreenPinInput((prev) => prev.slice(0, -1))}
-                      className="py-2 min-h-[44px] bg-[#0F1B23] hover:bg-[#22353E] text-[#93A1AA] border border-[#334448] rounded-xl text-[11px] font-sans font-bold transition-colors cursor-pointer"
+                      className="py-2 min-h-[44px] bg-[#1E2B33] hover:bg-[#22353E] text-[#93A1AA] border border-[#334448] rounded-xl text-[11px] font-sans font-bold transition-colors cursor-pointer"
                     >
                       ⌫
                     </button>

@@ -47,8 +47,8 @@ const GraduationMiniSvg: React.FC<{
   selected: boolean;
 }> = React.memo(({ kind, optionId, selected }) => {
   const stroke = selected ? '#B55E24' : '#3E4C56';
-  const fillSoft = selected ? 'rgba(204, 114, 51, 0.16)' : 'rgba(21, 74, 82, 0.08)';
-  const accent = selected ? '#CC7233' : '#C2934B';
+  const fillSoft = selected ? 'rgba(204,114,51,0.16)' : 'rgba(30,43,51,0.08)';
+  const accent = selected ? '#E08A3C' : '#C2934B';
 
   if (kind === 'capStyle') {
     if (optionId === 'velvet_tam') {
@@ -333,11 +333,11 @@ function GraduationOptionGrid<T extends string>({
   return (
     <div className="space-y-2">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2">
-        <span className="text-xs font-black text-[#151B1F] dark:text-white whitespace-nowrap">
+        <span className="text-xs font-black text-[#1E2B33] dark:text-white whitespace-nowrap">
           {label}
         </span>
         {activeOption && (
-          <span className="text-[11px] font-medium text-[#6E6557] dark:text-[#98ACB8] leading-snug sm:truncate">
+          <span className="text-xs font-medium text-[#6F6046] dark:text-[#98ACB8] leading-snug">
             {activeOption.description}
           </span>
         )}
@@ -354,10 +354,10 @@ function GraduationOptionGrid<T extends string>({
                 playAtelierSound('threadSnap');
                 onSelect(opt.id);
               }}
-              className={`group relative min-h-[76px] rounded-xl border p-2 flex flex-col items-center justify-between gap-1.5 text-center cursor-pointer transition-all duration-150 motion-reduce:transition-none motion-reduce:transform-none focus-visible:outline-2 focus-visible:outline-[#CC7233] ${
+              className={`group relative min-h-[76px] rounded-xl border p-2 flex flex-col items-center justify-between gap-1.5 text-center cursor-pointer transition-all duration-150 motion-reduce:transition-none motion-reduce:transform-none focus-visible:outline-2 focus-visible:outline-[#E08A3C] ${
                 isSelected
-                  ? 'border-[#8A6B3E] bg-gradient-to-b from-[#FFFDF9] to-[#FFF4E8] dark:from-[#E5944D]/18 dark:to-[#E5944D]/10 ring-1 ring-[#CC7233]/35 shadow-2xs text-[#763913] dark:text-[#F8D1AA]'
-                  : 'border-[#DFD2BA] dark:border-[#2C424D] bg-[#FAF5EA] dark:bg-[#101C24] text-[#3F382E] dark:text-[#CBD8E0] hover:-translate-y-0.5 hover:shadow-2xs hover:border-[#CC7233]/75'
+                  ? 'border-[#8A6B3E] bg-gradient-to-b from-[#FFFDF9] to-[#FFF4E8] dark:from-[#E08A3C]/18 dark:to-[#E08A3C]/10 ring-1 ring-[#E08A3C]/35 shadow-2xs text-[#763913] dark:text-[#F8D1AA]'
+                  : 'border-[#DFD2BA] dark:border-[#345E67] bg-[#FBF3E2] dark:bg-[#141E26] text-[#3F382E] dark:text-[#CBD8E0] hover:-translate-y-0.5 hover:shadow-2xs hover:border-[#E08A3C]/75'
               }`}
             >
               {isSelected && (
@@ -368,7 +368,7 @@ function GraduationOptionGrid<T extends string>({
               <div className="w-full flex items-center justify-center pt-0.5">
                 <GraduationMiniSvg kind={kind} optionId={opt.id} selected={isSelected} />
               </div>
-              <span className="text-[11px] font-bold leading-tight line-clamp-1 w-full">
+              <span className="text-xs font-bold leading-tight line-clamp-2 w-full">
                 {opt.shortLabel}
               </span>
             </button>
@@ -414,13 +414,13 @@ export const GraduationDesignControls: React.FC<GraduationDesignControlsProps> =
   return (
     <div className="space-y-3" data-testid="graduation-design-controls">
       {/* Quick Curated Style Presets */}
-      <div className="rounded-2xl border border-[#DFD2BA] dark:border-[#2C424D] bg-[#FAF5EA] dark:bg-[#16252E] p-3.5 space-y-2.5">
+      <div className="rounded-2xl border border-[#DFD2BA] dark:border-[#345E67] bg-[#FBF3E2] dark:bg-[#244951] p-3.5 space-y-2.5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2">
-          <div className="flex items-center gap-1.5 text-xs font-black text-[#151B1F] dark:text-white">
-            <Sparkles className="w-3.5 h-3.5 text-[#CC7233] dark:text-[#F0B173] shrink-0" />
+          <div className="flex items-center gap-1.5 text-xs font-black text-[#1E2B33] dark:text-white">
+            <Sparkles className="w-3.5 h-3.5 text-[#E08A3C] dark:text-[#F0A85E] shrink-0" />
             <span>قوالب تصميم جاهزة</span>
           </div>
-          <span className="text-[11px] font-medium text-[#6E6557] dark:text-[#98ACB8]">
+          <span className="text-xs font-medium text-[#6F6046] dark:text-[#98ACB8]">
             تطبيق فوري مع إمكانية تعديل كل تفصيل
           </span>
         </div>
@@ -449,14 +449,14 @@ export const GraduationDesignControls: React.FC<GraduationDesignControlsProps> =
                   }
                   onFocusZoom?.('fit');
                 }}
-                className={`min-h-[54px] px-2.5 py-2 rounded-xl border text-right cursor-pointer transition-all duration-150 motion-reduce:transition-none motion-reduce:transform-none focus-visible:outline-2 focus-visible:outline-[#CC7233] ${
+                className={`min-h-[54px] px-2.5 py-2 rounded-xl border text-right cursor-pointer transition-all duration-150 motion-reduce:transition-none motion-reduce:transform-none focus-visible:outline-2 focus-visible:outline-[#E08A3C] ${
                   isMatched
-                    ? 'bg-gradient-to-l from-[#154A52] to-[#1A5A63] text-white border-[#154A52] dark:border-[#52BFC9]/60 shadow-xs ring-1 ring-[#C8A25B]/45'
-                    : 'bg-[#F3EBD9] dark:bg-[#101C24] text-[#151B1F] dark:text-[#D0DBE2] border-[#DFD2BA] dark:border-[#2C424D] hover:-translate-y-0.5 hover:shadow-2xs hover:border-[#8A6B3E]'
+                    ? 'bg-gradient-to-l from-[#1B5363] to-[#1A5A63] text-white border-[#1B5363] dark:border-[#9AC9D6]/60 shadow-xs ring-1 ring-[#C8A25B]/45'
+                    : 'bg-[#F0E2C6] dark:bg-[#141E26] text-[#1E2B33] dark:text-[#F2F4F5] border-[#DFD2BA] dark:border-[#345E67] hover:-translate-y-0.5 hover:shadow-2xs hover:border-[#8A6B3E]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-1">
-                  <span className="text-[11px] font-black truncate">{preset.label}</span>
+                  <span className="text-xs font-black leading-snug">{preset.label}</span>
                   <span className="flex items-center -space-x-1 space-x-reverse shrink-0" aria-hidden="true">
                     <span
                       className="w-2.5 h-2.5 rounded-full border border-white/65 shadow-2xs"
@@ -473,8 +473,8 @@ export const GraduationDesignControls: React.FC<GraduationDesignControlsProps> =
                   </span>
                 </div>
                 <div
-                  className={`text-[10px] mt-0.5 truncate ${
-                    isMatched ? 'text-white/85' : 'text-[#6E6557] dark:text-[#8CA0AC]'
+                  className={`text-xs mt-0.5 leading-snug ${
+                    isMatched ? 'text-white/85' : 'text-[#6F6046] dark:text-[#8CA0AC]'
                   }`}
                 >
                   {preset.subtitle}
@@ -509,7 +509,7 @@ export const GraduationDesignControls: React.FC<GraduationDesignControlsProps> =
                     onFocusZoom('cap');
                   }
                 }}
-                className="text-[10.5px] font-bold text-[#154A52] dark:text-[#78D3DC] hover:underline px-1.5 py-0.5"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-xs font-bold text-[#1B5363] dark:text-[#9AC9D6] hover:underline px-2.5 rounded-lg"
               >
                 تركيز
               </span>
@@ -523,7 +523,7 @@ export const GraduationDesignControls: React.FC<GraduationDesignControlsProps> =
             value={resolved.capStyle}
             onSelect={(capStyle) => onChangeDesign({ capStyle })}
           />
-          <div className="pt-2 border-t border-[#E6DAC4]/70 dark:border-[#263A44]">
+          <div className="pt-2 border-t border-[#E6DAC4]/70 dark:border-[#345E67]">
             <GraduationOptionGrid
               label="شكل واتجاه الطربوشة"
               kind="tasselStyle"
@@ -559,7 +559,7 @@ export const GraduationDesignControls: React.FC<GraduationDesignControlsProps> =
                     onFocusZoom('sash');
                   }
                 }}
-                className="text-[10.5px] font-bold text-[#154A52] dark:text-[#78D3DC] hover:underline px-1.5 py-0.5"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-xs font-bold text-[#1B5363] dark:text-[#9AC9D6] hover:underline px-2.5 rounded-lg"
               >
                 تركيز
               </span>
@@ -574,7 +574,7 @@ export const GraduationDesignControls: React.FC<GraduationDesignControlsProps> =
             onSelect={(sashStyle) => onChangeDesign({ sashStyle })}
             columnsClass="grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"
           />
-          <div className="pt-2 border-t border-[#E6DAC4]/70 dark:border-[#263A44]">
+          <div className="pt-2 border-t border-[#E6DAC4]/70 dark:border-[#345E67]">
             <GraduationOptionGrid
               label="إطار وزخرفة الشال"
               kind="sashTrimStyle"
@@ -610,7 +610,7 @@ export const GraduationDesignControls: React.FC<GraduationDesignControlsProps> =
                     onFocusZoom('robe');
                   }
                 }}
-                className="text-[10.5px] font-bold text-[#154A52] dark:text-[#78D3DC] hover:underline px-1.5 py-0.5"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-xs font-bold text-[#1B5363] dark:text-[#9AC9D6] hover:underline px-2.5 rounded-lg"
               >
                 تركيز
               </span>
@@ -624,7 +624,7 @@ export const GraduationDesignControls: React.FC<GraduationDesignControlsProps> =
             value={resolved.robeCut}
             onSelect={(robeCut) => onChangeDesign({ robeCut })}
           />
-          <div className="pt-2 border-t border-[#E6DAC4]/70 dark:border-[#263A44]">
+          <div className="pt-2 border-t border-[#E6DAC4]/70 dark:border-[#345E67]">
             <GraduationOptionGrid
               label="شكل الأكمام"
               kind="sleeveStyle"
@@ -633,7 +633,7 @@ export const GraduationDesignControls: React.FC<GraduationDesignControlsProps> =
               onSelect={(sleeveStyle) => onChangeDesign({ sleeveStyle })}
             />
           </div>
-          <div className="pt-2 border-t border-[#E6DAC4]/70 dark:border-[#263A44]">
+          <div className="pt-2 border-t border-[#E6DAC4]/70 dark:border-[#345E67]">
             <GraduationOptionGrid
               label="الياقة والإغلاق الأمامي"
               kind="collarStyle"

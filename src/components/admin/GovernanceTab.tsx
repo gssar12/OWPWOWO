@@ -458,7 +458,7 @@ export const GovernanceTab: React.FC<GovernanceTabProps> = ({
               icon={<CheckCircle2 className="w-6 h-6 text-emerald-400" />}
               title="لا توجد تنبيهات مطابقة حالياً"
               description="جميع المشاغل والاشتراكات ضمن الحالة الطبيعية."
-              className="!bg-[#0F1B23]"
+              className="!bg-[#1E2B33]"
             />
           ) : (
             <div className="space-y-3">
@@ -469,7 +469,7 @@ export const GovernanceTab: React.FC<GovernanceTabProps> = ({
                 return (
                   <div
                     key={alt.id}
-                    className={`p-3.5 sm:p-4 bg-[#0F1B23] rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs ${
+                    className={`p-3.5 sm:p-4 bg-[#1E2B33] rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs ${
                       triageStatus === 'resolved'
                         ? 'border-emerald-500/35 opacity-75'
                         : triageStatus === 'acknowledged'
@@ -701,7 +701,7 @@ export const GovernanceTab: React.FC<GovernanceTabProps> = ({
               icon={<History className="w-6 h-6 text-amber-400" />}
               title="لا توجد سجلات مطابقة للبحث أو الفلتر المختار"
               description="يمكنك مسح عبارة البحث أو تغيير فلتر العملية لعرض السجلات التاريخية الأخرى."
-              className="!bg-[#0F1B23]"
+              className="!bg-[#1E2B33]"
               action={
                 logSearchQuery || logActionFilter !== 'all' ? (
                   <Button
@@ -747,7 +747,7 @@ export const GovernanceTab: React.FC<GovernanceTabProps> = ({
                 return (
                   <div
                     key={log.id}
-                    className="p-4 rounded-2xl border border-[#334448] bg-[#0F1B23] hover:bg-[#22353E]/60 hover:border-[#3E5358] transition-colors text-xs space-y-2.5"
+                    className="p-4 rounded-2xl border border-[#334448] bg-[#1E2B33] hover:bg-[#22353E]/60 hover:border-[#3E5358] transition-colors text-xs space-y-2.5"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                       <div className="flex items-center gap-2 flex-wrap">
@@ -936,7 +936,7 @@ export const GovernanceTab: React.FC<GovernanceTabProps> = ({
               return (
                 <div
                   key={acc.id}
-                  className="rounded-2xl border border-[#334448] bg-[#0F1B23] p-4 flex flex-col justify-between gap-3"
+                  className="rounded-2xl border border-[#334448] bg-[#1E2B33] p-4 flex flex-col justify-between gap-3"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -1063,7 +1063,7 @@ export const GovernanceTab: React.FC<GovernanceTabProps> = ({
                     return (
                       <div
                         key={perm}
-                        className="rounded-2xl border border-[#334448] bg-[#0F1B23] p-3.5 flex flex-col justify-between gap-2.5"
+                        className="rounded-2xl border border-[#334448] bg-[#1E2B33] p-3.5 flex flex-col justify-between gap-2.5"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
@@ -1077,15 +1077,18 @@ export const GovernanceTab: React.FC<GovernanceTabProps> = ({
                           )}
                         </div>
 
-                        <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-[#13222B] border border-[#283B45] p-2 text-center text-[10.5px]">
-                          <div className={hasStaff ? 'text-emerald-400 font-bold' : 'text-[#4F6268]'}>
-                            دعم {hasStaff ? '✓' : '—'}
+                        <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-[#141E26] border border-[#345E67] p-2 text-center text-[10.5px]">
+                          <div className={hasStaff ? 'text-emerald-400 font-bold inline-flex items-center justify-center gap-1' : 'text-[#4F6268]'}>
+                            <span>دعم</span>
+                            {hasStaff ? <Check className="w-3 h-3 shrink-0" /> : <span>—</span>}
                           </div>
-                          <div className={hasAdmin ? 'text-sky-400 font-bold' : 'text-[#4F6268]'}>
-                            عمليات {hasAdmin ? '✓' : '—'}
+                          <div className={hasAdmin ? 'text-[#A9B7C0] font-bold inline-flex items-center justify-center gap-1' : 'text-[#4F6268]'}>
+                            <span>عمليات</span>
+                            {hasAdmin ? <Check className="w-3 h-3 shrink-0" /> : <span>—</span>}
                           </div>
-                          <div className={hasSuper ? 'text-amber-400 font-bold' : 'text-[#4F6268]'}>
-                            عام {hasSuper ? '✓' : '—'}
+                          <div className={hasSuper ? 'text-amber-400 font-bold inline-flex items-center justify-center gap-1' : 'text-[#4F6268]'}>
+                            <span>عام</span>
+                            {hasSuper ? <Check className="w-3 h-3 shrink-0" /> : <span>—</span>}
                           </div>
                         </div>
                       </div>
@@ -1610,7 +1613,7 @@ export const GovernanceTab: React.FC<GovernanceTabProps> = ({
               </div>
 
               {passkeysList.length === 0 ? (
-                <div className="p-3.5 rounded-xl bg-[#0F1B23] border border-[#334448] text-xs text-[#93A1AA] flex items-center justify-between gap-3 flex-wrap">
+                <div className="p-3.5 rounded-xl bg-[#1E2B33] border border-[#334448] text-xs text-[#93A1AA] flex items-center justify-between gap-3 flex-wrap">
                   <span>لم يتم ربط بصمة أي جهاز بعد. فعّل بصمة جهازك الآن لتسجيل الدخول بضغطة واحدة.</span>
                 </div>
               ) : (
@@ -1618,7 +1621,7 @@ export const GovernanceTab: React.FC<GovernanceTabProps> = ({
                   {passkeysList.map((pk) => (
                     <div
                       key={pk.id}
-                      className="p-3 rounded-xl bg-[#0F1B23] border border-emerald-500/30 flex items-center justify-between gap-2.5 text-xs"
+                      className="p-3 rounded-xl bg-[#1E2B33] border border-emerald-500/30 flex items-center justify-between gap-2.5 text-xs"
                     >
                       <div className="min-w-0 flex items-center gap-2.5">
                         <div className="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
@@ -1752,7 +1755,7 @@ export const GovernanceTab: React.FC<GovernanceTabProps> = ({
                     {latestRecoveryCodes.map((code) => (
                       <div
                         key={code}
-                        className="px-3 py-2 rounded-xl bg-[#0F1B23] border border-[#334448] font-mono text-center font-bold text-amber-200 tracking-wider select-all"
+                        className="px-3 py-2 rounded-xl bg-[#1E2B33] border border-[#334448] font-mono text-center font-bold text-amber-200 tracking-wider select-all"
                       >
                         {code}
                       </div>
@@ -1942,7 +1945,7 @@ export const GovernanceTab: React.FC<GovernanceTabProps> = ({
                   />
                   {newMasterGatePassInput.length > 0 && (
                     <div className="mt-1.5 space-y-1">
-                      <div className="h-1.5 w-full rounded-full bg-[#0F1B23] overflow-hidden">
+                      <div className="h-1.5 w-full rounded-full bg-[#1E2B33] overflow-hidden">
                         <div
                           className={`h-full transition-all ${
                             passwordStrength.tone === 'emerald'
@@ -1993,7 +1996,7 @@ export const GovernanceTab: React.FC<GovernanceTabProps> = ({
               </div>
 
               {onTogglePinRequired && (
-                <div className="p-3 rounded-xl bg-[#0F1B23] border border-[#334448] flex items-center justify-between gap-3 text-xs">
+                <div className="p-3 rounded-xl bg-[#1E2B33] border border-[#334448] flex items-center justify-between gap-3 text-xs">
                   <div className="min-w-0 flex-1">
                     <div className="font-bold text-white">طلب رمز PIN عند الدخول والعمليات الحساسة</div>
                     <p className="text-[10px] text-[#93A1AA] mt-0.5 leading-relaxed">
@@ -2126,7 +2129,7 @@ export const GovernanceTab: React.FC<GovernanceTabProps> = ({
               <div className="space-y-3">
                 <div>
                   <label className="block text-[#C5CDD2] font-bold mb-1">1. اختر الرتبة الإدارية:</label>
-                  <div className="grid grid-cols-1 xs:grid-cols-3 gap-1 p-1 bg-[#0F1B23] rounded-xl border border-[#334448] text-[11px]">
+                  <div className="grid grid-cols-1 xs:grid-cols-3 gap-1 p-1 bg-[#1E2B33] rounded-xl border border-[#334448] text-[11px]">
                     {(['SUPER_ADMIN', 'ADMIN', 'STAFF'] as const).map((r) => (
                       <button
                         key={r}
@@ -2161,7 +2164,7 @@ export const GovernanceTab: React.FC<GovernanceTabProps> = ({
 
                 <div>
                   <label className="block text-[#C5CDD2] font-bold mb-1">2. اختر عامل التحقق:</label>
-                  <div className="grid grid-cols-1 xs:grid-cols-3 gap-1 p-1 bg-[#0F1B23] rounded-xl border border-[#334448] text-[11px]">
+                  <div className="grid grid-cols-1 xs:grid-cols-3 gap-1 p-1 bg-[#1E2B33] rounded-xl border border-[#334448] text-[11px]">
                     {(
                       [
                         { id: 'password', label: 'كلمة المرور', icon: <KeyRound className="w-3.5 h-3.5 shrink-0" /> },
@@ -2500,7 +2503,7 @@ export const GovernanceTab: React.FC<GovernanceTabProps> = ({
                 {(securityOverview?.metrics.activeLockouts || []).map((lk, idx) => (
                   <div
                     key={`${lk.scope}-${idx}`}
-                    className="p-3 rounded-xl bg-[#0F1B23] border border-rose-500/35 flex items-center justify-between gap-2"
+                    className="p-3 rounded-xl bg-[#1E2B33] border border-rose-500/35 flex items-center justify-between gap-2"
                   >
                     <span className="font-mono text-white truncate">{lk.scope}</span>
                     <StatusBadge tone="rose" size="xs">
@@ -2563,7 +2566,7 @@ export const GovernanceTab: React.FC<GovernanceTabProps> = ({
                 icon={<CheckCircle2 className="w-6 h-6 text-emerald-400" />}
                 title="لا توجد أحداث أمنية مريبة مسجلة"
                 description="جميع محاولات الدخول والوصول ضمن الوضع الطبيعي دون اختراقات أو حظر."
-                className="!bg-[#0F1B23]"
+                className="!bg-[#1E2B33]"
               />
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -2572,7 +2575,7 @@ export const GovernanceTab: React.FC<GovernanceTabProps> = ({
                   return (
                     <div
                       key={ev.id}
-                      className="p-3.5 rounded-2xl bg-[#0F1B23] border border-[#334448] space-y-2 text-xs flex flex-col justify-between"
+                      className="p-3.5 rounded-2xl bg-[#1E2B33] border border-[#334448] space-y-2 text-xs flex flex-col justify-between"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <StatusBadge tone={meta.tone} size="xs">{meta.label}</StatusBadge>
@@ -2607,7 +2610,7 @@ export const GovernanceTab: React.FC<GovernanceTabProps> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-              <div className="p-4 bg-[#0F1B23] rounded-2xl border border-rose-950 flex flex-col justify-between gap-3">
+              <div className="p-4 bg-[#1E2B33] rounded-2xl border border-rose-950 flex flex-col justify-between gap-3">
                 <div>
                   <div className="font-bold text-xs text-white">تصفير أقفال الحظر وإعادة مهلة الخمول</div>
                   <p className="text-[11px] text-[#93A1AA] mt-1">
@@ -2627,7 +2630,7 @@ export const GovernanceTab: React.FC<GovernanceTabProps> = ({
                 </Button>
               </div>
 
-              <div className="p-4 bg-[#0F1B23] rounded-2xl border border-rose-950 flex flex-col justify-between gap-3">
+              <div className="p-4 bg-[#1E2B33] rounded-2xl border border-rose-950 flex flex-col justify-between gap-3">
                 <div>
                   <div className="font-bold text-xs text-white">تصفير وإعادة تعيين شامل للمنصة (Purge All)</div>
                   <p className="text-[11px] text-[#93A1AA] mt-1">

@@ -45,6 +45,7 @@ import { Button, OptionTile, SectionCard, SegmentedTabs, StatusBadge } from './u
 import { AtelierColorPicker } from './ui/AtelierColorPicker';
 import { playAtelierSound } from '../utils/atelierAudio';
 import { dispatchAtelierBurst } from '../utils/transitionLogic';
+import { FabricWeaveTextureOverlay } from '../utils/fabricTextureAssets';
 
 function triggerStudioChipFx(e: React.MouseEvent<HTMLElement>, sound: 'fabricSilk' | 'threadSnap', tone: 'gold' | 'teal' = 'gold') {
   playAtelierSound(sound);
@@ -125,7 +126,7 @@ export const ShirtVisualCustomizer: React.FC<ShirtVisualCustomizerProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div className="lg:col-span-5 lg:sticky lg:top-4 space-y-3 studio-svg-stage">
           <SectionCard className="space-y-3">
-            <div className="flex items-center justify-between gap-2 border-b border-[#CFDCE4]/70 dark:border-[#304750] pb-2.5">
+            <div className="flex items-center justify-between gap-2 border-b border-[#CFDCE4]/70 dark:border-[#345E67] pb-2.5">
               <h3 className="text-sm font-black text-stone-950 dark:text-white">
                 معاينة القميص
               </h3>
@@ -136,7 +137,7 @@ export const ShirtVisualCustomizer: React.FC<ShirtVisualCustomizerProps> = ({
               />
             </div>
 
-            <div className="atelier-swatch-stage rounded-2xl bg-[#F5F0E6]/75 dark:bg-[#0B1C19] border border-[#E2D8C4] dark:border-[#1E3B35] p-2.5 sm:p-3 flex items-center justify-center min-h-[220px] sm:min-h-[300px] lg:min-h-[340px]">
+            <div className="atelier-swatch-stage rounded-2xl bg-[#FBF3E2]/75 dark:bg-[#0B1C19] border border-[#DECDA6] dark:border-[#1E3B35] p-2.5 sm:p-3 flex items-center justify-center min-h-[220px] sm:min-h-[300px] lg:min-h-[340px]">
               <ShirtPreviewSVG design={deferredShirtDesign} showStudioControls />
             </div>
 
@@ -155,7 +156,7 @@ export const ShirtVisualCustomizer: React.FC<ShirtVisualCustomizerProps> = ({
             onRedo={handleRedo}
             onReset={handleReset}
             endSlot={
-              <span className="text-[11px] font-bold text-stone-500 dark:text-[#93A1AA]">
+              <span className="text-[11px] font-bold text-stone-500 dark:text-[#A9B7C0]">
                 {localDesign.collarName} · {localDesign.fabricColorName}
               </span>
             }
@@ -240,7 +241,7 @@ export const PantsVisualCustomizer: React.FC<PantsVisualCustomizerProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div className="lg:col-span-5 lg:sticky lg:top-4 space-y-3 studio-svg-stage">
           <SectionCard className="space-y-3">
-            <div className="flex items-center justify-between gap-2 border-b border-[#CFDCE4]/70 dark:border-[#304750] pb-2.5">
+            <div className="flex items-center justify-between gap-2 border-b border-[#CFDCE4]/70 dark:border-[#345E67] pb-2.5">
               <h3 className="text-sm font-black text-stone-950 dark:text-white">
                 معاينة البنطال
               </h3>
@@ -251,7 +252,7 @@ export const PantsVisualCustomizer: React.FC<PantsVisualCustomizerProps> = ({
               />
             </div>
 
-            <div className="atelier-swatch-stage rounded-2xl bg-[radial-gradient(ellipse_at_top,_#F9F3E6_0%,_#EFE5D1_65%,_#E4D7BF_100%)] dark:bg-[radial-gradient(ellipse_at_top,_#182A35_0%,_#0E1A22_75%,_#091117_100%)] border border-[#C9B99B] dark:border-[#304750] p-2.5 sm:p-4 flex items-center justify-center min-h-[220px] sm:min-h-[300px] lg:min-h-[340px]">
+            <div className="atelier-swatch-stage rounded-2xl bg-[radial-gradient(ellipse_at_top,_#F9F3E6_0%,_#EFE5D1_65%,_#E4D7BF_100%)] dark:bg-[radial-gradient(ellipse_at_top,_#182A35_0%,_#0E1A22_75%,_#091117_100%)] border border-[#D1BC8E] dark:border-[#345E67] p-2.5 sm:p-4 flex items-center justify-center min-h-[220px] sm:min-h-[300px] lg:min-h-[340px]">
               <PantsPreviewSVG design={deferredPantsDesign} showStudioControls />
             </div>
 
@@ -270,7 +271,7 @@ export const PantsVisualCustomizer: React.FC<PantsVisualCustomizerProps> = ({
             onRedo={handleRedo}
             onReset={handleReset}
             endSlot={
-              <span className="text-[11px] font-bold text-stone-500 dark:text-[#93A1AA]">
+              <span className="text-[11px] font-bold text-stone-500 dark:text-[#A9B7C0]">
                 {localDesign.cutName} · {localDesign.fabricColorName}
               </span>
             }
@@ -417,7 +418,7 @@ export const SuitVisualCustomizer: React.FC<SuitVisualCustomizerProps> = ({
         {/* Left Column: Live Suit Multi-Piece Preview & Active Piece Summary */}
         <div className="lg:col-span-5 lg:sticky lg:top-4 space-y-3 studio-svg-stage">
           <SectionCard className="space-y-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#CFDCE4]/70 dark:border-[#304750] pb-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#CFDCE4]/70 dark:border-[#345E67] pb-2.5">
               <h3 className="text-sm font-black text-stone-950 dark:text-white">
                 معاينة البدلة
               </h3>
@@ -426,7 +427,7 @@ export const SuitVisualCustomizer: React.FC<SuitVisualCustomizerProps> = ({
               </StatusBadge>
             </div>
 
-            <div className="atelier-swatch-stage rounded-2xl bg-[radial-gradient(ellipse_at_top,_#F9F3E6_0%,_#EFE5D1_65%,_#E4D7BF_100%)] dark:bg-[radial-gradient(ellipse_at_top,_#182A35_0%,_#0E1A22_75%,_#091117_100%)] border border-[#C9B99B] dark:border-[#304750] p-2.5 sm:p-4 flex items-center justify-center min-h-[220px] sm:min-h-[300px] lg:min-h-[340px]">
+            <div className="atelier-swatch-stage rounded-2xl bg-[radial-gradient(ellipse_at_top,_#F9F3E6_0%,_#EFE5D1_65%,_#E4D7BF_100%)] dark:bg-[radial-gradient(ellipse_at_top,_#182A35_0%,_#0E1A22_75%,_#091117_100%)] border border-[#D1BC8E] dark:border-[#345E67] p-2.5 sm:p-4 flex items-center justify-center min-h-[220px] sm:min-h-[300px] lg:min-h-[340px]">
               {activePiece === 'jacket' && (
                 <SuitJacketPreviewSVG design={deferredJacketNorm} showStudioControls />
               )}
@@ -436,6 +437,35 @@ export const SuitVisualCustomizer: React.FC<SuitVisualCustomizerProps> = ({
               {activePiece === 'vest' && localDetails.hasVest && (
                 <SuitVestPreviewSVG design={deferredVestNorm} showStudioControls />
               )}
+            </div>
+
+            {/* 24px Textured Suiting Fabric Strip */}
+            <div
+              className="relative h-6 w-full rounded-lg overflow-hidden border border-[#D1BC8E] dark:border-[#E08A3C]/45 flex items-center justify-between px-2.5 shadow-inner"
+              style={{
+                backgroundColor:
+                  activePiece === 'pants'
+                    ? deferredPantsNorm.fabricColor
+                    : activePiece === 'vest' && localDetails.hasVest
+                    ? deferredVestNorm.fabricColor
+                    : deferredJacketNorm.fabricColor,
+              }}
+            >
+              <FabricWeaveTextureOverlay kind="wool" opacity={0.38} />
+              <span className="relative z-10 text-[10px] font-black text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)] truncate">
+                {activePiece === 'pants'
+                  ? deferredPantsNorm.fabricColorName
+                  : activePiece === 'vest' && localDetails.hasVest
+                  ? deferredVestNorm.fabricColorName
+                  : deferredJacketNorm.fabricColorName}
+              </span>
+              <span className="relative z-10 text-[9.5px] font-bold text-[#F6E2B3] drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)] truncate">
+                {activePiece === 'pants'
+                  ? deferredPantsNorm.fabricTypeName
+                  : activePiece === 'vest' && localDetails.hasVest
+                  ? deferredVestNorm.fabricTypeName
+                  : deferredJacketNorm.fabricTypeName}
+              </span>
             </div>
 
             {/* Quick piece switcher */}
@@ -452,14 +482,14 @@ export const SuitVisualCustomizer: React.FC<SuitVisualCustomizerProps> = ({
                 }}
                 className={`p-1.5 sm:p-2 min-h-[44px] sm:min-h-0 rounded-xl border text-center transition-colors cursor-pointer ${
                   activePiece === 'jacket'
-                    ? 'border-[#154A52] bg-[#154A52]/8 dark:border-[#C4A265] dark:bg-[#E5944D]/12'
-                    : 'border-[#CFDCE4] dark:border-[#304750] bg-[#EDF2F6]/70 dark:bg-[#0C161D]'
+                    ? 'border-[#1E2B33] bg-[#1E2B33]/8 dark:border-[#C4A265] dark:bg-[#E08A3C]/12'
+                    : 'border-[#D1BC8E] dark:border-[#345E67] bg-[#F5E9D0]/70 dark:bg-[#141E26]'
                 }`}
               >
                 <span className="text-[11px] font-black text-stone-900 dark:text-white block">
                   الجاكيت
                 </span>
-                <span className="text-[10px] text-stone-500 dark:text-[#93A1AA] truncate block">
+                <span className="text-[10px] text-stone-500 dark:text-[#A9B7C0] truncate block">
                   {jacketNorm.collarName}
                 </span>
               </button>
@@ -472,14 +502,14 @@ export const SuitVisualCustomizer: React.FC<SuitVisualCustomizerProps> = ({
                 }}
                 className={`p-1.5 sm:p-2 min-h-[44px] sm:min-h-0 rounded-xl border text-center transition-colors cursor-pointer ${
                   activePiece === 'pants'
-                    ? 'border-[#8A6B3E] bg-[#CC7233]/8 dark:border-[#C4A265] dark:bg-[#E5944D]/12'
-                    : 'border-[#CFDCE4] dark:border-[#304750] bg-[#EDF2F6]/70 dark:bg-[#0C161D]'
+                    ? 'border-[#8A6B3E] bg-[#E08A3C]/8 dark:border-[#C4A265] dark:bg-[#E08A3C]/12'
+                    : 'border-[#CFDCE4] dark:border-[#345E67] bg-[#EDF2F6]/70 dark:bg-[#141E26]'
                 }`}
               >
                 <span className="text-[11px] font-black text-stone-900 dark:text-white block">
                   البنطال
                 </span>
-                <span className="text-[10px] text-stone-500 dark:text-[#93A1AA] truncate block">
+                <span className="text-[10px] text-stone-500 dark:text-[#A9B7C0] truncate block">
                   {pantsNorm.cutName}
                 </span>
               </button>
@@ -494,13 +524,13 @@ export const SuitVisualCustomizer: React.FC<SuitVisualCustomizerProps> = ({
                   className={`p-1.5 sm:p-2 min-h-[44px] sm:min-h-0 rounded-xl border text-center transition-colors cursor-pointer ${
                     activePiece === 'vest'
                       ? 'border-amber-600 bg-amber-500/10 dark:border-amber-400 dark:bg-amber-400/15'
-                      : 'border-[#CFDCE4] dark:border-[#304750] bg-[#EDF2F6]/70 dark:bg-[#0C161D]'
+                      : 'border-[#CFDCE4] dark:border-[#345E67] bg-[#EDF2F6]/70 dark:bg-[#141E26]'
                   }`}
                 >
                   <span className="text-[11px] font-black text-stone-900 dark:text-white block">
                     الصديري
                   </span>
-                  <span className="text-[10px] text-stone-500 dark:text-[#93A1AA] truncate block">
+                  <span className="text-[10px] text-stone-500 dark:text-[#A9B7C0] truncate block">
                     {vestNorm.collarName}
                   </span>
                 </button>
@@ -548,7 +578,7 @@ export const SuitVisualCustomizer: React.FC<SuitVisualCustomizerProps> = ({
                     size="sm"
                     onClick={handleSyncPantsToJacketCloth}
                     leftIcon={
-                      <CopyCheck className="w-3.5 h-3.5 text-[#154A52] dark:text-[#78D3DC]" />
+                      <CopyCheck className="w-3.5 h-3.5 text-[#1E2B33] dark:text-[#A9B7C0]" />
                     }
                   >
                     مطابقة قماش الجاكيت
@@ -693,7 +723,7 @@ export const NecktieVisualCustomizer: React.FC<NecktieVisualCustomizerProps> = (
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div className="lg:col-span-5 lg:sticky lg:top-4 space-y-3 studio-svg-stage">
           <SectionCard className="space-y-3">
-            <div className="flex items-center justify-between gap-2 border-b border-[#CFDCE4]/70 dark:border-[#304750] pb-2.5">
+            <div className="flex items-center justify-between gap-2 border-b border-[#CFDCE4]/70 dark:border-[#345E67] pb-2.5">
               <h3 className="text-sm font-black text-stone-950 dark:text-white">
                 معاينة الكرفتة
               </h3>
@@ -704,24 +734,24 @@ export const NecktieVisualCustomizer: React.FC<NecktieVisualCustomizerProps> = (
               />
             </div>
 
-            <div className="atelier-swatch-stage rounded-2xl bg-[radial-gradient(ellipse_at_top,_#F9F3E6_0%,_#EFE5D1_65%,_#E4D7BF_100%)] dark:bg-[radial-gradient(ellipse_at_top,_#182A35_0%,_#0E1A22_75%,_#091117_100%)] border border-[#C9B99B] dark:border-[#304750] p-2.5 sm:p-4 flex items-center justify-center min-h-[220px] sm:min-h-[300px] lg:min-h-[340px]">
+            <div className="atelier-swatch-stage rounded-2xl bg-[radial-gradient(ellipse_at_top,_#F9F3E6_0%,_#EFE5D1_65%,_#E4D7BF_100%)] dark:bg-[radial-gradient(ellipse_at_top,_#182A35_0%,_#0E1A22_75%,_#091117_100%)] border border-[#D1BC8E] dark:border-[#345E67] p-2.5 sm:p-4 flex items-center justify-center min-h-[220px] sm:min-h-[300px] lg:min-h-[340px]">
               <NecktiePreviewSVG design={deferredDesign} showStudioControls />
             </div>
 
             <div className="grid grid-cols-2 gap-2 pt-1 text-xs">
-              <div className="px-3 py-2 rounded-xl bg-[#E6DBC7]/75 dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750]">
-                <span className="text-[10px] font-bold text-[#666B6E] dark:text-[#A6B6C0] block">
+              <div className="px-3 py-2 rounded-xl bg-[#E6DBC7]/75 dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67]">
+                <span className="text-[10px] font-bold text-[#7A6B50] dark:text-[#A6B6C0] block">
                   النوع والعرض
                 </span>
-                <strong className="font-black text-[#171C20] dark:text-white">
+                <strong className="font-black text-[#1E2B33] dark:text-white">
                   {activeCat.shortLabel} · {activeCat.widthNote}
                 </strong>
               </div>
-              <div className="px-3 py-2 rounded-xl bg-[#E6DBC7]/75 dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750]">
-                <span className="text-[10px] font-bold text-[#666B6E] dark:text-[#A6B6C0] block">
+              <div className="px-3 py-2 rounded-xl bg-[#E6DBC7]/75 dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67]">
+                <span className="text-[10px] font-bold text-[#7A6B50] dark:text-[#A6B6C0] block">
                   النقشة والخامة
                 </span>
-                <strong className="font-black text-[#171C20] dark:text-white">
+                <strong className="font-black text-[#1E2B33] dark:text-white">
                   {activePatternLabel} · {deferredDesign.material}
                 </strong>
               </div>
@@ -737,7 +767,7 @@ export const NecktieVisualCustomizer: React.FC<NecktieVisualCustomizerProps> = (
             onRedo={handleRedo}
             onReset={handleReset}
             endSlot={
-              <span className="text-[11px] font-bold text-stone-500 dark:text-[#93A1AA]">
+              <span className="text-[11px] font-bold text-stone-500 dark:text-[#A9B7C0]">
                 {activeCat.shortLabel} · {localDesign.colorName}
               </span>
             }
@@ -746,7 +776,7 @@ export const NecktieVisualCustomizer: React.FC<NecktieVisualCustomizerProps> = (
           <SectionCard className="space-y-5">
             {/* 1. Necktie Cut / Type */}
             <div className="space-y-2">
-              <label className="block text-xs font-black text-[#171C20] dark:text-white">
+              <label className="block text-xs font-black text-[#1E2B33] dark:text-white">
                 1. نوع وقَصّة الكرفتة
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -783,7 +813,7 @@ export const NecktieVisualCustomizer: React.FC<NecktieVisualCustomizerProps> = (
 
             {/* 2. Color */}
             <div className="space-y-2">
-              <label className="block text-xs font-black text-[#171C20] dark:text-white">
+              <label className="block text-xs font-black text-[#1E2B33] dark:text-white">
                 2. اللون المختار
               </label>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -803,8 +833,8 @@ export const NecktieVisualCustomizer: React.FC<NecktieVisualCustomizerProps> = (
                       }}
                       className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[40px] sm:min-h-0 rounded-xl border text-xs font-bold cursor-pointer transition-colors ${
                         active
-                          ? 'bg-[#154A52] text-white border-[#154A52]'
-                          : 'bg-[#F9F3E6] dark:bg-[#0C161D] text-[#171C20] dark:text-[#D0DBE2] border-[#C9B99B] dark:border-[#304750]'
+                          ? 'bg-[#1E2B33] text-white border-[#1E2B33]'
+                          : 'bg-[#F9F3E6] dark:bg-[#141E26] text-[#1E2B33] dark:text-[#F2F4F5] border-[#D1BC8E] dark:border-[#345E67]'
                       }`}
                     >
                       <span
@@ -824,7 +854,7 @@ export const NecktieVisualCustomizer: React.FC<NecktieVisualCustomizerProps> = (
                     handleUpdate({ ...localDesign, colorName: e.target.value })
                   }
                   placeholder="اسم اللون"
-                  className="sm:col-span-2 w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-xs font-bold text-[#171C20] dark:text-white focus:outline-none focus:border-[#8A6B3E]"
+                  className="sm:col-span-2 w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs font-bold text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#8A6B3E]"
                 />
                 <AtelierColorPicker
                   value={localDesign.colorHex}
@@ -844,7 +874,7 @@ export const NecktieVisualCustomizer: React.FC<NecktieVisualCustomizerProps> = (
 
             {/* 3. Pattern */}
             <div className="space-y-2">
-              <label className="block text-xs font-black text-[#171C20] dark:text-white">
+              <label className="block text-xs font-black text-[#1E2B33] dark:text-white">
                 3. النقشة والتصميم
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -866,7 +896,7 @@ export const NecktieVisualCustomizer: React.FC<NecktieVisualCustomizerProps> = (
 
             {/* 4. Material */}
             <div className="space-y-2">
-              <label className="block text-xs font-black text-[#171C20] dark:text-white">
+              <label className="block text-xs font-black text-[#1E2B33] dark:text-white">
                 4. الخامة
               </label>
               <div className="flex flex-wrap gap-1.5">
@@ -881,7 +911,7 @@ export const NecktieVisualCustomizer: React.FC<NecktieVisualCustomizerProps> = (
                     className={`px-3 py-1.5 min-h-[40px] sm:min-h-0 rounded-xl border text-xs font-bold cursor-pointer transition-colors ${
                       localDesign.material === mat
                         ? 'bg-[#806237] text-white border-[#8A6B3E]'
-                        : 'bg-[#F9F3E6] dark:bg-[#0C161D] text-[#171C20] dark:text-[#D0DBE2] border-[#C9B99B] dark:border-[#304750]'
+                        : 'bg-[#F9F3E6] dark:bg-[#141E26] text-[#1E2B33] dark:text-[#F2F4F5] border-[#D1BC8E] dark:border-[#345E67]'
                     }`}
                   >
                     {mat}

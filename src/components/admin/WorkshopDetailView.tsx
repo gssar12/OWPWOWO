@@ -333,8 +333,8 @@ export const WorkshopDetailView: React.FC<WorkshopDetailViewProps> = ({
           className="pointer-events-none absolute inset-0 w-full h-full overflow-hidden rounded-2xl"
         >
           <div className="absolute inset-0 atelier-twill-weave opacity-40" />
-          <div className="absolute inset-x-10 top-0 h-[1.5px] bg-gradient-to-l from-transparent via-[#E5944D]/60 to-transparent" />
-          <div className="absolute -top-14 -start-14 w-44 h-44 rounded-full bg-[#E5944D]/[0.07] blur-2xl" />
+          <div className="absolute inset-x-10 top-0 h-[1.5px] bg-gradient-to-l from-transparent via-[#E08A3C]/60 to-transparent" />
+          <div className="absolute -top-14 -start-14 w-44 h-44 rounded-full bg-[#E08A3C]/[0.07] blur-2xl" />
           <AtelierCornerCrests tone="subtle" className="inset-2.5 opacity-60" />
           <AtelierTapeRulerTrim className="absolute bottom-0 inset-x-6 opacity-40" />
         </div>
@@ -344,7 +344,7 @@ export const WorkshopDetailView: React.FC<WorkshopDetailViewProps> = ({
             <button
               type="button"
               onClick={onBack}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E5944D] hover:text-amber-300 cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E08A3C] hover:text-amber-300 cursor-pointer transition-colors"
             >
               <ArrowRight className="w-4 h-4" />
               <span>العودة إلى قائمة الورش</span>
@@ -352,7 +352,7 @@ export const WorkshopDetailView: React.FC<WorkshopDetailViewProps> = ({
 
             <div className="flex flex-wrap items-center gap-3">
               <div className="atelier-medallion w-12 h-12 rounded-2xl flex items-center justify-center shrink-0">
-                <Building2 className="w-5 h-5 text-[#E5944D]" />
+                <Building2 className="w-5 h-5 text-[#E08A3C]" />
               </div>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
@@ -585,7 +585,7 @@ export const WorkshopDetailView: React.FC<WorkshopDetailViewProps> = ({
                 { label: 'تاريخ بداية الاشتراك', value: shop.subscriptionStartDate || '—', mono: true },
                 { label: 'تاريخ إنشاء الحساب', value: formatArDate(shop.createdAt), mono: true }
               ].map((row) => (
-                <div key={row.label} className="p-3 rounded-xl bg-[#0F1B23] border border-[#334448]">
+                <div key={row.label} className="p-3 rounded-xl bg-[#1E2B33] border border-[#334448]">
                   <div className="text-[10px] font-bold text-[#93A1AA]">{row.label}</div>
                   <div className={`text-xs font-bold text-white mt-1 ${row.mono ? 'font-mono tabular-nums' : ''}`}>
                     {row.value}
@@ -611,7 +611,7 @@ export const WorkshopDetailView: React.FC<WorkshopDetailViewProps> = ({
                   className={`p-2.5 rounded-xl border font-bold flex items-center justify-between ${
                     step.active
                       ? 'bg-amber-500/15 border-amber-500/50 text-amber-300'
-                      : 'bg-[#0F1B23] border-[#334448] text-[#93A1AA]'
+                      : 'bg-[#1E2B33] border-[#334448] text-[#93A1AA]'
                   }`}
                 >
                   <span>{step.label}</span>
@@ -625,7 +625,7 @@ export const WorkshopDetailView: React.FC<WorkshopDetailViewProps> = ({
               {(shop.lifecycleHistory && shop.lifecycleHistory.length > 0) ? (
                 <div className="space-y-2 max-h-56 overflow-y-auto pr-1 text-xs">
                   {shop.lifecycleHistory.map((ev) => (
-                    <div key={ev.id} className="p-2.5 rounded-xl bg-[#0F1B23] border border-[#334448] space-y-1">
+                    <div key={ev.id} className="p-2.5 rounded-xl bg-[#1E2B33] border border-[#334448] space-y-1">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-bold text-amber-300">{ev.fromStage} ← {ev.toStage}</span>
                         <span className="text-[10px] text-[#93A1AA] tabular-nums">{formatArDate(ev.timestamp)}</span>
@@ -636,7 +636,7 @@ export const WorkshopDetailView: React.FC<WorkshopDetailViewProps> = ({
                   ))}
                 </div>
               ) : (
-                <div className="p-3 rounded-xl bg-[#0F1B23] border border-[#334448] text-[11px] text-[#93A1AA]">
+                <div className="p-3 rounded-xl bg-[#1E2B33] border border-[#334448] text-[11px] text-[#93A1AA]">
                   لا توجد انتقالات إضافية مسجلة بعد — سيتم توثيق كل تغيير في الحالة أو الأرشفة تلقائياً هنا.
                 </div>
               )}
@@ -707,12 +707,12 @@ export const WorkshopDetailView: React.FC<WorkshopDetailViewProps> = ({
                 icon={<Clock className="w-5 h-5 text-amber-400" />}
                 title="لا توجد تعديلات سابقة مسجلة في تاريخ الاشتراك"
                 description="كل عملية تغيير باقة أو تمديد أو تعديل تاريخ سيتم توثيقها هنا بالمنفّذ والسبب."
-                className="!bg-[#0F1B23]"
+                className="!bg-[#1E2B33]"
               />
             ) : (
               <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1 text-xs">
                 {shop.subscriptionHistory.map((item) => (
-                  <div key={item.id} className="p-3 rounded-xl bg-[#0F1B23] border border-[#334448] space-y-1.5">
+                  <div key={item.id} className="p-3 rounded-xl bg-[#1E2B33] border border-[#334448] space-y-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-black text-white">{item.action}</span>
                       <span className="text-[10px] font-mono text-[#93A1AA] tabular-nums">{formatArDate(item.timestamp)}</span>
@@ -757,7 +757,7 @@ export const WorkshopDetailView: React.FC<WorkshopDetailViewProps> = ({
                 const enabled = Boolean(productTypesState[mod.key]);
                 const diag = getAvailabilityReason(enabled);
                 return (
-                  <div key={mod.key} className="p-3 rounded-xl bg-[#0F1B23] border border-[#334448] flex items-start justify-between gap-3">
+                  <div key={mod.key} className="p-3 rounded-xl bg-[#1E2B33] border border-[#334448] flex items-start justify-between gap-3">
                     <div className="min-w-0 space-y-1">
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-black text-white">{mod.label}</span>
@@ -800,7 +800,7 @@ export const WorkshopDetailView: React.FC<WorkshopDetailViewProps> = ({
                 const enabled = Boolean(featuresState[feat.key]);
                 const diag = getAvailabilityReason(enabled);
                 return (
-                  <div key={String(feat.key)} className="p-3 rounded-xl bg-[#0F1B23] border border-[#334448] flex items-start justify-between gap-3">
+                  <div key={String(feat.key)} className="p-3 rounded-xl bg-[#1E2B33] border border-[#334448] flex items-start justify-between gap-3">
                     <div className="min-w-0 space-y-1">
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-black text-white">{feat.label}</span>
@@ -848,12 +848,12 @@ export const WorkshopDetailView: React.FC<WorkshopDetailViewProps> = ({
             <EmptyState
               icon={<Users className="w-5 h-5 text-amber-400" />}
               title="لا توجد حسابات موظفين مسجلة لهذه الورشة"
-              className="!bg-[#0F1B23]"
+              className="!bg-[#1E2B33]"
             />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
               {shopStaff.map((u) => (
-                <div key={u.id} className="p-3.5 rounded-xl bg-[#0F1B23] border border-[#334448] flex items-center justify-between gap-3">
+                <div key={u.id} className="p-3.5 rounded-xl bg-[#1E2B33] border border-[#334448] flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <div className="font-black text-white flex items-center gap-2">
                       <span className="truncate">{u.name}</span>
@@ -896,12 +896,12 @@ export const WorkshopDetailView: React.FC<WorkshopDetailViewProps> = ({
               icon={<LifeBuoy className="w-5 h-5 text-amber-400" />}
               title="لا توجد تذاكر دعم مفتوحة لهذه الورشة"
               description="يمكنك فتح تذكرة متابعة فنية أو مالية وربطها مباشرة بملف الورشة."
-              className="!bg-[#0F1B23]"
+              className="!bg-[#1E2B33]"
             />
           ) : (
             <div className="space-y-2.5 text-xs">
               {shopTickets.map((t) => (
-                <div key={t.id} className="p-3.5 rounded-xl bg-[#0F1B23] border border-[#334448] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div key={t.id} className="p-3.5 rounded-xl bg-[#1E2B33] border border-[#334448] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-[10px] text-amber-300">{t.ticketNumber || t.id}</span>
@@ -936,12 +936,12 @@ export const WorkshopDetailView: React.FC<WorkshopDetailViewProps> = ({
               <EmptyState
                 icon={<History className="w-5 h-5 text-amber-400" />}
                 title="لا توجد عمليات إدارية مسجلة لهذه الورشة بعد"
-                className="!bg-[#0F1B23]"
+                className="!bg-[#1E2B33]"
               />
             ) : (
               <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1 text-xs">
                 {shopLogs.map((log) => (
-                  <div key={log.id} className="p-3 rounded-xl bg-[#0F1B23] border border-[#334448] space-y-1">
+                  <div key={log.id} className="p-3 rounded-xl bg-[#1E2B33] border border-[#334448] space-y-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-bold text-amber-300">{log.action}</span>
                       <span dir="ltr" className="text-[10px] font-mono text-[#93A1AA] tabular-nums">{log.timestamp}</span>

@@ -310,7 +310,7 @@ export const AdminShopPermissionsModal: React.FC<AdminShopPermissionsModalProps>
         </div>
 
         {/* Operational Quota Limits */}
-        <div className="p-4 bg-[#0F1B23] rounded-2xl border border-[#334448] space-y-3">
+        <div className="p-4 bg-[#1E2B33] rounded-2xl border border-[#334448] space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-bold text-white flex items-center gap-1.5">
               <Users className="w-4 h-4 text-sky-400 shrink-0" />
@@ -381,7 +381,7 @@ export const AdminShopPermissionsModal: React.FC<AdminShopPermissionsModalProps>
           </div>
         </div>
 
-        <div className="p-4 bg-[#0F1B23] rounded-2xl border border-[#334448] space-y-2.5">
+        <div className="p-4 bg-[#1E2B33] rounded-2xl border border-[#334448] space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-bold text-white flex items-center gap-1.5">
               <Calendar className="w-4 h-4 text-amber-400 shrink-0" />
@@ -431,7 +431,7 @@ export const AdminShopPermissionsModal: React.FC<AdminShopPermissionsModalProps>
           )}
         </div>
 
-        <div className="p-4 bg-[#0F1B23] rounded-2xl border border-[#334448] space-y-3">
+        <div className="p-4 bg-[#1E2B33] rounded-2xl border border-[#334448] space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-bold text-white flex items-center gap-1.5">
               <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />

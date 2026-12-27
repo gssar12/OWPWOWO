@@ -37,7 +37,7 @@ export const AtelierTabSkeleton: React.FC = () => {
     >
       <span className="sr-only">جاري تحميل بيانات القسم، يرجى الانتظار...</span>
       {/* Header Skeleton */}
-      <div className="atelier-stagger-1 bg-[#F3EBD9] dark:bg-[#1B2B34] rounded-2xl border border-[#C9B99B] dark:border-[#304750] atelier-luxe-frame p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="atelier-stagger-1 bg-[#FFFCF5] dark:bg-[#244951] rounded-2xl border border-[#DECDA6] dark:border-[#345E67] atelier-luxe-frame p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <div className="w-12 h-12 rounded-2xl atelier-shimmer shrink-0" />
           <div className="space-y-2">
@@ -56,7 +56,7 @@ export const AtelierTabSkeleton: React.FC = () => {
         {[1, 2, 3, 4].map((idx) => (
           <div
             key={idx}
-            className="bg-[#F3EBD9] dark:bg-[#1B2B34] rounded-2xl border border-[#C9B99B] dark:border-[#304750] atelier-luxe-frame p-4 sm:p-5 space-y-3"
+            className="bg-[#FFFCF5] dark:bg-[#244951] rounded-2xl border border-[#DECDA6] dark:border-[#345E67] atelier-luxe-frame p-4 sm:p-5 space-y-3"
           >
             <div className="flex items-center justify-between">
               <div className="h-3.5 w-20 rounded-md atelier-shimmer" />
@@ -69,7 +69,7 @@ export const AtelierTabSkeleton: React.FC = () => {
       </div>
 
       {/* Content Rows Skeleton */}
-      <div className="atelier-stagger-3 bg-[#F3EBD9] dark:bg-[#1B2B34] rounded-2xl border border-[#C9B99B] dark:border-[#304750] atelier-luxe-frame overflow-hidden divide-y divide-[#C9B99B] dark:divide-[#304750]">
+      <div className="atelier-stagger-3 bg-[#FFFCF5] dark:bg-[#244951] rounded-2xl border border-[#DECDA6] dark:border-[#345E67] atelier-luxe-frame overflow-hidden divide-y divide-[#DECDA6] dark:divide-[#345E67]">
         {[1, 2, 3, 4].map((row) => (
           <div key={row} className="p-4 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -95,7 +95,7 @@ export const AtelierBlockSkeleton: React.FC<{
   <div
     aria-busy="true"
     aria-label={label}
-    className={`w-full rounded-2xl border border-[#C9B99B] dark:border-[#304750] bg-[#F3EBD9] dark:bg-[#1B2B34] atelier-luxe-frame p-4 flex flex-col justify-between gap-3 ${heightClass} ${className}`}
+    className={`w-full rounded-2xl border border-[#DECDA6] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#244951] atelier-luxe-frame p-4 flex flex-col justify-between gap-3 ${heightClass} ${className}`}
   >
     <div className="flex items-center justify-between gap-3">
       <div className="h-4 w-32 rounded-lg atelier-shimmer" />

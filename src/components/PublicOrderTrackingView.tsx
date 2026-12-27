@@ -52,6 +52,21 @@ import {
   OrderCustomerRating,
   saveOrderRating,
 } from '../utils/orderRatingsStorage';
+import stageReceivedImg from '../assets/images/ghurza_petrol_atelier_hero_1798299651870.jpg';
+import stageCuttingImg from '../assets/images/ghurza_orders_craft_4k_1798299654514.jpg';
+import stageSewingImg from '../assets/images/ghurza_stage_sewing_4k_1798351353230.jpg';
+import stageFittingImg from '../assets/images/ghurza_stage_fitting_4k_1798351344602.jpg';
+import stageReadyImg from '../assets/images/ghurza_stage_ready_4k_1798351354552.jpg';
+
+const TRACKING_STAGE_HERO_MAP: Record<OrderStatus, { src: string; alt: string }> = {
+  received: { src: stageReceivedImg, alt: 'استقبال الطلب وتجهيز القماش في الدار' },
+  cutting: { src: stageCuttingImg, alt: 'مرحلة القص على طاولة الخياط' },
+  sewing: { src: stageSewingImg, alt: 'حياكة وتفصيل القطعة بدقة' },
+  fitting: { src: stageFittingImg, alt: 'صالون البروفة وضبط القياسات' },
+  ready: { src: stageReadyImg, alt: 'القطعة مكوية وجاهزة للاستلام' },
+  delivered: { src: stageReadyImg, alt: 'تم التسليم بملبوس العافية' },
+  cancelled: { src: stageReceivedImg, alt: 'تفاصيل حالة الطلب' },
+};
 
 const LazySimple2DPreview = lazyWithRetry(() =>
   import('./Simple2DPreview').then((m) => ({ default: m.Simple2DPreview }))
@@ -287,7 +302,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
           <h1 className="text-base font-black text-[#111820] dark:text-white">
             جاري تحميل بطاقة تتبع الطلب...
           </h1>
-          <p className="text-xs text-[#626B73] dark:text-[#93A1AA]">
+          <p className="text-xs text-[#7A6B50] dark:text-[#A9B7C0]">
             يتم التحقق من الباركود وجلب المرحلة الحالية وشكل التفصيل
           </p>
         </div>
@@ -308,7 +323,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
           <h1 className="text-lg font-black text-[#111820] dark:text-white">
             تعذر العثور على بيانات هذا الباركود
           </h1>
-          <p className="text-xs sm:text-sm text-[#626B73] dark:text-[#C5CDD2] leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#7A6B50] dark:text-[#A9B7C0] leading-relaxed">
             قد يكون رمز التتبع غير صحيح أو لم تتم مزامنته بعد، أو تم إلغاء الطلب. يرجى التواصل مع المشغل لإعادة إرسال رابط الباركود.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-2">
@@ -343,25 +358,30 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
   const currentCfg = ORDER_STATUS_CONFIG[tracking.status];
   const isCancelled = tracking.status === 'cancelled';
   const contactPhone = tracking.shopWhatsapp || tracking.shopPhone;
+  const stageHero = TRACKING_STAGE_HERO_MAP[tracking.status] || TRACKING_STAGE_HERO_MAP.received;
 
   return (
     <div
       dir="rtl"
-      className="min-h-[100dvh] bg-[#E6DBC7] dark:bg-[#192730] text-[#111820] dark:text-[#C5CDD2] flex flex-col font-sans"
+      className="min-h-[100dvh] bg-[#FBF3E2] dark:bg-[#141E26] text-[#1E2B33] dark:text-[#F2F4F5] flex flex-col font-sans"
     >
       {/* Top Bar matching Navbar.tsx language */}
-      <header className="sticky top-0 z-30 w-full bg-[#F3EBD9]/[0.98] dark:bg-[#0F1B23]/[0.98] border-b border-[#C9B99B] dark:border-[#334448]">
+      <header className="sticky top-0 z-30 w-full bg-[#FBF3E2]/97 dark:bg-[#1E2B33]/97 md:backdrop-blur-sm border-b border-[#DECDA6] dark:border-[#345E67] [contain:layout_style]">
+        <div
+          aria-hidden="true"
+          className="h-[1.5px] w-full bg-gradient-to-l from-transparent via-[#E08A3C]/75 to-transparent"
+        />
         <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <GhorzahEmblem className="w-9 h-9 rounded-xl shrink-0" isDark={isDark} />
             <div className="flex items-center gap-2 min-w-0">
-              <span className="text-sm sm:text-base font-black text-[#111820] dark:text-white truncate">
+              <span className="text-sm sm:text-base font-black text-[#1E2B33] dark:text-[#F2F4F5] truncate">
                 {tracking.shopName}
               </span>
               {tracking.shopCity && (
                 <>
-                  <span className="hidden sm:inline text-[#D4DEE5] dark:text-[#3E5358]">·</span>
-                  <span className="hidden sm:inline text-xs font-semibold text-[#626B73] dark:text-[#93A1AA] truncate">
+                  <span className="hidden sm:inline text-[#DECDA6] dark:text-[#345E67]">·</span>
+                  <span className="hidden sm:inline text-xs font-semibold text-[#6F6046] dark:text-[#A9B7C0] truncate">
                     {tracking.shopCity}
                   </span>
                 </>
@@ -396,47 +416,73 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
       </header>
 
       <main className="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-5">
-        {/* 1. Order Summary & Stage Pipeline Card (Matches ThobeOrderDetailModal Header + Pipeline) */}
+        {/* 1. Order Summary & Stage Pipeline Card with Stage-Aware 4K Atelier Showcase */}
         <section
           aria-label="ملخص حالة الطلب"
-          className="relative overflow-hidden atelier-card atelier-luxe-frame atelier-copper-edge-highlight p-4 sm:p-6 space-y-5"
+          className="relative overflow-hidden atelier-card atelier-luxe-frame atelier-copper-edge-highlight space-y-5"
         >
-          <AtelierCornerCrests tone="subtle" />
-          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <AtelierQualitySeal className="w-8 h-8 text-[#CC7233] dark:text-[#F0B173] shrink-0" />
-                <h1 className="text-lg sm:text-2xl font-black text-[#111820] dark:text-white tracking-tight">
-                  متابعة طلب التفصيل <bdi dir="ltr" className="tabular-nums">#{tracking.orderNumber}</bdi>
-                </h1>
-                <StatusBadge tone={getStatusBadgeTone(tracking.status)} size="sm">
-                  {currentCfg?.label || tracking.status}
-                </StatusBadge>
-                {tracking.isUrgent && !isCancelled && (
-                  <StatusBadge tone="rose" size="xs" icon={<Flame className="w-3 h-3" />}>
-                    مستعجل
-                  </StatusBadge>
-                )}
-              </div>
-              <p className="text-xs sm:text-sm text-[#52585D] dark:text-[#93A1AA]">
-                {isCancelled
-                  ? 'تم إلغاء هذا الطلب — يرجى التواصل مع المشغل لمزيد من التفاصيل.'
-                  : `${TIMELINE_STAGES[currentStageIdx]?.title}: ${TIMELINE_STAGES[currentStageIdx]?.desc}`}
-              </p>
-            </div>
+          {/* 4K Stage-Aware Editorial Banner */}
+          <div className="relative min-h-[168px] sm:min-h-[205px] w-full overflow-hidden bg-[#141E26] flex items-end">
+            <img
+              src={stageHero.src}
+              alt={stageHero.alt}
+              loading="eager"
+              decoding="async"
+              className="absolute inset-0 w-full h-full object-cover object-center opacity-90"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-l from-[#141E26]/95 via-[#1E2B33]/78 to-[#141E26]/38"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-[#141E26]/90 via-transparent to-[#141E26]/20"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute top-0 inset-x-10 h-[1.5px] bg-gradient-to-l from-transparent via-[#F0A85E]/80 to-transparent"
+            />
+            <AtelierCornerCrests tone="gold" className="inset-2.5 opacity-75" />
 
-            {!isCancelled && (
-              <div className="shrink-0 text-right sm:text-left">
-                <span className="block text-[11px] font-bold text-[#52585D] dark:text-[#93A1AA]">
-                  نسبة الإنجاز
-                </span>
-                <strong className="text-xl sm:text-2xl font-black text-[#8B5128] dark:text-[#C0AA96] tabular-nums">
-                  {progressPercent}%
-                </strong>
+            <div className="relative z-10 w-full p-4 sm:p-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="space-y-2 max-w-2xl">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="w-9 h-9 rounded-xl bg-[#1E2B33]/85 border border-[#E08A3C]/50 flex items-center justify-center shrink-0 backdrop-blur-[2px]">
+                    <AtelierQualitySeal className="w-6 h-6 text-[#F0A85E]" />
+                  </span>
+                  <h1 className="text-lg sm:text-2xl font-black text-[#FFFCF5] tracking-tight drop-shadow-xs">
+                    متابعة طلب التفصيل <bdi dir="ltr" className="tabular-nums text-[#F0A85E]">#{tracking.orderNumber}</bdi>
+                  </h1>
+                  <StatusBadge tone={getStatusBadgeTone(tracking.status)} size="sm">
+                    {currentCfg?.label || tracking.status}
+                  </StatusBadge>
+                  {tracking.isUrgent && !isCancelled && (
+                    <StatusBadge tone="rose" size="xs" icon={<Clock className="w-3 h-3" />}>
+                      مستعجل
+                    </StatusBadge>
+                  )}
+                </div>
+                <p className="text-xs sm:text-sm text-[#D6E1E6] leading-relaxed">
+                  {isCancelled
+                    ? 'تم إلغاء هذا الطلب — يرجى التواصل مع المشغل لمزيد من التفاصيل.'
+                    : `${TIMELINE_STAGES[currentStageIdx]?.title}: ${TIMELINE_STAGES[currentStageIdx]?.desc}`}
+                </p>
               </div>
-            )}
+
+              {!isCancelled && (
+                <div className="shrink-0 self-start sm:self-end rounded-2xl bg-[#141E26]/80 border border-[#E08A3C]/45 px-4 py-2.5 backdrop-blur-sm text-right sm:text-center shadow-[0_8px_20px_-10px_rgba(0,0,0,0.65)]">
+                  <span className="block text-[10.5px] font-bold text-[#A9B7C0]">
+                    نسبة الإنجاز
+                  </span>
+                  <strong className="text-xl sm:text-2xl font-black text-[#F0A85E] tabular-nums leading-tight">
+                    {progressPercent}%
+                  </strong>
+                </div>
+              )}
+            </div>
           </div>
 
+          <div className="px-4 sm:px-6 pb-5 sm:pb-6 space-y-5">
           <StatStrip
             items={[
               {
@@ -465,9 +511,9 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
           {/* Numbered Horizontal Stage Stepper (Matches ThobeOrderDetailModal stage bar) */}
           {!isCancelled && (
             <div className="space-y-2.5">
-              <div className="w-full bg-[#EEF2F5] dark:bg-[#22353E] rounded-full h-2 overflow-hidden">
+              <div className="w-full bg-[#F0E2C6] dark:bg-[#141E26] rounded-full h-2.5 p-0.5 overflow-hidden border border-[#DECDA6]/70 dark:border-[#345E67]/70">
                 <div
-                  className="bg-[#B87542] h-2 rounded-full transition-all duration-300"
+                  className="bg-gradient-to-l from-[#F0A85E] via-[#E08A3C] to-[#A65C1B] h-full rounded-full transition-all duration-500"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
@@ -479,12 +525,12 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                   return (
                     <div
                       key={stage.status}
-                      className={`flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-xl text-xs font-bold whitespace-nowrap shrink-0 border ${
+                      className={`flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-xl text-xs font-bold whitespace-nowrap shrink-0 border transition-colors ${
                         isCurrent
-                          ? 'bg-[#143C42] text-white border-[#143C42] dark:bg-[#B87542] dark:text-white dark:border-[#B87542]'
+                          ? 'bg-[#1E2B33] text-[#FFFCF5] border-[#E08A3C]/70 dark:bg-[#A65C1B] dark:text-[#FFFCF5] dark:border-[#F0A85E]/70 shadow-xs'
                           : isPassed
-                            ? 'bg-[#65B58F]/15 text-[#226345] dark:text-[#65B58F] border-[#65B58F]/35'
-                            : 'bg-[#FAFAF8] dark:bg-[#0F1B23] text-[#626B73] dark:text-[#93A1AA] border-[#D4DEE5] dark:border-[#334448]'
+                            ? 'bg-[#217860]/12 text-[#217860] dark:bg-[#5CD1B0]/14 dark:text-[#5CD1B0] border-[#217860]/30 dark:border-[#5CD1B0]/30'
+                            : 'bg-[#F0E2C6]/65 dark:bg-[#1E2B33] text-[#6F6046] dark:text-[#A9B7C0] border-[#DECDA6] dark:border-[#345E67]'
                       }`}
                     >
                       <span>
@@ -497,6 +543,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
               </div>
             </div>
           )}
+          </div>
         </section>
 
         {/* 2. Balanced Two-Column Grid: Visual Garment Preview + Clean Timeline */}
@@ -529,11 +576,11 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
               }
             />
 
-            <div className="relative overflow-hidden flex-1 atelier-measurement-paper bg-[#FAFAF8] dark:bg-[#0F1B23] rounded-2xl border border-[#D4DEE5] dark:border-[#334448] p-4 flex items-center justify-center min-h-[320px]">
+            <div className="relative overflow-hidden flex-1 atelier-measurement-paper bg-[#FAFAF8] dark:bg-[#1E2B33] rounded-2xl border border-[#D4DEE5] dark:border-[#334448] p-4 flex items-center justify-center min-h-[320px]">
               <AtelierTapeRulerTrim className="absolute top-0 inset-x-0 opacity-45" />
               <React.Suspense
                 fallback={
-                  <div className="py-16 text-xs text-[#626B73] dark:text-[#93A1AA] font-bold">
+                  <div className="py-16 text-xs text-[#7A6B50] dark:text-[#A9B7C0] font-bold">
                     جاري تجهيز معاينة شكل التفصيل...
                   </div>
                 }
@@ -603,7 +650,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
             {/* Clean Unboxed Design Specification Summary */}
             <div className="border-t border-[#D4DEE5] dark:border-[#334448] pt-3.5 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2.5 text-xs">
               <div>
-                <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                   القماش المعتمد
                 </span>
                 <strong className="font-bold text-[#111820] dark:text-white">
@@ -614,7 +661,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
               {tracking.type === 'yalak' && normalizedYalakDesign ? (
                 <>
                   <div>
-                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                    <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                       موديل اليلق
                     </span>
                     <strong className="font-bold text-[#111820] dark:text-white">
@@ -622,7 +669,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                     </strong>
                   </div>
                   <div>
-                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                    <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                       الياقة وفتحة الأمام
                     </span>
                     <strong className="font-bold text-[#111820] dark:text-white">
@@ -630,7 +677,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                     </strong>
                   </div>
                   <div>
-                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                    <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                       الجيوب والحواف
                     </span>
                     <strong className="font-bold text-[#111820] dark:text-white">
@@ -638,7 +685,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                     </strong>
                   </div>
                   <div>
-                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                    <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                       اللون الأساسي
                     </span>
                     <strong className="inline-flex items-center gap-1.5 font-bold text-[#111820] dark:text-white">
@@ -651,7 +698,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                   </div>
                   {normalizedYalakDesign.isReversible && normalizedYalakDesign.faceTwoColorName && (
                     <div>
-                      <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                         الوجه الثاني
                       </span>
                       <strong className="inline-flex items-center gap-1.5 font-bold text-[#111820] dark:text-white">
@@ -667,7 +714,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
               ) : tracking.type === 'shirt' && normalizedShirtDesign ? (
                 <>
                   <div>
-                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                    <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                       لون القميص
                     </span>
                     <strong className="inline-flex items-center gap-1.5 font-bold text-[#111820] dark:text-white">
@@ -679,7 +726,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                     </strong>
                   </div>
                   <div>
-                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                    <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                       الياقة والأساور
                     </span>
                     <strong className="font-bold text-[#111820] dark:text-white">
@@ -687,7 +734,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                     </strong>
                   </div>
                   <div>
-                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                    <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                       إغلاق الأسورة
                     </span>
                     <strong className="font-bold text-[#111820] dark:text-white">
@@ -695,13 +742,13 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                       {normalizedShirtDesign.cuffClosure === 'cufflink' && ` (${normalizedShirtDesign.cufflinkName})`}
                     </strong>
                     {normalizedShirtDesign.cuffClosure === 'cufflink' && normalizedShirtDesign.cufflinkNote && (
-                      <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA] mt-0.5">
+                      <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0] mt-0.5">
                         {normalizedShirtDesign.cufflinkNote}
                       </span>
                     )}
                   </div>
                   <div>
-                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                    <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                       الردة والجيب والأزرار
                     </span>
                     <strong className="font-bold text-[#111820] dark:text-white">
@@ -712,7 +759,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
               ) : tracking.type === 'suit' && normalizedSuitDetails ? (
                 <>
                   <div>
-                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                    <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                       مكونات البدلة
                     </span>
                     <strong className="font-bold text-[#111820] dark:text-white">
@@ -720,7 +767,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                     </strong>
                   </div>
                   <div>
-                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                    <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                       تفاصيل الجاكيت
                     </span>
                     <strong className="inline-flex items-center gap-1.5 font-bold text-[#111820] dark:text-white">
@@ -734,7 +781,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                     </strong>
                   </div>
                   <div>
-                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                    <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                       تفاصيل البنطال
                     </span>
                     <strong className="font-bold text-[#111820] dark:text-white">
@@ -745,7 +792,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
               ) : tracking.type === 'pants' && normalizedPantsDesign ? (
                 <>
                   <div>
-                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                    <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                       لون البنطال
                     </span>
                     <strong className="inline-flex items-center gap-1.5 font-bold text-[#111820] dark:text-white">
@@ -757,7 +804,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                     </strong>
                   </div>
                   <div>
-                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                    <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                       قصة البنطلون وارتفاع الخصر
                     </span>
                     <strong className="font-bold text-[#111820] dark:text-white">
@@ -765,7 +812,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                     </strong>
                   </div>
                   <div>
-                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                    <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                       الثنيات ونهاية البنطلون
                     </span>
                     <strong className="font-bold text-[#111820] dark:text-white">
@@ -773,7 +820,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                     </strong>
                   </div>
                   <div>
-                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                    <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                       الجيوب وخط الكي والإغلاق
                     </span>
                     <strong className="font-bold text-[#111820] dark:text-white">
@@ -781,7 +828,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                     </strong>
                   </div>
                   <div>
-                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                    <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                       نوع القماش
                     </span>
                     <strong className="font-bold text-[#111820] dark:text-white">
@@ -792,7 +839,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
               ) : tracking.type === 'necktie' && tracking.necktieDetails ? (
                 <>
                   <div>
-                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                    <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                       نوع الكرفتة
                     </span>
                     <strong className="font-bold text-[#111820] dark:text-white">
@@ -800,7 +847,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                     </strong>
                   </div>
                   <div>
-                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                    <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                       اللون والنقشة
                     </span>
                     <strong className="inline-flex items-center gap-1.5 font-bold text-[#111820] dark:text-white">
@@ -814,7 +861,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                     </strong>
                   </div>
                   <div>
-                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                    <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                       الخامة والكمية
                     </span>
                     <strong className="font-bold text-[#111820] dark:text-white">
@@ -825,7 +872,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
               ) : normalizedThobeDesign ? (
                 <>
                   <div>
-                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                    <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                       لون الثوب
                     </span>
                     <strong className="inline-flex items-center gap-1.5 font-bold text-[#111820] dark:text-white">
@@ -837,7 +884,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                     </strong>
                   </div>
                   <div>
-                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                    <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                       القصة والياقة
                     </span>
                     <strong className="font-bold text-[#111820] dark:text-white">
@@ -846,7 +893,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                     </strong>
                   </div>
                   <div>
-                    <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                    <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                       الأكمام والجبزور
                     </span>
                     <strong className="font-bold text-[#111820] dark:text-white">
@@ -891,7 +938,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                             ? 'bg-[#B87542] text-white border-[#A36334]'
                             : isDone
                               ? 'bg-[#2F7D59] text-white border-[#2F7D59]'
-                              : 'bg-[#EEF2F5] dark:bg-[#0F1B23] text-[#8E9BA4] dark:text-[#6C7B85] border-[#D4DEE5] dark:border-[#334448]'
+                              : 'bg-[#EEF2F5] dark:bg-[#1E2B33] text-[#8E9BA4] dark:text-[#6C7B85] border-[#D4DEE5] dark:border-[#334448]'
                         }`}
                       >
                         {isDone ? <Check className="w-4 h-4" /> : <Icon className="w-4 h-4" />}
@@ -914,12 +961,12 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                           )}
                         </div>
 
-                        <p className="text-xs text-[#626B73] dark:text-[#C5CDD2] mt-0.5 leading-relaxed">
+                        <p className="text-xs text-[#7A6B50] dark:text-[#A9B7C0] mt-0.5 leading-relaxed">
                           {stage.desc}
                         </p>
 
                         {historyItem?.timestamp && (isDone || isCurrent) && (
-                          <div className="text-[11px] text-[#626B73] dark:text-[#93A1AA] mt-1 font-semibold tabular-nums">
+                          <div className="text-[11px] text-[#7A6B50] dark:text-[#A9B7C0] mt-1 font-semibold tabular-nums">
                             آخر تحديث: {formatArabicDateTime(historyItem.timestamp)}
                           </div>
                         )}
@@ -940,7 +987,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                         <Star className="w-4 h-4 text-amber-500 fill-amber-400 shrink-0" />
                         <span>قيّم تجربتك مع {tracking.shopName}</span>
                       </h3>
-                      <p className="text-[11px] text-[#525E68] dark:text-[#A6B6C0] mt-0.5">
+                      <p className="text-[11px] text-[#7A6B50] dark:text-[#A6B6C0] mt-0.5">
                         رأيك يساعدنا على تطوير جودة التفصيل ودقة المواعيد
                       </p>
                     </div>
@@ -948,7 +995,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                       <button
                         type="button"
                         onClick={() => setIsEditingRating(true)}
-                        className="text-[11px] font-black text-[#154A52] dark:text-[#78D3DC] hover:underline cursor-pointer"
+                        className="text-[11px] font-black text-[#1E2B33] dark:text-[#A9B7C0] hover:underline cursor-pointer"
                       >
                         تعديل التقييم
                       </button>
@@ -956,7 +1003,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                   </div>
 
                   {savedRating && !isEditingRating ? (
-                    <div className="rounded-xl bg-white/85 dark:bg-[#132028] border border-amber-200/80 dark:border-[#304750] p-3 space-y-1.5">
+                    <div className="rounded-xl bg-white/85 dark:bg-[#141E26] border border-amber-200/80 dark:border-[#345E67] p-3 space-y-1.5">
                       <div className="flex items-center gap-1">
                         {[1, 2, 3, 4, 5].map((star) => (
                           <Star
@@ -968,12 +1015,13 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                             }`}
                           />
                         ))}
-                        <span className="text-xs font-black text-amber-800 dark:text-amber-300 mr-1.5">
-                          تم إرسال تقييمك ({savedRating.rating}/5) ✓
+                        <span className="inline-flex items-center gap-1 text-xs font-black text-amber-800 dark:text-amber-300 mr-1.5">
+                          <span>تم إرسال تقييمك ({savedRating.rating}/5)</span>
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                         </span>
                       </div>
                       {savedRating.comment && (
-                        <p className="text-xs text-[#3C464E] dark:text-[#D0DBE2]">
+                        <p className="text-xs text-[#3C464E] dark:text-[#F2F4F5]">
                           «{savedRating.comment}»
                         </p>
                       )}
@@ -1038,7 +1086,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                   <div className="text-xs font-black text-[#111820] dark:text-white">
                     استفسار حول الطلب؟
                   </div>
-                  <div className="text-[11px] text-[#626B73] dark:text-[#93A1AA] truncate">
+                  <div className="text-[11px] text-[#7A6B50] dark:text-[#A9B7C0] truncate">
                     تواصل مباشرة مع فريق {tracking.shopName}
                   </div>
                 </div>
@@ -1055,9 +1103,9 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                   {tracking.shopPhone && (
                     <a
                       href={`tel:${tracking.shopPhone.replace(/[^\d+]/g, '')}`}
-                      className="min-h-[40px] px-3.5 rounded-xl border border-[#D4DEE5] dark:border-[#334448] bg-[#EEF2F5] dark:bg-[#0F1B23] hover:bg-[#E1E9EE] dark:hover:bg-[#22353E] text-[#111820] dark:text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+                      className="min-h-[40px] px-3.5 rounded-xl border border-[#DECDA6] dark:border-[#345E67] bg-[#FBF3E2] dark:bg-[#141E26] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] text-[#1E2B33] dark:text-[#F2F4F5] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
                     >
-                      <Phone className="w-3.5 h-3.5 text-[#8B5128] dark:text-[#C0AA96]" />
+                      <Phone className="w-3.5 h-3.5 text-[#A65C1B] dark:text-[#F0A85E]" />
                       <span>اتصال</span>
                     </a>
                   )}
@@ -1068,9 +1116,9 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
         </div>
       </main>
 
-      <footer className="mt-auto border-t border-[#C9B99B] dark:border-[#334448] bg-[#F3EBD9]/90 dark:bg-[#0F1B23] py-4 text-center text-xs text-[#626B73] dark:text-[#93A1AA]">
+      <footer className="mt-auto border-t border-[#D1BC8E] dark:border-[#345E67] bg-[#F0E2C6]/90 dark:bg-[#141E26] py-4 text-center text-xs text-[#7A6B50] dark:text-[#A9B7C0]">
         <div className="max-w-6xl mx-auto px-4 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-bold text-[#111820] dark:text-[#C5CDD2]">
+          <span className="font-bold text-[#111820] dark:text-[#A9B7C0]">
             {tracking.shopName}
           </span>
           <span>متابعة الطلبات السحابية © {new Date().getFullYear()}</span>

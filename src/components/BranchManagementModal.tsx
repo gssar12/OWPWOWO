@@ -219,19 +219,19 @@ export const BranchManagementModal: React.FC<BranchManagementModalProps> = ({
               onClick={() => handleSwitch('all', 'جميع الفروع (عرض موحّد)')}
               className={`w-full p-3.5 rounded-2xl border text-right transition-all cursor-pointer flex items-center justify-between gap-3 ${
                 activeBranchId === 'all'
-                  ? 'bg-[#154A52]/12 dark:bg-[#154A52]/30 border-[#154A52] dark:border-[#E5944D]'
-                  : 'bg-[#F9F3E6] dark:bg-[#122029] border-[#C9B99B] dark:border-[#304750] hover:border-[#CC7233]'
+                  ? 'bg-[#1B5363]/12 dark:bg-[#1B5363]/30 border-[#1B5363] dark:border-[#E08A3C]'
+                  : 'bg-[#F9F3E6] dark:bg-[#122029] border-[#D1BC8E] dark:border-[#345E67] hover:border-[#E08A3C]'
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#154A52]/15 text-[#154A52] dark:text-[#F0B173] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#1B5363]/15 text-[#1B5363] dark:text-[#F0A85E] flex items-center justify-center shrink-0">
                   <Layers className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-sm font-black text-[#171C20] dark:text-white">
+                  <div className="text-sm font-black text-[#1E2B33] dark:text-white">
                     جميع الفروع (لوحة المالك الموحّدة)
                   </div>
-                  <div className="text-xs font-semibold text-[#525E68] dark:text-[#A6B6C0]">
+                  <div className="text-xs font-semibold text-[#7A6B50] dark:text-[#A6B6C0]">
                     إظهار جميع الطلبات والعملاء والتقارير لكل الفروع معاً ({allWorkshopOrders.length} طلب)
                   </div>
                 </div>
@@ -254,17 +254,17 @@ export const BranchManagementModal: React.FC<BranchManagementModalProps> = ({
                     key={branch.id}
                     className={`p-3.5 rounded-2xl border transition-all space-y-3 ${
                       isSelected
-                        ? 'bg-[#154A52]/10 dark:bg-[#154A52]/28 border-[#154A52] dark:border-[#E5944D]'
-                        : 'bg-[#F9F3E6] dark:bg-[#122029] border-[#C9B99B] dark:border-[#304750]'
+                        ? 'bg-[#1B5363]/10 dark:bg-[#1B5363]/28 border-[#1B5363] dark:border-[#E08A3C]'
+                        : 'bg-[#F9F3E6] dark:bg-[#122029] border-[#D1BC8E] dark:border-[#345E67]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <h4 className="text-sm font-black text-[#171C20] dark:text-white truncate">
+                          <h4 className="text-sm font-black text-[#1E2B33] dark:text-white truncate">
                             {branch.name}
                           </h4>
-                          <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-[#4F565B] dark:text-[#CBD8E0]">
+                          <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-[#7A6B50] dark:text-[#CBD8E0]">
                             {branch.code}
                           </span>
                           {branch.isMain && (
@@ -273,10 +273,10 @@ export const BranchManagementModal: React.FC<BranchManagementModalProps> = ({
                             </StatusBadge>
                           )}
                         </div>
-                        <div className="text-[11px] font-semibold text-[#525E68] dark:text-[#A6B6C0] flex flex-wrap items-center gap-2.5 mt-1">
+                        <div className="text-[11px] font-semibold text-[#7A6B50] dark:text-[#A6B6C0] flex flex-wrap items-center gap-2.5 mt-1">
                           {branch.city && (
                             <span className="inline-flex items-center gap-1">
-                              <MapPin className="w-3 h-3 text-[#CC7233]" />
+                              <MapPin className="w-3 h-3 text-[#E08A3C]" />
                               {branch.city}
                             </span>
                           )}
@@ -296,7 +296,7 @@ export const BranchManagementModal: React.FC<BranchManagementModalProps> = ({
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between text-[11px] font-bold text-[#4F565B] dark:text-[#CBD8E0] pt-2 border-t border-[#C9B99B]/60 dark:border-[#304750]">
+                    <div className="flex items-center justify-between text-[11px] font-bold text-[#7A6B50] dark:text-[#CBD8E0] pt-2 border-t border-[#D1BC8E]/60 dark:border-[#345E67]">
                       <span>{metrics?.ordersCount || 0} طلب</span>
                       <span className="tabular-nums">
                         {(metrics?.totalRevenue || 0).toLocaleString('en-US')} {currency}
@@ -360,7 +360,7 @@ export const BranchManagementModal: React.FC<BranchManagementModalProps> = ({
           <form onSubmit={handleSaveBranch} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-[#4F565B] dark:text-[#CBD8E0] mb-1">
+                <label className="block text-xs font-bold text-[#7A6B50] dark:text-[#CBD8E0] mb-1">
                   اسم الفرع *
                 </label>
                 <input
@@ -369,11 +369,11 @@ export const BranchManagementModal: React.FC<BranchManagementModalProps> = ({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="مثلاً: فرع العليا أو فرع التحلية"
-                  className="w-full h-10 px-3 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-xs font-bold text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                  className="w-full h-10 px-3 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs font-bold text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#4F565B] dark:text-[#CBD8E0] mb-1">
+                <label className="block text-xs font-bold text-[#7A6B50] dark:text-[#CBD8E0] mb-1">
                   رمز الفرع
                 </label>
                 <input
@@ -381,11 +381,11 @@ export const BranchManagementModal: React.FC<BranchManagementModalProps> = ({
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
                   placeholder="BR-02"
-                  className="w-full h-10 px-3 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-xs font-mono font-bold text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                  className="w-full h-10 px-3 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs font-mono font-bold text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#4F565B] dark:text-[#CBD8E0] mb-1">
+                <label className="block text-xs font-bold text-[#7A6B50] dark:text-[#CBD8E0] mb-1">
                   المدينة
                 </label>
                 <input
@@ -393,11 +393,11 @@ export const BranchManagementModal: React.FC<BranchManagementModalProps> = ({
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   placeholder="الرياض / جدة / الدمام..."
-                  className="w-full h-10 px-3 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-xs font-bold text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                  className="w-full h-10 px-3 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs font-bold text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#4F565B] dark:text-[#CBD8E0] mb-1">
+                <label className="block text-xs font-bold text-[#7A6B50] dark:text-[#CBD8E0] mb-1">
                   مدير الفرع
                 </label>
                 <input
@@ -405,11 +405,11 @@ export const BranchManagementModal: React.FC<BranchManagementModalProps> = ({
                   value={managerName}
                   onChange={(e) => setManagerName(e.target.value)}
                   placeholder="اسم مشرف الفرع"
-                  className="w-full h-10 px-3 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-xs font-bold text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                  className="w-full h-10 px-3 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs font-bold text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#4F565B] dark:text-[#CBD8E0] mb-1">
+                <label className="block text-xs font-bold text-[#7A6B50] dark:text-[#CBD8E0] mb-1">
                   رقم الجوال
                 </label>
                 <input
@@ -417,11 +417,11 @@ export const BranchManagementModal: React.FC<BranchManagementModalProps> = ({
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="05XXXXXXXX"
-                  className="w-full h-10 px-3 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-xs font-bold text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                  className="w-full h-10 px-3 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs font-bold text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#4F565B] dark:text-[#CBD8E0] mb-1">
+                <label className="block text-xs font-bold text-[#7A6B50] dark:text-[#CBD8E0] mb-1">
                   العنوان
                 </label>
                 <input
@@ -429,12 +429,12 @@ export const BranchManagementModal: React.FC<BranchManagementModalProps> = ({
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   placeholder="الحي / الشارع"
-                  className="w-full h-10 px-3 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-xs font-bold text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                  className="w-full h-10 px-3 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs font-bold text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#C9B99B] dark:border-[#304750]">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#D1BC8E] dark:border-[#345E67]">
               <Button type="button" variant="outline" size="sm" onClick={() => setIsFormOpen(false)}>
                 إلغاء
               </Button>
@@ -456,12 +456,12 @@ export const BranchManagementModal: React.FC<BranchManagementModalProps> = ({
                   className={`p-4 rounded-2xl border space-y-3 ${
                     isTop
                       ? 'bg-amber-500/8 dark:bg-amber-500/12 border-amber-500/45'
-                      : 'bg-[#F9F3E6] dark:bg-[#122029] border-[#C9B99B] dark:border-[#304750]'
+                      : 'bg-[#F9F3E6] dark:bg-[#122029] border-[#D1BC8E] dark:border-[#345E67]'
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h4 className="text-sm font-black text-[#171C20] dark:text-white">
+                      <h4 className="text-sm font-black text-[#1E2B33] dark:text-white">
                         {m.branch.name}
                       </h4>
                       <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10">
@@ -476,7 +476,7 @@ export const BranchManagementModal: React.FC<BranchManagementModalProps> = ({
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-black text-[#CC7233] dark:text-[#F0B173] tabular-nums">
+                      <span className="text-xs font-black text-[#E08A3C] dark:text-[#F0A85E] tabular-nums">
                         حصة المبيعات: {m.revenueSharePercent}%
                       </span>
                       <Button
@@ -495,50 +495,50 @@ export const BranchManagementModal: React.FC<BranchManagementModalProps> = ({
                   {/* Proportional Share Bar */}
                   <div className="h-2 rounded-full bg-[#DDD0B8] dark:bg-[#0B151B] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-l from-[#154A52] to-[#CC7233]"
+                      className="h-full rounded-full bg-gradient-to-l from-[#1B5363] to-[#E08A3C]"
                       style={{ width: `${Math.max(4, m.revenueSharePercent)}%` }}
                     />
                   </div>
 
                   {/* KPI Grid */}
                   <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
-                    <div className="p-2 rounded-xl bg-white/70 dark:bg-[#0C161D]/70 border border-[#C9B99B]/50 dark:border-[#304750]">
-                      <span className="block text-[10px] font-bold text-[#666B6E] dark:text-[#93A1AA]">
+                    <div className="p-2 rounded-xl bg-white/70 dark:bg-[#141E26]/70 border border-[#D1BC8E]/50 dark:border-[#345E67]">
+                      <span className="block text-[10px] font-bold text-[#7A6B50] dark:text-[#A9B7C0]">
                         المبيعات
                       </span>
-                      <span className="text-xs font-black tabular-nums text-[#171C20] dark:text-white">
+                      <span className="text-xs font-black tabular-nums text-[#1E2B33] dark:text-white">
                         {m.totalRevenue.toLocaleString('en-US')} {currency}
                       </span>
                     </div>
-                    <div className="p-2 rounded-xl bg-white/70 dark:bg-[#0C161D]/70 border border-[#C9B99B]/50 dark:border-[#304750]">
-                      <span className="block text-[10px] font-bold text-[#666B6E] dark:text-[#93A1AA]">
+                    <div className="p-2 rounded-xl bg-white/70 dark:bg-[#141E26]/70 border border-[#D1BC8E]/50 dark:border-[#345E67]">
+                      <span className="block text-[10px] font-bold text-[#7A6B50] dark:text-[#A9B7C0]">
                         المحصّل
                       </span>
                       <span className="text-xs font-black tabular-nums text-emerald-600 dark:text-emerald-400">
                         {m.totalCollected.toLocaleString('en-US')} {currency}
                       </span>
                     </div>
-                    <div className="p-2 rounded-xl bg-white/70 dark:bg-[#0C161D]/70 border border-[#C9B99B]/50 dark:border-[#304750]">
-                      <span className="block text-[10px] font-bold text-[#666B6E] dark:text-[#93A1AA]">
+                    <div className="p-2 rounded-xl bg-white/70 dark:bg-[#141E26]/70 border border-[#D1BC8E]/50 dark:border-[#345E67]">
+                      <span className="block text-[10px] font-bold text-[#7A6B50] dark:text-[#A9B7C0]">
                         المتبقي
                       </span>
                       <span className="text-xs font-black tabular-nums text-rose-600 dark:text-rose-400">
                         {m.totalPending.toLocaleString('en-US')} {currency}
                       </span>
                     </div>
-                    <div className="p-2 rounded-xl bg-white/70 dark:bg-[#0C161D]/70 border border-[#C9B99B]/50 dark:border-[#304750]">
-                      <span className="block text-[10px] font-bold text-[#666B6E] dark:text-[#93A1AA]">
+                    <div className="p-2 rounded-xl bg-white/70 dark:bg-[#141E26]/70 border border-[#D1BC8E]/50 dark:border-[#345E67]">
+                      <span className="block text-[10px] font-bold text-[#7A6B50] dark:text-[#A9B7C0]">
                         الطلبات (نشط)
                       </span>
-                      <span className="text-xs font-black tabular-nums text-[#171C20] dark:text-white">
+                      <span className="text-xs font-black tabular-nums text-[#1E2B33] dark:text-white">
                         {m.ordersCount} ({m.activeOrdersCount})
                       </span>
                     </div>
-                    <div className="p-2 rounded-xl bg-white/70 dark:bg-[#0C161D]/70 border border-[#C9B99B]/50 dark:border-[#304750]">
-                      <span className="block text-[10px] font-bold text-[#666B6E] dark:text-[#93A1AA]">
+                    <div className="p-2 rounded-xl bg-white/70 dark:bg-[#141E26]/70 border border-[#D1BC8E]/50 dark:border-[#345E67]">
+                      <span className="block text-[10px] font-bold text-[#7A6B50] dark:text-[#A9B7C0]">
                         نسبة الإنجاز
                       </span>
-                      <span className="text-xs font-black tabular-nums text-[#154A52] dark:text-[#F0B173]">
+                      <span className="text-xs font-black tabular-nums text-[#1B5363] dark:text-[#F0A85E]">
                         {m.completionRate}%
                       </span>
                     </div>

@@ -28,8 +28,8 @@ export function getActiveCurrency(): CurrencyCode {
         return saved as CurrencyCode;
       }
     }
-  } catch (e) {
-    // Ignore error
+  } catch {
+    // Ignore storage access errors
   }
   return memoryCurrency;
 }
@@ -45,8 +45,8 @@ export function setActiveCurrency(currency: CurrencyCode): void {
       window.dispatchEvent(new CustomEvent('currencyChange', { detail: currency }));
       dispatchLocalWorkshopMutation('settings');
     }
-  } catch (e) {
-    // Ignore error
+  } catch {
+    // Ignore storage access errors
   }
 }
 
@@ -60,9 +60,54 @@ export function getCurrencyName(code?: CurrencyCode): string {
   return CURRENCIES[current]?.name || 'ريال يمني';
 }
 
-export function formatMoney(amount: number | undefined | null, code?: CurrencyCode): string {
-  const val = typeof amount === 'number' && !isNaN(amount) ? amount : 0;
-  const curr = code || getActiveCurrency();
-  const sym = CURRENCIES[curr]?.symbol || 'ر.ي';
-  return `${val.toLocaleString('en-US')} ${sym}`;
+function toSafeFiniteNumber(value: number | undefined | null): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : 0;
+}
+
+/** Formats integer/count values consistently using crisp Western numerals (`en-US`). */
+export function formatCount(value: number | undefined | null): string {
+  const val = Math.round(toSafeFiniteNumber(value));
+  return val.toLocaleString('en-US');
+}
+
+/** Formats numeric quantities/measurements consistently using Western numerals (`en-US`). */
+export function formatNumber(
+  value: number | undefined | null,
+  maximumFractionDigits = 2
+): string {
+  const val = toSafeFiniteNumber(value);
+  return val.toLocaleString('en-US', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: Math.max(0, maximumFractionDigits),
+  });
+}
+
+/** Returns separate formatted number and currency symbol for baseline-aligned KPI layouts. */
+export function formatMoneyParts(
+  amount: number | undefined | null,
+  codeOrSymbol?: CurrencyCode | string
+): { formattedNumber: string; symbol: string } {
+  const val = toSafeFiniteNumber(amount);
+  let sym: string;
+  if (codeOrSymbol && (codeOrSymbol === 'YER' || codeOrSymbol === 'SAR' || codeOrSymbol === 'USD')) {
+    sym = CURRENCIES[codeOrSymbol].symbol;
+  } else if (typeof codeOrSymbol === 'string' && codeOrSymbol.trim()) {
+    sym = codeOrSymbol.trim();
+  } else {
+    const curr = getActiveCurrency();
+    sym = CURRENCIES[curr]?.symbol || 'ر.ي';
+  }
+  return {
+    formattedNumber: val.toLocaleString('en-US', {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    }),
+    symbol: sym,
+  };
+}
+
+/** Formats currency amount + symbol separated by a non-breaking space using crisp Western numerals. */
+export function formatMoney(amount: number | undefined | null, codeOrSymbol?: CurrencyCode | string): string {
+  const { formattedNumber, symbol } = formatMoneyParts(amount, codeOrSymbol);
+  return `${formattedNumber}\u00A0${symbol}`;
 }

@@ -180,13 +180,13 @@ export const TrashBinModal: React.FC<TrashBinModalProps> = ({
 
           {entries.length > 0 && (
             <div className="relative flex-1 sm:max-w-[230px]">
-              <Search className="w-3.5 h-3.5 text-[#666B6E] dark:text-[#A6B6C0] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-[#7A6B50] dark:text-[#A6B6C0] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="بحث في المحذوفات..."
-                className="w-full h-9 pr-8 pl-3 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-xs font-semibold text-[#171C20] dark:text-white placeholder:text-[#666B6E] focus:outline-none focus:border-[#CC7233]"
+                className="w-full h-9 pr-8 pl-3 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs font-semibold text-[#1E2B33] dark:text-white placeholder:text-[#7A6B50] focus:outline-none focus:border-[#E08A3C]"
               />
             </div>
           )}
@@ -194,14 +194,14 @@ export const TrashBinModal: React.FC<TrashBinModalProps> = ({
 
         {/* Entries List */}
         {filteredEntries.length === 0 ? (
-          <div className="py-12 px-6 text-center rounded-2xl border border-dashed border-[#C9B99B] dark:border-[#364F59] bg-[#F9F3E6]/60 dark:bg-[#0C161D]/45 space-y-2.5">
+          <div className="py-12 px-6 text-center rounded-2xl border border-dashed border-[#D1BC8E] dark:border-[#345E67] bg-[#F9F3E6]/60 dark:bg-[#141E26]/45 space-y-2.5">
             <div className="w-12 h-12 rounded-2xl mx-auto bg-emerald-500/12 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
               <CheckCircle2 className="w-6 h-6" />
             </div>
-            <h4 className="text-sm font-black text-[#171C20] dark:text-white">
+            <h4 className="text-sm font-black text-[#1E2B33] dark:text-white">
               {entries.length === 0 ? 'سلة المحذوفات فارغة تماماً' : 'لا توجد نتائج مطابقة للبحث'}
             </h4>
-            <p className="text-xs text-[#525E68] dark:text-[#A6B6C0] max-w-sm mx-auto leading-relaxed">
+            <p className="text-xs text-[#7A6B50] dark:text-[#A6B6C0] max-w-sm mx-auto leading-relaxed">
               {entries.length === 0
                 ? 'عند حذف أي طلب أو ملف عميل بالخطأ، سيظهر هنا تلقائياً لتتمكن من استعادته بضغطة زر خلال 30 يوماً.'
                 : 'جرّب تعديل كلمة البحث أو تغيير تبويب التصفية.'}
@@ -221,14 +221,14 @@ export const TrashBinModal: React.FC<TrashBinModalProps> = ({
               return (
                 <div
                   key={entry.id}
-                  className="p-3.5 rounded-2xl bg-[#F9F3E6] dark:bg-[#122029] border border-[#C9B99B] dark:border-[#304750] flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors hover:border-[#CC7233]/55"
+                  className="p-3.5 rounded-2xl bg-[#F9F3E6] dark:bg-[#122029] border border-[#D1BC8E] dark:border-[#345E67] flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors hover:border-[#E08A3C]/55"
                 >
                   <div className="flex items-start gap-3 min-w-0 flex-1">
                     <div
                       className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
                         isOrder
                           ? 'bg-amber-500/12 border-amber-500/30 text-amber-700 dark:text-amber-300'
-                          : 'bg-[#154A52]/12 border-[#154A52]/25 text-[#154A52] dark:bg-[#1E616B]/40 dark:border-[#52BFC9]/35 dark:text-[#78D3DC]'
+                          : 'bg-[#1B5363]/12 border-[#1B5363]/25 text-[#1B5363] dark:bg-[#1E616B]/40 dark:border-[#9AC9D6]/35 dark:text-[#9AC9D6]'
                       }`}
                     >
                       {isOrder ? <ClipboardList className="w-5 h-5" /> : <Users className="w-5 h-5" />}
@@ -239,15 +239,15 @@ export const TrashBinModal: React.FC<TrashBinModalProps> = ({
                         <StatusBadge tone={isOrder ? 'amber' : 'sky'} size="xs">
                           {isOrder ? 'طلب تفصيل' : 'ملف عميل'}
                         </StatusBadge>
-                        <h4 className="text-sm font-black text-[#171C20] dark:text-white truncate">
+                        <h4 className="text-sm font-black text-[#1E2B33] dark:text-white truncate">
                           {entry.title}
                         </h4>
                       </div>
-                      <p className="text-xs font-semibold text-[#4F565B] dark:text-[#D0DBE2] truncate">
+                      <p className="text-xs font-semibold text-[#7A6B50] dark:text-[#F2F4F5] truncate">
                         {entry.subtitle}
                         {entry.meta ? ` · ${entry.meta}` : ''}
                       </p>
-                      <div className="flex items-center gap-3 flex-wrap text-[11px] font-semibold text-[#666B6E] dark:text-[#93A1AA]">
+                      <div className="flex items-center gap-3 flex-wrap text-[11px] font-semibold text-[#7A6B50] dark:text-[#A9B7C0]">
                         <span>حُذف بتاريخ: {deletedDateStr}</span>
                         <span>بواسطة: {entry.deletedBy}</span>
                         <span

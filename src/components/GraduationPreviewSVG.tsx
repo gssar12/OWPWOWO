@@ -17,6 +17,7 @@ import {
   normalizeHex,
 } from '../utils/graduationPreview';
 import { getGraduationDesignSummaryItems } from '../data/graduationOptions';
+import { FabricWeaveTextureOverlay } from '../utils/fabricTextureAssets';
 
 export interface GraduationPreviewSVGProps {
   components?: GraduationKitComponents | null;
@@ -70,7 +71,7 @@ function getLightingBackdrop(lighting: GraduationPreviewLighting): {
     return {
       bgStart: '#FBF1DE',
       bgEnd: '#E8D2AE',
-      halo: 'rgba(229, 148, 77, 0.25)',
+      halo: 'rgba(229,148,77,0.25)',
       shadowOpacity: 0.27,
       sheenOpacity: 0.3,
     };
@@ -79,7 +80,7 @@ function getLightingBackdrop(lighting: GraduationPreviewLighting): {
     return {
       bgStart: '#FFFFFF',
       bgEnd: '#ECF1F5',
-      halo: 'rgba(82, 191, 201, 0.15)',
+      halo: 'rgba(82,191,201,0.15)',
       shadowOpacity: 0.19,
       sheenOpacity: 0.36,
     };
@@ -87,7 +88,7 @@ function getLightingBackdrop(lighting: GraduationPreviewLighting): {
   return {
     bgStart: '#FBF6EC',
     bgEnd: '#EDE2CC',
-    halo: 'rgba(21, 74, 82, 0.11)',
+    halo: 'rgba(30,43,51,0.11)',
     shadowOpacity: 0.23,
     sheenOpacity: 0.24,
   };
@@ -1677,7 +1678,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
   if (compact) {
     return (
       <div
-        className={`relative rounded-xl overflow-hidden border border-[#DFD2BA] dark:border-[#2C424D] light-preview-swatch bg-[#FAF5EA] shrink-0 flex items-center justify-center ${className}`}
+        className={`relative rounded-xl overflow-hidden border border-[#DFD2BA] dark:border-[#345E67] light-preview-swatch bg-[#FAF5EA] shrink-0 flex items-center justify-center ${className}`}
         data-testid="graduation-preview-compact"
       >
         <svg
@@ -1717,14 +1718,14 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
   if (isMobileDocked && mobileBarCollapsed) {
     return (
       <section
-        className={`rounded-xl border border-[#DFD2BA] dark:border-[#2C424D] bg-[#FAF5EA] dark:bg-[#16252E] px-2.5 py-1.5 shadow-2xs ${className}`}
+        className={`rounded-xl border border-[#DFD2BA] dark:border-[#345E67] bg-[#FAF5EA] dark:bg-[#244951] px-2.5 py-1.5 shadow-2xs ${className}`}
         data-testid="graduation-preview-panel"
         data-mobile-docked="collapsed"
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <div
-              className="w-7 h-7 rounded-md overflow-hidden border border-[#DFD2BA] dark:border-[#304750] shrink-0 flex items-center justify-center bg-[#F3EBD9] dark:bg-[#101C24]"
+              className="w-7 h-7 rounded-md overflow-hidden border border-[#DFD2BA] dark:border-[#345E67] shrink-0 flex items-center justify-center bg-[#F3EBD9] dark:bg-[#141E26]"
               style={{
                 background: `linear-gradient(180deg, ${lightPalette.bgStart} 0%, ${lightPalette.bgEnd} 100%)`,
               }}
@@ -1739,7 +1740,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
                 <span
-                  className="text-[11px] min-[375px]:text-[11.5px] font-black text-[#151B1F] dark:text-white break-words line-clamp-2 leading-tight select-text"
+                  className="text-[11px] min-[375px]:text-[11.5px] font-black text-[#1E2B33] dark:text-white break-words line-clamp-2 leading-tight select-text"
                   title={state.hasSash && state.embroideryText ? state.embroideryText : undefined}
                 >
                   {state.hasSash && state.embroideryText
@@ -1762,13 +1763,13 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
 
           <div className="flex items-center gap-1 shrink-0">
             {canSwitchMembers && (
-              <div className="flex items-center gap-0.5 rounded-lg bg-[#ECE2CE] dark:bg-[#0F1B23] border border-[#DFD2BA] dark:border-[#2C424D] p-0.5">
+              <div className="flex items-center gap-0.5 rounded-lg bg-[#ECE2CE] dark:bg-[#141E26] border border-[#DFD2BA] dark:border-[#345E67] p-0.5">
                 <button
                   type="button"
                   onClick={handlePrevMember}
                   aria-label="الخريج السابق"
                   title="الخريج السابق"
-                  className="w-6 h-6 rounded-md flex items-center justify-center text-[#154A52] dark:text-[#78D3DC] hover:bg-white/80 dark:hover:bg-[#1E313B] cursor-pointer transition-colors"
+                  className="w-6 h-6 rounded-md flex items-center justify-center text-[#1E2B33] dark:text-[#78D3DC] hover:bg-white/80 dark:hover:bg-[#264B53] cursor-pointer transition-colors"
                 >
                   <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
@@ -1777,7 +1778,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                   onClick={handleNextMember}
                   aria-label="الخريج التالي"
                   title="الخريج التالي"
-                  className="w-6 h-6 rounded-md flex items-center justify-center text-[#154A52] dark:text-[#78D3DC] hover:bg-white/80 dark:hover:bg-[#1E313B] cursor-pointer transition-colors"
+                  className="w-6 h-6 rounded-md flex items-center justify-center text-[#1E2B33] dark:text-[#78D3DC] hover:bg-white/80 dark:hover:bg-[#264B53] cursor-pointer transition-colors"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
@@ -1786,7 +1787,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
             <button
               type="button"
               onClick={() => setMobileBarCollapsed(false)}
-              className="min-h-[30px] px-2.5 py-1 rounded-lg bg-[#154A52] hover:bg-[#1C5D67] text-white text-[10.5px] font-bold flex items-center gap-1 shrink-0 cursor-pointer shadow-2xs transition-colors"
+              className="min-h-[30px] px-2.5 py-1 rounded-lg bg-[#1E2B33] hover:bg-[#1C5D67] text-white text-[10.5px] font-bold flex items-center gap-1 shrink-0 cursor-pointer shadow-2xs transition-colors"
             >
               <Maximize2 className="w-3 h-3" />
               <span>إظهار المعاينة</span>
@@ -1802,7 +1803,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
 
   return (
     <section
-      className={`rounded-2xl border border-[#DFD2BA] dark:border-[#2C424D] bg-[#FAF5EA] dark:bg-[#16252E] ${
+      className={`rounded-2xl border border-[#DFD2BA] dark:border-[#345E67] bg-[#FAF5EA] dark:bg-[#244951] ${
         isMobileDocked
           ? 'p-2 sm:p-2.5 lg:p-3.5 space-y-1.5 lg:space-y-2.5'
           : isMobileExpandedOverlay
@@ -1819,7 +1820,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
         } items-center justify-between gap-2`}
       >
         <div className="min-w-0">
-          <h3 className="text-sm font-black text-[#151B1F] dark:text-white flex items-center gap-2">
+          <h3 className="text-sm font-black text-[#1E2B33] dark:text-white flex items-center gap-2">
             <GraduationCap className="w-4 h-4 text-[#CC7233] dark:text-[#F0B173] shrink-0" />
             <span className="truncate">معاينة طقم التخرج</span>
           </h3>
@@ -1835,7 +1836,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
           <button
             type="button"
             onClick={() => setMobileExpanded(false)}
-            className="lg:hidden min-h-[34px] px-3 py-1 rounded-xl bg-[#154A52] text-white text-[11px] font-bold flex items-center gap-1.5 shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+            className="lg:hidden min-h-[34px] px-3 py-1 rounded-xl bg-[#1E2B33] text-white text-[11px] font-bold flex items-center gap-1.5 shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#CC7233]"
           >
             <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" />
             <span>تصغير</span>
@@ -1862,7 +1863,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
       <div className={isMobileDocked ? 'flex items-stretch gap-2.5 lg:block' : 'block'}>
         {/* Live Preview Stage */}
         <div
-          className={`relative rounded-xl overflow-hidden border border-[#DFD2BA] dark:border-[#2C424D] light-preview-swatch flex flex-col ${
+          className={`relative rounded-xl overflow-hidden border border-[#DFD2BA] dark:border-[#1E5245] dark:bg-[#0B221C] light-preview-swatch flex flex-col ${
             isMobileDocked
               ? 'w-[78px] min-[375px]:w-[86px] sm:w-[98px] lg:w-full shrink-0'
               : 'w-full'
@@ -1871,14 +1872,20 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
             background: `linear-gradient(180deg, ${lightPalette.bgStart} 0%, ${lightPalette.bgEnd} 100%)`,
           }}
         >
+          {/* Subtle Dark Mode Stage Atmospheric Tint (preserves true SVG fabric colors on top) */}
+          <div
+            aria-hidden="true"
+            className="hidden dark:block pointer-events-none absolute inset-0 bg-[#041D17]/48"
+          />
+
           {/* Dedicated Top Stage Toolbar (NEVER overlaps the cap!) */}
           {!state.isEmpty && (
             <div
-              className={`${
+              className={`relative z-[2] ${
                 isMobileDocked ? 'hidden lg:flex' : 'flex'
-              } items-center justify-between gap-2 px-3 py-2 border-b border-[#DFD2BA]/70 bg-[#FAF5EA]/75 backdrop-blur-xs`}
+              } items-center justify-between gap-2 px-3 py-2 border-b border-[#DFD2BA]/70 dark:border-[#1E5245] bg-[#FAF5EA]/80 dark:bg-[#071A15]/92 backdrop-blur-xs`}
             >
-              <span className="text-[11px] font-bold text-[#5C5346] whitespace-nowrap">
+              <span className="text-[11px] font-bold text-[#5C5346] dark:text-[#A9B7C0] whitespace-nowrap">
                 {isBackView ? 'المنظور الخلفي' : 'المنظور الأمامي'}
               </span>
 
@@ -1888,9 +1895,9 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                     type="button"
                     onClick={() => setViewSide((prev) => (prev === 'front' ? 'back' : 'front'))}
                     aria-pressed={isBackView}
-                    className="min-h-[30px] px-2.5 py-1 rounded-lg bg-white/90 hover:bg-white border border-[#DFD2BA] text-[11px] font-bold text-[#151B1F] flex items-center gap-1.5 shadow-2xs cursor-pointer whitespace-nowrap transition-colors"
+                    className="min-h-[32px] px-2.5 py-1 rounded-lg bg-white/90 hover:bg-white dark:bg-[#1E2B33] dark:hover:bg-[#144C40] border border-[#DFD2BA] dark:border-[#E08A3C]/40 text-[11px] font-bold text-[#1E2B33] dark:text-[#F2F4F5] flex items-center gap-1.5 shadow-2xs cursor-pointer whitespace-nowrap transition-colors"
                   >
-                    <RotateCw className="w-3 h-3 text-[#CC7233]" />
+                    <RotateCw className="w-3 h-3 text-[#CC7233] dark:text-[#F0A85E]" />
                     <span>{isBackView ? 'عرض أمامي' : 'عرض خلفي'}</span>
                   </button>
                   <button
@@ -1899,7 +1906,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                     data-testid="graduation-preview-fullscreen-btn"
                     aria-label="عرض المعاينة بشاشة كاملة"
                     title="عرض المعاينة بشاشة كاملة"
-                    className="min-h-[30px] px-2.5 py-1 rounded-lg bg-[#154A52] hover:bg-[#1C5D67] text-white text-[11px] font-bold flex items-center gap-1.5 shadow-2xs cursor-pointer whitespace-nowrap transition-colors"
+                    className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[#1E2B33] hover:bg-[#1C5D67] text-white text-[11px] font-bold flex items-center gap-1.5 shadow-2xs cursor-pointer whitespace-nowrap transition-colors"
                   >
                     <Maximize2 className="w-3 h-3 text-[#F0B173]" />
                     <span>شاشة كاملة</span>
@@ -1911,7 +1918,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
 
           {/* SVG Canvas Area with Safe Padding (Border Frame scoped strictly around SVG) */}
           <div
-            className={`relative flex-1 flex items-center justify-center ${
+            className={`relative z-[1] flex-1 flex items-center justify-center ${
               isMobileDocked
                 ? 'p-1 lg:px-4 lg:py-2.5 cursor-pointer lg:cursor-default'
                 : 'px-3 py-3 sm:px-5 sm:py-3.5'
@@ -1948,15 +1955,15 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
               className={`relative z-[1] w-full block transition-all duration-200 motion-reduce:transition-none ${
                 isMobileDocked
                   ? wideShowcase
-                    ? 'h-[86px] min-[375px]:h-[94px] sm:h-[104px] lg:h-[210px]'
-                    : 'h-[86px] min-[375px]:h-[94px] sm:h-[104px] lg:h-[260px]'
+                    ? 'h-[96px] min-[375px]:h-[106px] sm:h-[116px] lg:h-[320px]'
+                    : 'h-[96px] min-[375px]:h-[106px] sm:h-[116px] lg:h-[310px]'
                   : isMobileExpandedOverlay
                   ? wideShowcase
-                    ? 'h-[210px] sm:h-[235px] lg:h-[210px]'
-                    : 'h-[210px] sm:h-[235px] lg:h-[260px]'
+                    ? 'h-[250px] sm:h-[290px] lg:h-[320px]'
+                    : 'h-[250px] sm:h-[290px] lg:h-[310px]'
                   : wideShowcase
-                  ? 'h-[225px] sm:h-[245px] lg:h-[240px]'
-                  : 'h-[240px] sm:h-[280px]'
+                  ? 'h-[330px] sm:h-[375px] lg:h-[405px]'
+                  : 'h-[285px] sm:h-[325px]'
               }`}
               preserveAspectRatio="xMidYMid meet"
             >
@@ -1971,21 +1978,50 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                   d="M42 380 V146 Q42 52 160 15 Q278 52 278 146 V380"
                   fill="none"
                   stroke={`url(#${uid}_arch_stroke)`}
-                  strokeWidth="1.25"
+                  strokeWidth="1.5"
                 />
                 <path
                   d="M50 380 V149 Q50 61 160 24 Q270 61 270 149 V380"
                   fill="none"
                   stroke={`url(#${uid}_arch_stroke)`}
-                  strokeWidth="0.65"
+                  strokeWidth="0.75"
                   strokeDasharray="3 3"
-                  opacity="0.72"
+                  opacity="0.76"
                 />
                 <polygon
                   points="160,9.5 163.2,14.5 160,19.5 156.8,14.5"
                   fill="#C8A25B"
-                  opacity="0.48"
+                  opacity="0.58"
                 />
+                {/* Delicate Gold Ceremonial Incense Burner (مبخرة) resting beside the arch */}
+                {!state.isEmpty && zoom === 'fit' && (
+                  <g transform="translate(238, 336)" opacity="0.62">
+                    <path
+                      d="M14 6 C17 2.5 11.5 -0.5 15 -4.5"
+                      fill="none"
+                      stroke="#E08A3C"
+                      strokeWidth="1.25"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M5 12 H23 L20 20 H8 L5 12 Z"
+                      fill="#E08A3C"
+                      fillOpacity="0.16"
+                      stroke="#E08A3C"
+                      strokeWidth="1.35"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M10 20 H18 L21.5 34 H6.5 L10 20 Z"
+                      fill="#E08A3C"
+                      fillOpacity="0.12"
+                      stroke="#E08A3C"
+                      strokeWidth="1.35"
+                      strokeLinejoin="round"
+                    />
+                    <ellipse cx="14" cy="36" rx="11" ry="2.2" fill="#8A6B3E" fillOpacity="0.16" />
+                  </g>
+                )}
               </g>
 
               {/* Soft Studio Floor Shadow Pool */}
@@ -2038,9 +2074,9 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
           {/* Live text caption cleanly below SVG stage (outside inner decorative frame) */}
           {state.hasSash && state.embroideryText && (
             <div
-              className={`${
+              className={`relative z-[2] ${
                 isMobileDocked ? 'hidden lg:flex' : 'flex'
-              } px-3 py-2 bg-[#FAF5EA]/95 border-t border-[#E3D6BF] items-center justify-between gap-2`}
+              } px-3 py-2 bg-[#FAF5EA]/95 dark:bg-[#071A15]/95 border-t border-[#E3D6BF] dark:border-[#1E5245] items-center justify-between gap-2`}
             >
               {canSwitchMembers ? (
                 <button
@@ -2049,7 +2085,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                   data-testid="preview-member-prev"
                   aria-label="الخريج السابق"
                   title="الخريج السابق"
-                  className="w-7 h-7 rounded-lg bg-[#ECE2CE] hover:bg-[#DFD2BA] text-[#154A52] flex items-center justify-center shrink-0 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+                  className="w-7 h-7 rounded-lg bg-[#ECE2CE] hover:bg-[#DFD2BA] dark:bg-[#1E2B33] dark:hover:bg-[#144C40] text-[#1E2B33] dark:text-[#A9B7C0] flex items-center justify-center shrink-0 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#CC7233]"
                 >
                   <ChevronRight className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -2057,8 +2093,8 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
 
               <div className="min-w-0 flex-1 text-center">
                 {state.isAutoMemberName && totalNamedMembers > 0 && (
-                  <div className="text-[10px] font-bold text-[#6E6557] leading-tight tabular-nums flex items-center justify-center gap-1">
-                    <Users className="w-3 h-3 text-[#CC7233]" aria-hidden="true" />
+                  <div className="text-[10px] font-bold text-[#6E6557] dark:text-[#B9D7CE] leading-tight tabular-nums flex items-center justify-center gap-1">
+                    <Users className="w-3 h-3 text-[#CC7233] dark:text-[#F0A85E]" aria-hidden="true" />
                     <span>
                       خريج {safeMemberIndex + 1} من {totalNamedMembers}
                     </span>
@@ -2066,7 +2102,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                 )}
                 <span
                   data-testid="preview-stage-embroidery-caption"
-                  className="text-xs font-black text-[#151B1F] break-words block leading-snug"
+                  className="text-xs font-black text-[#1E2B33] dark:text-[#F2F4F5] break-words block leading-snug"
                 >
                   {state.embroideryText}
                 </span>
@@ -2079,7 +2115,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                   data-testid="preview-member-next"
                   aria-label="الخريج التالي"
                   title="الخريج التالي"
-                  className="w-7 h-7 rounded-lg bg-[#ECE2CE] hover:bg-[#DFD2BA] text-[#154A52] flex items-center justify-center shrink-0 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+                  className="w-7 h-7 rounded-lg bg-[#ECE2CE] hover:bg-[#DFD2BA] dark:bg-[#1E2B33] dark:hover:bg-[#144C40] text-[#1E2B33] dark:text-[#A9B7C0] flex items-center justify-center shrink-0 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#CC7233]"
                 >
                   <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -2095,7 +2131,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
             {state.hasSash ? (
               <div
                 data-testid="graduation-embroidery-live-ribbon"
-                className={`px-2.5 py-1.5 rounded-xl border bg-[#F3EBD9]/95 dark:bg-[#101C24] border-[#DFD2BA] dark:border-[#2C424D] flex items-center justify-between gap-2 transition-all ${
+                className={`px-2.5 py-1.5 rounded-xl border bg-[#F3EBD9]/95 dark:bg-[#141E26] border-[#DFD2BA] dark:border-[#345E67] flex items-center justify-between gap-2 transition-all ${
                   zoom === 'sash'
                     ? 'ring-1.5 ring-[#CC7233] border-[#CC7233]'
                     : ''
@@ -2105,11 +2141,11 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                   <div className="flex items-center gap-1.5 text-[10px] text-[#6E6557] dark:text-[#98ACB8] leading-tight">
                     <span className="flex items-center -space-x-1 space-x-reverse shrink-0" aria-hidden="true">
                       <span
-                        className="w-2.5 h-2.5 rounded-full border border-white/80 dark:border-[#101C24]"
+                        className="w-2.5 h-2.5 rounded-full border border-white/80 dark:border-[#1E2B33]"
                         style={{ backgroundColor: safeSashHex }}
                       />
                       <span
-                        className="w-2.5 h-2.5 rounded-full border border-white/80 dark:border-[#101C24]"
+                        className="w-2.5 h-2.5 rounded-full border border-white/80 dark:border-[#1E2B33]"
                         style={{ backgroundColor: state.threadHex }}
                       />
                     </span>
@@ -2121,7 +2157,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                   </div>
                   <div
                     data-testid="preview-ribbon-embroidery-text"
-                    className="text-xs font-black text-[#151B1F] dark:text-white leading-snug truncate mt-0.5 select-text"
+                    className="text-xs font-black text-[#1E2B33] dark:text-white leading-snug truncate mt-0.5 select-text"
                     title={state.embroideryText || 'نص تطريز الوشاح'}
                   >
                     {state.embroideryText || 'نص تطريز الوشاح'}
@@ -2139,13 +2175,13 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                       onClick={handlePrevMember}
                       data-testid="preview-member-prev"
                       aria-label="الخريج السابق"
-                      className="w-6 h-6 rounded-md flex items-center justify-center text-[#154A52] dark:text-[#78D3DC] hover:bg-white/70 cursor-pointer transition-colors"
+                      className="w-6 h-6 rounded-md flex items-center justify-center text-[#1E2B33] dark:text-[#78D3DC] hover:bg-white/70 cursor-pointer transition-colors"
                     >
                       <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
                     <span
                       data-testid="preview-member-counter"
-                      className="text-[10px] font-black text-[#151B1F] dark:text-white px-0.5 tabular-nums"
+                      className="text-[10px] font-black text-[#1E2B33] dark:text-white px-0.5 tabular-nums"
                     >
                       {safeMemberIndex + 1}/{totalNamedMembers}
                     </span>
@@ -2154,7 +2190,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                       onClick={handleNextMember}
                       data-testid="preview-member-next"
                       aria-label="الخريج التالي"
-                      className="w-6 h-6 rounded-md flex items-center justify-center text-[#154A52] dark:text-[#78D3DC] hover:bg-white/70 cursor-pointer transition-colors"
+                      className="w-6 h-6 rounded-md flex items-center justify-center text-[#1E2B33] dark:text-[#78D3DC] hover:bg-white/70 cursor-pointer transition-colors"
                     >
                       <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -2162,8 +2198,8 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                 )}
               </div>
             ) : (
-              <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-[#F3EBD9] dark:bg-[#101C24] border border-[#DFD2BA] dark:border-[#2C424D] text-[11px]">
-                <span className="font-bold text-[#151B1F] dark:text-white truncate">
+              <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-[#F3EBD9] dark:bg-[#141E26] border border-[#DFD2BA] dark:border-[#345E67] text-[11px]">
+                <span className="font-bold text-[#1E2B33] dark:text-white truncate">
                   {designSummaryBrief || 'طقم التخرج'}
                 </span>
                 <span className="text-[10px] text-[#6E6557] dark:text-[#98ACB8] shrink-0">
@@ -2175,7 +2211,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
             {/* 2. Clean 1-Row Zoom Switcher */}
             {showStudioControls && (
               <div
-                className="grid grid-cols-4 gap-0.5 p-0.5 rounded-xl bg-[#ECE2CE] dark:bg-[#0F1B23] border border-[#DFD2BA] dark:border-[#2C424D]"
+                className="grid grid-cols-4 gap-0.5 p-0.5 rounded-xl bg-[#ECE2CE] dark:bg-[#141E26] border border-[#DFD2BA] dark:border-[#345E67]"
                 role="group"
                 aria-label="تكبير المعاينة السريع"
               >
@@ -2189,8 +2225,8 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                       onClick={() => setZoom(key)}
                       className={`h-[28px] px-1 rounded-lg text-[10.5px] font-bold cursor-pointer whitespace-nowrap transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-[#CC7233] ${
                         active
-                          ? 'bg-[#154A52] text-white shadow-2xs'
-                          : 'text-[#4A4338] dark:text-[#98ACB8] hover:text-[#151B1F] dark:hover:text-white'
+                          ? 'bg-[#1E2B33] text-white shadow-2xs'
+                          : 'text-[#4A4338] dark:text-[#98ACB8] hover:text-[#1E2B33] dark:hover:text-white'
                       }`}
                     >
                       {getCompactZoomLabel(key)}
@@ -2209,7 +2245,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                     onClick={() => setViewSide((prev) => (prev === 'front' ? 'back' : 'front'))}
                     aria-pressed={isBackView}
                     aria-label={isBackView ? 'عرض أمامي' : 'عرض خلفي'}
-                    className="h-[30px] px-2 rounded-lg bg-[#F3EBD9] dark:bg-[#101C24] border border-[#DFD2BA] dark:border-[#304750] text-[10.5px] font-bold text-[#151B1F] dark:text-white flex items-center justify-center gap-1 shrink-0 whitespace-nowrap cursor-pointer transition-colors"
+                    className="h-[30px] px-2 rounded-lg bg-[#F3EBD9] dark:bg-[#141E26] border border-[#DFD2BA] dark:border-[#345E67] text-[10.5px] font-bold text-[#1E2B33] dark:text-white flex items-center justify-center gap-1 shrink-0 whitespace-nowrap cursor-pointer transition-colors"
                   >
                     <RotateCw className="w-3 h-3 text-[#CC7233] dark:text-[#F0B173] shrink-0" aria-hidden="true" />
                     <span>{isBackView ? 'أمامي' : 'خلفي'}</span>
@@ -2219,7 +2255,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                 <button
                   type="button"
                   onClick={() => setMobileExpanded(true)}
-                  className="flex-1 h-[30px] px-2 rounded-lg bg-[#154A52] hover:bg-[#1C5D67] text-white text-[10.5px] font-bold flex items-center justify-center gap-1.5 min-w-0 whitespace-nowrap cursor-pointer transition-colors"
+                  className="flex-1 h-[30px] px-2 rounded-lg bg-[#1E2B33] hover:bg-[#1C5D67] text-white text-[10.5px] font-bold flex items-center justify-center gap-1.5 min-w-0 whitespace-nowrap cursor-pointer transition-colors"
                 >
                   <span className="flex items-center -space-x-1 space-x-reverse shrink-0" aria-hidden="true">
                     <span
@@ -2239,7 +2275,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                   onClick={() => setMobileBarCollapsed(true)}
                   title="تصغير المعاينة إلى شريط رفيع"
                   aria-label="تصغير المعاينة إلى شريط رفيع"
-                  className="h-[30px] px-2 rounded-lg bg-[#ECE2CE] dark:bg-[#20323C] border border-[#D8C8AC] dark:border-[#304750] text-[10.5px] font-bold text-[#4A4338] dark:text-[#CBD8E0] flex items-center justify-center gap-0.5 shrink-0 whitespace-nowrap cursor-pointer transition-colors"
+                  className="h-[30px] px-2 rounded-lg bg-[#ECE2CE] dark:bg-[#264B53] border border-[#D8C8AC] dark:border-[#345E67] text-[10.5px] font-bold text-[#4A4338] dark:text-[#CBD8E0] flex items-center justify-center gap-0.5 shrink-0 whitespace-nowrap cursor-pointer transition-colors"
                 >
                   <ChevronDown className="w-3.5 h-3.5 text-[#CC7233] dark:text-[#F0B173]" />
                   <span>إخفاء</span>
@@ -2261,7 +2297,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
           <div className={wideShowcase ? 'grid grid-cols-1 md:grid-cols-2 gap-2' : 'space-y-2'}>
             {/* Zoom Controls Row */}
             <div
-              className="flex items-center gap-0.5 p-1 rounded-xl bg-[#ECE2CE] dark:bg-[#0F1B23] border border-[#DFD2BA] dark:border-[#2C424D] w-full"
+              className="flex items-center gap-0.5 p-1 rounded-xl bg-[#ECE2CE] dark:bg-[#141E26] border border-[#DFD2BA] dark:border-[#345E67] w-full"
               role="group"
               aria-label="تكبير المعاينة"
             >
@@ -2276,8 +2312,8 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                     onClick={() => setZoom(key)}
                     className={`flex-1 min-h-[32px] px-1.5 rounded-lg text-[11px] font-bold cursor-pointer whitespace-nowrap transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-[#CC7233] ${
                       active
-                        ? 'bg-[#FAF5EA] dark:bg-[#1E313B] text-[#151B1F] dark:text-white shadow-2xs'
-                        : 'text-[#5C5346] dark:text-[#98ACB8] hover:text-[#151B1F] dark:hover:text-white'
+                        ? 'bg-[#FAF5EA] dark:bg-[#1E313B] text-[#1E2B33] dark:text-white shadow-2xs'
+                        : 'text-[#5C5346] dark:text-[#98ACB8] hover:text-[#1E2B33] dark:hover:text-white'
                     }`}
                   >
                     {getCompactZoomLabel(key)}
@@ -2288,7 +2324,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
 
             {/* Lighting Controls Row */}
             <div
-              className="flex items-center gap-0.5 p-1 rounded-xl bg-[#ECE2CE] dark:bg-[#0F1B23] border border-[#DFD2BA] dark:border-[#2C424D] w-full"
+              className="flex items-center gap-0.5 p-1 rounded-xl bg-[#ECE2CE] dark:bg-[#141E26] border border-[#DFD2BA] dark:border-[#345E67] w-full"
               role="group"
               aria-label="إضاءة المعاينة"
             >
@@ -2305,8 +2341,8 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                     onClick={() => setLighting(opt.id)}
                     className={`flex-1 min-h-[32px] px-2 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-[#CC7233] ${
                       active
-                        ? 'bg-[#154A52] text-white shadow-2xs'
-                        : 'text-[#5C5346] dark:text-[#98ACB8] hover:text-[#151B1F] dark:hover:text-white'
+                        ? 'bg-[#1E2B33] text-white shadow-2xs'
+                        : 'text-[#5C5346] dark:text-[#98ACB8] hover:text-[#1E2B33] dark:hover:text-white'
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -2319,7 +2355,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
 
           {/* Fabric Color Swatches */}
           {(state.hasRobe || state.hasSash) && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-2 border-t border-[#E6DAC4] dark:border-[#263A44]">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-2 border-t border-[#E6DAC4] dark:border-[#345E67]">
               {state.hasRobe && (
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <span className="text-[11px] font-bold text-[#6E6557] dark:text-[#98ACB8] whitespace-nowrap">
@@ -2337,19 +2373,21 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                           aria-label={`روب ${sw.label}`}
                           title={sw.label}
                           onClick={() => setRobeColor(sw.hex)}
-                          className={`w-6 h-6 rounded-full cursor-pointer transition-all duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-[#CC7233] ${
+                          className={`relative overflow-hidden w-7 h-7 rounded-full cursor-pointer transition-all duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-[#E08A3C] ${
                             active
-                              ? 'ring-2 ring-offset-2 ring-[#CC7233] ring-offset-[#FAF5EA] dark:ring-offset-[#16252E] scale-105 shadow-xs'
+                              ? 'ring-2 ring-offset-2 ring-[#E08A3C] ring-offset-[#FAF5EA] dark:ring-offset-[#1E2B33] scale-105 shadow-sm'
                               : isLightSwatch
                               ? 'border border-[#B5A389] dark:border-white/35 hover:scale-105'
-                              : 'border border-black/20 dark:border-white/25 hover:scale-105'
+                              : 'border border-black/25 dark:border-white/30 hover:scale-105'
                           }`}
                           style={{
                             backgroundColor: sw.hex,
                             backgroundImage:
-                              'radial-gradient(circle at 30% 28%, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0) 62%)',
+                              'radial-gradient(circle at 30% 28%, rgba(255,255,255,0.26) 0%, rgba(255,255,255,0) 64%)',
                           }}
-                        />
+                        >
+                          <FabricWeaveTextureOverlay kind="twill" opacity={0.32} />
+                        </button>
                       );
                     })}
                   </div>
@@ -2373,19 +2411,21 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                           aria-label={`وشاح ${sw.label}`}
                           title={sw.label}
                           onClick={() => setSashColor(sw.hex)}
-                          className={`w-6 h-6 rounded-full cursor-pointer transition-all duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-[#CC7233] ${
+                          className={`relative overflow-hidden w-7 h-7 rounded-full cursor-pointer transition-all duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-[#E08A3C] ${
                             active
-                              ? 'ring-2 ring-offset-2 ring-[#CC7233] ring-offset-[#FAF5EA] dark:ring-offset-[#16252E] scale-105 shadow-xs'
+                              ? 'ring-2 ring-offset-2 ring-[#E08A3C] ring-offset-[#FAF5EA] dark:ring-offset-[#1E2B33] scale-105 shadow-sm'
                               : isLightSwatch
                               ? 'border border-[#B5A389] dark:border-white/35 hover:scale-105'
-                              : 'border border-black/20 dark:border-white/25 hover:scale-105'
+                              : 'border border-black/25 dark:border-white/30 hover:scale-105'
                           }`}
                           style={{
                             backgroundColor: sw.hex,
                             backgroundImage:
-                              'radial-gradient(circle at 30% 28%, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0) 62%)',
+                              'radial-gradient(circle at 30% 28%, rgba(255,255,255,0.26) 0%, rgba(255,255,255,0) 64%)',
                           }}
-                        />
+                        >
+                          <FabricWeaveTextureOverlay kind="twill" opacity={0.32} />
+                        </button>
                       );
                     })}
                   </div>
@@ -2401,10 +2441,10 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
         <div
           className={`${
             isMobileDocked ? 'hidden lg:flex' : 'flex'
-          } text-[11px] text-[#5C5346] dark:text-[#98ACB8] pt-1.5 border-t border-[#E6DAC4] dark:border-[#263A44] items-center justify-between gap-2`}
+          } text-[11px] text-[#5C5346] dark:text-[#98ACB8] pt-1.5 border-t border-[#E6DAC4] dark:border-[#345E67] items-center justify-between gap-2`}
         >
           <span className="font-medium shrink-0">الجهة / الدفعة</span>
-          <span className="font-bold text-[#151B1F] dark:text-white truncate">{state.batchLabel}</span>
+          <span className="font-bold text-[#1E2B33] dark:text-white truncate">{state.batchLabel}</span>
         </div>
       )}
 
@@ -2423,11 +2463,11 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
               if (e.target === e.currentTarget) setIsFullscreen(false);
             }}
           >
-            <div className="w-full max-w-4xl max-h-[94dvh] rounded-2xl border border-[#DFD2BA]/70 dark:border-[#304750] bg-[#FAF5EA] dark:bg-[#16252E] shadow-2xl flex flex-col overflow-hidden">
+            <div className="w-full max-w-4xl max-h-[94dvh] rounded-2xl border border-[#DFD2BA]/70 dark:border-[#345E67] bg-[#FAF5EA] dark:bg-[#244951] shadow-2xl flex flex-col overflow-hidden">
               {/* Fullscreen Header */}
-              <div className="px-3.5 sm:px-4 py-3 border-b border-[#E3D6BF] dark:border-[#263A44] flex items-center justify-between gap-3 bg-[#F3EBD9]/75 dark:bg-[#101C24]">
+              <div className="px-3.5 sm:px-4 py-3 border-b border-[#E3D6BF] dark:border-[#345E67] flex items-center justify-between gap-3 bg-[#F3EBD9]/75 dark:bg-[#141E26]">
                 <div className="min-w-0">
-                  <h3 className="text-sm sm:text-base font-black text-[#151B1F] dark:text-white flex items-center gap-2">
+                  <h3 className="text-sm sm:text-base font-black text-[#1E2B33] dark:text-white flex items-center gap-2">
                     <GraduationCap className="w-4 h-4 text-[#CC7233] dark:text-[#F0B173] shrink-0" />
                     <span className="truncate">معاينة طقم التخرج</span>
                   </h3>
@@ -2441,7 +2481,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                   type="button"
                   onClick={() => setIsFullscreen(false)}
                   aria-label="إغلاق عرض الشاشة الكاملة"
-                  className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#154A52] hover:bg-[#1C5D67] text-white text-xs font-bold flex items-center gap-1.5 shrink-0 whitespace-nowrap cursor-pointer transition-colors"
+                  className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#1E2B33] hover:bg-[#1C5D67] text-white text-xs font-bold flex items-center gap-1.5 shrink-0 whitespace-nowrap cursor-pointer transition-colors"
                 >
                   <X className="w-4 h-4" />
                   <span>إغلاق</span>
@@ -2451,7 +2491,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
               {/* Fullscreen Stage */}
               <div className="flex-1 overflow-y-auto p-3 sm:p-4 pb-5 space-y-3">
                 <div
-                  className="relative rounded-xl overflow-hidden border border-[#DFD2BA] dark:border-[#2C424D] light-preview-swatch w-full flex flex-col"
+                  className="relative rounded-xl overflow-hidden border border-[#DFD2BA] dark:border-[#345E67] light-preview-swatch w-full flex flex-col"
                   style={{
                     background: `linear-gradient(180deg, ${lightPalette.bgStart} 0%, ${lightPalette.bgEnd} 100%)`,
                   }}
@@ -2465,7 +2505,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                       <button
                         type="button"
                         onClick={() => setViewSide((prev) => (prev === 'front' ? 'back' : 'front'))}
-                        className="min-h-[32px] px-2.5 py-1 rounded-lg bg-white/95 hover:bg-white border border-[#DFD2BA] text-xs font-bold text-[#151B1F] flex items-center gap-1.5 shadow-2xs whitespace-nowrap cursor-pointer transition-colors"
+                        className="min-h-[32px] px-2.5 py-1 rounded-lg bg-white/95 hover:bg-white border border-[#DFD2BA] text-xs font-bold text-[#1E2B33] flex items-center gap-1.5 shadow-2xs whitespace-nowrap cursor-pointer transition-colors"
                       >
                         <RotateCw className="w-3.5 h-3.5 text-[#CC7233]" />
                         <span>{isBackView ? 'عرض أمامي' : 'عرض خلفي'}</span>
@@ -2542,7 +2582,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                           type="button"
                           onClick={handlePrevMember}
                           aria-label="الخريج السابق"
-                          className="w-8 h-8 rounded-lg bg-[#ECE2CE] hover:bg-[#DFD2BA] text-[#154A52] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                          className="w-8 h-8 rounded-lg bg-[#ECE2CE] hover:bg-[#DFD2BA] text-[#1E2B33] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
                         >
                           <ChevronRight className="w-4 h-4" />
                         </button>
@@ -2554,7 +2594,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                             <span>خريج {safeMemberIndex + 1} من {totalNamedMembers}</span>
                           </div>
                         )}
-                        <span className="text-sm font-black text-[#151B1F] break-words block leading-snug">
+                        <span className="text-sm font-black text-[#1E2B33] break-words block leading-snug">
                           {state.embroideryText}
                         </span>
                       </div>
@@ -2563,7 +2603,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                           type="button"
                           onClick={handleNextMember}
                           aria-label="الخريج التالي"
-                          className="w-8 h-8 rounded-lg bg-[#ECE2CE] hover:bg-[#DFD2BA] text-[#154A52] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                          className="w-8 h-8 rounded-lg bg-[#ECE2CE] hover:bg-[#DFD2BA] text-[#1E2B33] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
                         >
                           <ChevronLeft className="w-4 h-4" />
                         </button>
@@ -2574,7 +2614,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
 
                 {/* Fullscreen Studio Controls (Single-line buttons, never wrap) */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                  <div className="flex items-center gap-0.5 p-1 rounded-xl bg-[#ECE2CE] dark:bg-[#0F1B23] border border-[#DFD2BA] dark:border-[#2C424D]">
+                  <div className="flex items-center gap-0.5 p-1 rounded-xl bg-[#ECE2CE] dark:bg-[#141E26] border border-[#DFD2BA] dark:border-[#345E67]">
                     <ZoomIn className="w-3.5 h-3.5 text-[#8A7963] dark:text-[#8CA0AC] mx-1 shrink-0" />
                     {ZOOM_KEYS.map((key) => (
                       <button
@@ -2584,15 +2624,15 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                         onClick={() => setZoom(key)}
                         className={`flex-1 min-h-[34px] px-2 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
                           zoom === key
-                            ? 'bg-[#FAF5EA] dark:bg-[#1E313B] text-[#151B1F] dark:text-white shadow-2xs'
-                            : 'text-[#5C5346] dark:text-[#98ACB8] hover:text-[#151B1F] dark:hover:text-white'
+                            ? 'bg-[#FAF5EA] dark:bg-[#1E313B] text-[#1E2B33] dark:text-white shadow-2xs'
+                            : 'text-[#5C5346] dark:text-[#98ACB8] hover:text-[#1E2B33] dark:hover:text-white'
                         }`}
                       >
                         {getCompactZoomLabel(key)}
                       </button>
                     ))}
                   </div>
-                  <div className="flex items-center gap-0.5 p-1 rounded-xl bg-[#ECE2CE] dark:bg-[#0F1B23] border border-[#DFD2BA] dark:border-[#2C424D]">
+                  <div className="flex items-center gap-0.5 p-1 rounded-xl bg-[#ECE2CE] dark:bg-[#141E26] border border-[#DFD2BA] dark:border-[#345E67]">
                     {LIGHTING_OPTIONS.map((opt) => {
                       const Icon = opt.icon;
                       return (
@@ -2603,8 +2643,8 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                           onClick={() => setLighting(opt.id)}
                           className={`flex-1 min-h-[34px] px-2 rounded-lg text-xs font-bold whitespace-nowrap flex items-center justify-center gap-1 cursor-pointer transition-colors ${
                             lighting === opt.id
-                              ? 'bg-[#154A52] text-white shadow-2xs'
-                              : 'text-[#5C5346] dark:text-[#98ACB8] hover:text-[#151B1F] dark:hover:text-white'
+                              ? 'bg-[#1E2B33] text-white shadow-2xs'
+                              : 'text-[#5C5346] dark:text-[#98ACB8] hover:text-[#1E2B33] dark:hover:text-white'
                           }`}
                         >
                           <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -2617,7 +2657,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
 
                 {/* Fullscreen Swatches */}
                 {(state.hasRobe || state.hasSash) && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-[#E6DAC4] dark:border-[#263A44]">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-[#E6DAC4] dark:border-[#345E67]">
                     {state.hasRobe && (
                       <div className="flex items-center justify-between gap-2 flex-wrap">
                         <span className="text-[11px] font-bold text-[#6E6557] dark:text-[#98ACB8] whitespace-nowrap">
@@ -2637,7 +2677,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                                 onClick={() => setRobeColor(sw.hex)}
                                 className={`w-6 h-6 rounded-full cursor-pointer transition-all duration-150 motion-reduce:transition-none ${
                                   active
-                                    ? 'ring-2 ring-offset-2 ring-[#CC7233] ring-offset-[#FAF5EA] dark:ring-offset-[#16252E] scale-105 shadow-xs'
+                                    ? 'ring-2 ring-offset-2 ring-[#CC7233] ring-offset-[#FAF5EA] dark:ring-offset-[#1E2B33] scale-105 shadow-xs'
                                     : isLightSwatch
                                     ? 'border border-[#B5A389] dark:border-white/35 hover:scale-105'
                                     : 'border border-black/20 dark:border-white/25 hover:scale-105'
@@ -2672,7 +2712,7 @@ const GraduationPreviewSVGComponent: React.FC<GraduationPreviewSVGProps> = ({
                                 onClick={() => setSashColor(sw.hex)}
                                 className={`w-6 h-6 rounded-full cursor-pointer transition-all duration-150 motion-reduce:transition-none ${
                                   active
-                                    ? 'ring-2 ring-offset-2 ring-[#CC7233] ring-offset-[#FAF5EA] dark:ring-offset-[#16252E] scale-105 shadow-xs'
+                                    ? 'ring-2 ring-offset-2 ring-[#CC7233] ring-offset-[#FAF5EA] dark:ring-offset-[#1E2B33] scale-105 shadow-xs'
                                     : isLightSwatch
                                     ? 'border border-[#B5A389] dark:border-white/35 hover:scale-105'
                                     : 'border border-black/20 dark:border-white/25 hover:scale-105'

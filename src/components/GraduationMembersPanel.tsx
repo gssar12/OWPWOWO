@@ -20,6 +20,7 @@ import {
 import { normalizeArabicText } from '../utils/searchUtils';
 import { copyTextToClipboard } from '../utils/clipboard';
 import { Button } from './ui/DesignSystem';
+import { GradIncenseAccentSVG } from './ui/GhurzahAestheticArt';
 
 interface GraduationMembersPanelProps {
   members: GraduationMember[];
@@ -232,21 +233,21 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
   const canCopy = analysis.completedCount >= 1;
 
   return (
-    <div className="rounded-2xl border border-[#DFD2BA] dark:border-[#2C424D] bg-[#FBF6EB] dark:bg-[#182730] p-3.5 sm:p-4 space-y-3">
+    <div className="rounded-2xl border border-[#DFD2BA] dark:border-[#345E67] bg-[#FBF6EB] dark:bg-[#182730] p-3.5 sm:p-4 space-y-3">
       {/* Header Row: Title + Completion Counter + Actions */}
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2 flex-wrap min-w-0">
-          <span className="w-7 h-7 rounded-lg bg-[#154A52]/10 dark:bg-[#52BFC9]/15 text-[#154A52] dark:text-[#78D3DC] flex items-center justify-center shrink-0">
+          <span className="w-7 h-7 rounded-lg bg-[#1B5363]/10 dark:bg-[#9AC9D6]/15 text-[#1B5363] dark:text-[#9AC9D6] flex items-center justify-center shrink-0">
             <Users className="w-4 h-4" />
           </span>
-          <span className="font-black text-xs sm:text-sm text-[#151B1F] dark:text-white">
+          <span className="font-black text-xs sm:text-sm text-[#1E2B33] dark:text-white">
             {title}
           </span>
           <span
             className={`text-[11px] font-black px-2.5 py-0.5 rounded-lg border tabular-nums ${
               isTargetComplete
                 ? 'bg-emerald-500/12 text-emerald-800 dark:text-emerald-300 border-emerald-500/30'
-                : 'bg-[#154A52]/8 dark:bg-[#52BFC9]/12 text-[#154A52] dark:text-[#78D3DC] border-[#154A52]/20 dark:border-[#52BFC9]/30'
+                : 'bg-[#1B5363]/8 dark:bg-[#9AC9D6]/12 text-[#1B5363] dark:text-[#9AC9D6] border-[#1B5363]/20 dark:border-[#9AC9D6]/30'
             }`}
           >
             اكتملت بيانات {analysis.completedCount} من {safeTargetQty}
@@ -260,10 +261,10 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
                 type="button"
                 onClick={handleCopyEmbroidery}
                 title="نسخ الأسماء كما ستُطرَّز مرتبة كما هي في القائمة، كل اسم في سطر"
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11.5px] font-bold min-h-[38px] transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#CC7233] ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11.5px] font-bold min-h-[38px] transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E08A3C] ${
                   copiedType === 'embroidery'
                     ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-[#FAF4E8] dark:bg-[#132028] border-[#D5C6AE] dark:border-[#2E4350] text-[#3F372C] dark:text-[#CBD8E0] hover:border-[#8A6B3E] hover:bg-[#F3E9D6] dark:hover:bg-[#1D303A]'
+                    : 'bg-[#FAF4E8] dark:bg-[#1E2B33] border-[#D5C6AE] dark:border-[#2E4350] text-[#3F372C] dark:text-[#CBD8E0] hover:border-[#8A6B3E] hover:bg-[#F3E9D6] dark:hover:bg-[#1D303A]'
                 }`}
               >
                 {copiedType === 'embroidery' ? (
@@ -283,10 +284,10 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
                 type="button"
                 onClick={handleCopySizes}
                 title="نسخ ملخص المقاسات بعدد كل مقاس في سطر واحد"
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11.5px] font-bold min-h-[38px] transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#CC7233] ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11.5px] font-bold min-h-[38px] transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E08A3C] ${
                   copiedType === 'sizes'
                     ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-[#FAF4E8] dark:bg-[#132028] border-[#D5C6AE] dark:border-[#2E4350] text-[#3F372C] dark:text-[#CBD8E0] hover:border-[#8A6B3E] hover:bg-[#F3E9D6] dark:hover:bg-[#1D303A]'
+                    : 'bg-[#FAF4E8] dark:bg-[#1E2B33] border-[#D5C6AE] dark:border-[#2E4350] text-[#3F372C] dark:text-[#CBD8E0] hover:border-[#8A6B3E] hover:bg-[#F3E9D6] dark:hover:bg-[#1D303A]'
                 }`}
               >
                 {copiedType === 'sizes' ? (
@@ -313,7 +314,7 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
                   setPasteMode(hasExistingData ? 'append' : 'replace');
                 }}
                 title="لصق قائمة أسماء الدفعة من واتساب دفعة واحدة وتوزيعها تلقائياً"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#CC7233]/45 bg-[#FFF7EE] dark:bg-[#2A1F18] text-[#CC7233] dark:text-[#E8935A] hover:bg-[#FCEAD6] dark:hover:bg-[#38281E] text-xs font-bold min-h-[38px] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#E08A3C]/45 bg-[#FFF7EE] dark:bg-[#2A1F18] text-[#E08A3C] dark:text-[#E8935A] hover:bg-[#FCEAD6] dark:hover:bg-[#38281E] text-xs font-bold min-h-[38px] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
               >
                 <ClipboardList className="w-3.5 h-3.5 shrink-0" />
                 <span>لصق من واتساب</span>
@@ -365,16 +366,16 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
 
       {/* Live Size Count Summary */}
       {(analysis.sizeEntries.length > 0 || analysis.missingSizeCount > 0) && (
-        <div className="rounded-xl bg-[#F3EBD9] dark:bg-[#111E26] border border-[#E0D4BD] dark:border-[#263A44] px-3 py-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[11.5px]">
+        <div className="rounded-xl bg-[#F0E2C6] dark:bg-[#111E26] border border-[#E0D4BD] dark:border-[#345E67] px-3 py-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[11.5px]">
           <span className="font-bold text-[#5C5346] dark:text-[#98ACB8] shrink-0">
             ملخص المقاسات:
           </span>
           {analysis.sizeEntries.map((entry) => (
             <span
               key={entry.label}
-              className="px-2 py-0.5 rounded-md bg-white/85 dark:bg-[#1B2B34] border border-[#DFD2BA] dark:border-[#2C424D] text-[#171C20] dark:text-[#E2EDF2] font-bold tabular-nums"
+              className="px-2 py-0.5 rounded-md bg-white/85 dark:bg-[#1B2B34] border border-[#DFD2BA] dark:border-[#345E67] text-[#1E2B33] dark:text-[#E2EDF2] font-bold tabular-nums"
             >
-              {entry.label}: <span className="text-[#154A52] dark:text-[#78D3DC]">{entry.count}</span>
+              {entry.label}: <span className="text-[#1B5363] dark:text-[#9AC9D6]">{entry.count}</span>
             </span>
           ))}
           {analysis.missingSizeCount > 0 && (
@@ -383,7 +384,7 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
               onClick={() => setFilterMissingOnly((prev) => !prev)}
               className={`px-2 py-0.5 rounded-md border font-bold tabular-nums cursor-pointer transition-colors flex items-center gap-1 ${
                 filterMissingOnly
-                  ? 'bg-amber-600 text-white border-amber-600 dark:bg-amber-500 dark:text-[#0C161D]'
+                  ? 'bg-amber-600 text-white border-amber-600 dark:bg-amber-500 dark:text-[#141E26]'
                   : 'bg-amber-500/15 border-amber-500/40 text-amber-900 dark:text-amber-200 hover:bg-amber-500/25'
               }`}
               title="اضغط لتصفية القائمة وعرض الخريجين الذين لم يكتمل مقاسهم فقط"
@@ -419,7 +420,7 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
                 onClick={() => setFilterMissingOnly((prev) => !prev)}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
                   filterMissingOnly
-                    ? 'bg-amber-600 text-white border-amber-600 dark:bg-amber-500 dark:text-[#0C161D]'
+                    ? 'bg-amber-600 text-white border-amber-600 dark:bg-amber-500 dark:text-[#141E26]'
                     : 'bg-white dark:bg-[#15232C] border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 hover:border-[#8A6B3E]'
                 }`}
               >
@@ -439,7 +440,7 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
                 key={m.id || m.index}
                 type="button"
                 onClick={() => handleJumpToMember(m.id || `gm-${m.index}`)}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-[#15232C] border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 hover:border-[#8A6B3E] hover:text-[#CC7233] text-[11px] font-bold cursor-pointer transition-all shadow-2xs group"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-[#15232C] border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 hover:border-[#8A6B3E] hover:text-[#E08A3C] text-[11px] font-bold cursor-pointer transition-all shadow-2xs group"
                 title={`انتقال وتعبئة مقاس الخريج #${m.displayIndex}: ${m.name}`}
               >
                 <span className="w-4 h-4 rounded-full bg-amber-500/20 text-[#8F4E16] dark:text-amber-300 text-[9.5px] font-black flex items-center justify-center tabular-nums">
@@ -457,8 +458,11 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
 
       {/* Rows */}
       {members.length === 0 ? (
-        <div className="py-4 px-3.5 text-center border-2 border-dashed border-[#DFD2BA] dark:border-[#2C424D] rounded-2xl bg-[#FAF5EA]/50 dark:bg-[#132028]/50 space-y-2.5">
-          <p className="text-xs text-[#6E6557] dark:text-[#8CA0AC] leading-relaxed">
+        <div className="py-5 px-3.5 text-center border-2 border-dashed border-[#DFD2BA] dark:border-[#345E67] rounded-2xl bg-[#FBF3E2]/65 dark:bg-[#1E2B33]/60 space-y-2.5">
+          <div className="w-16 h-16 mx-auto rounded-t-full rounded-b-xl border border-[#E08A3C]/40 bg-gradient-to-b from-[#FCF8EE] to-[#EFE4CE] dark:from-[#162B29] dark:to-[#0E1E22] flex items-center justify-center shadow-2xs">
+            <GradIncenseAccentSVG size={46} />
+          </div>
+          <p className="text-xs text-[#5E5446] dark:text-[#9BB0BC] leading-relaxed max-w-md mx-auto">
             {readOnly
               ? 'لا توجد أسماء مضافة في قائمة الأعضاء لهذا الطلب.'
               : 'لم تتم إضافة خريجين بعد. يمكنك لصق قائمة الأسماء كما وصلتك في واتساب لتتوزع دفعة واحدة، أو إضافة خريج يدوياً.'}
@@ -496,14 +500,14 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
             return (
               <div
                 key={key}
-                className="px-3 py-2 rounded-xl border border-[#DFD2BA] dark:border-[#2C424D] bg-[#FAF5EA] dark:bg-[#132028] flex items-center justify-between gap-2.5 text-xs"
+                className="px-3 py-2 rounded-xl border border-[#DFD2BA] dark:border-[#345E67] bg-[#FBF3E2] dark:bg-[#1E2B33] flex items-center justify-between gap-2.5 text-xs"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="w-6 h-6 rounded-full bg-[#ECE2CE] dark:bg-[#0C161D] text-[#6E6557] dark:text-[#8CA0AC] text-[10.5px] font-black flex items-center justify-center shrink-0 tabular-nums">
+                  <span className="w-6 h-6 rounded-full bg-[#ECE2CE] dark:bg-[#141E26] text-[#6E6557] dark:text-[#8CA0AC] text-[10.5px] font-black flex items-center justify-center shrink-0 tabular-nums">
                     {idx + 1}
                   </span>
                   <div className="min-w-0">
-                    <div className="font-bold text-[#151B1F] dark:text-white break-words">
+                    <div className="font-bold text-[#1E2B33] dark:text-white break-words">
                       {member.name || 'بدون اسم'}
                     </div>
                     {member.notes && (
@@ -514,7 +518,7 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
                   </div>
                 </div>
                 {member.sizeOrHeight ? (
-                  <span className="px-2 py-0.5 rounded-lg bg-[#154A52]/10 dark:bg-[#52BFC9]/15 text-[#154A52] dark:text-[#78D3DC] text-[11px] font-black shrink-0 tabular-nums">
+                  <span className="px-2 py-0.5 rounded-lg bg-[#1B5363]/10 dark:bg-[#9AC9D6]/15 text-[#1B5363] dark:text-[#9AC9D6] text-[11px] font-black shrink-0 tabular-nums">
                     {member.sizeOrHeight}
                   </span>
                 ) : (
@@ -534,7 +538,7 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
           <button
             type="button"
             onClick={() => setFilterMissingOnly(false)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#154A52] dark:bg-[#52BFC9] text-white dark:text-[#0C161D] text-xs font-bold cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1B5363] dark:bg-[#9AC9D6] text-white dark:text-[#141E26] text-xs font-bold cursor-pointer"
           >
             <span>عرض كامل القائمة ({members.length})</span>
           </button>
@@ -547,7 +551,7 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
               <button
                 type="button"
                 onClick={() => setFilterMissingOnly(false)}
-                className="text-[11px] underline text-[#CC7233] hover:text-[#B56126] cursor-pointer"
+                className="text-[11px] underline text-[#E08A3C] hover:text-[#B56126] cursor-pointer"
               >
                 إلغاء التصفية وعرض الكل
               </button>
@@ -567,23 +571,23 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
                 data-testid={`graduation-member-row-${idx}`}
                 className={`p-2.5 rounded-xl border transition-all duration-300 ${
                   isHighlighted
-                    ? 'border-[#8A6B3E] ring-2 ring-[#CC7233]/40 bg-[#FFF9F2] dark:bg-[#1E2E38] shadow-md'
+                    ? 'border-[#8A6B3E] ring-2 ring-[#E08A3C]/40 bg-[#FFF9F2] dark:bg-[#1E2E38] shadow-md'
                     : isMissingSize
                     ? 'border-amber-300/90 dark:border-amber-700/70 bg-[#FFFDF9] dark:bg-[#1B2329]'
-                    : 'border-[#DFD2BA] dark:border-[#2C424D] bg-[#FAF5EA] dark:bg-[#132028]'
+                    : 'border-[#DFD2BA] dark:border-[#345E67] bg-[#FBF3E2] dark:bg-[#1E2B33]'
                 } flex flex-col sm:flex-row sm:items-center gap-2`}
               >
                 {/* Mobile Row Header (shown on mobile, hidden on sm:) */}
-                <div className="flex items-center justify-between gap-2 sm:hidden pb-1 border-b border-[#E6DAC4]/60 dark:border-[#263A44]/60">
+                <div className="flex items-center justify-between gap-2 sm:hidden pb-1 border-b border-[#E6DAC4]/60 dark:border-[#345E67]/60">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="w-5 h-5 rounded-full bg-[#ECE2CE] dark:bg-[#0C161D] text-[#6E6557] dark:text-[#8CA0AC] text-[10px] font-black flex items-center justify-center shrink-0 tabular-nums">
+                    <span className="w-5 h-5 rounded-full bg-[#ECE2CE] dark:bg-[#141E26] text-[#6E6557] dark:text-[#8CA0AC] text-[10px] font-black flex items-center justify-center shrink-0 tabular-nums">
                       {idx + 1}
                     </span>
-                    <span className="text-[11.5px] font-black text-[#151B1F] dark:text-white">
+                    <span className="text-[11.5px] font-black text-[#1E2B33] dark:text-white">
                       الخريج #{idx + 1}
                     </span>
                     {isHighlighted && (
-                      <span className="px-1.5 py-0.5 rounded-md bg-[#CC7233]/15 text-[#CC7233] dark:text-[#E8935A] text-[10px] font-black animate-pulse">
+                      <span className="px-1.5 py-0.5 rounded-md bg-[#E08A3C]/15 text-[#A65C1B] dark:text-[#F0A85E] text-[10px] font-black">
                         جديد · اكتب الاسم
                       </span>
                     )}
@@ -599,7 +603,7 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
                       onClick={() => handleDuplicateRow(key)}
                       title="نسخ بيانات هذا الخريج (المقاس والملاحظة)"
                       aria-label={`نسخ بيانات الخريج ${idx + 1}`}
-                      className="h-8 px-2.5 rounded-lg flex items-center justify-center gap-1 bg-[#ECE2CE] dark:bg-[#1E313C] hover:bg-[#DFD2BA] dark:hover:bg-[#28404E] text-[#154A52] dark:text-[#78D3DC] font-bold text-xs cursor-pointer transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+                      className="h-8 px-2.5 rounded-lg flex items-center justify-center gap-1 bg-[#FBF3E2] dark:bg-[#141E26] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] text-[#1E2B33] dark:text-[#A9B7C0] font-bold text-xs cursor-pointer transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
                     >
                       <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>نسخ</span>
@@ -618,11 +622,11 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
 
                 {/* Desktop Number Badge (hidden on mobile, shown on sm:) */}
                 <div className="hidden sm:flex items-center gap-1.5 shrink-0">
-                  <span className="w-6 h-6 rounded-full bg-[#ECE2CE] dark:bg-[#0C161D] text-[#6E6557] dark:text-[#8CA0AC] text-[10.5px] font-black flex items-center justify-center tabular-nums">
+                  <span className="w-6 h-6 rounded-full bg-[#ECE2CE] dark:bg-[#141E26] text-[#6E6557] dark:text-[#8CA0AC] text-[10.5px] font-black flex items-center justify-center tabular-nums">
                     {idx + 1}
                   </span>
                   {isHighlighted && (
-                    <span className="px-1.5 py-0.5 rounded-md bg-[#CC7233]/15 text-[#CC7233] dark:text-[#E8935A] text-[10px] font-black animate-pulse">
+                    <span className="px-1.5 py-0.5 rounded-md bg-[#E08A3C]/15 text-[#A65C1B] dark:text-[#F0A85E] text-[10px] font-black">
                       جديد
                     </span>
                   )}
@@ -646,9 +650,9 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
                       onFocus={(e) => e.target.select()}
                       placeholder="الاسم كما سيُطرَّز حرفياً"
                       aria-label={`اسم الخريج ${idx + 1}`}
-                      className={`kh-input w-full px-3 py-2 text-xs font-bold min-h-[40px] focus-visible:outline-2 focus-visible:outline-[#CC7233] ${
+                      className={`kh-input w-full px-3 py-2 text-xs font-bold min-h-[40px] focus-visible:outline-2 focus-visible:outline-[#E08A3C] ${
                         isHighlighted
-                          ? 'border-[#8A6B3E] bg-white dark:bg-[#15232C] ring-1 ring-[#CC7233]/40'
+                          ? 'border-[#8A6B3E] bg-white dark:bg-[#15232C] ring-1 ring-[#E08A3C]/40'
                           : ''
                       }`}
                     />
@@ -663,9 +667,9 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
                       onChange={(e) => handleUpdateRow(key, 'sizeOrHeight', e.target.value)}
                       placeholder={isMissingSize ? '⚠️ اكتب المقاس هنا (مثل 170 أو 56)' : 'الطول أو المقاس (56 أو L)'}
                       aria-label={`طول أو مقاس الخريج ${idx + 1}`}
-                      className={`kh-input w-full px-3 py-2 text-xs font-bold min-h-[40px] focus-visible:outline-2 focus-visible:outline-[#CC7233] ${
+                      className={`kh-input w-full px-3 py-2 text-xs font-bold min-h-[40px] focus-visible:outline-2 focus-visible:outline-[#E08A3C] ${
                         isMissingSize
-                          ? 'border-amber-400 bg-amber-50/50 dark:bg-amber-950/20 text-[#151B1F] dark:text-white placeholder:text-amber-700/70 dark:placeholder:text-amber-400/70 ring-1 ring-amber-400/40'
+                          ? 'border-amber-400 bg-amber-50/50 dark:bg-amber-950/20 text-[#1E2B33] dark:text-white placeholder:text-amber-700/70 dark:placeholder:text-amber-400/70 ring-1 ring-amber-400/40'
                           : ''
                       }`}
                     />
@@ -677,7 +681,7 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
                       onChange={(e) => handleUpdateRow(key, 'notes', e.target.value)}
                       placeholder="ملاحظة اختيارية"
                       aria-label={`ملاحظة الخريج ${idx + 1}`}
-                      className="kh-input w-full px-3 py-2 text-xs min-h-[40px] focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+                      className="kh-input w-full px-3 py-2 text-xs min-h-[40px] focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
                     />
                   </div>
                 </div>
@@ -689,7 +693,7 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
                     onClick={() => handleDuplicateRow(key)}
                     title="نسخ بيانات هذا الخريج (المقاس والملاحظة)"
                     aria-label={`نسخ بيانات الخريج ${idx + 1}`}
-                    className="h-9 px-2.5 rounded-lg flex items-center justify-center gap-1 bg-[#ECE2CE] dark:bg-[#1E313C] hover:bg-[#DFD2BA] dark:hover:bg-[#28404E] text-[#154A52] dark:text-[#78D3DC] font-bold text-xs cursor-pointer transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+                    className="h-9 px-2.5 rounded-lg flex items-center justify-center gap-1 bg-[#ECE2CE] dark:bg-[#1E313C] hover:bg-[#DFD2BA] dark:hover:bg-[#28404E] text-[#1B5363] dark:text-[#9AC9D6] font-bold text-xs cursor-pointer transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
                   >
                     <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>نسخ</span>
@@ -721,17 +725,17 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
             if (e.target === e.currentTarget) setIsBatchPasteOpen(false);
           }}
         >
-          <div className="w-full max-w-lg bg-[#FAF5EA] dark:bg-[#182730] border border-[#DFD2BA] dark:border-[#2C424D] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+          <div className="w-full max-w-lg bg-[#FBF3E2] dark:bg-[#182730] border border-[#DFD2BA] dark:border-[#345E67] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
             {/* Modal Header */}
-            <div className="p-3.5 sm:p-4 border-b border-[#E6DAC4] dark:border-[#263A44] flex items-center justify-between gap-2 bg-[#F3EBD9] dark:bg-[#132028]">
+            <div className="p-3.5 sm:p-4 border-b border-[#E6DAC4] dark:border-[#345E67] flex items-center justify-between gap-2 bg-[#F0E2C6] dark:bg-[#1E2B33]">
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="w-8 h-8 rounded-xl bg-[#CC7233]/15 text-[#CC7233] flex items-center justify-center shrink-0">
+                <span className="w-8 h-8 rounded-xl bg-[#E08A3C]/15 text-[#E08A3C] flex items-center justify-center shrink-0">
                   <ClipboardList className="w-4 h-4" />
                 </span>
                 <div className="min-w-0">
                   <h3
                     id="batch-paste-modal-title"
-                    className="font-black text-xs sm:text-sm text-[#151B1F] dark:text-white truncate"
+                    className="font-black text-xs sm:text-sm text-[#1E2B33] dark:text-white truncate"
                   >
                     لصق وتوزيع أسماء الدفعة من واتساب
                   </h3>
@@ -756,7 +760,7 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
               {/* Textarea with sample quick-filler */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <label className="text-xs font-bold text-[#151B1F] dark:text-[#E2EDF2]">
+                  <label className="text-xs font-bold text-[#1E2B33] dark:text-[#E2EDF2]">
                     نص القائمة كما وصلتك في واتساب:
                   </label>
                   {!rawPasteText && (
@@ -767,7 +771,7 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
                           `1. سلطان بن فهد الراجحي (مقاس 58) - كم ملكي\n2- خالد بن إبراهيم المنصور (56)\n3) عبدالله محمد الشمري\n• فيصل الدوسري - XL`
                         );
                       }}
-                      className="text-[11px] text-[#CC7233] dark:text-[#E8935A] font-bold hover:underline cursor-pointer"
+                      className="text-[11px] text-[#E08A3C] dark:text-[#E8935A] font-bold hover:underline cursor-pointer"
                     >
                       تجربة نموذج واتساب
                     </button>
@@ -778,7 +782,7 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
                   onChange={(e) => setRawPasteText(e.target.value)}
                   rows={5}
                   placeholder={`الصق القائمة كما وصلتك، مثال:\n1. سلطان بن فهد الراجحي (مقاس 58) - كم ملكي\n2- خالد بن إبراهيم المنصور (56)\n3) عبدالله محمد الشمري\n• فيصل الدوسري - XL`}
-                  className="kh-input w-full p-2.5 text-xs font-mono resize-y min-h-[110px] sm:min-h-[130px] focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+                  className="kh-input w-full p-2.5 text-xs font-mono resize-y min-h-[110px] sm:min-h-[130px] focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
                   autoFocus
                 />
               </div>
@@ -791,7 +795,7 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
                     <button
                       type="button"
                       onClick={() => setDefaultPasteSize('')}
-                      className="text-[10.5px] text-[#CC7233] hover:underline cursor-pointer"
+                      className="text-[10.5px] text-[#E08A3C] hover:underline cursor-pointer"
                     >
                       بدون مقاس مسبق
                     </button>
@@ -805,8 +809,8 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
                       onClick={() => setDefaultPasteSize(s)}
                       className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
                         defaultPasteSize === s
-                          ? 'bg-[#154A52] text-white border-[#154A52] dark:bg-[#52BFC9] dark:text-[#0C161D]'
-                          : 'bg-white dark:bg-[#1E313C] border-[#DFD2BA] dark:border-[#2C424D] text-[#3F372C] dark:text-[#CBD8E0] hover:border-[#8A6B3E]'
+                          ? 'bg-[#1B5363] text-white border-[#1B5363] dark:bg-[#9AC9D6] dark:text-[#141E26]'
+                          : 'bg-white dark:bg-[#1E313C] border-[#DFD2BA] dark:border-[#345E67] text-[#3F372C] dark:text-[#CBD8E0] hover:border-[#8A6B3E]'
                       }`}
                     >
                       {s ? `مقاس ${s}` : 'بدون مقاس مسبق'}
@@ -817,7 +821,7 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
 
               {/* Append vs Replace Mode (Only if existing data exists) */}
               {hasExistingData && (
-                <div className="rounded-xl border border-[#DFD2BA] dark:border-[#2C424D] bg-[#F3EBD9]/60 dark:bg-[#111E26]/60 p-2.5 space-y-1 text-xs">
+                <div className="rounded-xl border border-[#DFD2BA] dark:border-[#345E67] bg-[#F0E2C6]/60 dark:bg-[#111E26]/60 p-2.5 space-y-1 text-xs">
                   <span className="font-bold text-[#3F372C] dark:text-[#CBD8E0] block">
                     خيارات الإدراج (يوجد {validExistingCount} خريج حالياً):
                   </span>
@@ -828,7 +832,7 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
                         name="pasteMode"
                         checked={pasteMode === 'append'}
                         onChange={() => setPasteMode('append')}
-                        className="accent-[#CC7233]"
+                        className="accent-[#E08A3C]"
                       />
                       <span>إضافة للقائمة الحالية (+{parsedPreview.length})</span>
                     </label>
@@ -838,7 +842,7 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
                         name="pasteMode"
                         checked={pasteMode === 'replace'}
                         onChange={() => setPasteMode('replace')}
-                        className="accent-[#CC7233]"
+                        className="accent-[#E08A3C]"
                       />
                       <span>استبدال القائمة كاملة</span>
                     </label>
@@ -863,18 +867,18 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
                       معاينة قبل الإدراج
                     </span>
                   </div>
-                  <div className="max-h-[140px] overflow-y-auto space-y-1 p-1.5 rounded-xl bg-white/70 dark:bg-[#111E26] border border-[#DFD2BA] dark:border-[#2C424D] text-xs">
+                  <div className="max-h-[140px] overflow-y-auto space-y-1 p-1.5 rounded-xl bg-white/70 dark:bg-[#111E26] border border-[#DFD2BA] dark:border-[#345E67] text-xs">
                     {parsedPreview.map((item, i) => (
                       <div
                         key={i}
-                        className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#FAF5EA] dark:bg-[#192A33] border border-[#E8DDCA]/50 dark:border-[#223642]"
+                        className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#FBF3E2] dark:bg-[#192A33] border border-[#E8DDCA]/50 dark:border-[#223642]"
                       >
-                        <span className="font-bold text-[#151B1F] dark:text-white truncate">
+                        <span className="font-bold text-[#1E2B33] dark:text-white truncate">
                           {i + 1}. {item.name}
                         </span>
                         <div className="flex items-center gap-1 shrink-0 text-[11px]">
                           {item.sizeOrHeight ? (
-                            <span className="px-1.5 py-0.5 rounded bg-[#154A52]/10 dark:bg-[#52BFC9]/15 text-[#154A52] dark:text-[#78D3DC] font-bold tabular-nums">
+                            <span className="px-1.5 py-0.5 rounded bg-[#1B5363]/10 dark:bg-[#9AC9D6]/15 text-[#1B5363] dark:text-[#9AC9D6] font-bold tabular-nums">
                               مقاس {item.sizeOrHeight}
                             </span>
                           ) : (
@@ -900,7 +904,7 @@ export const GraduationMembersPanel: React.FC<GraduationMembersPanelProps> = ({
             </div>
 
             {/* Modal Footer */}
-            <div className="p-3.5 sm:p-4 border-t border-[#E6DAC4] dark:border-[#263A44] flex items-center justify-end gap-2 bg-[#F3EBD9] dark:bg-[#132028]">
+            <div className="p-3.5 sm:p-4 border-t border-[#E6DAC4] dark:border-[#345E67] flex items-center justify-end gap-2 bg-[#F0E2C6] dark:bg-[#1E2B33]">
               <Button
                 type="button"
                 variant="outline"

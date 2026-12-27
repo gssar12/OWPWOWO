@@ -74,7 +74,7 @@ const CELEBRATION_RIBBONS = [
 
 let fxSeq = 1;
 
-export const AtelierInteractiveFx: React.FC = () => {
+const AtelierInteractiveFxComponent: React.FC = () => {
   const [bursts, setBursts] = useState<ActiveBurst[]>([]);
   const [celebration, setCelebration] = useState<ActiveCelebration | null>(null);
 
@@ -217,7 +217,7 @@ export const AtelierInteractiveFx: React.FC = () => {
 
           {/* شارة الإنجاز الفاخرة العلوية */}
           {celebration.label && (
-            <div className="atelier-celebration-crest fixed top-16 sm:top-20 left-1/2 -translate-x-1/2 flex items-center gap-2.5 px-5 py-2.5 rounded-2xl bg-[#0B1922]/[0.96] md:bg-[#0B1922]/92 border border-[#F0B173]/65 shadow-[0_14px_38px_-10px_rgba(229,148,77,0.52)] md:backdrop-blur-md">
+            <div className="atelier-celebration-crest fixed top-16 sm:top-20 left-1/2 -translate-x-1/2 flex items-center gap-2.5 px-5 py-2.5 rounded-2xl bg-[#0B1922]/[0.96] md:bg-[#0B1922]/92 border border-[#F0A85E]/65 shadow-[0_14px_38px_-10px_rgba(229,148,77,0.52)] md:backdrop-blur-md">
               <span className="w-2 h-2 rotate-45 bg-[#F8D5A3]" />
               <span className="text-xs sm:text-sm font-black text-[#FFF7EA] whitespace-nowrap">
                 {celebration.label}
@@ -230,3 +230,5 @@ export const AtelierInteractiveFx: React.FC = () => {
     </div>
   );
 };
+
+export const AtelierInteractiveFx = React.memo(AtelierInteractiveFxComponent);

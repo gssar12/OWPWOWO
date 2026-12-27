@@ -1,5 +1,5 @@
 import React from 'react';
-import luxuryAtelierEditorialImg from '../assets/images/luxury_atelier_editorial_1796031003403.jpg';
+import luxuryAtelierEditorialImg from '../assets/images/ghurza_editorial_login_4k_1798299659856.jpg';
 
 interface LoginVisualPanelProps {
   isAdminMode: boolean;
@@ -58,9 +58,9 @@ export const LoginVisualPanel: React.FC<LoginVisualPanelProps> = ({
   return (
     <aside
       aria-label="هوية منصة غرزة البصرية"
-      className="lg:col-span-7 hidden lg:flex flex-col relative bg-[#081A20] overflow-hidden select-none min-h-[680px]"
+      className="lg:col-span-7 hidden lg:flex flex-col relative bg-[#141E26] overflow-hidden select-none min-h-[680px]"
     >
-      {/* الصورة التحريرية بملء الجناح مع حركة تنفس سينمائية وعمق مؤشر ناعم */}
+      {/* الصورة التحريرية 4K بملء الجناح مع حركة تنفس سينمائية وعمق مؤشر ناعم */}
       <div
         className="absolute -inset-4 transition-transform duration-500 ease-out will-change-transform"
         style={{
@@ -69,11 +69,11 @@ export const LoginVisualPanel: React.FC<LoginVisualPanelProps> = ({
       >
         <img
           src={luxuryAtelierEditorialImg}
-          alt="ثوب سعودي عاجي وبشت بترولي مطرز بالذهبي المطفأ داخل مشغل تفصيل فاخر"
+          alt="ثوب سعودي عاجي ويلق بترولي فاخر داخل مشغل غرزة للتفصيل"
           loading="eager"
           decoding="sync"
           referrerPolicy="no-referrer"
-          className="w-full h-full object-cover object-center brightness-[0.88] contrast-[1.03] login-ken-burns"
+          className="w-full h-full object-cover object-[50%_20%] brightness-[0.94] contrast-[1.04] login-ken-burns"
         />
       </div>
 
@@ -82,42 +82,42 @@ export const LoginVisualPanel: React.FC<LoginVisualPanelProps> = ({
         className="absolute -inset-12 pointer-events-none z-10 login-sunbeam-sweep"
         style={{
           background:
-            'linear-gradient(125deg, transparent 22%, rgba(247, 232, 206, 0.16) 44%, rgba(223, 194, 160, 0.08) 54%, transparent 72%)',
+            'linear-gradient(125deg, transparent 22%, rgba(240,168,94,0.16) 44%, rgba(224,138,60,0.08) 54%, transparent 72%)',
         }}
         aria-hidden="true"
       />
 
       {/* إضاءة موضعية دافئة تتبع المؤشر */}
       <div
-        className="absolute inset-0 pointer-events-none z-10 transition-transform duration-500 ease-out opacity-60"
+        className="absolute inset-0 pointer-events-none z-10 transition-transform duration-500 ease-out opacity-65"
         style={{
           transform: `translate3d(${pointerOffset.x * 40}px, ${pointerOffset.y * 32}px, 0)`,
           background:
-            'radial-gradient(420px circle at 48% 42%, rgba(247, 232, 206, 0.14), transparent 72%)',
+            'radial-gradient(440px circle at 48% 38%, rgba(240,168,94,0.15), transparent 72%)',
         }}
         aria-hidden="true"
       />
 
       {/* ستار تباين مدروس (علوي خفيف + سفلي عميق لضمان تباين فائق للنصوص) */}
       <div
-        className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#061519]/75 via-[#081A20]/30 to-transparent pointer-events-none z-10"
+        className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#141E26]/72 via-[#1E2B33]/26 to-transparent pointer-events-none z-10"
         aria-hidden="true"
       />
       <div
-        className="absolute inset-x-0 bottom-0 h-[66%] bg-gradient-to-t from-[#061519]/98 via-[#081A20]/76 to-transparent pointer-events-none z-10"
+        className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-[#141E26]/98 via-[#1E2B33]/72 to-transparent pointer-events-none z-10"
         aria-hidden="true"
       />
 
       {/* إطار التفصيل المعماري الذهبي + مسطرة الخياط الدقيقة على الحافة اليسرى */}
       <div
-        className="absolute inset-5 rounded-[18px] border border-[#DFC2A0]/22 pointer-events-none z-20"
+        className="absolute inset-5 rounded-[18px] border border-[#F0A85E]/24 pointer-events-none z-20"
         aria-hidden="true"
       >
         {/* الزوايا النحاسية الأربعة */}
-        <span className="absolute -top-px -right-px w-4 h-4 border-t-[1.5px] border-r-[1.5px] border-[#DFC2A0]/80 rounded-tr-[6px]" />
-        <span className="absolute -top-px -left-px w-4 h-4 border-t-[1.5px] border-l-[1.5px] border-[#DFC2A0]/80 rounded-tl-[6px]" />
-        <span className="absolute -bottom-px -right-px w-4 h-4 border-b-[1.5px] border-r-[1.5px] border-[#DFC2A0]/80 rounded-br-[6px]" />
-        <span className="absolute -bottom-px -left-px w-4 h-4 border-b-[1.5px] border-l-[1.5px] border-[#DFC2A0]/80 rounded-bl-[6px]" />
+        <span className="absolute -top-px -right-px w-4 h-4 border-t-[1.5px] border-r-[1.5px] border-[#F0A85E]/85 rounded-tr-[6px]" />
+        <span className="absolute -top-px -left-px w-4 h-4 border-t-[1.5px] border-l-[1.5px] border-[#F0A85E]/85 rounded-tl-[6px]" />
+        <span className="absolute -bottom-px -right-px w-4 h-4 border-b-[1.5px] border-r-[1.5px] border-[#F0A85E]/85 rounded-br-[6px]" />
+        <span className="absolute -bottom-px -left-px w-4 h-4 border-b-[1.5px] border-l-[1.5px] border-[#F0A85E]/85 rounded-bl-[6px]" />
 
         {/* تدريجات مسطرة الخياط العمودية على الحافة اليسرى */}
         <svg
@@ -147,7 +147,7 @@ export const LoginVisualPanel: React.FC<LoginVisualPanelProps> = ({
       </div>
 
       {/* الترويسة التحريرية العلوية */}
-      <div className="relative z-20 flex items-center justify-between gap-4 px-10 pt-9 text-[11px] font-medium text-[#FAF7F1]/90">
+      <div className="relative z-20 flex items-center justify-between gap-4 px-10 pt-9 text-[11px] font-medium text-[#FBF3E2]/90">
         <div className="flex items-center gap-2.5">
           <span className="w-5 h-[1.5px] bg-[#C6A276]" aria-hidden="true" />
           <span className="tracking-wide">
@@ -173,7 +173,7 @@ export const LoginVisualPanel: React.FC<LoginVisualPanelProps> = ({
             </span>
           </div>
 
-          <h2 className="text-[28px] xl:text-[34px] font-extrabold leading-[1.24] text-[#FAF7F1] text-balance">
+          <h2 className="text-[28px] xl:text-[34px] font-extrabold leading-[1.24] text-[#FBF3E2] text-balance">
             {isAdminMode
               ? 'قيادة المنظومة برؤية واضحة وتحكم محكم'
               : 'إتقان الحياكة يبدأ من نظامٍ يليق بدارك'}
@@ -196,7 +196,7 @@ export const LoginVisualPanel: React.FC<LoginVisualPanelProps> = ({
               <div className="font-mono text-[11px] font-semibold text-[#DFC2A0] tabular-nums mb-1">
                 {pillar.index}
               </div>
-              <div className="text-xs xl:text-[13px] font-bold text-[#FAF7F1] leading-snug">
+              <div className="text-xs xl:text-[13px] font-bold text-[#FBF3E2] leading-snug">
                 {pillar.title}
               </div>
               <div className="text-[11px] text-[#C5D3D7] mt-0.5 leading-relaxed">

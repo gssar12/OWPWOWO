@@ -195,15 +195,15 @@ const NavbarComponent: React.FC<NavbarProps> = ({
   const userFirstName = currentUser?.name?.trim().split(/\s+/)[0] || '';
 
   return (
-    <header className="sticky top-0 z-30 w-full max-w-full bg-[#FFFFFF]/96 dark:bg-[#0B1618]/97 backdrop-blur-md border-b border-[#E3D9C6] dark:border-[#243A40] shadow-[inset_0_-1px_0_rgba(255,255,255,0.7),0_1px_2px_rgba(12,42,36,0.04),0_6px_18px_-6px_rgba(18,32,28,0.09)] dark:shadow-[0_6px_22px_-6px_rgba(0,0,0,0.6)] transition-[background-color,border-color,box-shadow]">
+    <header className="sticky top-0 z-30 w-full max-w-full bg-[#FFFCF5]/97 dark:bg-[#1E2B33]/97 md:backdrop-blur-md border-b border-[#DECDA6] dark:border-[#345E67] shadow-[inset_0_-1px_0_rgba(255,255,255,0.82),0_2px_4px_rgba(20,30,38,0.04),0_10px_24px_-10px_rgba(20,30,38,0.12)] dark:shadow-[inset_0_-1px_0_rgba(240,168,94,0.1),0_10px_28px_-10px_rgba(0,0,0,0.68)] transition-[background-color,border-color,box-shadow] [contain:layout_style]">
       <div
         aria-hidden="true"
-        className="atelier-top-ribbon h-[2px] w-full bg-gradient-to-l from-[#0C2A24] via-[#C5963E] to-[#0C2A24]"
+        className="atelier-top-ribbon h-[2.5px] w-full bg-gradient-to-l from-[#141E26] via-[#F0A85E] to-[#141E26]"
       />
-      <div className="w-full max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
-        <div className="ghorzah-mobile-navbar-row flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-4 min-w-0">
+      <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="ghorzah-mobile-navbar-row flex items-center justify-between h-14 sm:h-16 gap-1.5 sm:gap-4 min-w-0">
           {/* 1. اليمين (RTL Start): زر القائمة الجانبية + هوية المشغل */}
-          <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0 overflow-hidden">
+          <div className="flex items-center gap-1.5 sm:gap-3 flex-1 min-w-0 overflow-hidden">
             <button
               type="button"
               id="btn-sidebar-menu-trigger"
@@ -215,12 +215,12 @@ const NavbarComponent: React.FC<NavbarProps> = ({
               aria-controls="ghorzah-sidebar-drawer"
               aria-label="فتح القائمة الجانبية"
               title="فتح القائمة الجانبية"
-              className="group/menu atelier-btn-parchment w-[38px] h-[38px] sm:w-auto sm:h-9 sm:px-3.5 rounded-xl border border-[#DDD1BC] dark:border-[#294148] hover:border-[#C5963E]/70 dark:hover:border-[#D4B274]/60 bg-gradient-to-b from-[#FAF7F1] to-[#F0E9DC] hover:from-[#FFFFFF] hover:to-[#F3EDE0] dark:from-[#192D32] dark:to-[#132327] dark:hover:from-[#1F373D] dark:hover:to-[#172A2F] flex items-center justify-center gap-2 text-[#121817] dark:text-white transition-[background-color,border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none cursor-pointer shrink-0 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5963E]"
+              className="group/menu atelier-btn-parchment min-w-[44px] min-h-[44px] sm:w-auto sm:px-3.5 rounded-xl border border-[#DECDA6] dark:border-[#345E67] hover:border-[#E08A3C]/80 dark:hover:border-[#F0A85E]/65 bg-gradient-to-b from-[#FFFCF5] to-[#F0E2C6] hover:from-[#FFFFFF] hover:to-[#F5E9D0] dark:from-[#264B53] dark:to-[#244951] dark:hover:from-[#264B53] dark:hover:to-[#264B53] flex items-center justify-center gap-2 text-[#1E2B33] dark:text-[#F2F4F5] transition-[background-color,border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none cursor-pointer shrink-0 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C]"
             >
-              <Menu className="w-[18px] h-[18px] stroke-[1.9] text-[#123E35] dark:text-[#DFC089] shrink-0 transition-transform duration-200 group-hover/menu:scale-105" />
+              <Menu className="w-[18px] h-[18px] stroke-[2] text-[#1E2B33] dark:text-[#F0A85E] shrink-0 transition-transform duration-200 group-hover/menu:scale-105" />
               <span className="hidden sm:inline text-xs font-bold whitespace-nowrap">القائمة</span>
               {!isSuspended && (
-                <span className="hidden md:inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#3A4240] dark:text-[#D3E0E4] border-r border-[#D8CCB7] dark:border-[#2B434A] pr-2 whitespace-nowrap transition-colors duration-200 ease-out motion-reduce:transition-none">
+                <span className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-[#6F6046] dark:text-[#A9B7C0] border-r border-[#D1BC8E] dark:border-[#345E67] pr-2 whitespace-nowrap transition-colors duration-200 ease-out motion-reduce:transition-none">
                   {currentTabLabel}
                 </span>
               )}
@@ -230,26 +230,26 @@ const NavbarComponent: React.FC<NavbarProps> = ({
               type="button"
               onClick={onOpenShopProfile}
               title={`إدارة بيانات المشغل: ${shopDisplayName}`}
-              className="flex items-center gap-2 sm:gap-2.5 py-1 px-0.5 sm:px-1.5 rounded-xl hover:bg-[#F5F0E6] dark:hover:bg-[#1B2B34] transition-colors motion-reduce:transition-none text-right group cursor-pointer select-none min-w-0 max-w-full overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5963E]"
+              className="flex items-center gap-2 sm:gap-2.5 min-h-[44px] py-1 px-0.5 sm:px-1.5 rounded-xl hover:bg-[#F0E2C6]/65 dark:hover:bg-[#264B53] transition-colors motion-reduce:transition-none text-right group cursor-pointer select-none min-w-0 max-w-full overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C]"
             >
               <GhorzahEmblem
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl shrink-0 group-hover:scale-[1.03] group-hover:ring-2 group-hover:ring-[#C5963E]/35 transition-all"
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl shrink-0 group-hover:scale-[1.03] group-hover:ring-2 group-hover:ring-[#E08A3C]/45 transition-[transform,box-shadow] duration-150"
                 isDark={isDarkMode}
               />
               <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2 min-w-0">
                 <span
                   id="brand-ghorzah-title"
-                  className="text-[14px] sm:text-lg font-black text-[#121817] dark:text-white tracking-tight leading-none whitespace-nowrap shrink-0"
+                  className="text-[15px] sm:text-lg font-black text-[#1E2B33] dark:text-[#F2F4F5] tracking-tight leading-none whitespace-nowrap shrink-0"
                 >
                   غُـرزة
                 </span>
                 <span className="hidden sm:inline-flex items-center gap-1 shrink-0" aria-hidden="true">
-                  <span className="w-1 h-1 rounded-full bg-[#C5963E]/80 dark:bg-[#D4B274]/65" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#E08A3C] dark:bg-[#F0A85E]" />
                 </span>
-                <span className="hidden sm:inline text-xs font-semibold text-[#3A4240] dark:text-[#D0DBE2] truncate sm:max-w-[220px] leading-tight">
+                <span className="hidden sm:inline text-xs font-semibold text-[#6F6046] dark:text-[#A9B7C0] leading-tight truncate max-w-[140px] md:max-w-[180px] lg:max-w-[240px]">
                   {shopDisplayName}
                 </span>
-                <span className="sm:hidden text-[10.5px] font-semibold text-[#5A564D] dark:text-[#B8C6CF] truncate max-w-[88px] leading-tight mt-0.5 transition-colors duration-200 ease-out motion-reduce:transition-none">
+                <span className="sm:hidden text-xs font-semibold text-[#6F6046] dark:text-[#A9B7C0] leading-tight mt-0.5 truncate max-w-[130px] transition-colors duration-200 ease-out motion-reduce:transition-none">
                   {isSuspended ? shopDisplayName : currentTabLabel}
                 </span>
               </div>
@@ -257,19 +257,19 @@ const NavbarComponent: React.FC<NavbarProps> = ({
           </div>
 
           {/* 2. اليسار (RTL End): البحث + طلب جديد + المساعد الذكي + الأدوات + الحساب */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             {onOpenCommandPalette && !isSuspended && (
               <button
                 type="button"
                 id="btn-quick-search-trigger"
                 onClick={onOpenCommandPalette}
-                className="group/search hidden md:flex atelier-btn-parchment h-9 px-2.5 lg:px-3 rounded-xl bg-gradient-to-b from-[#FAF7F1] to-[#F0E9DC] hover:from-[#FFFFFF] hover:to-[#F3EDE0] dark:from-[#192D32] dark:to-[#132327] dark:hover:from-[#1F373D] dark:hover:to-[#172A2F] items-center gap-2 text-[#353C3A] dark:text-[#D3E0E4] border border-[#DDD1BC] dark:border-[#294148] hover:border-[#C5963E]/70 dark:hover:border-[#D4B274]/60 transition-[background-color,border-color,box-shadow] duration-200 cursor-pointer whitespace-nowrap shrink-0"
+                className="group/search hidden md:flex atelier-btn-parchment min-h-[44px] px-3 rounded-xl bg-gradient-to-b from-[#FFFCF5] to-[#F0E2C6] hover:from-[#FFFFFF] hover:to-[#F5E9D0] dark:from-[#264B53] dark:to-[#244951] dark:hover:from-[#264B53] dark:hover:to-[#264B53] items-center gap-2 text-[#1E2B33] dark:text-[#F2F4F5] border border-[#DECDA6] dark:border-[#345E67] hover:border-[#E08A3C]/80 dark:hover:border-[#F0A85E]/65 transition-[background-color,border-color,box-shadow] duration-200 cursor-pointer whitespace-nowrap shrink-0"
                 title="البحث السريع والأوامر في النظام (⌘K أو /)"
                 aria-label="البحث السريع"
               >
-                <Search className="w-4 h-4 stroke-[1.9] text-[#946620] dark:text-[#DFC089] shrink-0 transition-transform duration-200 group-hover/search:scale-105" />
+                <Search className="w-4 h-4 stroke-[1.9] text-[#1E2B33] dark:text-[#F0A85E] shrink-0 transition-transform duration-200 group-hover/search:scale-105" />
                 <span className="hidden lg:inline text-xs font-bold">بحث سريع</span>
-                <kbd className="hidden xl:inline-flex items-center px-1.5 py-0.5 rounded bg-[#FFFFFF] dark:bg-[#0B1518] border border-[#DDD1BC] dark:border-[#294148] text-[10px] font-mono font-bold text-[#3A4240] dark:text-[#9CB2B9]">
+                <kbd dir="ltr" className="hidden xl:inline-flex items-center px-1.5 py-0.5 rounded bg-[#FFFCF5] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs font-mono font-bold text-[#6F6046] dark:text-[#A9B7C0]">
                   ⌘K
                 </kbd>
               </button>
@@ -286,7 +286,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                   playAtelierSound('snip');
                   onOpenNewOrder();
                 }}
-                className="group/btn relative overflow-hidden hidden lg:flex h-9 px-3.5 btn-new-order items-center gap-1.5 text-xs cursor-pointer whitespace-nowrap shrink-0"
+                className="group/btn relative overflow-hidden hidden lg:flex min-h-[44px] px-3.5 btn-new-order items-center gap-1.5 text-xs cursor-pointer whitespace-nowrap shrink-0"
                 title="تسجيل طلب تفصيل جديد بسرعة"
               >
                 <Plus className="relative z-[2] w-4 h-4 stroke-[2] text-[#FFFFFF] shrink-0" />
@@ -302,29 +302,29 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                 onPointerDown={() => preloadModal('smartAssistant')}
                 onFocus={() => preloadModal('smartAssistant')}
                 onClick={() => onOpenSmartAssistant()}
-                className="group ghorzah-ai-nav-btn relative w-[38px] h-[38px] sm:w-auto sm:h-9 sm:pr-1.5 sm:pl-3.5 rounded-xl text-[#FFFBF4] flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shrink-0 overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4B274]"
+                className="group sm:ghorzah-ai-nav-btn relative flex min-w-[44px] min-h-[44px] sm:w-auto sm:pr-2 sm:pl-3.5 rounded-xl bg-gradient-to-b from-[#FFFCF5] to-[#F0E2C6] dark:from-[#264B53] dark:to-[#244951] border border-[#DECDA6] dark:border-[#345E67] text-[#1E2B33] dark:text-[#F0A85E] sm:border-transparent sm:text-[#FFFBF4] items-center justify-center gap-1.5 sm:gap-2 cursor-pointer whitespace-nowrap shrink-0 overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C]"
                 title="مساعد غُرزة الذكي"
                 aria-label="مساعد غُرزة الذكي"
               >
                 <span
                   aria-hidden="true"
-                  className="ghorzah-ai-nav-emblem relative z-10 w-6 h-6 rounded-[8px] flex items-center justify-center shrink-0"
+                  className="sm:ghorzah-ai-nav-emblem relative z-10 w-6 h-6 rounded-[8px] flex items-center justify-center shrink-0"
                 >
-                  <GhorzahAiMark className="ghorzah-ai-nav-star w-[17px] h-[17px] sm:w-[15px] sm:h-[15px] text-[#F2D9AE] shrink-0" />
+                  <GhorzahAiMark className="ghorzah-ai-nav-star w-[15px] h-[15px] text-[#1E2B33] dark:text-[#F0A85E] sm:text-[#F0A85E] shrink-0" />
                 </span>
-                <span className="relative z-10 hidden sm:inline text-xs font-bold tracking-normal text-[#FFFBF4] group-hover:text-[#FFF2DD] transition-colors">
+                <span className="relative z-10 hidden sm:inline text-xs font-bold tracking-normal text-[#FFFBF4] group-hover:text-[#F0A85E] transition-colors">
                   المساعد
                 </span>
               </button>
             )}
 
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="flex items-center gap-1 sm:gap-2">
               {!isSuspended && whatsappEnabled && (
                 <button
                   type="button"
                   id="btn-whatsapp-outbox"
                   onClick={() => setShowPendingWhatsApp(true)}
-                  className="group/wa atelier-btn-parchment hidden sm:flex w-9 h-9 rounded-xl border border-[#DDD1BC] dark:border-[#294148] bg-gradient-to-b from-[#FAF7F1] to-[#F0E9DC] hover:from-[#FFFFFF] hover:to-[#F3EDE0] dark:from-[#192D32] dark:to-[#132327] dark:hover:from-[#1F373D] dark:hover:to-[#172A2F] hover:border-[#123E35]/55 dark:hover:border-[#4CD493]/55 items-center justify-center text-[#123E35] dark:text-[#D3E0E4] hover:text-[#0C2A24] dark:hover:text-[#4CD493] transition-[background-color,border-color,color,transform,box-shadow] duration-200 relative active:scale-95 cursor-pointer"
+                  className="group/wa atelier-btn-parchment hidden sm:flex min-w-[44px] min-h-[44px] rounded-xl border border-[#DECDA6] dark:border-[#345E67] bg-gradient-to-b from-[#FFFCF5] to-[#F0E2C6] hover:from-[#FFFFFF] hover:to-[#F5E9D0] dark:from-[#264B53] dark:to-[#244951] dark:hover:from-[#264B53] dark:hover:to-[#264B53] hover:border-[#264B53]/65 dark:hover:border-[#A9B7C0]/55 items-center justify-center text-[#1E2B33] dark:text-[#F2F4F5] hover:text-[#1E2B33] dark:hover:text-[#A9B7C0] transition-[background-color,border-color,color,transform,box-shadow] duration-200 relative active:scale-95 cursor-pointer"
                   title={
                     pendingWhatsAppCount > 0
                       ? `خيارات الواتس: ${pendingWhatsAppCount} رسائل معلقة للإرسال`
@@ -338,7 +338,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                       count={pendingWhatsAppCount}
                       tone="emerald"
                       size="sm"
-                      borderClassName="border-2 border-[#FFFFFF] dark:border-[#0B1618]"
+                      borderClassName="border-2 border-[#FFFCF5] dark:border-[#1E2B33]"
                       className="absolute -top-0.5 -right-0.5"
                     />
                   )}
@@ -350,10 +350,10 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                   type="button"
                   id="btn-delivery-alerts"
                   onClick={onOpenDeliveryAlerts}
-                  className={`group/bell atelier-btn-parchment w-[38px] h-[38px] sm:w-9 sm:h-9 rounded-xl border flex items-center justify-center transition-[background-color,border-color,color,transform,box-shadow] duration-200 motion-reduce:transition-none relative active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5963E] ${
+                  className={`group/bell atelier-btn-parchment min-w-[44px] min-h-[44px] rounded-xl border border-[#DECDA6] dark:border-[#345E67] bg-gradient-to-b from-[#FFFCF5] to-[#F0E2C6] hover:from-[#FFFFFF] hover:to-[#F5E9D0] dark:from-[#264B53] dark:to-[#244951] dark:hover:from-[#264B53] dark:hover:to-[#264B53] hover:border-[#E08A3C]/75 dark:hover:border-[#F0A85E]/55 flex items-center justify-center transition-[background-color,border-color,color,transform,box-shadow] duration-200 motion-reduce:transition-none relative active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C] ${
                     deliveryAlertCount > 0
-                      ? 'border-[#C42D42]/45 bg-gradient-to-b from-[#FFF7F8] to-[#FCECEF] dark:from-[#3A1A21] dark:to-[#291217] text-[#9E1C30] dark:text-[#FF9AA8] hover:border-[#C42D42]/65'
-                      : 'border-[#DDD1BC] dark:border-[#294148] bg-gradient-to-b from-[#FAF7F1] to-[#F0E9DC] hover:from-[#FFFFFF] hover:to-[#F3EDE0] dark:from-[#192D32] dark:to-[#132327] dark:hover:from-[#1F373D] dark:hover:to-[#172A2F] hover:border-[#C5963E]/60 dark:hover:border-[#D4B274]/55 text-[#123E35] dark:text-[#D3E0E4]'
+                      ? 'text-[#1E2B33] dark:text-[#F0A85E] sm:text-[#8E4F37] sm:dark:text-[#E09F84]'
+                      : 'text-[#1E2B33] dark:text-[#F2F4F5]'
                   }`}
                   title={
                     deliveryAlertCount > 0
@@ -362,13 +362,13 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                   }
                   aria-label="تنبيهات التسليم"
                 >
-                  <Bell className="w-[18px] h-[18px] stroke-[1.9] transition-transform duration-200 group-hover/bell:rotate-[-10deg] group-hover/bell:scale-105" />
+                  <Bell className="w-[17px] h-[17px] sm:w-[18px] sm:h-[18px] stroke-[1.9] transition-transform duration-200 group-hover/bell:rotate-[-10deg] group-hover/bell:scale-105" />
                   {deliveryAlertCount > 0 && (
                     <GhurzahAlertBadge
                       count={deliveryAlertCount}
                       tone="rose"
                       size="sm"
-                      borderClassName="border-2 border-[#FFFFFF] dark:border-[#0B1618]"
+                      borderClassName="border-2 border-[#FFFCF5] dark:border-[#1E2B33]"
                       className="absolute -top-0.5 -right-0.5"
                     />
                   )}
@@ -379,14 +379,14 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                 type="button"
                 id="btn-theme-toggle"
                 onClick={(e) => handleToggleTheme(e)}
-                className="group/theme atelier-btn-parchment flex w-[38px] h-[38px] sm:w-9 sm:h-9 rounded-xl border border-[#DDD1BC] dark:border-[#294148] hover:border-[#C5963E]/65 dark:hover:border-[#D4B274]/60 bg-gradient-to-b from-[#FAF7F1] to-[#F0E9DC] hover:from-[#FFFFFF] hover:to-[#F3EDE0] dark:from-[#192D32] dark:to-[#132327] dark:hover:from-[#1F373D] dark:hover:to-[#172A2F] items-center justify-center text-[#123E35] dark:text-[#DFC089] transition-[background-color,border-color,color,transform,box-shadow] duration-200 active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5963E]"
+                className="group/theme atelier-btn-parchment hidden sm:flex min-w-[44px] min-h-[44px] rounded-xl border border-[#DECDA6] dark:border-[#345E67] hover:border-[#E08A3C]/80 dark:hover:border-[#F0A85E]/60 bg-gradient-to-b from-[#FFFCF5] to-[#F0E2C6] hover:from-[#FFFFFF] hover:to-[#F5E9D0] dark:from-[#264B53] dark:to-[#244951] dark:hover:from-[#264B53] dark:hover:to-[#264B53] items-center justify-center text-[#1E2B33] dark:text-[#F0A85E] transition-[background-color,border-color,color,transform,box-shadow] duration-200 active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C]"
                 title={isDarkMode ? 'التبديل إلى الوضع النهاري' : 'التبديل إلى الوضع الليلي'}
                 aria-label={isDarkMode ? 'التبديل إلى الوضع النهاري' : 'التبديل إلى الوضع الليلي'}
               >
                 {isDarkMode ? (
-                  <Sun className="w-[18px] h-[18px] text-[#DFC089] stroke-[1.9] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/theme:rotate-45" />
+                  <Sun className="w-[18px] h-[18px] text-[#F0A85E] stroke-[1.9] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/theme:rotate-45" />
                 ) : (
-                  <Moon className="w-[18px] h-[18px] text-[#123E35] stroke-[1.9] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/theme:-rotate-12" />
+                  <Moon className="w-[18px] h-[18px] text-[#1E2B33] stroke-[1.9] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/theme:-rotate-12" />
                 )}
               </button>
             </div>
@@ -403,37 +403,37 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                     onOpenLogin();
                   }
                 }}
-                className="atelier-btn-parchment h-[38px] min-w-[38px] px-1.5 sm:h-9 sm:px-2 rounded-xl border border-[#DDD1BC] dark:border-[#294148] bg-gradient-to-b from-[#FAF7F1] to-[#F0E9DC] hover:from-[#FFFFFF] hover:to-[#F3EDE0] dark:from-[#192D32] dark:to-[#132327] dark:hover:from-[#1F373D] dark:hover:to-[#172A2F] flex items-center justify-center gap-1.5 transition-colors motion-reduce:transition-none active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5963E]"
+                className="atelier-btn-parchment min-h-[44px] min-w-[44px] px-2 sm:px-2.5 rounded-xl border border-[#DECDA6] dark:border-[#345E67] bg-gradient-to-b from-[#FFFCF5] to-[#F0E2C6] hover:from-[#FFFFFF] hover:to-[#F5E9D0] dark:from-[#264B53] dark:to-[#244951] dark:hover:from-[#264B53] dark:hover:to-[#264B53] flex items-center justify-center gap-1.5 transition-colors motion-reduce:transition-none active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C]"
                 title={currentUser ? `الحساب: ${currentUser.name}` : 'تسجيل الدخول'}
                 aria-expanded={showUserMenu}
               >
-                <span className="w-6 h-6 rounded-lg bg-gradient-to-b from-[#1A584B] to-[#0E362E] text-[#FFFFFF] dark:text-[#ECCD8B] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] flex items-center justify-center shrink-0">
+                <span className="w-6 h-6 rounded-lg bg-gradient-to-b from-[#264B53] to-[#1E2B33] text-[#FFFCF5] dark:text-[#F0A85E] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] flex items-center justify-center shrink-0">
                   <UserIcon className="w-3.5 h-3.5 stroke-[1.9]" />
                 </span>
                 {userFirstName && (
-                  <span className="hidden lg:inline text-xs font-bold text-[#121817] dark:text-white max-w-[96px] truncate">
+                  <span className="hidden lg:inline text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] max-w-[96px] truncate">
                     {userFirstName}
                   </span>
                 )}
                 <ChevronDown
-                  className={`w-3.5 h-3.5 stroke-[1.9] text-[#121817] dark:text-[#D3E0E4] hidden sm:block transition-transform duration-150 ${
+                  className={`w-3.5 h-3.5 stroke-[1.9] text-[#6F6046] dark:text-[#A9B7C0] hidden sm:block transition-transform duration-150 ${
                     showUserMenu ? 'rotate-180' : ''
                   }`}
                 />
               </button>
 
               {showUserMenu && currentUser && (
-                <div className="absolute left-0 top-full mt-2 w-64 max-w-[calc(100vw-1.5rem)] max-h-[min(80dvh,calc(100dvh-5rem))] overflow-y-auto bg-[#FFFFFF]/[0.99] dark:bg-[#142327]/[0.99] md:bg-[#FFFFFF]/98 md:dark:bg-[#142327]/98 md:backdrop-blur-md rounded-2xl atelier-modal-elevation atelier-copper-edge-highlight border border-[#DDD1BC] dark:border-[#2A4249] p-2.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150 space-y-2 overscroll-contain">
-                  <div className="p-2.5 bg-[#FAF7F1] dark:bg-[#0D191C] rounded-xl border border-[#E3D9C6] dark:border-[#24393F] flex items-center gap-2.5">
-                    <div className="atelier-medallion w-9 h-9 rounded-xl bg-gradient-to-b from-[#1A584B] to-[#0E362E] text-[#ECCD8B] flex items-center justify-center font-bold text-sm shrink-0 border border-[#C5963E]/45">
-                      <UserIcon className="w-4 h-4 text-[#ECCD8B]" />
+                <div className="absolute left-0 top-full mt-2 w-64 max-w-[calc(100vw-1.5rem)] max-h-[min(80dvh,calc(100dvh-5rem))] overflow-y-auto overflow-x-hidden bg-[#FFFCF5]/[0.99] dark:bg-[#244951]/[0.99] md:bg-[#FFFCF5]/98 md:dark:bg-[#244951]/98 md:backdrop-blur-md rounded-2xl atelier-modal-elevation atelier-copper-edge-highlight border border-[#DECDA6] dark:border-[#345E67] p-2.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150 space-y-2 overscroll-contain">
+                  <div className="p-2.5 bg-[#FBF3E2] dark:bg-[#141E26] rounded-xl border border-[#DECDA6] dark:border-[#345E67] flex items-center gap-2.5">
+                    <div className="atelier-medallion w-9 h-9 rounded-xl bg-gradient-to-b from-[#264B53] to-[#1E2B33] text-[#F0A85E] flex items-center justify-center font-bold text-sm shrink-0 border border-[#E08A3C]/45">
+                      <UserIcon className="w-4 h-4 text-[#F0A85E]" />
                     </div>
-                    <div className="overflow-hidden min-w-0">
-                      <div className="text-xs font-black text-[#121817] dark:text-white truncate">
+                    <div className="overflow-hidden min-w-0 flex-1">
+                      <div className="text-xs font-black text-[#1E2B33] dark:text-[#F2F4F5] leading-snug line-clamp-2 break-words">
                         {currentUser.name}
                       </div>
                       <div
-                        className="text-[11px] text-[#946620] dark:text-[#ECCD8B] font-bold truncate"
+                        className="text-xs text-[#A65C1B] dark:text-[#F0A85E] font-bold leading-snug truncate"
                         title={shopDisplayName}
                       >
                         {shopDisplayName}
@@ -448,9 +448,9 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                         setShowUserMenu(false);
                         onOpenShopProfile();
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[#121817] dark:text-[#D3E0E4] hover:bg-[#F5F0E6] dark:hover:bg-[#1D3238] hover:text-[#121817] dark:hover:text-white rounded-xl text-right font-bold transition-colors cursor-pointer"
+                      className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 text-xs text-[#1E2B33] dark:text-[#A9B7C0] hover:bg-[#F5E9D0] dark:hover:bg-[#264B53] hover:text-[#1E2B33] dark:hover:text-[#F2F4F5] rounded-xl text-right font-bold transition-colors cursor-pointer"
                     >
-                      <Building2 className="w-4 h-4 text-[#B58530] dark:text-[#E8C986]" />
+                      <Building2 className="w-4 h-4 text-[#A65C1B] dark:text-[#F0A85E]" />
                       <span>بيانات المشغل والشعار</span>
                     </button>
 
@@ -461,9 +461,9 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                           setShowUserMenu(false);
                           setActiveTab('settings');
                         }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[#121817] dark:text-[#D3E0E4] hover:bg-[#F5F0E6] dark:hover:bg-[#1D3238] hover:text-[#121817] dark:hover:text-white rounded-xl text-right font-bold transition-colors cursor-pointer"
+                        className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 text-xs text-[#1E2B33] dark:text-[#A9B7C0] hover:bg-[#F5E9D0] dark:hover:bg-[#264B53] hover:text-[#1E2B33] dark:hover:text-[#F2F4F5] rounded-xl text-right font-bold transition-colors cursor-pointer"
                       >
-                        <Settings className="w-4 h-4 text-[#123E35] dark:text-[#E8C986]" />
+                        <Settings className="w-4 h-4 text-[#1E2B33] dark:text-[#F0A85E]" />
                         <span>إعدادات النظام والمشغل</span>
                       </button>
                     )}
@@ -475,9 +475,9 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                           setShowUserMenu(false);
                           onOpenWelcome();
                         }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[#171C20] dark:text-[#D0DBE2] hover:bg-[#DDD0B8] dark:hover:bg-[#233742] hover:text-[#171C20] dark:hover:text-white rounded-xl text-right font-bold transition-colors cursor-pointer"
+                        className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 text-xs text-[#1E2B33] dark:text-[#A9B7C0] hover:bg-[#F5E9D0] dark:hover:bg-[#264B53] hover:text-[#1E2B33] dark:hover:text-[#F2F4F5] rounded-xl text-right font-bold transition-colors cursor-pointer"
                       >
-                        <Sparkles className="w-4 h-4 text-[#C86F32] dark:text-[#E5944D]" />
+                        <Sparkles className="w-4 h-4 text-[#8E4F37] dark:text-[#F0A85E]" />
                         <span>دليل الاستخدام والترحيب</span>
                       </button>
                     )}
@@ -489,9 +489,9 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                           setShowUserMenu(false);
                           onOpenCommandPalette();
                         }}
-                        className="sm:hidden w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-[#171C20] dark:text-[#D0DBE2] hover:bg-[#DDD0B8] dark:hover:bg-[#233742] rounded-xl text-right font-bold transition-colors cursor-pointer"
+                        className="sm:hidden w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2.5 text-xs text-[#1E2B33] dark:text-[#A9B7C0] hover:bg-[#F5E9D0] dark:hover:bg-[#264B53] rounded-xl text-right font-bold transition-colors cursor-pointer"
                       >
-                        <Search className="w-4 h-4 text-[#C86F32] dark:text-[#E5944D]" />
+                        <Search className="w-4 h-4 text-[#A65C1B] dark:text-[#F0A85E]" />
                         <span>بحث سريع في النظام</span>
                       </button>
                     )}
@@ -503,14 +503,14 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                           setShowUserMenu(false);
                           setShowPendingWhatsApp(true);
                         }}
-                        className="sm:hidden w-full flex items-center justify-between gap-2.5 px-3 py-2.5 text-xs text-[#171C20] dark:text-[#D0DBE2] hover:bg-[#DDD0B8] dark:hover:bg-[#233742] rounded-xl text-right font-bold transition-colors cursor-pointer"
+                        className="sm:hidden w-full min-h-[44px] flex items-center justify-between gap-2.5 px-3 py-2.5 text-xs text-[#1E2B33] dark:text-[#A9B7C0] hover:bg-[#F5E9D0] dark:hover:bg-[#264B53] rounded-xl text-right font-bold transition-colors cursor-pointer"
                       >
                         <span className="flex items-center gap-2.5">
-                          <MessageCircle className="w-4 h-4 text-[#1F8F5A] dark:text-[#4CD493]" />
+                          <MessageCircle className="w-4 h-4 text-[#264B53] dark:text-[#A9B7C0]" />
                           <span>خيارات الواتس والرسائل</span>
                         </span>
                         {pendingWhatsAppCount > 0 && (
-                          <span className="px-1.5 py-0.5 rounded-full bg-[#1F8F5A] text-white text-[10px] font-black tabular-nums">
+                          <span className="px-1.5 py-0.5 rounded-full bg-[#264B53] text-white text-xs font-black tabular-nums">
                             {pendingWhatsAppCount}
                           </span>
                         )}
@@ -520,13 +520,13 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                     <button
                       type="button"
                       onClick={(e) => handleToggleTheme(e)}
-                      className="sm:hidden w-full flex items-center justify-between gap-2.5 px-3 py-2.5 text-xs text-[#171C20] dark:text-[#D0DBE2] hover:bg-[#DDD0B8] dark:hover:bg-[#233742] rounded-xl text-right font-bold transition-colors cursor-pointer"
+                      className="sm:hidden w-full min-h-[44px] flex items-center justify-between gap-2.5 px-3 py-2.5 text-xs text-[#1E2B33] dark:text-[#A9B7C0] hover:bg-[#F5E9D0] dark:hover:bg-[#264B53] rounded-xl text-right font-bold transition-colors cursor-pointer"
                     >
                       <span className="flex items-center gap-2.5">
                         {isDarkMode ? (
-                          <Sun className="w-4 h-4 text-[#E5944D]" />
+                          <Sun className="w-4 h-4 text-[#F0A85E]" />
                         ) : (
-                          <Moon className="w-4 h-4 text-[#154A52]" />
+                          <Moon className="w-4 h-4 text-[#1E2B33]" />
                         )}
                         <span>{isDarkMode ? 'الوضع النهاري' : 'الوضع الليلي'}</span>
                       </span>
@@ -535,23 +535,23 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                     <button
                       type="button"
                       onClick={(e) => handleToggleSound(e)}
-                      className="w-full flex items-center justify-between gap-2.5 px-3 py-2.5 sm:py-2 text-xs text-[#171C20] dark:text-[#D0DBE2] hover:bg-[#DDD0B8] dark:hover:bg-[#233742] hover:text-[#171C20] dark:hover:text-white rounded-xl text-right font-bold transition-colors cursor-pointer"
+                      className="w-full min-h-[44px] flex items-center justify-between gap-2.5 px-3 py-2.5 sm:py-2 text-xs text-[#1E2B33] dark:text-[#A9B7C0] hover:bg-[#F5E9D0] dark:hover:bg-[#264B53] hover:text-[#1E2B33] dark:hover:text-[#F2F4F5] rounded-xl text-right font-bold transition-colors cursor-pointer"
                     >
                       <span className="flex items-center gap-2.5">
                         {soundEnabled ? (
-                          <Volume2 className="w-4 h-4 text-[#1F8F5A] dark:text-[#4CD493]" />
+                          <Volume2 className="w-4 h-4 text-[#264B53] dark:text-[#A9B7C0]" />
                         ) : (
-                          <VolumeX className="w-4 h-4 text-[#8D9EA9]" />
+                          <VolumeX className="w-4 h-4 text-[#6F6046] dark:text-[#A9B7C0]" />
                         )}
                         <span>المؤثرات الصوتية</span>
                       </span>
-                      <span className="text-[11px] font-semibold text-[#666B6E] dark:text-[#A6B6C0]">
+                      <span className="text-xs font-semibold text-[#6F6046] dark:text-[#A9B7C0]">
                         {soundEnabled ? 'مفعّلة' : 'صامت'}
                       </span>
                     </button>
                   </div>
 
-                  <div className="pt-2 border-t border-[#C9B99B] dark:border-[#364F59]">
+                  <div className="pt-2 border-t border-[#DECDA6] dark:border-[#345E67]">
                     <button
                       type="button"
                       id="btn-logout"
@@ -559,9 +559,9 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                         setShowUserMenu(false);
                         onLogout();
                       }}
-                      className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs text-[#BD2B3F] dark:text-[#EE687B] bg-[#D83E53]/10 dark:bg-[#D83E53]/18 hover:bg-[#D83E53]/18 border border-[#D83E53]/35 rounded-xl font-bold transition-colors cursor-pointer active:scale-[0.98]"
+                      className="w-full min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 text-xs text-[#B94A58] dark:text-[#E87E8B] bg-[#F7E7E1] dark:bg-[#B94A58]/18 hover:bg-[#F3D2CA] dark:hover:bg-[#B94A58]/28 border border-[#B94A58]/35 rounded-xl font-bold transition-colors cursor-pointer active:scale-[0.98]"
                     >
-                      <LogOut className="w-4 h-4 text-[#D83E53] dark:text-[#EE687B]" />
+                      <LogOut className="w-4 h-4 text-[#B94A58] dark:text-[#E87E8B]" />
                       <span>تسجيل الخروج</span>
                     </button>
                   </div>
@@ -574,7 +574,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
 
       {/* تنبيه حالة التوقف عند تعليق الحساب */}
       {isSuspended && (
-        <div className="w-full bg-[#D83E53]/12 dark:bg-[#D83E53]/20 border-t border-[#D83E53]/35 px-4 py-1.5 flex items-center justify-center gap-2 text-[#BD2B3F] dark:text-[#EE687B] text-xs font-bold">
+        <div className="w-full bg-[#F7E7E1] dark:bg-[#B94A58]/20 border-t border-[#B94A58]/35 px-4 py-1.5 flex items-center justify-center gap-2 text-[#B94A58] dark:text-[#E87E8B] text-xs font-bold">
           <span>حساب المشغل متوقف - الوصول مقيد لجميع أقسام النظام</span>
         </div>
       )}

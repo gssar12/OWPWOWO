@@ -52,7 +52,7 @@ export const InventoryFabricColorPicker: React.FC<InventoryFabricColorPickerProp
 
   return (
     <div
-      className={`rounded-xl border border-amber-200/80 dark:border-amber-500/30 bg-amber-50/40 dark:bg-[#132028] ${
+      className={`rounded-xl border border-amber-200/80 dark:border-amber-500/30 bg-amber-50/40 dark:bg-[#1E2B33] ${
         compact ? 'p-3 space-y-2.5' : 'p-3.5 sm:p-4 space-y-3'
       }`}
     >
@@ -62,7 +62,7 @@ export const InventoryFabricColorPicker: React.FC<InventoryFabricColorPickerProp
           <span>{title}</span>
           <span className="text-rose-600 dark:text-rose-400">*</span>
         </div>
-        <span className="text-[11px] font-bold text-stone-500 dark:text-[#93A1AA]">
+        <span className="text-[11px] font-bold text-stone-500 dark:text-[#A9B7C0]">
           {isPerColor
             ? 'يُخصم من رصيد اللون والإجمالي معاً'
             : 'تظهر الألوان للاختيار ويُخصم من إجمالي القماش'}
@@ -93,7 +93,7 @@ export const InventoryFabricColorPicker: React.FC<InventoryFabricColorPickerProp
                       ? 'bg-rose-50 dark:bg-rose-950/35 border-rose-500 text-rose-900 dark:text-rose-200 ring-1 ring-rose-400/50'
                       : 'bg-amber-100 dark:bg-amber-500/20 border-amber-500 text-amber-950 dark:text-amber-100 ring-1 ring-amber-400/60 shadow-2xs'
                     : isOutOfStock
-                    ? 'bg-stone-100/70 dark:bg-[#0F1B23]/70 border-stone-200 dark:border-[#2B3E46] text-stone-400 dark:text-stone-500'
+                    ? 'bg-stone-100/70 dark:bg-[#1E2B33]/70 border-stone-200 dark:border-[#2B3E46] text-stone-400 dark:text-stone-500'
                     : 'bg-white dark:bg-[#192830] border-stone-200 dark:border-[#334448] text-stone-800 dark:text-stone-200 hover:border-amber-400'
                 }`}
               >

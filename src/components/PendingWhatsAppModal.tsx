@@ -274,7 +274,7 @@ export const PendingWhatsAppModal: React.FC<PendingWhatsAppModalProps> = ({
         bodyClassName="p-0 flex flex-col !overflow-hidden"
         footer={
           <div className="w-full flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2">
-            <div className="text-xs text-[#626B73] dark:text-[#93A1AA] font-semibold text-center sm:text-right">
+            <div className="text-xs text-[#7A6B50] dark:text-[#A9B7C0] font-semibold text-center sm:text-right">
               الصندوق يعمل بالتخزين المحلي المستقل عن الشبكة
             </div>
             <Button type="button" variant="primary" onClick={onClose} className="w-full sm:w-auto">
@@ -284,7 +284,7 @@ export const PendingWhatsAppModal: React.FC<PendingWhatsAppModalProps> = ({
         }
       >
         {/* Pinned Stats & Search Bar */}
-        <div className="shrink-0 bg-[#ECE2CE] dark:bg-[#0F1B23] border-b border-[#C9B99B] dark:border-[#304750] px-3.5 sm:px-6 py-3 space-y-2.5">
+        <div className="shrink-0 bg-[#ECE2CE] dark:bg-[#1E2B33] border-b border-[#D1BC8E] dark:border-[#345E67] px-3.5 sm:px-6 py-3 space-y-2.5">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <StatStrip
               columnsClassName="grid-cols-2"
@@ -325,7 +325,7 @@ export const PendingWhatsAppModal: React.FC<PendingWhatsAppModalProps> = ({
 
           <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5">
             <div className="relative flex-1 min-w-0">
-              <Search className="w-4 h-4 text-[#666B6E] dark:text-[#93A1AA] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-[#7A6B50] dark:text-[#A9B7C0] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
@@ -338,7 +338,7 @@ export const PendingWhatsAppModal: React.FC<PendingWhatsAppModalProps> = ({
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label="مسح البحث"
-                  className="absolute left-1.5 sm:left-2.5 top-1/2 -translate-y-1/2 min-h-[34px] min-w-[34px] sm:min-h-0 sm:min-w-0 p-1.5 sm:p-1 flex items-center justify-center rounded-lg text-[#666B6E] dark:text-[#93A1AA] hover:text-[#171C20] dark:hover:text-white cursor-pointer"
+                  className="absolute left-1.5 sm:left-2.5 top-1/2 -translate-y-1/2 min-h-[34px] min-w-[34px] sm:min-h-0 sm:min-w-0 p-1.5 sm:p-1 flex items-center justify-center rounded-lg text-[#7A6B50] dark:text-[#A9B7C0] hover:text-[#1E2B33] dark:hover:text-white cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -382,10 +382,10 @@ export const PendingWhatsAppModal: React.FC<PendingWhatsAppModalProps> = ({
               return (
                 <div
                   key={item.id}
-                  className="bg-[#F9F3E6] dark:bg-[#1B2B34] rounded-2xl border border-[#C9B99B] dark:border-[#304750] p-4 sm:p-5 shadow-2xs hover:border-[#B87542]/70 dark:hover:border-[#B87542]/50 transition-colors flex flex-col gap-3.5"
+                  className="bg-[#F9F3E6] dark:bg-[#1B2B34] rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] p-4 sm:p-5 shadow-2xs hover:border-[#B87542]/70 dark:hover:border-[#B87542]/50 transition-colors flex flex-col gap-3.5"
                 >
                   {/* Item Top Bar */}
-                  <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#DACDB5] dark:border-[#304750] pb-3">
+                  <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#DACDB5] dark:border-[#345E67] pb-3">
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <div className="w-10 h-10 rounded-xl bg-[#B87542]/15 text-[#8B5128] dark:text-[#C0AA96] border border-[#B87542]/35 flex items-center justify-center font-black text-sm shrink-0">
                         {item.clientName ? item.clientName.charAt(0) : <User className="w-5 h-5" />}
@@ -408,7 +408,7 @@ export const PendingWhatsAppModal: React.FC<PendingWhatsAppModalProps> = ({
                           )}
                         </div>
 
-                        <div className="flex items-center gap-2.5 text-xs text-[#626B73] dark:text-[#93A1AA] mt-1 flex-wrap">
+                        <div className="flex items-center gap-2.5 text-xs text-[#7A6B50] dark:text-[#A9B7C0] mt-1 flex-wrap">
                           <span className="flex items-center gap-1 font-bold">
                             <Phone className="w-3.5 h-3.5 text-[#226345] dark:text-[#65B58F]" />
                             <span dir="ltr" className="tabular-nums font-mono">
@@ -486,10 +486,10 @@ export const PendingWhatsAppModal: React.FC<PendingWhatsAppModalProps> = ({
                       </div>
                     </div>
                   ) : (
-                    <div className="relative bg-[#65B58F]/[0.08] dark:bg-[#65B58F]/10 rounded-xl p-3.5 border border-[#65B58F]/25 dark:border-[#65B58F]/30 text-xs sm:text-sm text-[#111820] dark:text-[#C5CDD2] font-medium whitespace-pre-line leading-relaxed max-h-48 overflow-y-auto">
+                    <div className="relative bg-[#65B58F]/[0.08] dark:bg-[#65B58F]/10 rounded-xl p-3.5 border border-[#65B58F]/25 dark:border-[#65B58F]/30 text-xs sm:text-sm text-[#111820] dark:text-[#A9B7C0] font-medium whitespace-pre-line leading-relaxed max-h-48 overflow-y-auto">
                       {item.message}
 
-                      <div className="flex items-center justify-end gap-1 mt-2 text-[10px] text-[#626B73] dark:text-[#93A1AA] select-none">
+                      <div className="flex items-center justify-end gap-1 mt-2 text-[10px] text-[#7A6B50] dark:text-[#A9B7C0] select-none">
                         <span>محفوظة بالانتظار</span>
                         <CheckCheck className="w-3.5 h-3.5" />
                       </div>

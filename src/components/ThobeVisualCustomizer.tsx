@@ -11,6 +11,7 @@ import {
 import { ThobeDesignOptions, ClientMeasurements, WorkshopType, InventoryFabric } from '../types';
 import { Simple2DPreview } from './Simple2DPreview';
 import { Button, OptionTile, SectionCard, SegmentedTabs } from './ui/DesignSystem';
+import { AtelierBrandLoaderSVG } from './ui/GhurzahAestheticArt';
 import {
   COLLAR_STYLES,
   THOBE_SLEEVE_STYLES,
@@ -559,7 +560,7 @@ export const ThobeVisualCustomizer: React.FC<ThobeVisualCustomizerProps> = ({
 
             {/* Group 2: الأكمام والصدر */}
             {isSectionVisible('sleeves_chest') && (
-              <div className={`space-y-4 ${showAllSections ? 'pt-3.5 border-t border-[#E6EDF2] dark:border-[#243842]' : ''}`}>
+              <div className={`space-y-4 ${showAllSections ? 'pt-3.5 border-t border-[#E6EDF2] dark:border-[#345E67]' : ''}`}>
                 <CustomizationSection
                   index={3}
                   title="الكم"
@@ -662,7 +663,7 @@ export const ThobeVisualCustomizer: React.FC<ThobeVisualCustomizerProps> = ({
 
             {/* Group 3: الجيوب والأزرار */}
             {isSectionVisible('details') && (
-              <div className={`space-y-4 ${showAllSections ? 'pt-3.5 border-t border-[#E6EDF2] dark:border-[#243842]' : ''}`}>
+              <div className={`space-y-4 ${showAllSections ? 'pt-3.5 border-t border-[#E6EDF2] dark:border-[#345E67]' : ''}`}>
                 <CustomizationSection
                   index={6}
                   title="جيب الصدر"
@@ -714,7 +715,7 @@ export const ThobeVisualCustomizer: React.FC<ThobeVisualCustomizerProps> = ({
 
                 <CustomizationSection index={8} title="تطريز الحروف على الجيب" divided>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-bold text-stone-500 dark:text-[#93A1AA]">
+                    <span className="text-[11px] font-bold text-stone-500 dark:text-[#A9B7C0]">
                       أحرف مختصرة (حد أقصى حرفين)
                     </span>
                     <input
@@ -733,7 +734,7 @@ export const ThobeVisualCustomizer: React.FC<ThobeVisualCustomizerProps> = ({
 
             {/* Group 4: القماش واللون */}
             {isSectionVisible('fabric') && (
-              <div className={`space-y-4 ${showAllSections ? 'pt-3.5 border-t border-[#E6EDF2] dark:border-[#243842]' : ''}`}>
+              <div className={`space-y-4 ${showAllSections ? 'pt-3.5 border-t border-[#E6EDF2] dark:border-[#345E67]' : ''}`}>
                 <CustomizationSection
                   index={9}
                   title="لون القماش"
@@ -852,6 +853,38 @@ export const ThobeVisualCustomizer: React.FC<ThobeVisualCustomizerProps> = ({
               </div>
             )}
           </SectionCard>
+
+          {/* بطاقة خلاصة الحرفة أسفل عمود التخصيص لإزالة الفراغ على سطح المكتب */}
+          <div className="hidden lg:flex items-center justify-between gap-4 px-4 py-3.5 rounded-2xl bg-gradient-to-l from-[#FAF5EA] to-[#F3E9D4] dark:from-[#122229] dark:to-[#0E1A20] border border-dashed border-[#E08A3C]/55 dark:border-[#E08A3C]/35 shadow-2xs">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-11 h-11 rounded-xl bg-[#0F352E] border border-[#E08A3C]/55 flex items-center justify-center shrink-0">
+                <AtelierBrandLoaderSVG variant="shears" size={30} />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-black text-[#1E2B33] dark:text-white flex items-center gap-1.5">
+                  <span>مواصفات الموديل المختار</span>
+                </div>
+                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold text-[#4C453B] dark:text-[#C5D5DC]">
+                  <span>الياقة: <strong className="text-[#0F352E] dark:text-[#F4DC9F]">{selectedCollarName}</strong></span>
+                  <span>·</span>
+                  <span>الكبك: <strong className="text-[#0F352E] dark:text-[#F4DC9F]">{selectedCuffName}</strong></span>
+                  <span>·</span>
+                  <span>الجيب: <strong className="text-[#0F352E] dark:text-[#F4DC9F]">{selectedPocketName}</strong></span>
+                  <span>·</span>
+                  <span>القماش: <strong className="text-[#0F352E] dark:text-[#F4DC9F]">{selectedTextureName}</strong></span>
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white/85 dark:bg-[#162B33] border border-[#DFD2B8] dark:border-[#2C444F] shrink-0">
+              <span
+                className="w-4 h-4 rounded-full border border-stone-400/60 shrink-0"
+                style={{ backgroundColor: selectedColor }}
+              />
+              <span className="text-[11px] font-black text-[#1E2B33] dark:text-white max-w-[110px] truncate">
+                {selectedColorName}
+              </span>
+            </div>
+          </div>
         </div>
       </div>
     </div>

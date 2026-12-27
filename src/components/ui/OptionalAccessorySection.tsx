@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, Tag } from 'lucide-react';
+import { formatNumber } from '../../utils/currency';
 import type { OrderAccessoryItem } from '../../types';
 
 export function normalizeOrderAccessory(
@@ -52,45 +53,45 @@ export const OptionalAccessorySection: React.FC<OptionalAccessorySectionProps> =
   };
 
   return (
-    <div className="rounded-xl border border-[#DCE5EC] dark:border-[#243842] bg-[#FAF8F5] dark:bg-[#131F26]/70 overflow-hidden transition-colors">
+    <div className="rounded-xl border border-[#DCE5EC] dark:border-[#345E67] bg-[#FAF8F5] dark:bg-[#131F26]/70 overflow-hidden transition-colors">
       <button
         type="button"
         id={`${idPrefix}-toggle`}
         onClick={() => setIsOpen((prev) => !prev)}
         aria-expanded={isOpen}
-        className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-right hover:bg-[#F3EDE4]/70 dark:hover:bg-[#1B2B34]/70 transition-colors cursor-pointer"
+        className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-right hover:bg-[#F3EDE4]/70 dark:hover:bg-[#264B53]/70 transition-colors cursor-pointer"
       >
         <span className="flex items-center gap-2 min-w-0">
-          <Tag className="w-3.5 h-3.5 text-[#CC7233] dark:text-[#E29258] shrink-0" />
+          <Tag className="w-3.5 h-3.5 text-[#E08A3C] dark:text-[#E29258] shrink-0" />
           <span className="text-xs font-bold text-stone-800 dark:text-[#E6EDF2] truncate">
             المزيد: إضافة كرفتة / إكسسوار
           </span>
-          <span className="text-[11px] font-medium text-stone-500 dark:text-[#93A1AA] shrink-0">
+          <span className="text-[11px] font-medium text-stone-500 dark:text-[#A9B7C0] shrink-0">
             (اختياري)
           </span>
         </span>
         <span className="flex items-center gap-2 shrink-0">
           {hasValue && (
-            <span className="text-[11px] font-bold text-[#CC7233] dark:text-[#E29258] tabular-nums">
+            <span className="text-[11px] font-bold text-[#A65C1B] dark:text-[#F0A85E] tabular-nums">
               {(Number(value?.price) || 0) > 0
-                ? `+${Number(value?.price).toLocaleString()} ${currencySymbol}`
+                ? `+${formatNumber(Number(value?.price))} ${currencySymbol}`
                 : 'مضاف'}
             </span>
           )}
           {isOpen ? (
-            <ChevronUp className="w-4 h-4 text-stone-500 dark:text-[#93A1AA]" />
+            <ChevronUp className="w-4 h-4 text-stone-500 dark:text-[#A9B7C0]" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-stone-500 dark:text-[#93A1AA]" />
+            <ChevronDown className="w-4 h-4 text-stone-500 dark:text-[#A9B7C0]" />
           )}
         </span>
       </button>
 
       {isOpen && (
-        <div className="px-3.5 pb-3.5 pt-2 border-t border-[#E6EDF2] dark:border-[#243842] grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div className="px-3.5 pb-3.5 pt-2 border-t border-[#E6EDF2] dark:border-[#345E67] grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <div className="space-y-1">
             <label
               htmlFor={`${idPrefix}-label`}
-              className="block font-bold text-stone-700 dark:text-[#C5CDD2]"
+              className="block font-bold text-stone-700 dark:text-[#A9B7C0]"
             >
               النوع / الوصف
             </label>
@@ -106,7 +107,7 @@ export const OptionalAccessorySection: React.FC<OptionalAccessorySectionProps> =
           <div className="space-y-1">
             <label
               htmlFor={`${idPrefix}-color`}
-              className="block font-bold text-stone-700 dark:text-[#C5CDD2]"
+              className="block font-bold text-stone-700 dark:text-[#A9B7C0]"
             >
               اللون (اختياري)
             </label>
@@ -122,7 +123,7 @@ export const OptionalAccessorySection: React.FC<OptionalAccessorySectionProps> =
           <div className="space-y-1">
             <label
               htmlFor={`${idPrefix}-price`}
-              className="block font-bold text-stone-700 dark:text-[#C5CDD2]"
+              className="block font-bold text-stone-700 dark:text-[#A9B7C0]"
             >
               السعر (اختياري · {currencySymbol})
             </label>

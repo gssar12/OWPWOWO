@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Printer,
   Scissors,
@@ -15,6 +16,7 @@ import {
   Sparkles,
   Tag,
   ImageDown,
+  MoreHorizontal,
 } from 'lucide-react';
 import { Client, Order, OrderPaymentRecord, TailorShop } from '../types';
 import { getShopProfile } from '../utils/authStorage';
@@ -47,6 +49,11 @@ import { SuitJacketPreviewSVG } from './SuitJacketPreviewSVG';
 import { SuitVestPreviewSVG } from './SuitVestPreviewSVG';
 import { Button, ModalShell } from './ui/DesignSystem';
 import { AtelierOrnamentalDivider, AtelierQualitySeal } from './ui/AtelierCraftVectors';
+import {
+  GarmentMiniGlyph,
+  ShopOfficialStampSVG,
+  resolveOrderGarmentKind,
+} from './ui/GhurzahAestheticArt';
 import { calculateVatBreakdown, generateZatcaQrDataUrl } from '../utils/zatcaQr';
 import { isShopFeatureEnabled } from '../utils/featureFlags';
 import {
@@ -66,6 +73,7 @@ import {
 import { WhatsAppTemplateModal } from './WhatsAppTemplateModal';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { generateOrderReceiptPng } from '../utils/receiptPngExport';
+import { computeFloatingMenuPosition, FloatingMenuPosition } from '../utils/floatingMenuPosition';
 
 const LazySimple2DPreview = lazyWithRetry(() =>
   import('./Simple2DPreview').then((m) => ({ default: m.Simple2DPreview }))
@@ -116,14 +124,14 @@ const INVOICE_THEME_CONFIG: Record<
   atelier: {
     label: 'كحلي وبرونزي',
     paperBg: 'bg-white',
-    topRule: 'border-t-4 border-[#0F1B23]',
+    topRule: 'border-t-4 border-[#1E2B33]',
     subRule: 'border-b border-[#B87542]/45',
     subtleSurface: 'bg-[#F8FAFC]',
-    tableHeadBg: 'bg-[#0F1B23]',
+    tableHeadBg: 'bg-[#1E2B33]',
     tableHeadText: 'text-white',
     accentText: 'text-[#694E28]',
     accentBorder: 'border-[#D4DEE5]',
-    progressBar: 'bg-[#154A52]',
+    progressBar: 'bg-[#1E2B33]',
   },
   parchment: {
     label: 'تراثي دافئ',
@@ -188,11 +196,63 @@ export const OrderReceiptModal: React.FC<OrderReceiptModalProps> = ({
   const [copiedReminder, setCopiedReminder] = useState(false);
   const [copiedTrackingLink, setCopiedTrackingLink] = useState(false);
   const [isExportingPng, setIsExportingPng] = useState(false);
+  const [isReceiptMoreOpen, setIsReceiptMoreOpen] = useState(false);
+  const receiptMoreAnchorRef = useRef<HTMLButtonElement | null>(null);
+  const receiptMoreMenuRef = useRef<HTMLDivElement | null>(null);
+  const [receiptMorePos, setReceiptMorePos] = useState<FloatingMenuPosition | null>(null);
   const [zatcaQrUrl, setZatcaQrUrl] = useState<string>('');
   const [trackingQrUrl, setTrackingQrUrl] = useState<string>('');
   const [workshopPrefs, setWorkshopPrefs] = useState<WorkshopPreferences>(() =>
     getWorkshopPreferences()
   );
+
+  const updateReceiptMorePos = useCallback(() => {
+    if (!receiptMoreAnchorRef.current || typeof window === 'undefined') return;
+    setReceiptMorePos(
+      computeFloatingMenuPosition({
+        anchorRect: receiptMoreAnchorRef.current.getBoundingClientRect(),
+        menuWidth: 240,
+        menuHeight: 280,
+        viewportWidth: window.innerWidth,
+        viewportHeight: window.innerHeight,
+        margin: 12,
+        gap: 8,
+        align: 'left',
+      })
+    );
+  }, []);
+
+  useEffect(() => {
+    if (!isReceiptMoreOpen) {
+      setReceiptMorePos(null);
+      return;
+    }
+    updateReceiptMorePos();
+    const onPointerDown = (e: MouseEvent | TouchEvent) => {
+      const target = e.target as Node;
+      if (
+        !receiptMoreAnchorRef.current?.contains(target) &&
+        !receiptMoreMenuRef.current?.contains(target)
+      ) {
+        setIsReceiptMoreOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsReceiptMoreOpen(false);
+    };
+    window.addEventListener('resize', updateReceiptMorePos);
+    window.addEventListener('scroll', updateReceiptMorePos, true);
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('touchstart', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('resize', updateReceiptMorePos);
+      window.removeEventListener('scroll', updateReceiptMorePos, true);
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('touchstart', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isReceiptMoreOpen, updateReceiptMorePos]);
 
   const shop = propShop || getShopProfile();
   const currency = getCurrencySymbol();
@@ -693,260 +753,260 @@ export const OrderReceiptModal: React.FC<OrderReceiptModalProps> = ({
         }
         icon={<Receipt className="w-5 h-5 text-amber-400" />}
         headerActions={
-          <div className="flex items-center gap-1.5 flex-wrap justify-end">
+          <div className="flex items-center gap-1.5 flex-nowrap justify-end">
             <Button
               type="button"
               size="sm"
               variant="luxury"
               onClick={handlePrint}
               leftIcon={<Printer className="w-3.5 h-3.5" />}
-              className="shrink-0 min-h-[38px] sm:min-h-0"
+              className="shrink-0 min-h-[44px]"
             >
               طباعة
             </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              loading={isExportingPng}
-              onClick={handleExportReceiptPng}
-              leftIcon={<ImageDown className="w-3.5 h-3.5 text-amber-300" />}
-              className="!hidden sm:!inline-flex !bg-white/10 hover:!bg-white/20 !text-white border !border-white/15 shrink-0"
-              title="حفظ أو مشاركة الفاتورة كصورة PNG جاهزة للواتساب"
-            >
-              <span>صورة PNG</span>
-            </Button>
             {whatsappEnabled && (
-              <>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="success"
-                  onClick={handleQuickInvoiceWhatsApp}
-                  leftIcon={<Send className="w-3.5 h-3.5" />}
-                  title="إرسال ملخص الفاتورة الرسمية فوراً عبر واتساب"
-                  className="shrink-0 min-h-[38px] sm:min-h-0"
-                >
-                  <span className="sm:hidden">إرسال</span>
-                  <span className="hidden sm:inline">إرسال الفاتورة</span>
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  onClick={handleWhatsApp}
-                  leftIcon={<MessageCircle className="w-3.5 h-3.5 text-emerald-300" />}
-                  className="!hidden sm:!inline-flex !bg-emerald-500/20 hover:!bg-emerald-500/30 !text-emerald-200 border !border-emerald-400/30 shrink-0"
-                  title="فتح قوالب الواتساب الرسمية"
-                >
-                  <span>القوالب</span>
-                </Button>
-              </>
+              <Button
+                type="button"
+                size="sm"
+                variant="success"
+                onClick={handleQuickInvoiceWhatsApp}
+                leftIcon={<Send className="w-3.5 h-3.5" />}
+                title="إرسال ملخص الفاتورة الرسمية فوراً عبر واتساب"
+                className="shrink-0 min-h-[44px]"
+              >
+                <span className="sm:hidden">إرسال</span>
+                <span className="hidden sm:inline">إرسال الفاتورة</span>
+              </Button>
             )}
-            <Button
+            <button
+              ref={receiptMoreAnchorRef}
               type="button"
-              size="sm"
-              variant="ghost"
-              onClick={handleCopyInvoiceSummary}
-              leftIcon={copiedSummary ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5" />}
-              className="!hidden sm:!inline-flex !bg-white/10 hover:!bg-white/20 !text-white border !border-white/15 shrink-0"
-              title="نسخ نص ملخص الفاتورة"
+              onClick={() => setIsReceiptMoreOpen((v) => !v)}
+              aria-haspopup="menu"
+              aria-expanded={isReceiptMoreOpen}
+              title="المزيد من خيارات الفاتورة والمشاركة"
+              className={`min-h-[44px] px-3 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 ${
+                isReceiptMoreOpen
+                  ? 'bg-[#E08A3C] text-[#141E26] border-[#F0A85E]'
+                  : 'bg-white/10 hover:bg-white/20 text-white border-white/20'
+              }`}
             >
-              <span>{copiedSummary ? 'تم النسخ' : 'نسخ الملخص'}</span>
-            </Button>
-            {order.status !== 'cancelled' && financials.remainingPrice > 0 && (
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                onClick={handleCopyBalanceReminder}
-                leftIcon={copiedReminder ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5 text-amber-300" />}
-                className="!hidden sm:!inline-flex !bg-white/10 hover:!bg-white/20 !text-white border !border-amber-300/35 shrink-0"
-                title="نسخ تذكير لطيف بالمتبقي للحافظة فقط"
-              >
-                <span>{copiedReminder ? 'تم النسخ' : 'نسخ تذكير بالمتبقي'}</span>
-              </Button>
-            )}
-            {trackingUrl && (
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                onClick={handleCopyTrackingLink}
-                leftIcon={copiedTrackingLink ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Link2 className="w-3.5 h-3.5" />}
-                className="!hidden sm:!inline-flex !bg-white/10 hover:!bg-white/20 !text-white border !border-white/15 shrink-0"
-                title="نسخ رابط التتبع المباشر للعميل"
-              >
-                <span>{copiedTrackingLink ? 'تم النسخ' : 'رابط التتبع'}</span>
-              </Button>
-            )}
+              <MoreHorizontal className="w-4 h-4 shrink-0" />
+              <span>المزيد</span>
+            </button>
+            {isReceiptMoreOpen &&
+              receiptMorePos &&
+              typeof document !== 'undefined' &&
+              createPortal(
+                <div
+                  ref={receiptMoreMenuRef}
+                  dir="rtl"
+                  role="menu"
+                  aria-label="خيارات الفاتورة الإضافية"
+                  style={{
+                    position: 'fixed',
+                    top: receiptMorePos.top,
+                    left: receiptMorePos.left,
+                    maxHeight: receiptMorePos.maxHeight,
+                  }}
+                  className="w-60 max-w-[calc(100vw-24px)] z-[140] overflow-y-auto overscroll-contain rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#244951] shadow-[0_20px_48px_-12px_rgba(20,30,38,0.45)] dark:shadow-[0_20px_48px_-10px_rgba(0,0,0,0.78)] p-1.5 space-y-1 animate-in fade-in"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    disabled={isExportingPng}
+                    onClick={() => {
+                      setIsReceiptMoreOpen(false);
+                      handleExportReceiptPng();
+                    }}
+                    className="w-full min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold text-right text-[#1E2B33] dark:text-[#F2F4F5] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] flex items-center gap-2.5 cursor-pointer disabled:opacity-50"
+                  >
+                    <ImageDown className="w-4 h-4 text-[#A65C1B] dark:text-[#F0A85E] shrink-0" />
+                    <span>{isExportingPng ? 'جارٍ حفظ الصورة...' : 'حفظ صورة PNG للواتساب'}</span>
+                  </button>
+
+                  {whatsappEnabled && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setIsReceiptMoreOpen(false);
+                        handleWhatsApp();
+                      }}
+                      className="w-full min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold text-right text-[#264B53] dark:text-[#A9B7C0] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] flex items-center gap-2.5 cursor-pointer"
+                    >
+                      <MessageCircle className="w-4 h-4 shrink-0" />
+                      <span>قوالب الواتساب الرسمية</span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setIsReceiptMoreOpen(false);
+                      handleCopyInvoiceSummary();
+                    }}
+                    className="w-full min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold text-right text-[#1E2B33] dark:text-[#F2F4F5] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] flex items-center gap-2.5 cursor-pointer"
+                  >
+                    {copiedSummary ? (
+                      <Check className="w-4 h-4 text-[#264B53] dark:text-[#A9B7C0] shrink-0" />
+                    ) : (
+                      <Copy className="w-4 h-4 text-[#6F6046] dark:text-[#A9B7C0] shrink-0" />
+                    )}
+                    <span>{copiedSummary ? 'تم نسخ الملخص' : 'نسخ نص ملخص الفاتورة'}</span>
+                  </button>
+
+                  {order.status !== 'cancelled' && financials.remainingPrice > 0 && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setIsReceiptMoreOpen(false);
+                        handleCopyBalanceReminder();
+                      }}
+                      className="w-full min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold text-right text-[#A65C1B] dark:text-[#F0A85E] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] flex items-center gap-2.5 cursor-pointer"
+                    >
+                      {copiedReminder ? (
+                        <Check className="w-4 h-4 text-[#264B53] dark:text-[#A9B7C0] shrink-0" />
+                      ) : (
+                        <Copy className="w-4 h-4 shrink-0" />
+                      )}
+                      <span>{copiedReminder ? 'تم نسخ التذكير' : 'نسخ تذكير بالمتبقي'}</span>
+                    </button>
+                  )}
+
+                  {trackingUrl && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setIsReceiptMoreOpen(false);
+                        handleCopyTrackingLink();
+                      }}
+                      className="w-full min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold text-right text-[#1E2B33] dark:text-[#F2F4F5] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] flex items-center gap-2.5 cursor-pointer"
+                    >
+                      {copiedTrackingLink ? (
+                        <Check className="w-4 h-4 text-[#264B53] dark:text-[#A9B7C0] shrink-0" />
+                      ) : (
+                        <Link2 className="w-4 h-4 text-[#264B53] dark:text-[#A9B7C0] shrink-0" />
+                      )}
+                      <span>{copiedTrackingLink ? 'تم نسخ الرابط' : 'نسخ رابط التتبع المباشر'}</span>
+                    </button>
+                  )}
+                </div>,
+                document.body
+              )}
           </div>
         }
         bodyClassName="p-0 bg-[#E6DBC7] dark:bg-[#0B141B] print:bg-white"
       >
-        {/* Interactive Invoice Studio Bar (Never Printed) */}
-        <div className="no-print sm:sticky sm:top-0 z-20 px-2.5 sm:px-6 py-2 sm:py-2.5 bg-[#F3EBD9] dark:bg-[#0F1B23] border-b border-[#C9B99B] dark:border-[#304750] flex flex-col lg:flex-row lg:items-center justify-between gap-2">
-          <div
-            role="tablist"
-            aria-label="نمط عرض وطباعة الفاتورة"
-            className="grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 rounded-xl bg-[#DDD0B8] dark:bg-[#1B2B34] border border-[#C9B99B] dark:border-[#304750] w-full sm:w-auto"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={invoiceMode === 'comprehensive'}
-              onClick={() => setInvoiceMode('comprehensive')}
-              className={`min-h-[40px] sm:min-h-[34px] px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
-                invoiceMode === 'comprehensive'
-                  ? 'bg-[#0F1B23] text-white dark:bg-[#C4A265] dark:text-[#0F1B23] shadow-2xs'
-                  : 'text-[#4F565B] dark:text-[#D0DBE2] hover:text-[#171C20] dark:hover:text-white'
-              }`}
+        {/* Interactive Invoice Studio Bar — Compact Single Scrollable Strip (Never Printed) */}
+        <div className="no-print sm:sticky sm:top-0 z-20 relative bg-[#F3EBD9] dark:bg-[#141E26] border-b border-[#C9B99B] dark:border-[#345E67]">
+          <div className="px-2.5 sm:px-5 py-1.5 flex items-center justify-between gap-2.5 overflow-x-auto no-scrollbar">
+            <div
+              role="tablist"
+              aria-label="نمط عرض وطباعة الفاتورة"
+              className="inline-flex items-center gap-1 p-0.5 rounded-xl bg-[#DDD0B8] dark:bg-[#244951] border border-[#C9B99B] dark:border-[#345E67] shrink-0"
             >
-              <ClipboardList className="w-3.5 h-3.5 shrink-0 hidden xs:inline-block" />
-              <span className="sm:hidden">شامل الورشة</span>
-              <span className="hidden sm:inline">فاتورة + بطاقة الورشة</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={invoiceMode === 'customer'}
-              onClick={() => setInvoiceMode('customer')}
-              className={`min-h-[40px] sm:min-h-[34px] px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
-                invoiceMode === 'customer'
-                  ? 'bg-[#0F1B23] text-white dark:bg-[#C4A265] dark:text-[#0F1B23] shadow-2xs'
-                  : 'text-[#4F565B] dark:text-[#D0DBE2] hover:text-[#171C20] dark:hover:text-white'
-              }`}
-            >
-              <FileText className="w-3.5 h-3.5 shrink-0 hidden xs:inline-block" />
-              <span className="sm:hidden">فاتورة العميل</span>
-              <span className="hidden sm:inline">فاتورة مالية للعميل</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={invoiceMode === 'thermal'}
-              onClick={() => setInvoiceMode('thermal')}
-              className={`min-h-[40px] sm:min-h-[34px] px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
-                invoiceMode === 'thermal'
-                  ? 'bg-[#0F1B23] text-white dark:bg-[#C4A265] dark:text-[#0F1B23] shadow-2xs'
-                  : 'text-[#4F565B] dark:text-[#D0DBE2] hover:text-[#171C20] dark:hover:text-white'
-              }`}
-            >
-              <Receipt className="w-3.5 h-3.5 shrink-0 hidden xs:inline-block" />
-              <span className="sm:hidden">حراري 80mm</span>
-              <span className="hidden sm:inline">إيصال حراري 80mm</span>
-            </button>
-          </div>
-
-          <div className="flex items-center justify-between sm:justify-end gap-2.5 overflow-x-auto no-scrollbar pl-1">
-            {invoiceMode !== 'thermal' && (
-              <div
-                className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#DDD0B8] dark:bg-[#1B2B34] border border-[#C9B99B] dark:border-[#304750] shrink-0"
-                aria-label="نمط الورق والطباعة"
+              <button
+                type="button"
+                role="tab"
+                aria-selected={invoiceMode === 'comprehensive'}
+                onClick={() => setInvoiceMode('comprehensive')}
+                className={`min-h-[44px] px-3 py-1 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                  invoiceMode === 'comprehensive'
+                    ? 'bg-[#1E2B33] text-white dark:bg-[#E08A3C] dark:text-[#141E26] shadow-2xs'
+                    : 'text-[#4F565B] dark:text-[#F2F4F5] hover:text-[#1E2B33] dark:hover:text-white'
+                }`}
               >
-                <Palette className="w-3.5 h-3.5 text-[#666B6E] dark:text-[#93A1AA] mr-1 shrink-0" />
-                {(Object.keys(INVOICE_THEME_CONFIG) as InvoicePaperTheme[]).map((themeKey) => (
-                  <button
-                    key={themeKey}
-                    type="button"
-                    onClick={() => handleSelectPaperTheme(themeKey)}
-                    className={`min-h-[36px] sm:min-h-0 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                      paperTheme === themeKey
-                        ? 'bg-[#F9F3E6] dark:bg-[#0F1B23] text-[#171C20] dark:text-white shadow-2xs'
-                        : 'text-[#4F565B] dark:text-[#93A1AA] hover:text-[#171C20] dark:hover:text-white'
-                    }`}
-                  >
-                    {INVOICE_THEME_CONFIG[themeKey].label}
-                  </button>
-                ))}
-              </div>
-            )}
+                <ClipboardList className="w-3.5 h-3.5 shrink-0" />
+                <span>فاتورة + بطاقة الورشة</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={invoiceMode === 'customer'}
+                onClick={() => setInvoiceMode('customer')}
+                className={`min-h-[44px] px-3 py-1 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                  invoiceMode === 'customer'
+                    ? 'bg-[#1E2B33] text-white dark:bg-[#E08A3C] dark:text-[#141E26] shadow-2xs'
+                    : 'text-[#4F565B] dark:text-[#F2F4F5] hover:text-[#1E2B33] dark:hover:text-white'
+                }`}
+              >
+                <FileText className="w-3.5 h-3.5 shrink-0" />
+                <span>فاتورة العميل</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={invoiceMode === 'thermal'}
+                onClick={() => setInvoiceMode('thermal')}
+                className={`min-h-[44px] px-3 py-1 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                  invoiceMode === 'thermal'
+                    ? 'bg-[#1E2B33] text-white dark:bg-[#E08A3C] dark:text-[#141E26] shadow-2xs'
+                    : 'text-[#4F565B] dark:text-[#F2F4F5] hover:text-[#1E2B33] dark:hover:text-white'
+                }`}
+              >
+                <Receipt className="w-3.5 h-3.5 shrink-0" />
+                <span>إيصال حراري 80mm</span>
+              </button>
+            </div>
 
-            {invoiceMode === 'customer' && (
-              <div className="flex items-center gap-3 text-[11px] sm:text-xs font-bold text-[#171C20] dark:text-[#D0DBE2] shrink-0">
-                <label className="inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
-                  <input
-                    type="checkbox"
-                    checked={includeMeasurementsOnCustomer}
-                    onChange={(e) => setIncludeMeasurementsOnCustomer(e.target.checked)}
-                    className="w-4 h-4 rounded border-[#B2A07F] accent-[#154A52] cursor-pointer"
-                  />
-                  <span>جدول المقاسات</span>
-                </label>
-                {paymentRecords.length > 0 && (
-                  <label className="inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
+            <div className="flex items-center gap-2 shrink-0">
+              {invoiceMode !== 'thermal' && (
+                <div
+                  className="inline-flex items-center gap-1 p-0.5 rounded-xl bg-[#DDD0B8] dark:bg-[#244951] border border-[#C9B99B] dark:border-[#345E67] shrink-0"
+                  aria-label="نمط الورق والطباعة"
+                >
+                  <Palette className="w-3.5 h-3.5 text-[#666B6E] dark:text-[#A9B7C0] mr-1 shrink-0" />
+                  {(Object.keys(INVOICE_THEME_CONFIG) as InvoicePaperTheme[]).map((themeKey) => (
+                    <button
+                      key={themeKey}
+                      type="button"
+                      onClick={() => handleSelectPaperTheme(themeKey)}
+                      className={`min-h-[44px] px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                        paperTheme === themeKey
+                          ? 'bg-[#FFFCF5] dark:bg-[#141E26] text-[#1E2B33] dark:text-white shadow-2xs'
+                          : 'text-[#4F565B] dark:text-[#A9B7C0] hover:text-[#1E2B33] dark:hover:text-white'
+                      }`}
+                    >
+                      {INVOICE_THEME_CONFIG[themeKey].label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {invoiceMode === 'customer' && (
+                <div className="flex items-center gap-2.5 text-xs font-bold text-[#1E2B33] dark:text-[#A9B7C0] shrink-0">
+                  <label className="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 rounded-lg bg-[#FFFCF5]/65 dark:bg-[#244951] border border-[#DECDA6] dark:border-[#345E67] cursor-pointer select-none whitespace-nowrap">
                     <input
                       type="checkbox"
-                      checked={showPaymentsOnCustomer}
-                      onChange={(e) => setShowPaymentsOnCustomer(e.target.checked)}
-                      className="w-4 h-4 rounded border-[#B2A07F] accent-[#154A52] cursor-pointer"
+                      checked={includeMeasurementsOnCustomer}
+                      onChange={(e) => setIncludeMeasurementsOnCustomer(e.target.checked)}
+                      className="w-4 h-4 rounded border-[#B2A07F] accent-[#1E2B33] cursor-pointer"
                     />
-                    <span>سجل الدفعات</span>
+                    <span>جدول المقاسات</span>
                   </label>
-                )}
-              </div>
-            )}
+                  {paymentRecords.length > 0 && (
+                    <label className="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 rounded-lg bg-[#FFFCF5]/65 dark:bg-[#244951] border border-[#DECDA6] dark:border-[#345E67] cursor-pointer select-none whitespace-nowrap">
+                      <input
+                        type="checkbox"
+                        checked={showPaymentsOnCustomer}
+                        onChange={(e) => setShowPaymentsOnCustomer(e.target.checked)}
+                        className="w-4 h-4 rounded border-[#B2A07F] accent-[#1E2B33] cursor-pointer"
+                      />
+                      <span>سجل الدفعات</span>
+                    </label>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
-
-          <div className="sm:hidden flex flex-wrap items-center gap-1.5 w-full pt-1.5 border-t border-[#C9B99B]/70 dark:border-[#304750]">
-            {whatsappEnabled && (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={handleWhatsApp}
-                leftIcon={<MessageCircle className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />}
-                className="flex-1 min-h-[36px] text-[11px]"
-              >
-                القوالب
-              </Button>
-            )}
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              loading={isExportingPng}
-              onClick={handleExportReceiptPng}
-              leftIcon={<ImageDown className="w-3.5 h-3.5 text-[#CC7233] dark:text-[#F0B173]" />}
-              className="flex-1 min-h-[36px] text-[11px]"
-            >
-              صورة PNG
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={handleCopyInvoiceSummary}
-              leftIcon={copiedSummary ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-              className="flex-1 min-h-[36px] text-[11px]"
-            >
-              {copiedSummary ? 'تم النسخ' : 'نسخ الملخص'}
-            </Button>
-            {order.status !== 'cancelled' && financials.remainingPrice > 0 && (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={handleCopyBalanceReminder}
-                leftIcon={copiedReminder ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-[#9E4F1B] dark:text-[#F0B173]" />}
-                className="flex-1 min-h-[36px] text-[11px] whitespace-nowrap"
-              >
-                {copiedReminder ? 'تم النسخ' : 'تذكير بالمتبقي'}
-              </Button>
-            )}
-            {trackingUrl && (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={handleCopyTrackingLink}
-                leftIcon={copiedTrackingLink ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Link2 className="w-3.5 h-3.5" />}
-                className="flex-1 min-h-[36px] text-[11px]"
-              >
-                {copiedTrackingLink ? 'تم النسخ' : 'التتبع'}
-              </Button>
-            )}
-          </div>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 w-5 bg-gradient-to-r from-[#F3EBD9] dark:from-[#141E26] to-transparent sm:hidden"
+          />
         </div>
 
         {/* MODE 3: THERMAL 80MM POS RECEIPT */}
@@ -991,11 +1051,11 @@ export const OrderReceiptModal: React.FC<OrderReceiptModalProps> = ({
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-600">تاريخ الإصدار:</span>
-                  <span className="tabular-nums">{order.receivedDate}</span>
+                  <span className="tabular-nums font-mono"><bdi dir="ltr">{order.receivedDate}</bdi></span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-600">موعد التسليم:</span>
-                  <span className="font-bold tabular-nums">{order.deliveryDate}</span>
+                  <span className="font-bold tabular-nums font-mono"><bdi dir="ltr">{order.deliveryDate}</bdi></span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-600">العميل:</span>
@@ -1125,7 +1185,7 @@ export const OrderReceiptModal: React.FC<OrderReceiptModalProps> = ({
             >
               <div className="p-3 sm:p-8 space-y-5 sm:space-y-6">
                 {/* 1. EDITORIAL STATIONERY HEADER */}
-                <header className={`print-avoid-break pb-5 ${themeTokens.subRule} flex flex-col sm:flex-row sm:items-start justify-between gap-5`}>
+                <header className="print-avoid-break pb-5 border-b border-dashed border-[#E08A3C]/70 flex flex-col sm:flex-row sm:items-start justify-between gap-5">
                   {/* Seller Atelier Identity */}
                   <div className="flex items-start gap-3.5 min-w-0 flex-1">
                     {workshopPrefs.printLogo && (
@@ -1146,34 +1206,27 @@ export const OrderReceiptModal: React.FC<OrderReceiptModalProps> = ({
                       <p className="text-xs font-semibold text-slate-600">
                         {shop?.tagline || 'تفصيل وخياطة رجالية راقية'}
                       </p>
-                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-slate-600 pt-1">
+                      <div className="space-y-0.5 text-[11px] text-slate-600 pt-1">
                         {(shop?.city || shop?.address) && (
-                          <span>{[shop.city, shop.address].filter(Boolean).join(' · ')}</span>
+                          <div>{[shop.city, shop.address].filter(Boolean).join(' · ')}</div>
                         )}
-                        {shop?.phone && (
-                          <>
-                            <span aria-hidden="true" className="text-slate-300">·</span>
-                            <span className="font-mono" dir="ltr">
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                          {shop?.phone && (
+                            <span className="font-mono font-semibold text-slate-800" dir="ltr">
                               {shop.phone}
                             </span>
-                          </>
-                        )}
-                        {shop?.commercialReg && (
-                          <>
-                            <span aria-hidden="true" className="text-slate-300">·</span>
+                          )}
+                          {shop?.commercialReg && (
                             <span className="font-mono font-bold text-slate-800">
-                              س.ت {shop.commercialReg}
+                              س.ت <bdi dir="ltr">{shop.commercialReg}</bdi>
                             </span>
-                          </>
-                        )}
-                        {shop?.taxNumber && (
-                          <>
-                            <span aria-hidden="true" className="text-slate-300">·</span>
+                          )}
+                          {shop?.taxNumber && (
                             <span className="font-mono font-bold text-slate-800">
-                              ضريبي {shop.taxNumber}
+                              ضريبي <bdi dir="ltr">{shop.taxNumber}</bdi>
                             </span>
-                          </>
-                        )}
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -1191,17 +1244,17 @@ export const OrderReceiptModal: React.FC<OrderReceiptModalProps> = ({
                     <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
                       <span className="text-slate-500">رقم الفاتورة</span>
                       <strong className="font-mono text-left font-black text-slate-950 text-sm tabular-nums">
-                        #{order.orderNumber}
+                        <bdi dir="ltr">#{order.orderNumber}</bdi>
                       </strong>
 
                       <span className="text-slate-500">تاريخ الإصدار</span>
-                      <strong className="text-left font-bold text-slate-800 tabular-nums">
-                        {order.receivedDate}
+                      <strong className="text-left font-bold font-mono text-slate-800 tabular-nums">
+                        <bdi dir="ltr">{order.receivedDate}</bdi>
                       </strong>
 
                       <span className="text-slate-500">موعد التسليم</span>
-                      <strong className={`text-left font-black tabular-nums ${themeTokens.accentText}`}>
-                        {order.deliveryDate}
+                      <strong className={`text-left font-black font-mono tabular-nums ${themeTokens.accentText}`}>
+                        <bdi dir="ltr">{order.deliveryDate}</bdi>
                       </strong>
 
                       <span className="text-slate-500">حالة السداد</span>
@@ -1221,17 +1274,14 @@ export const OrderReceiptModal: React.FC<OrderReceiptModalProps> = ({
                     <strong className="text-base text-slate-950 block font-black break-words">
                       {order.clientName}
                     </strong>
-                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-slate-600">
+                    <div className="space-y-0.5 text-slate-600">
                       {order.clientPhone && (
-                        <span className="font-mono font-semibold text-slate-800" dir="ltr">
-                          {order.clientPhone}
-                        </span>
+                        <div className="font-mono font-semibold text-slate-800 text-right">
+                          <bdi dir="ltr">{order.clientPhone}</bdi>
+                        </div>
                       )}
                       {(client?.city || client?.address) && (
-                        <>
-                          {order.clientPhone && <span aria-hidden="true" className="text-slate-300">·</span>}
-                          <span>{[client.city, client.address].filter(Boolean).join(' - ')}</span>
-                        </>
+                        <div>{[client.city, client.address].filter(Boolean).join(' - ')}</div>
                       )}
                     </div>
                   </div>
@@ -1299,10 +1349,16 @@ export const OrderReceiptModal: React.FC<OrderReceiptModalProps> = ({
                     {invoiceLines.map((line, idx) => (
                       <div key={line.id} className={`p-3.5 space-y-1.5 text-xs ${idx % 2 === 1 ? 'bg-slate-50/50' : 'bg-white'}`}>
                         <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0 flex-1">
-                            <span className="font-mono text-[10px] text-slate-400 ml-1.5 tabular-nums">
+                          <div className="min-w-0 flex-1 flex items-center gap-1.5">
+                            <span className="font-mono text-[10px] text-slate-400 tabular-nums">
                               {String(idx + 1).padStart(2, '0')}
                             </span>
+                            {line.lineTotal >= 0 && (
+                              <GarmentMiniGlyph
+                                kind={resolveOrderGarmentKind(order)}
+                                className="w-4 h-4 shrink-0 text-[#0F352E]"
+                              />
+                            )}
                             <strong className="font-extrabold text-slate-950">{line.title}</strong>
                           </div>
                           <strong
@@ -1343,7 +1399,17 @@ export const OrderReceiptModal: React.FC<OrderReceiptModalProps> = ({
                             <td className="py-3 px-3 text-center text-slate-500 font-mono tabular-nums">
                               {String(idx + 1).padStart(2, '0')}
                             </td>
-                            <td className="py-3 px-3 font-extrabold text-slate-950">{line.title}</td>
+                            <td className="py-3 px-3 font-extrabold text-slate-950">
+                              <span className="inline-flex items-center gap-1.5">
+                                {line.lineTotal >= 0 && (
+                                  <GarmentMiniGlyph
+                                    kind={resolveOrderGarmentKind(order)}
+                                    className="w-4 h-4 shrink-0 text-[#0F352E]"
+                                  />
+                                )}
+                                <span>{line.title}</span>
+                              </span>
+                            </td>
                             <td className="py-3 px-3 text-slate-600 text-[11px] leading-relaxed">
                               {line.specs}
                             </td>
@@ -1380,20 +1446,20 @@ export const OrderReceiptModal: React.FC<OrderReceiptModalProps> = ({
                     <div className={`grid grid-cols-3 border ${themeTokens.accentBorder} bg-white text-center text-[10px] sm:text-xs divide-x divide-x-reverse divide-slate-200`}>
                       <div className="p-1.5 sm:p-2.5 min-w-0">
                         <span className="text-[9px] sm:text-[10px] text-slate-500 block">تاريخ الاستلام</span>
-                        <strong className="text-slate-950 font-bold tabular-nums mt-0.5 block truncate">
-                          {order.receivedDate}
+                        <strong className="text-slate-950 font-bold font-mono tabular-nums mt-0.5 block truncate">
+                          <bdi dir="ltr">{order.receivedDate}</bdi>
                         </strong>
                       </div>
                       <div className="p-1.5 sm:p-2.5 min-w-0">
                         <span className="text-[9px] sm:text-[10px] text-slate-500 block">موعد البروفة</span>
-                        <strong className="text-slate-900 font-bold tabular-nums mt-0.5 block truncate">
-                          {order.fittingDate || '—'}
+                        <strong className="text-slate-900 font-bold font-mono tabular-nums mt-0.5 block truncate">
+                          {order.fittingDate ? <bdi dir="ltr">{order.fittingDate}</bdi> : '—'}
                         </strong>
                       </div>
                       <div className={`p-1.5 sm:p-2.5 min-w-0 ${themeTokens.subtleSurface}`}>
                         <span className="text-[9px] sm:text-[10px] text-slate-500 block">التسليم المقرر</span>
-                        <strong className={`font-black tabular-nums mt-0.5 block truncate ${themeTokens.accentText}`}>
-                          {order.deliveryDate}
+                        <strong className={`font-black font-mono tabular-nums mt-0.5 block truncate ${themeTokens.accentText}`}>
+                          <bdi dir="ltr">{order.deliveryDate}</bdi>
                         </strong>
                       </div>
                     </div>
@@ -1432,42 +1498,47 @@ export const OrderReceiptModal: React.FC<OrderReceiptModalProps> = ({
                         <div className="font-black text-slate-950 border-b border-slate-300/70 pb-1.5">
                           الخلاصة المالية والضريبية
                         </div>
-                        <div className="flex items-center justify-between text-[11px] text-slate-600">
+                        <div className="flex items-center justify-between gap-2 text-[11px] text-slate-600">
                           <span>الإجمالي قبل الضريبة</span>
-                          <strong className="tabular-nums font-mono text-slate-950">
+                          <strong className="tabular-nums font-mono text-slate-950 whitespace-nowrap shrink-0">
                             {formatMoneyNum(vatInfo.subtotal)} {currency}
                           </strong>
                         </div>
-                        <div className="flex items-center justify-between text-[11px] text-slate-600">
+                        <div className="flex items-center justify-between gap-2 text-[11px] text-slate-600">
                           <span>ضريبة القيمة المضافة ({vatInfo.vatPercent}%)</span>
-                          <strong className="tabular-nums font-mono text-slate-950">
+                          <strong className="tabular-nums font-mono text-slate-950 whitespace-nowrap shrink-0">
                             {formatMoneyNum(vatInfo.vatAmount)} {currency}
                           </strong>
                         </div>
-                        <div className="flex items-center justify-between pt-2 border-t border-slate-300/80 text-xs">
+                        <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-300/80 text-xs">
                           <span className="text-slate-950 font-black">الإجمالي شامل الضريبة</span>
-                          <strong className="text-slate-950 text-sm font-black tabular-nums font-mono">
+                          <strong className="text-slate-950 text-sm font-black tabular-nums font-mono whitespace-nowrap shrink-0">
                             {formatMoneyNum(vatInfo.totalInclusive)} {currency}
                           </strong>
                         </div>
-                        <div className="flex items-center justify-between text-emerald-700 font-bold">
+                        <div className="flex items-center justify-between gap-2 text-emerald-700 font-bold">
                           <span>إجمالي المدفوع المستلم</span>
-                          <strong className="tabular-nums font-mono">
+                          <strong className="tabular-nums font-mono whitespace-nowrap shrink-0">
                             {formatMoneyNum(financials.totalPaid)} {currency}
                           </strong>
                         </div>
-                        <div className="flex items-center justify-between border-t-2 border-slate-800 pt-2 text-sm font-black">
+                        <div className="flex items-center justify-between gap-2 border-t-2 border-slate-800 pt-2 text-sm font-black">
                           <span className={financials.remainingPrice > 0 ? 'text-rose-700' : 'text-emerald-700'}>
                             المتبقي عند الاستلام
                           </span>
                           <span
-                            className={`tabular-nums font-mono ${
+                            className={`tabular-nums font-mono whitespace-nowrap shrink-0 ${
                               financials.remainingPrice > 0 ? 'text-rose-700' : 'text-emerald-700'
                             }`}
                           >
-                            {financials.remainingPrice > 0
-                              ? `${formatMoneyNum(financials.remainingPrice)} ${currency}`
-                              : 'مسدد بالكامل ✓'}
+                            {financials.remainingPrice > 0 ? (
+                              `${formatMoneyNum(financials.remainingPrice)} ${currency}`
+                            ) : (
+                              <span className="inline-flex items-center gap-1">
+                                <span>مسدد بالكامل</span>
+                                <Check className="w-3.5 h-3.5 shrink-0" />
+                              </span>
+                            )}
                           </span>
                         </div>
                       </div>
@@ -1599,7 +1670,7 @@ export const OrderReceiptModal: React.FC<OrderReceiptModalProps> = ({
                           <div className={`print-avoid-break border ${themeTokens.accentBorder} ${themeTokens.subtleSurface} p-4 text-xs space-y-3`}>
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <span className="text-slate-950 font-black flex items-center gap-1.5">
-                                <Scissors className="w-3.5 h-3.5 text-[#154A52] shrink-0" />
+                                <Scissors className="w-3.5 h-3.5 text-[#1E2B33] shrink-0" />
                                 <span>بطاقة مواصفات اليلق / السديري (للقصاص والخياط)</span>
                               </span>
                               <span className="text-[11px] font-bold text-slate-700">
@@ -2061,7 +2132,7 @@ export const OrderReceiptModal: React.FC<OrderReceiptModalProps> = ({
                           <div className="print-avoid-break space-y-2">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <span className="text-xs font-black text-slate-950 flex items-center gap-1.5">
-                                <Ruler className="w-4 h-4 text-[#154A52] shrink-0" />
+                                <Ruler className="w-4 h-4 text-[#1E2B33] shrink-0" />
                                 <span>جدول مقاسات اليلق المعتمدة ({unitLabel})</span>
                               </span>
                               {ym.notes && (
@@ -2328,7 +2399,7 @@ export const OrderReceiptModal: React.FC<OrderReceiptModalProps> = ({
                           aria-label={`باركود ${trackingBarcode.normalizedText}`}
                         >
                           {trackingBarcode.bars.map((b, idx) => (
-                            <rect key={idx} x={b.x} y={0} width={b.w} height={28} fill="#0F1B23" />
+                            <rect key={idx} x={b.x} y={0} width={b.w} height={28} fill="#1E2B33" />
                           ))}
                         </svg>
                         <span dir="ltr" className="text-[10px] font-bold tracking-wider text-slate-700 font-mono">
@@ -2352,21 +2423,27 @@ export const OrderReceiptModal: React.FC<OrderReceiptModalProps> = ({
                       </div>
                     </div>
 
-                    <div className="md:col-span-5 flex items-center justify-around sm:justify-end gap-6 text-xs text-slate-700 pt-1">
+                    <div className="md:col-span-5 flex items-center justify-around sm:justify-end gap-5 text-xs text-slate-700 pt-1">
                       <div className="text-center">
                         <span className="block text-[11px] text-slate-500 font-semibold">توقيع العميل</span>
-                        <div className="h-10" />
+                        <div className="h-12" />
                         <div className="w-28 border-b border-slate-500 mx-auto" />
                       </div>
-                      <div className="text-center">
-                        <span className="block text-[11px] text-slate-500 font-semibold">اعتماد {shop?.name || 'المشغل'}</span>
-                        <div className="h-10 flex items-center justify-center gap-1.5">
-                          <AtelierQualitySeal className="w-8 h-8 text-[#9E4F1B]" />
-                          <span className="px-2 py-0.5 border border-[#B87542]/55 bg-[#B87542]/8 text-[9px] font-black text-[#78350F] tracking-tight">
-                            ختم رسمي معتمد
-                          </span>
+                      <div className="relative text-center flex items-center gap-2">
+                        <div>
+                          <span className="block text-[11px] text-slate-500 font-semibold">اعتماد {shop?.name || 'المشغل'}</span>
+                          <div className="h-12 flex items-center justify-center gap-1.5">
+                            <AtelierQualitySeal className="w-7 h-7 text-[#9E4F1B]" />
+                            <span className="px-2 py-0.5 border border-[#B87542]/55 bg-[#B87542]/8 text-[9px] font-black text-[#78350F] tracking-tight">
+                              ختم رسمي معتمد
+                            </span>
+                          </div>
+                          <div className="w-28 border-b border-slate-500 mx-auto" />
                         </div>
-                        <div className="w-28 border-b border-slate-500 mx-auto" />
+                        <ShopOfficialStampSVG
+                          shopName={shop?.name || 'غُرزة للخياطة'}
+                          className="w-[74px] h-[74px] sm:w-[82px] sm:h-[82px] -mr-2"
+                        />
                       </div>
                     </div>
                   </div>

@@ -678,7 +678,7 @@ const UserMessageBubble = React.memo<UserMessageBubbleProps>(
                     src={att.dataUrl}
                     alt={att.name || 'صورة مرفقة للتحليل'}
                     referrerPolicy="no-referrer"
-                    className="max-h-44 max-w-[220px] rounded-xl object-cover border border-[#D4C5AC] dark:border-[#2A3B47] shadow-xs"
+                    className="max-h-44 max-w-[220px] rounded-xl object-cover border border-[#D4C5AC] dark:border-[#264B53] shadow-xs"
                   />
                 ))}
               </div>
@@ -691,7 +691,7 @@ const UserMessageBubble = React.memo<UserMessageBubbleProps>(
           </div>
           <div
             aria-hidden="true"
-            className="w-7 h-7 rounded-full bg-[#154A52] dark:bg-[#226771] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-1 select-none"
+            className="w-7 h-7 rounded-full bg-[#1B5363] dark:bg-[#226771] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-1 select-none"
           >
             {userInitial}
           </div>
@@ -795,8 +795,8 @@ const ExecutableActionsPanel: React.FC<{
     return (
       <div className="mt-4 rounded-2xl border border-[#C6B99E] dark:border-[#264149] bg-[#F5EEDF] dark:bg-[#13222A] overflow-hidden shadow-2xs">
         <div className="flex items-center justify-between gap-2 px-4 py-2.5 bg-[#ECE2CE] dark:bg-[#172832] border-b border-[#D8C8AE] dark:border-[#233A42]">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#154A52] dark:text-[#9FD0D7]">
-            <Sparkles className="w-3.5 h-3.5 text-[#A8531B] dark:text-[#E5944D] shrink-0" />
+          <div className="flex items-center gap-2 text-xs font-bold text-[#1B5363] dark:text-[#9FD0D7]">
+            <Sparkles className="w-3.5 h-3.5 text-[#A8531B] dark:text-[#E08A3C] shrink-0" />
             <span>إجراءات مقترحة للتنفيذ</span>
             <span className="text-[11px] font-medium text-[#5A5145] dark:text-[#8EA1AD] tabular-nums">
               ({executableActions.length})
@@ -807,7 +807,7 @@ const ExecutableActionsPanel: React.FC<{
               type="button"
               disabled={isRunningAll || Boolean(busyId)}
               onClick={handleRunAll}
-              className="inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-[32px] px-3 py-1 rounded-xl sm:rounded-lg bg-[#154A52] hover:bg-[#103A41] text-white text-xs font-bold transition-colors disabled:opacity-60 cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-[32px] px-3 py-1 rounded-xl sm:rounded-lg bg-[#1B5363] hover:bg-[#103A41] text-white text-xs font-bold transition-colors disabled:opacity-60 cursor-pointer"
             >
               <Play className="w-3 h-3 fill-current" />
               <span>{isRunningAll ? 'جاري التنفيذ...' : `تنفيذ الكل (${pendingActions.length})`}</span>
@@ -843,7 +843,7 @@ const ExecutableActionsPanel: React.FC<{
                       className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
                         isExecuted
                           ? 'bg-[#14643E]/12 text-[#14643E] dark:text-[#74C9A1]'
-                          : 'bg-[#154A52]/10 dark:bg-[#E5944D]/15 text-[#154A52] dark:text-[#E5944D]'
+                          : 'bg-[#1B5363]/10 dark:bg-[#E08A3C]/15 text-[#1B5363] dark:text-[#E08A3C]'
                       }`}
                     >
                       {isExecuted ? (
@@ -983,11 +983,11 @@ const AssistantMessageBubble = React.memo<AssistantMessageBubbleProps>(
       <article className="ai-message-reveal space-y-2.5">
         {/* Author Header Row */}
         <div className="flex items-center gap-2.5">
-          <div className="relative w-7 h-7 rounded-lg bg-[#CC7233]/14 dark:bg-[#E5944D]/15 border border-[#A8531B]/30 dark:border-[#E5944D]/30 flex items-center justify-center shrink-0 text-[#A8531B] dark:text-[#E5944D]">
+          <div className="relative w-7 h-7 rounded-lg bg-[#E08A3C]/14 dark:bg-[#E08A3C]/15 border border-[#A8531B]/30 dark:border-[#E08A3C]/30 flex items-center justify-center shrink-0 text-[#A8531B] dark:text-[#E08A3C]">
             {isCurrentlyStreaming && (
               <span
                 aria-hidden="true"
-                className="ai-thinking-halo absolute inset-0 rounded-lg border border-[#A8531B]/45 dark:border-[#E5944D]/45 pointer-events-none"
+                className="ai-thinking-halo absolute inset-0 rounded-lg border border-[#A8531B]/45 dark:border-[#E08A3C]/45 pointer-events-none"
               />
             )}
             <GhorzahAiMark className="w-4 h-4 relative z-10" spinning={isCurrentlyStreaming} />
@@ -1003,7 +1003,7 @@ const AssistantMessageBubble = React.memo<AssistantMessageBubbleProps>(
             {focusTitle && (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="text-[#154A52] dark:text-[#8AC0C7] font-semibold">{focusTitle}</span>
+                <span className="text-[#1B5363] dark:text-[#8AC0C7] font-semibold">{focusTitle}</span>
               </>
             )}
             {msg.timestamp && (
@@ -1101,10 +1101,10 @@ const AssistantMessageBubble = React.memo<AssistantMessageBubbleProps>(
                           onClick={() => onActionClick(act)}
                           className={`inline-flex items-center gap-1.5 min-h-[42px] sm:min-h-[34px] px-3.5 py-1.5 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
                             isGuideAction
-                              ? 'bg-[#FCF2EA] dark:bg-[#291E15] hover:bg-[#826438] hover:text-white border-[#E5944D]/65 dark:border-[#E5944D]/45 text-[#9E4F1B] dark:text-[#F0B173]'
+                              ? 'bg-[#FCF2EA] dark:bg-[#291E15] hover:bg-[#826438] hover:text-white border-[#E08A3C]/65 dark:border-[#E08A3C]/45 text-[#A65C1B] dark:text-[#F0A85E]'
                               : isDirectOrderAction
-                              ? 'bg-[#E3EEF0] dark:bg-[#182D34] hover:bg-[#154A52] hover:text-white border-[#B4CDD1] dark:border-[#2A4850] text-[#154A52] dark:text-[#9FD0D7]'
-                              : 'bg-[#FBF7EE] dark:bg-[#15232C] hover:bg-[#154A52] hover:text-white border-[#D4C5AC] dark:border-[#273842] text-[#1B252D] dark:text-[#D5DFE6]'
+                              ? 'bg-[#E3EEF0] dark:bg-[#182D34] hover:bg-[#1B5363] hover:text-white border-[#B4CDD1] dark:border-[#2A4850] text-[#1B5363] dark:text-[#9FD0D7]'
+                              : 'bg-[#FBF7EE] dark:bg-[#15232C] hover:bg-[#1B5363] hover:text-white border-[#D4C5AC] dark:border-[#273842] text-[#1B252D] dark:text-[#D5DFE6]'
                           }`}
                         >
                           {isGuideAction && <Compass className="w-3.5 h-3.5 shrink-0" />}
@@ -1124,7 +1124,7 @@ const AssistantMessageBubble = React.memo<AssistantMessageBubbleProps>(
                           onClick={() => onToggleSpeak(msg.id, msg.content)}
                           className={`inline-flex items-center justify-center gap-1.5 min-h-[40px] min-w-[40px] sm:min-h-[32px] sm:min-w-0 px-2.5 py-1.5 rounded-xl sm:rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                             isSpeaking
-                              ? 'bg-[#CC7233]/15 text-[#A8531B] dark:text-[#E5944D]'
+                              ? 'bg-[#E08A3C]/15 text-[#A8531B] dark:text-[#E08A3C]'
                               : 'text-[#5A5145] hover:text-[#141F26] dark:text-[#91A4B0] dark:hover:text-white hover:bg-[#E7DCC7] dark:hover:bg-[#1B2A34]'
                           }`}
                           title={isSpeaking ? 'إيقاف القراءة الصوتية' : 'استماع للرد صوتياً'}
@@ -1546,7 +1546,7 @@ const AssistantComposer = React.memo<AssistantComposerProps>(
                   </div>
                   <span
                     dir="ltr"
-                    className="font-mono text-[11px] font-semibold text-[#A8531B] dark:text-[#E5944D] shrink-0"
+                    className="font-mono text-[11px] font-semibold text-[#A8531B] dark:text-[#E08A3C] shrink-0"
                   >
                     /{cmd.command}
                   </span>
@@ -1556,13 +1556,13 @@ const AssistantComposer = React.memo<AssistantComposerProps>(
           </div>
         )}
 
-        <div className="rounded-2xl bg-[#FBF7EE] dark:bg-[#14222B] border border-[#D4C5AC] dark:border-[#293B47] shadow-[0_8px_24px_-8px_rgba(20,31,38,0.10)] dark:shadow-[0_6px_24px_-6px_rgba(0,0,0,0.45)] focus-within:border-[#B55B1E] dark:focus-within:border-[#E5944D] transition-colors">
+        <div className="rounded-2xl bg-[#FBF7EE] dark:bg-[#14222B] border border-[#D4C5AC] dark:border-[#293B47] shadow-[0_8px_24px_-8px_rgba(20,31,38,0.10)] dark:shadow-[0_6px_24px_-6px_rgba(0,0,0,0.45)] focus-within:border-[#B55B1E] dark:focus-within:border-[#E08A3C] transition-colors">
           {pendingAttachments.length > 0 && (
             <div className="px-4 pt-3 pb-1 flex flex-wrap items-center gap-2.5">
               {pendingAttachments.map((att) => (
                 <div
                   key={att.id}
-                  className="relative group rounded-xl overflow-hidden border border-[#D4C5AC] dark:border-[#2A3B46] bg-[#EFE6D5] dark:bg-[#0F1B23]"
+                  className="relative group rounded-xl overflow-hidden border border-[#D4C5AC] dark:border-[#2A3B46] bg-[#EFE6D5] dark:bg-[#1E2B33]"
                 >
                   <img
                     src={att.dataUrl}
@@ -1683,7 +1683,7 @@ const AssistantComposer = React.memo<AssistantComposerProps>(
                   }}
                   className={`w-9 h-9 xs:w-10 xs:h-10 sm:w-auto sm:h-8 sm:px-2.5 rounded-xl sm:rounded-lg text-[11.5px] font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 sm:max-w-full ${
                     focusMode !== 'general'
-                      ? 'bg-[#154A52]/12 dark:bg-[#8AC0C7]/15 text-[#154A52] dark:text-[#9CD1D8] border border-[#154A52]/25 dark:border-[#8AC0C7]/25'
+                      ? 'bg-[#1B5363]/12 dark:bg-[#8AC0C7]/15 text-[#1B5363] dark:text-[#9CD1D8] border border-[#1B5363]/25 dark:border-[#8AC0C7]/25'
                       : 'text-[#554C40] dark:text-[#91A4B0] hover:bg-[#EFE6D5] dark:hover:bg-[#1D2C36] hover:text-[#141F26] dark:hover:text-white border border-transparent'
                   }`}
                   title="اختيار تخصص المساعد"
@@ -1710,7 +1710,7 @@ const AssistantComposer = React.memo<AssistantComposerProps>(
                           }}
                           className={`w-full flex items-start gap-2.5 min-h-[44px] sm:min-h-0 px-2.5 py-2.5 sm:py-2 rounded-xl sm:rounded-lg text-right transition-colors cursor-pointer ${
                             isActive
-                              ? 'bg-[#E3EEF0] dark:bg-[#182E35] text-[#154A52] dark:text-[#9FD0D7]'
+                              ? 'bg-[#E3EEF0] dark:bg-[#182E35] text-[#1B5363] dark:text-[#9FD0D7]'
                               : 'hover:bg-[#F1E8D7] dark:hover:bg-[#1A2A34] text-[#1B252D] dark:text-[#DCE4EA]'
                           }`}
                         >
@@ -1730,7 +1730,7 @@ const AssistantComposer = React.memo<AssistantComposerProps>(
               </div>
 
               {isListeningVoice && (
-                <span className="hidden sm:inline text-[11px] font-semibold text-[#BD2B3F] truncate pr-1">
+                <span className="hidden sm:inline text-[11px] font-semibold text-[#B94A58] truncate pr-1">
                   جاري الاستماع...
                 </span>
               )}
@@ -1739,7 +1739,7 @@ const AssistantComposer = React.memo<AssistantComposerProps>(
             <div className="flex items-center gap-1 xs:gap-1.5 shrink-0">
               {/* Compact Fast / Deep Mode Toggle */}
               <div
-                className="flex items-center p-0.5 rounded-xl sm:rounded-lg bg-[#EFE6D5] dark:bg-[#0F1B23] border border-[#D8C8AE] dark:border-[#243640]"
+                className="flex items-center p-0.5 rounded-xl sm:rounded-lg bg-[#EFE6D5] dark:bg-[#1E2B33] border border-[#D8C8AE] dark:border-[#243640]"
                 role="group"
                 aria-label="وضع استجابة المساعد"
               >
@@ -1756,7 +1756,7 @@ const AssistantComposer = React.memo<AssistantComposerProps>(
                   }`}
                   title="استجابة سريعة للمهام والأسئلة اليومية"
                 >
-                  <Zap className="hidden xs:inline-block w-3 h-3 text-[#A8531B] dark:text-[#E5944D] shrink-0" />
+                  <Zap className="hidden xs:inline-block w-3 h-3 text-[#A8531B] dark:text-[#E08A3C] shrink-0" />
                   <span>سريع</span>
                 </button>
                 <button
@@ -1772,7 +1772,7 @@ const AssistantComposer = React.memo<AssistantComposerProps>(
                   }`}
                   title="تحليل متعمق للأرقام والمقارنات والشروحات"
                 >
-                  <Brain className="hidden xs:inline-block w-3 h-3 text-[#154A52] dark:text-[#8AC0C7] shrink-0" />
+                  <Brain className="hidden xs:inline-block w-3 h-3 text-[#1B5363] dark:text-[#8AC0C7] shrink-0" />
                   <span>عميق</span>
                 </button>
               </div>
@@ -1825,7 +1825,7 @@ const AssistantComposer = React.memo<AssistantComposerProps>(
     }
 
     return (
-      <div className="px-3 sm:px-6 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-4 pt-2 bg-gradient-to-t from-[#F3EBD9] via-[#F3EBD9] to-transparent dark:from-[#0F1B23] dark:via-[#0F1B23] shrink-0">
+      <div className="px-3 sm:px-6 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-4 pt-2 bg-gradient-to-t from-[#F0E2C6] via-[#F0E2C6] to-transparent dark:from-[#1E2B33] dark:via-[#1E2B33] shrink-0">
         <div className="max-w-[760px] mx-auto">
           {composerCard}
         </div>
@@ -3821,10 +3821,10 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
         role="dialog"
         aria-modal="true"
         aria-label="مساعد غُرزة الذكي"
-        className={`relative bg-[#F3EBD9] dark:bg-[#0F1B23] text-[#1B252D] dark:text-[#E4ECF0] flex overflow-hidden ai-portal-dialog-enter transition-[width,height,border-radius] duration-150 ${
+        className={`relative bg-[#F0E2C6] dark:bg-[#1E2B33] text-[#1B252D] dark:text-[#E4ECF0] flex overflow-hidden ai-portal-dialog-enter transition-[width,height,border-radius] duration-150 ${
           isExpanded
-            ? 'w-screen h-full rounded-none border-0'
-            : 'w-full sm:w-[95vw] sm:max-w-[1200px] h-full sm:h-[90vh] sm:max-h-[880px] rounded-none sm:rounded-2xl shadow-2xl border-0 sm:border border-[#C9B99B]/80 dark:border-[#E5944D]/25'
+            ? 'w-full h-full rounded-none border-0'
+            : 'w-full sm:w-[95vw] sm:max-w-[1200px] h-full sm:h-[90vh] sm:max-h-[880px] rounded-none sm:rounded-2xl shadow-2xl border-0 sm:border border-[#D1BC8E]/80 dark:border-[#E08A3C]/25'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
@@ -3838,7 +3838,7 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
                 className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[#FBF7EE] dark:bg-[#14222B] hover:bg-white dark:hover:bg-[#1B2D38] border border-[#D4C5AC] dark:border-[#263843] text-xs font-bold text-[#141F26] dark:text-white transition-colors cursor-pointer"
               >
                 <span className="flex items-center gap-2">
-                  <Plus className="w-4 h-4 text-[#A8531B] dark:text-[#E5944D]" />
+                  <Plus className="w-4 h-4 text-[#A8531B] dark:text-[#E08A3C]" />
                   <span>محادثة جديدة</span>
                 </span>
               </button>
@@ -3851,7 +3851,7 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
                     value={historyQuery}
                     onChange={(e) => setHistoryQuery(e.target.value)}
                     placeholder="بحث في السجل..."
-                    className="w-full pr-8 pl-2.5 py-1.5 rounded-xl bg-[#FBF7EE] dark:bg-[#132028] border border-[#D4C5AC] dark:border-[#243640] text-xs text-[#141F26] dark:text-[#DDE4EA] placeholder:text-[#756A5B] outline-none"
+                    className="w-full pr-8 pl-2.5 py-1.5 rounded-xl bg-[#FBF7EE] dark:bg-[#1E2B33] border border-[#D4C5AC] dark:border-[#243640] text-xs text-[#141F26] dark:text-[#DDE4EA] placeholder:text-[#756A5B] outline-none"
                   />
                 </div>
               )}
@@ -3895,7 +3895,7 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
                                 if (e.key === 'Escape') setRenamingSessionId(null);
                               }}
                               autoFocus
-                              className="w-full px-2 py-1 rounded-lg bg-white dark:bg-[#0F1B23] border border-[#A8531B] text-xs font-semibold text-[#141F26] dark:text-white outline-none"
+                              className="w-full px-2 py-1 rounded-lg bg-white dark:bg-[#1E2B33] border border-[#A8531B] text-xs font-semibold text-[#141F26] dark:text-white outline-none"
                             />
                           ) : (
                             <>
@@ -3938,7 +3938,7 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
 
             {/* Quiet Workspace Identity Footer */}
             <div className="px-3.5 py-3 border-t border-[#D6C7AE] dark:border-[#1C2A34] flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-full bg-[#154A52] dark:bg-[#226771] text-white text-xs font-bold flex items-center justify-center shrink-0">
+              <div className="w-7 h-7 rounded-full bg-[#1B5363] dark:bg-[#226771] text-white text-xs font-bold flex items-center justify-center shrink-0">
                 {userInitial}
               </div>
               <div className="min-w-0 flex-1">
@@ -3976,8 +3976,8 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
           }}
         >
           {isDragOver && (
-            <div className="absolute inset-0 z-40 bg-[#F3EBD9]/95 dark:bg-[#0F1B23]/94 border-2 border-dashed border-[#A8531B] dark:border-[#C4A265] m-3 rounded-2xl flex flex-col items-center justify-center gap-3 pointer-events-none">
-              <div className="w-14 h-14 rounded-2xl bg-[#CC7233]/15 dark:bg-[#E5944D]/15 text-[#A8531B] dark:text-[#E5944D] flex items-center justify-center">
+            <div className="absolute inset-0 z-40 bg-[#F0E2C6]/95 dark:bg-[#1E2B33]/94 border-2 border-dashed border-[#A8531B] dark:border-[#C4A265] m-3 rounded-2xl flex flex-col items-center justify-center gap-3 pointer-events-none">
+              <div className="w-14 h-14 rounded-2xl bg-[#E08A3C]/15 dark:bg-[#E08A3C]/15 text-[#A8531B] dark:text-[#E08A3C] flex items-center justify-center">
                 <ImagePlus className="w-7 h-7" />
               </div>
               <div className="text-base font-bold text-[#141F26] dark:text-white">
@@ -3990,7 +3990,7 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
           )}
 
           {/* Minimalist Top Bar — Safe-Area Aware & 44px Mobile Touch Targets */}
-          <header className="min-h-[56px] sm:min-h-[52px] pt-[env(safe-area-inset-top)] px-2.5 sm:px-5 border-b border-[#D6C7AE] dark:border-[#1E2E38] bg-[#ECE2CE]/95 dark:bg-[#0F1B23]/95 flex items-center justify-between gap-2 shrink-0">
+          <header className="min-h-[56px] sm:min-h-[52px] pt-[env(safe-area-inset-top)] px-2.5 sm:px-5 border-b border-[#D6C7AE] dark:border-[#1E2E38] bg-[#ECE2CE]/95 dark:bg-[#1E2B33]/95 flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2 min-w-0">
               <button
                 type="button"
@@ -4011,7 +4011,7 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
                 onClick={() => setShowMobileHistory((v) => !v)}
                 className={`lg:hidden w-10 h-10 sm:w-8 sm:h-8 rounded-xl sm:rounded-lg border flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
                   showMobileHistory
-                    ? 'bg-[#154A52] text-white border-[#154A52]'
+                    ? 'bg-[#1B5363] text-white border-[#1B5363]'
                     : 'border-[#D4C5AC] dark:border-[#263843] bg-[#FBF7EE] dark:bg-[#14222B] text-[#1B252D] dark:text-[#DCE4EA]'
                 }`}
                 title="سجل المحادثات"
@@ -4021,7 +4021,7 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
               </button>
 
               <div className="flex items-center gap-2 min-w-0">
-                <GhorzahAiMark className="hidden sm:inline-block lg:hidden w-4 h-4 text-[#A8531B] dark:text-[#E5944D] shrink-0" />
+                <GhorzahAiMark className="hidden sm:inline-block lg:hidden w-4 h-4 text-[#A8531B] dark:text-[#E08A3C] shrink-0" />
                 <div className="min-w-0">
                   <h2 className="text-[14px] sm:text-sm font-bold text-[#141F26] dark:text-[#F0F5F8] truncate leading-tight">
                     {headerTitle}
@@ -4039,8 +4039,8 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
                 }}
                 className={`flex items-center justify-center gap-1.5 w-10 h-10 sm:w-auto sm:h-8 sm:px-2.5 rounded-xl sm:rounded-lg border text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   showCapabilitiesMenu
-                    ? 'bg-[#154A52] text-white border-[#154A52]'
-                    : 'border-[#D4C5AC] dark:border-[#263843] bg-[#FBF7EE] dark:bg-[#14222B] hover:bg-white dark:hover:bg-[#1C2C36] text-[#154A52] dark:text-[#9FD0D7]'
+                    ? 'bg-[#1B5363] text-white border-[#1B5363]'
+                    : 'border-[#D4C5AC] dark:border-[#263843] bg-[#FBF7EE] dark:bg-[#14222B] hover:bg-white dark:hover:bg-[#1C2C36] text-[#1B5363] dark:text-[#9FD0D7]'
                 }`}
                 title="صلاحيات وخيارات المساعد"
                 aria-label="صلاحيات وخيارات المساعد"
@@ -4053,7 +4053,7 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
                 <div className="absolute left-0 top-12 sm:top-10 z-30 w-[min(21rem,calc(100vw-1.5rem))] sm:w-96 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-[#D4C5AC] dark:border-[#283945] bg-[#FBF7EE] dark:bg-[#14222B] shadow-xl p-4 space-y-3 text-right">
                   <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#E3D6C0] dark:border-[#23323C]">
                     <div className="flex items-center gap-2">
-                      <ShieldCheck className="w-4 h-4 text-[#154A52] dark:text-[#E5944D]" />
+                      <ShieldCheck className="w-4 h-4 text-[#1B5363] dark:text-[#E08A3C]" />
                       <span className="text-xs font-bold text-[#141F26] dark:text-white">
                         صلاحيات وقدرات غُرزة الذكي ({roleLabel})
                       </span>
@@ -4073,9 +4073,9 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
                     <button
                       type="button"
                       onClick={handleToggleSound}
-                      className="flex-1 min-h-[42px] px-3 rounded-xl border border-[#D4C5AC] dark:border-[#273842] bg-[#F3EBD9] dark:bg-[#192832] text-xs font-semibold text-[#141F26] dark:text-[#E2EAEF] flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="flex-1 min-h-[42px] px-3 rounded-xl border border-[#D4C5AC] dark:border-[#273842] bg-[#F0E2C6] dark:bg-[#192832] text-xs font-semibold text-[#141F26] dark:text-[#E2EAEF] flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-[#154A52] dark:text-[#8AC0C7]" /> : <VolumeX className="w-3.5 h-3.5" />}
+                      {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-[#1B5363] dark:text-[#8AC0C7]" /> : <VolumeX className="w-3.5 h-3.5" />}
                       <span>{soundEnabled ? 'الصوت مفعّل' : 'الصوت مكتوم'}</span>
                     </button>
                     {!isEmptySession && (
@@ -4085,9 +4085,9 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
                           setShowCapabilitiesMenu(false);
                           handleExportBriefing();
                         }}
-                        className="flex-1 min-h-[42px] px-3 rounded-xl border border-[#D4C5AC] dark:border-[#273842] bg-[#F3EBD9] dark:bg-[#192832] text-xs font-semibold text-[#141F26] dark:text-[#E2EAEF] flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="flex-1 min-h-[42px] px-3 rounded-xl border border-[#D4C5AC] dark:border-[#273842] bg-[#F0E2C6] dark:bg-[#192832] text-xs font-semibold text-[#141F26] dark:text-[#E2EAEF] flex items-center justify-center gap-1.5 cursor-pointer"
                       >
-                        <Download className="w-3.5 h-3.5 text-[#A8531B] dark:text-[#E5944D]" />
+                        <Download className="w-3.5 h-3.5 text-[#A8531B] dark:text-[#E08A3C]" />
                         <span>تصدير المحادثة</span>
                       </button>
                     )}
@@ -4134,7 +4134,7 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
                 title="محادثة جديدة"
                 aria-label="محادثة جديدة"
               >
-                <Plus className="w-[18px] h-[18px] sm:w-3.5 sm:h-3.5 text-[#A8531B] dark:text-[#E5944D]" />
+                <Plus className="w-[18px] h-[18px] sm:w-3.5 sm:h-3.5 text-[#A8531B] dark:text-[#E08A3C]" />
                 <span className="hidden sm:inline">جديد</span>
               </button>
 
@@ -4155,7 +4155,7 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
                 onClick={handleToggleSound}
                 className={`hidden sm:flex w-8 h-8 rounded-lg items-center justify-center transition-colors cursor-pointer ${
                   soundEnabled
-                    ? 'text-[#154A52] dark:text-[#8AC0C7] hover:bg-[#E0D3BC] dark:hover:bg-[#1A2A34]'
+                    ? 'text-[#1B5363] dark:text-[#8AC0C7] hover:bg-[#E0D3BC] dark:hover:bg-[#1A2A34]'
                     : 'text-[#6B6153] dark:text-[#667985] hover:bg-[#E0D3BC] dark:hover:bg-[#1A2A34]'
                 }`}
                 title={soundEnabled ? 'كتم الصوت' : 'تفعيل الصوت'}
@@ -4195,7 +4195,7 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
 
           {/* Contextual Error Diagnosis & Paused Tour Strip */}
           {(uiContextSnapshot.lastError || (pausedGuideTitle && onResumePausedGuide)) && (
-            <div className="px-3 sm:px-5 py-2 border-b border-[#D6C7AE] dark:border-[#1E2E38] bg-[#F8F2E6] dark:bg-[#132028] flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+            <div className="px-3 sm:px-5 py-2 border-b border-[#D6C7AE] dark:border-[#1E2E38] bg-[#F8F2E6] dark:bg-[#1E2B33] flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
               {uiContextSnapshot.lastError && (
                 <div className="flex items-center gap-2 min-w-0 flex-1">
                   <AlertCircle className="w-4 h-4 text-[#B91C1C] dark:text-[#F87171] shrink-0" />
@@ -4237,7 +4237,7 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
                       onClose();
                       onResumePausedGuide();
                     }}
-                    className="inline-flex items-center gap-1 min-h-[34px] sm:min-h-0 px-2.5 py-1 rounded-lg bg-[#154A52] hover:bg-[#103A41] text-white text-[11px] font-bold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 min-h-[34px] sm:min-h-0 px-2.5 py-1 rounded-lg bg-[#1B5363] hover:bg-[#103A41] text-white text-[11px] font-bold transition-colors cursor-pointer"
                   >
                     <Play className="w-3 h-3 fill-current" />
                     <span>استكمال</span>
@@ -4251,7 +4251,7 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
           <div className="relative flex-1 flex flex-col min-h-0 overflow-hidden">
             {/* Mobile History Slide-Over with Search, Rename & Delete */}
             {showMobileHistory && (
-              <div className="lg:hidden absolute inset-0 z-20 bg-[#F3EBD9] dark:bg-[#0F1B23] flex flex-col p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain animate-in fade-in duration-150">
+              <div className="lg:hidden absolute inset-0 z-20 bg-[#F0E2C6] dark:bg-[#1E2B33] flex flex-col p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain animate-in fade-in duration-150">
                 <div className="flex items-center justify-between pb-3.5 mb-3 border-b border-[#D6C7AE] dark:border-[#243640]">
                   <div>
                     <h3 className="text-sm font-bold text-[#141F26] dark:text-[#EEF3F6]">
@@ -4323,7 +4323,7 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
                                     if (e.key === 'Escape') setRenamingSessionId(null);
                                   }}
                                   autoFocus
-                                  className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#0F1B23] border border-[#A8531B] text-[14px] font-semibold text-[#141F26] dark:text-white outline-none"
+                                  className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#1E2B33] border border-[#A8531B] text-[14px] font-semibold text-[#141F26] dark:text-white outline-none"
                                 />
                               ) : (
                                 <>
@@ -4383,7 +4383,7 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
                 <div className="relative min-h-full flex flex-col items-center justify-center max-w-[680px] mx-auto py-3 sm:py-6 space-y-5 sm:space-y-7">
                   {/* Centered Signature Mark + Calm Greeting + Quiet Live Summary */}
                   <div className="relative z-10 text-center space-y-2.5 px-1">
-                    <div className="w-11 h-11 mx-auto rounded-2xl bg-[#154A52]/10 dark:bg-[#E5944D]/14 border border-[#154A52]/20 dark:border-[#E5944D]/25 flex items-center justify-center text-[#A8531B] dark:text-[#E5944D]">
+                    <div className="w-11 h-11 mx-auto rounded-2xl bg-[#1B5363]/10 dark:bg-[#E08A3C]/14 border border-[#1B5363]/20 dark:border-[#E08A3C]/25 flex items-center justify-center text-[#A8531B] dark:text-[#E08A3C]">
                       <GhorzahAiMark className="w-6 h-6" />
                     </div>
                     <h3 className="text-[21px] sm:text-[26px] font-extrabold text-[#141F26] dark:text-[#F4F8FA] tracking-tight text-balance leading-tight">
@@ -4398,7 +4398,7 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
                           className="min-h-[36px] sm:min-h-0 px-1 py-1 hover:text-[#141F26] dark:hover:text-white transition-colors cursor-pointer"
                         >
                           قيد العمل:{' '}
-                          <strong className="text-[#154A52] dark:text-[#8AC0C7]">
+                          <strong className="text-[#1B5363] dark:text-[#8AC0C7]">
                             {scopedAnalytics.operations.activeOrdersCount}
                           </strong>
                         </button>
@@ -4415,7 +4415,7 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
                             className={
                               scopedAnalytics.operations.overdueOrdersCount > 0
                                 ? 'text-[#B91C1C] dark:text-[#F87171]'
-                                : 'text-[#15803D] dark:text-[#4ADE80]'
+                                : 'text-[#217860] dark:text-[#4ADE80]'
                             }
                           >
                             {scopedAnalytics.operations.overdueOrdersCount}
@@ -4434,7 +4434,7 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
                             className={
                               scopedAnalytics.inventory.lowStockCount > 0
                                 ? 'text-[#B45309] dark:text-[#FBBF24]'
-                                : 'text-[#15803D] dark:text-[#4ADE80]'
+                                : 'text-[#217860] dark:text-[#4ADE80]'
                             }
                           >
                             {scopedAnalytics.inventory.lowStockCount}
@@ -4478,10 +4478,10 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
                           key={idx}
                           type="button"
                           onClick={() => handleSendMessage(item.prompt)}
-                          className="ai-card-interactive group p-3.5 rounded-2xl bg-[#FBF7EE] dark:bg-[#14222B] hover:bg-white dark:hover:bg-[#1A2B36] border border-[#D6C7AE] dark:border-[#243640] hover:border-[#B55B1E]/55 dark:hover:border-[#E5944D]/45 text-right cursor-pointer flex flex-row sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 min-h-[60px] xs:min-h-[88px] sm:min-h-0"
+                          className="ai-card-interactive group p-3.5 rounded-2xl bg-[#FBF7EE] dark:bg-[#14222B] hover:bg-white dark:hover:bg-[#1A2B36] border border-[#D6C7AE] dark:border-[#243640] hover:border-[#B55B1E]/55 dark:hover:border-[#E08A3C]/45 text-right cursor-pointer flex flex-row sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 min-h-[60px] xs:min-h-[88px] sm:min-h-0"
                         >
                           <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 min-w-0 w-full">
-                            <div className="w-8 h-8 rounded-lg bg-[#EFE6D5] dark:bg-[#1B2C36] text-[#A8531B] dark:text-[#E5944D] flex items-center justify-center shrink-0">
+                            <div className="w-8 h-8 rounded-lg bg-[#EFE6D5] dark:bg-[#1B2C36] text-[#A8531B] dark:text-[#E08A3C] flex items-center justify-center shrink-0">
                               <IconComp className="w-4 h-4" />
                             </div>
                             <div className="min-w-0">
@@ -4493,7 +4493,7 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
                               </div>
                             </div>
                           </div>
-                          <ArrowLeft className="hidden sm:block w-4 h-4 text-[#7A6F60] group-hover:text-[#A8531B] dark:group-hover:text-[#E5944D] shrink-0 transition-transform group-hover:-translate-x-0.5" />
+                          <ArrowLeft className="hidden sm:block w-4 h-4 text-[#7A6F60] group-hover:text-[#A8531B] dark:group-hover:text-[#E08A3C] shrink-0 transition-transform group-hover:-translate-x-0.5" />
                         </button>
                       );
                     })}
@@ -4506,9 +4506,9 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
                         <button
                           type="button"
                           onClick={() => setShowMobileGuides((v) => !v)}
-                          className="flex items-center gap-2 min-h-[38px] sm:min-h-0 text-xs font-extrabold text-[#154A52] dark:text-[#9FD0D7] cursor-pointer sm:cursor-default flex-1 text-right"
+                          className="flex items-center gap-2 min-h-[38px] sm:min-h-0 text-xs font-extrabold text-[#1B5363] dark:text-[#9FD0D7] cursor-pointer sm:cursor-default flex-1 text-right"
                         >
-                          <Compass className="w-4 h-4 text-[#A8531B] dark:text-[#E5944D] shrink-0" />
+                          <Compass className="w-4 h-4 text-[#A8531B] dark:text-[#E08A3C] shrink-0" />
                           <span>جولات إرشادية خطوة بخطوة</span>
                           <span className="sm:hidden mr-auto text-[#665C4E] dark:text-[#8EA1AD]">
                             {showMobileGuides ? (
@@ -4525,7 +4525,7 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
                               setShowMobileGuides(true);
                               setShowAllGuidesDrawer((v) => !v);
                             }}
-                            className="hidden sm:inline-block text-[11px] font-bold text-[#A8531B] dark:text-[#E5944D] hover:underline cursor-pointer"
+                            className="hidden sm:inline-block text-[11px] font-bold text-[#A8531B] dark:text-[#E08A3C] hover:underline cursor-pointer"
                           >
                             {showAllGuidesDrawer ? 'عرض أقل' : `عرض الكل (${availableGuides.length})`}
                           </button>
@@ -4548,7 +4548,7 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
                               onClose();
                               onStartInteractiveGuide(wf.id);
                             }}
-                            className="flex items-center justify-between gap-2 min-h-[46px] px-3 py-2 rounded-xl border border-[#D8C8AE] dark:border-[#283B47] bg-[#F5EEDF] dark:bg-[#182832] hover:border-[#8A6B3E] dark:hover:border-[#E5944D] text-right transition-colors cursor-pointer group"
+                            className="flex items-center justify-between gap-2 min-h-[46px] px-3 py-2 rounded-xl border border-[#D8C8AE] dark:border-[#283B47] bg-[#F5EEDF] dark:bg-[#182832] hover:border-[#8A6B3E] dark:hover:border-[#E08A3C] text-right transition-colors cursor-pointer group"
                           >
                             <div className="min-w-0">
                               <div className="text-[12.5px] font-bold text-[#141F26] dark:text-[#EEF3F6] truncate">
@@ -4558,7 +4558,7 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
                                 {wf.estimatedLabel}
                               </div>
                             </div>
-                            <Play className="w-3.5 h-3.5 text-[#A8531B] dark:text-[#E5944D] shrink-0 fill-current group-hover:scale-110 transition-transform" />
+                            <Play className="w-3.5 h-3.5 text-[#A8531B] dark:text-[#E08A3C] shrink-0 fill-current group-hover:scale-110 transition-transform" />
                           </button>
                         ))}
                       </div>
@@ -4627,7 +4627,7 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
               <button
                 type="button"
                 onClick={scrollToBottom}
-                className="absolute bottom-3 left-3.5 sm:left-6 z-10 w-11 h-11 sm:w-10 sm:h-10 rounded-full bg-[#FBF7EE] dark:bg-[#14222B] border border-[#D4C5AC] dark:border-[#2A3B47] shadow-md flex items-center justify-center text-[#141F26] dark:text-[#DDE4EA] hover:bg-white dark:hover:bg-[#1E2E38] cursor-pointer"
+                className="absolute bottom-3 left-3.5 sm:left-6 z-10 w-11 h-11 sm:w-10 sm:h-10 rounded-full bg-[#FBF7EE] dark:bg-[#14222B] border border-[#D4C5AC] dark:border-[#264B53] shadow-md flex items-center justify-center text-[#141F26] dark:text-[#DDE4EA] hover:bg-white dark:hover:bg-[#1E2E38] cursor-pointer"
                 title="الانتقال للأسفل"
                 aria-label="الانتقال للأسفل"
               >

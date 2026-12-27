@@ -7,7 +7,6 @@ import {
   Plus,
   Eye,
   AlertOctagon,
-  DollarSign,
   ExternalLink,
   Award,
   MessageCircle,
@@ -19,8 +18,10 @@ import {
   Settings,
   Megaphone,
   ArrowUpLeft,
-  LayoutGrid
+  LayoutGrid,
+  Wallet
 } from 'lucide-react';
+import { formatCount, formatNumber } from '../../utils/currency';
 import { TailorShop, PlatformAnnouncement, AdminActionLog } from '../../types';
 import {
   AdminAlert,
@@ -158,7 +159,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
     if (a.includes('محاكاة') || a.includes('دخول')) {
       return 'bg-sky-400 ring-sky-500/25';
     }
-    return 'bg-[#E5944D] ring-[#E5944D]/25';
+    return 'bg-[#E08A3C] ring-[#E08A3C]/25';
   };
 
   return (
@@ -260,7 +261,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
       <div className="relative atelier-luxe-frame bg-gradient-to-l from-[#1C2C35] via-[#192730] to-[#15222A] border border-[#334954] rounded-2xl overflow-hidden">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-gradient-to-l from-transparent via-[#E5944D]/35 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-gradient-to-l from-transparent via-[#E08A3C]/35 to-transparent"
         />
         <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x lg:divide-x-reverse divide-[#2B3F4A]">
           <button
@@ -271,7 +272,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <div className="text-[11px] font-bold text-[#9EB0BA] flex items-center justify-between gap-2">
               <span className="truncate">الدخل الشهري المتكرر (MRR)</span>
               <span className="w-7 h-7 rounded-lg bg-emerald-500/12 border border-emerald-500/25 flex items-center justify-center shrink-0">
-                <DollarSign className="w-3.5 h-3.5 text-emerald-400" />
+                <Wallet className="w-3.5 h-3.5 text-emerald-400" />
               </span>
             </div>
             <div className="text-xl font-black text-emerald-400 tabular-nums mt-2 tracking-tight">
@@ -279,7 +280,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               <span className="text-[11px] font-bold text-[#93A1AA]">ر.س</span>
             </div>
             <div className="text-[11px] text-[#93A1AA] mt-1.5 tabular-nums">
-              سنوياً: <strong className="text-white">{analytics.estimatedARR.toLocaleString()} ر.س</strong>
+              سنوياً: <strong className="text-white">{formatNumber(analytics.estimatedARR)} ر.س</strong>
             </div>
           </button>
 
@@ -290,16 +291,16 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           >
             <div className="text-[11px] font-bold text-[#9EB0BA] flex items-center justify-between gap-2">
               <span className="truncate">إيراد الاشتراكات المؤكد</span>
-              <span className="w-7 h-7 rounded-lg bg-[#E5944D]/12 border border-[#E5944D]/25 flex items-center justify-center shrink-0">
-                <CreditCard className="w-3.5 h-3.5 text-[#E5944D]" />
+              <span className="w-7 h-7 rounded-lg bg-[#E08A3C]/12 border border-[#E08A3C]/25 flex items-center justify-center shrink-0">
+                <CreditCard className="w-3.5 h-3.5 text-[#E08A3C]" />
               </span>
             </div>
             <div className="text-xl font-black text-white tabular-nums mt-2 tracking-tight">
-              {confirmedSubscriptionRevenue.toLocaleString()}{' '}
+              {formatNumber(confirmedSubscriptionRevenue)}{' '}
               <span className="text-[11px] font-bold text-[#93A1AA]">ر.س</span>
             </div>
             <div className="text-[11px] text-[#93A1AA] mt-1.5 tabular-nums">
-              مستحق للتحصيل: <strong className="text-amber-300">{pendingSubscriptionRevenue.toLocaleString()} ر.س</strong>
+              مستحق للتحصيل: <strong className="text-amber-300">{formatNumber(pendingSubscriptionRevenue)} ر.س</strong>
             </div>
           </button>
 
@@ -315,7 +316,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               </span>
             </div>
             <div className="text-xl font-black text-white tabular-nums mt-2 tracking-tight">
-              {realOperationalMetrics.totalOrders.toLocaleString()}{' '}
+              {formatCount(realOperationalMetrics.totalOrders)}{' '}
               <span className="text-[11px] font-bold text-[#93A1AA]">طلب</span>
             </div>
             <div className="mt-1.5 space-y-1">
@@ -323,7 +324,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 <span>تحصيل {collectionRate}%</span>
                 <span>{realOperationalMetrics.urgentOrdersCount} مستعجل</span>
               </div>
-              <div className="w-full h-1.5 rounded-full bg-[#0F1B23] overflow-hidden border border-[#2A3D47]">
+              <div className="w-full h-1.5 rounded-full bg-[#1E2B33] overflow-hidden border border-[#2A3D47]">
                 <div
                   className="h-full rounded-full bg-gradient-to-l from-emerald-400 to-sky-400 transition-all duration-500"
                   style={{ width: `${Math.min(100, Math.max(4, collectionRate))}%` }}
@@ -375,7 +376,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             </button>
           </div>
 
-          <div className="w-full h-3 bg-[#0D1820] rounded-full overflow-hidden flex border border-[#304750] p-[2px] gap-[2px]">
+          <div className="w-full h-3 bg-[#0D1820] rounded-full overflow-hidden flex border border-[#345E67] p-[2px] gap-[2px]">
             {pipeline.activePaid > 0 && (
               <div
                 className="h-full rounded-full bg-emerald-500 transition-all duration-500"
@@ -430,7 +431,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                     onSetShopStatusFilter(seg.id);
                     onSelectTab('shops');
                   }}
-                  className="relative overflow-hidden p-2.5 rounded-xl bg-[#0F1B23] hover:bg-[#1B2D38] border border-[#2C404B] hover:border-[#425E6B] text-right cursor-pointer transition-colors"
+                  className="relative overflow-hidden p-2.5 rounded-xl bg-[#1E2B33] hover:bg-[#1B2D38] border border-[#2C404B] hover:border-[#425E6B] text-right cursor-pointer transition-colors"
                 >
                   <div className="text-[#93A1AA] truncate text-[10px] font-bold">{seg.label}</div>
                   <div className="flex items-baseline justify-between gap-1 mt-1 tabular-nums">
@@ -455,7 +456,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 {pipeline.urgentShops.slice(0, 4).map(({ shop, daysRemaining, status }) => (
                   <div
                     key={shop.id}
-                    className="p-2.5 rounded-xl bg-[#0F1B23] hover:bg-[#162630] border border-[#2C404B] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs transition-colors"
+                    className="p-2.5 rounded-xl bg-[#1E2B33] hover:bg-[#162630] border border-[#2C404B] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs transition-colors"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div
@@ -543,7 +544,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 return (
                   <div
                     key={alert.id}
-                    className="p-3 bg-[#0F1B23] rounded-xl border border-[#334448] flex items-center justify-between gap-2.5 text-xs"
+                    className="p-3 bg-[#1E2B33] rounded-xl border border-[#334448] flex items-center justify-between gap-2.5 text-xs"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="font-bold text-white flex items-center gap-1.5">
@@ -606,7 +607,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                   <div
                     key={shop.id}
                     onClick={() => onInspectShop(shop)}
-                    className="p-3 bg-[#0F1B23] hover:bg-[#172832] rounded-xl border border-[#2C404B] hover:border-[#425E6B] flex flex-col xs:flex-row xs:items-center justify-between gap-3 text-xs cursor-pointer transition-colors"
+                    className="p-3 bg-[#1E2B33] hover:bg-[#172832] rounded-xl border border-[#2C404B] hover:border-[#425E6B] flex flex-col xs:flex-row xs:items-center justify-between gap-3 text-xs cursor-pointer transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <span
@@ -616,8 +617,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                             : idx === 1
                             ? 'bg-stone-300 text-stone-950 border-white/40'
                             : idx === 2
-                            ? 'bg-[#8A542B]/80 text-amber-100 border-[#CC7233]/50'
-                            : 'bg-[#1D2F39] text-[#9EB0BA] border-[#304750]'
+                            ? 'bg-[#8A542B]/80 text-amber-100 border-[#E08A3C]/50'
+                            : 'bg-[#1D2F39] text-[#9EB0BA] border-[#345E67]'
                         }`}
                       >
                         {idx + 1}
@@ -637,7 +638,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                           <div
                             className={`h-full rounded-full transition-all duration-500 ${
                               idx === 0
-                                ? 'bg-gradient-to-l from-[#E5944D] to-emerald-400'
+                                ? 'bg-gradient-to-l from-[#E08A3C] to-emerald-400'
                                 : 'bg-emerald-500/75'
                             }`}
                             style={{ width: `${revenuePct}%` }}
@@ -711,13 +712,13 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <div className="relative max-h-80 overflow-y-auto ps-3.5 pe-1 text-xs">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute top-2 bottom-2 start-1.5 w-[1px] bg-gradient-to-b from-[#E5944D]/45 via-[#304750] to-transparent"
+                className="pointer-events-none absolute top-2 bottom-2 start-1.5 w-[1px] bg-gradient-to-b from-[#E08A3C]/45 via-[#345E67] to-transparent"
               />
               <div className="space-y-2.5">
                 {adminActionLogs.slice(0, 6).map((log) => (
                   <div
                     key={log.id}
-                    className="relative p-2.5 bg-[#0F1B23] hover:bg-[#15242E] rounded-xl border border-[#2C404B] space-y-1 transition-colors"
+                    className="relative p-2.5 bg-[#1E2B33] hover:bg-[#15242E] rounded-xl border border-[#2C404B] space-y-1 transition-colors"
                   >
                     <span
                       aria-hidden="true"
@@ -752,11 +753,11 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         <button
           type="button"
           onClick={() => onSelectTab('global_settings')}
-          className="group atelier-luxe-frame atelier-card-interactive p-3.5 rounded-2xl bg-[#182630] hover:bg-[#1E303C] border border-[#304750] hover:border-[#E5944D]/45 text-right transition-all cursor-pointer flex items-center justify-between gap-2.5"
+          className="group atelier-luxe-frame atelier-card-interactive p-3.5 rounded-2xl bg-[#182630] hover:bg-[#1E303C] border border-[#345E67] hover:border-[#E08A3C]/45 text-right transition-all cursor-pointer flex items-center justify-between gap-2.5"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-9 h-9 rounded-xl bg-[#E5944D]/12 border border-[#E5944D]/30 flex items-center justify-center shrink-0">
-              <Megaphone className="w-4 h-4 text-[#E5944D]" />
+            <span className="w-9 h-9 rounded-xl bg-[#E08A3C]/12 border border-[#E08A3C]/30 flex items-center justify-center shrink-0">
+              <Megaphone className="w-4 h-4 text-[#E08A3C]" />
             </span>
             <div className="min-w-0">
               <div className="font-black text-white truncate">التعميم وإعدادات المنصة</div>
@@ -771,11 +772,11 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         <button
           type="button"
           onClick={() => onSelectTab('admins')}
-          className="group atelier-luxe-frame atelier-card-interactive p-3.5 rounded-2xl bg-[#182630] hover:bg-[#1E303C] border border-[#304750] hover:border-[#E5944D]/45 text-right transition-all cursor-pointer flex items-center justify-between gap-2.5"
+          className="group atelier-luxe-frame atelier-card-interactive p-3.5 rounded-2xl bg-[#182630] hover:bg-[#1E303C] border border-[#345E67] hover:border-[#E08A3C]/45 text-right transition-all cursor-pointer flex items-center justify-between gap-2.5"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-9 h-9 rounded-xl bg-[#E5944D]/12 border border-[#E5944D]/30 flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-4 h-4 text-[#E5944D]" />
+            <span className="w-9 h-9 rounded-xl bg-[#E08A3C]/12 border border-[#E08A3C]/30 flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-4 h-4 text-[#E08A3C]" />
             </span>
             <div className="min-w-0">
               <div className="font-black text-white truncate">الإداريون والصلاحيات</div>
@@ -790,7 +791,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         <button
           type="button"
           onClick={() => onSelectTab('monitoring')}
-          className="group atelier-luxe-frame atelier-card-interactive p-3.5 rounded-2xl bg-[#182630] hover:bg-[#1E303C] border border-[#304750] hover:border-emerald-500/40 text-right transition-all cursor-pointer flex items-center justify-between gap-2.5"
+          className="group atelier-luxe-frame atelier-card-interactive p-3.5 rounded-2xl bg-[#182630] hover:bg-[#1E303C] border border-[#345E67] hover:border-emerald-500/40 text-right transition-all cursor-pointer flex items-center justify-between gap-2.5"
         >
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="w-9 h-9 rounded-xl bg-emerald-500/12 border border-emerald-500/30 flex items-center justify-center shrink-0">
@@ -809,7 +810,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         <button
           type="button"
           onClick={() => onSelectTab('settings')}
-          className="group atelier-luxe-frame atelier-card-interactive p-3.5 rounded-2xl bg-[#182630] hover:bg-[#1E303C] border border-[#304750] hover:border-sky-500/40 text-right transition-all cursor-pointer flex items-center justify-between gap-2.5"
+          className="group atelier-luxe-frame atelier-card-interactive p-3.5 rounded-2xl bg-[#182630] hover:bg-[#1E303C] border border-[#345E67] hover:border-sky-500/40 text-right transition-all cursor-pointer flex items-center justify-between gap-2.5"
         >
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="w-9 h-9 rounded-xl bg-sky-500/12 border border-sky-500/30 flex items-center justify-center shrink-0">

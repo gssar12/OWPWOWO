@@ -36,7 +36,7 @@ export const LoginIntroCurtain: React.FC<LoginIntroCurtainProps> = ({
           className="absolute inset-0 opacity-70 pointer-events-none"
           style={{
             background:
-              'radial-gradient(circle at 18% 48%, rgba(20, 74, 82, 0.45) 0%, transparent 72%)',
+              'radial-gradient(circle at 18% 48%, rgba(20,74,82,0.45) 0%, transparent 72%)',
           }}
         />
         <div
@@ -55,7 +55,7 @@ export const LoginIntroCurtain: React.FC<LoginIntroCurtainProps> = ({
           className="absolute inset-0 opacity-70 pointer-events-none"
           style={{
             background:
-              'radial-gradient(circle at 82% 52%, rgba(198, 162, 118, 0.16) 0%, transparent 70%)',
+              'radial-gradient(circle at 82% 52%, rgba(198,162,118,0.16) 0%, transparent 70%)',
           }}
         />
         <div
@@ -81,7 +81,7 @@ export const LoginIntroCurtain: React.FC<LoginIntroCurtainProps> = ({
               cy="64"
               r="52"
               fill="none"
-              stroke="rgba(198, 162, 118, 0.18)"
+              stroke="rgba(198,162,118,0.18)"
               strokeWidth="0.9"
             />
             <circle
@@ -100,7 +100,7 @@ export const LoginIntroCurtain: React.FC<LoginIntroCurtainProps> = ({
               cy="64"
               r="42"
               fill="none"
-              stroke="rgba(223, 194, 160, 0.50)"
+              stroke="rgba(223,194,160,0.50)"
               strokeWidth="1"
               strokeDasharray="3 6"
               className="login-stitch-orbit"
@@ -113,7 +113,7 @@ export const LoginIntroCurtain: React.FC<LoginIntroCurtainProps> = ({
         </div>
 
         <div className="text-center space-y-1.5 login-stagger-1">
-          <div className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#FAF7F1] brand-ghorzah-title brand-ghorzah-title--on-dark">
+          <div className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#FBF3E2] brand-ghorzah-title brand-ghorzah-title--on-dark">
             غُـرزة
           </div>
           <p className="text-xs sm:text-[13px] text-[#DFC2A0] font-medium">
@@ -136,7 +136,7 @@ export const LoginIntroCurtain: React.FC<LoginIntroCurtainProps> = ({
             e.stopPropagation();
             onSkip();
           }}
-          className="mt-6 min-h-[38px] px-4 py-1.5 text-[11px] font-medium text-[#FAF7F1]/65 hover:text-[#DFC2A0] transition-colors cursor-pointer"
+          className="mt-6 min-h-[38px] px-4 py-1.5 text-[11px] font-medium text-[#FBF3E2]/65 hover:text-[#DFC2A0] transition-colors cursor-pointer"
         >
           تخطي
         </button>

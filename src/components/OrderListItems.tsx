@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   Calendar,
   Check,
+  Clock,
   Copy,
   Edit,
   Eye,
@@ -38,9 +39,11 @@ import {
   getOrderSwatchColors,
 } from '../utils/orderPresentation';
 import { WhatsAppTemplateKey } from '../utils/whatsAppStorage';
+import { formatMoney } from '../utils/currency';
 import { OrderFabricSwatch } from './OrderFabricSwatch';
-import { Button } from './ui/DesignSystem';
+import { Button, MoneyDisplay } from './ui/DesignSystem';
 import { BespokeGarmentSilhouette } from './ui/AtelierCraftVectors';
+import { GarmentMiniGlyph, MeasuringTapeMiniSVG, TailorButtonCheckboxSVG } from './ui/GhurzahAestheticArt';
 
 export const NEXT_STAGE_LABELS: Partial<Record<OrderStatus, { next: OrderStatus; label: string }>> = {
   received: { next: 'cutting', label: 'نقل للقص' },
@@ -85,7 +88,7 @@ function getOrderGarmentMeta(order: Order): GarmentMeta {
       detailLabel: order.necktieDetails
         ? `${order.necktieDetails.tieTypeLabel} · ${order.necktieDetails.quantity} قطعة`
         : order.garmentType || 'كرفتة',
-      toneClass: 'text-[#9E4F1B] dark:text-[#F0B173]',
+      toneClass: 'text-[#A65C1B] dark:text-[#F0A85E]',
       isYalak: false,
       isShirt: false,
       isSuit: false,
@@ -97,7 +100,7 @@ function getOrderGarmentMeta(order: Order): GarmentMeta {
     return {
       typeLabel: 'يلق',
       detailLabel: order.yalakDetails?.modelName || order.garmentType || 'يلق',
-      toneClass: 'text-[#154A52] dark:text-[#78D3DC]',
+      toneClass: 'text-[#1E2B33] dark:text-[#A9B7C0]',
       isYalak: true,
       isShirt: false,
       isSuit: false,
@@ -121,7 +124,7 @@ function getOrderGarmentMeta(order: Order): GarmentMeta {
     return {
       typeLabel: 'بدلة',
       detailLabel: order.suitDetails?.hasVest ? 'بدلة (3 قطع)' : 'بدلة (قطعتان)',
-      toneClass: 'text-[#154A52] dark:text-[#78D3DC]',
+      toneClass: 'text-[#1E2B33] dark:text-[#A9B7C0]',
       isYalak: false,
       isShirt: false,
       isSuit: true,
@@ -133,7 +136,7 @@ function getOrderGarmentMeta(order: Order): GarmentMeta {
     return {
       typeLabel: 'بنطال',
       detailLabel: order.pantsDetails?.cutName || order.garmentType || 'بنطال',
-      toneClass: 'text-[#9E4F1B] dark:text-[#F0B173]',
+      toneClass: 'text-[#A65C1B] dark:text-[#F0A85E]',
       isYalak: false,
       isShirt: false,
       isSuit: false,
@@ -329,40 +332,40 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
     swatchColors.primaryColor.toLowerCase() !== '#ffffff' &&
     swatchColors.primaryColor.toLowerCase() !== '#faf9f6'
       ? swatchColors.primaryColor
-      : '#CC7233';
+      : '#E08A3C';
 
   const scheduleToneClass =
     schedule.tone === 'rose'
-      ? 'text-rose-700 dark:text-rose-400'
+      ? 'text-[#B94A58] dark:text-[#E87E8B]'
       : schedule.tone === 'amber'
-      ? 'text-amber-700 dark:text-amber-400'
+      ? 'text-[#8E4F37] dark:text-[#E09F84]'
       : schedule.tone === 'sky'
-      ? 'text-[#154A52] dark:text-[#78D3DC]'
+      ? 'text-[#264B53] dark:text-[#9AC9D6]'
       : schedule.tone === 'emerald'
-      ? 'text-emerald-700 dark:text-emerald-400'
-      : 'text-stone-600 dark:text-[#C5CDD2]';
+      ? 'text-[#264B53] dark:text-[#A9B7C0]'
+      : 'text-[#7A6B50] dark:text-[#A9B7C0]';
 
   const statusTextTone =
     order.status === 'ready' || order.status === 'delivered'
-      ? 'text-emerald-700 dark:text-emerald-400'
+      ? 'text-[#264B53] dark:text-[#A9B7C0]'
       : order.status === 'cancelled'
-      ? 'text-rose-700 dark:text-rose-400'
+      ? 'text-[#B94A58] dark:text-[#E87E8B]'
       : order.status === 'cutting'
-      ? 'text-[#154A52] dark:text-[#78D3DC]'
+      ? 'text-[#264B53] dark:text-[#9AC9D6]'
       : order.status === 'sewing' || order.status === 'fitting'
-      ? 'text-[#1C619A] dark:text-[#8AC9F0]'
-      : 'text-[#9E4F1B] dark:text-[#F0B173]';
+      ? 'text-[#8E4F37] dark:text-[#E09F84]'
+      : 'text-[#A65C1B] dark:text-[#F0A85E]';
 
   const statusDotTone =
     order.status === 'ready' || order.status === 'delivered'
-      ? 'bg-emerald-500'
+      ? 'bg-[#264B53]'
       : order.status === 'cancelled'
-      ? 'bg-rose-500'
+      ? 'bg-[#B94A58]'
       : order.status === 'cutting'
-      ? 'bg-[#154A52] dark:bg-[#52BFC9]'
+      ? 'bg-[#264B53] dark:bg-[#9AC9D6]'
       : order.status === 'sewing' || order.status === 'fitting'
-      ? 'bg-[#2B82C9] dark:bg-[#5EB3E8]'
-      : 'bg-[#806237] dark:bg-[#C4A265]';
+      ? 'bg-[#B87355] dark:bg-[#B87355]'
+      : 'bg-[#E08A3C] dark:bg-[#F0A85E]';
 
   const garmentVectorType = garment.isYalak
     ? 'yalak'
@@ -382,7 +385,7 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
   const localTodayStr = `${nowForFitting.getFullYear()}-${String(nowForFitting.getMonth() + 1).padStart(2, '0')}-${String(nowForFitting.getDate()).padStart(2, '0')}`;
   const fittingInfo = getFittingScheduleInfo(order.fittingDate, order.status, localTodayStr);
   const formattedRack = order.fabricLocation?.trim()
-    ? order.fabricLocation.trim().startsWith('رف')
+    ? /^(ال)?رف(\s|$)/.test(order.fabricLocation.trim())
       ? order.fabricLocation.trim()
       : `رف ${order.fabricLocation.trim()}`
     : null;
@@ -403,16 +406,16 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
           onOpenOrder(order);
         }
       }}
-      className={`atelier-row-card group relative rounded-[20px] border flex flex-col cursor-pointer transition-[border-color,transform,box-shadow] duration-200 ease-out motion-reduce:transition-none motion-reduce:hover:translate-y-0 bg-gradient-to-b from-[#FEFCF7] via-[#FBF7EE] to-[#F6EFE1] dark:from-[#1B2C36] dark:via-[#17262F] dark:to-[#132028] shadow-[inset_0_1px_0_rgba(255,255,255,0.46),0_3px_14px_-8px_rgba(21,36,44,0.1)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_6px_20px_-10px_rgba(0,0,0,0.46)] hover:-translate-y-0.5 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.56),0_14px_28px_-16px_rgba(21,74,82,0.18)] dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.055),0_18px_34px_-16px_rgba(0,0,0,0.65)] ${
-        isMenuOpen ? 'z-30' : ''
+      className={`atelier-row-card group relative rounded-[20px] border flex flex-col cursor-pointer transition-[border-color,transform,box-shadow] duration-200 ease-out motion-reduce:transition-none motion-reduce:hover:translate-y-0 bg-gradient-to-b from-[#FFFCF5] via-[#FDF9EE] to-[#FBF3E2] dark:from-[#244951] dark:via-[#1E2B33] dark:to-[#141E26] shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_3px_14px_-8px_rgba(30,43,51,0.12)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_6px_20px_-10px_rgba(0,0,0,0.46)] hover:-translate-y-0.5 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_14px_28px_-16px_rgba(30,43,51,0.22)] dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.055),0_18px_34px_-16px_rgba(0,0,0,0.65)] ${
+        isMenuOpen ? 'z-30' : 'content-visibility-auto'
       } ${
         isSelected
-          ? 'border-[#154A52] dark:border-[#C4A265] ring-2 ring-[#154A52]/22 dark:ring-[#E5944D]/28'
+          ? 'border-[#264B53] dark:border-[#F0A85E] ring-2 ring-[#264B53]/22 dark:ring-[#F0A85E]/28'
           : schedule.isOverdue
-          ? 'border-rose-400/70 dark:border-rose-500/45 hover:border-rose-500/90'
+          ? 'border-[#B94A58]/75 dark:border-[#B94A58]/55 hover:border-[#B94A58]'
           : schedule.isDueToday
-          ? 'border-amber-500/70 dark:border-amber-400/45 hover:border-amber-500/90'
-          : 'border-[#DFD2BA]/95 dark:border-[#283E49]/95 hover:border-[#CC7233]/65 dark:hover:border-[#E5944D]/60'
+          ? 'border-[#B87355]/75 dark:border-[#B87355]/55 hover:border-[#B87355]'
+          : 'border-[#DECDA6] dark:border-[#345E67] hover:border-[#E08A3C] dark:hover:border-[#F0A85E]/60'
       }`}
     >
       {/* Whisper-soft radial wash inspired by the order's fabric hue */}
@@ -428,21 +431,21 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
       {hasPriorityTopRule ? (
         <div
           aria-hidden="true"
-          className={`relative z-10 h-[2px] w-full rounded-t-[19px] ${
+          className={`relative z-10 h-[2.5px] w-full rounded-t-[19px] ${
             schedule.isOverdue
-              ? 'bg-gradient-to-l from-rose-500/85 via-rose-400/70 to-transparent'
-              : 'bg-gradient-to-l from-[#CC7233] via-[#E5944D]/80 to-transparent'
+              ? 'bg-gradient-to-l from-[#B94A58] via-[#DFB1A6] to-transparent'
+              : 'bg-gradient-to-l from-[#B87355] via-[#E08A3C] to-transparent'
           }`}
         />
       ) : order.status === 'ready' ? (
         <div
           aria-hidden="true"
-          className="relative z-10 h-[2px] w-full rounded-t-[19px] bg-gradient-to-l from-emerald-500/75 via-emerald-400/45 to-transparent"
+          className="relative z-10 h-[2.5px] w-full rounded-t-[19px] bg-gradient-to-l from-[#264B53] via-[#E6ECEF] to-transparent"
         />
       ) : (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] bg-gradient-to-l from-transparent via-[#CC7233]/50 dark:via-[#F0B173]/45 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+          className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] bg-gradient-to-l from-transparent via-[#E08A3C]/75 dark:via-[#F0A85E]/55 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200"
         />
       )}
 
@@ -460,64 +463,73 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
                   e.stopPropagation();
                   onToggleSelect(order.id);
                 }}
-                className={`mt-1.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
-                  isSelected
-                    ? 'bg-[#154A52] dark:bg-[#85673B] border-[#154A52] dark:border-[#B69458] text-white'
-                    : 'bg-[#FAF5EA] dark:bg-[#0E1A22] border-[#B8A689] dark:border-[#3E5862] hover:border-[#154A52] dark:hover:border-[#E5944D]'
-                }`}
+                className="-m-2 min-w-[44px] min-h-[44px] flex items-center justify-center shrink-0 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-[#264B53] dark:focus-visible:outline-[#F0A85E]"
               >
-                {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                <span
+                  className={`w-5 h-5 rounded-md flex items-center justify-center transition-all ${
+                    isSelected
+                      ? 'scale-105'
+                      : 'border bg-[#FFFCF5] dark:bg-[#141E26] border-[#D1BC8E] dark:border-[#345E67] hover:border-[#264B53] dark:hover:border-[#F0A85E]'
+                  }`}
+                >
+                  {isSelected && <TailorButtonCheckboxSVG className="w-5 h-5" />}
+                </span>
               </button>
             )}
             <OrderFabricSwatch order={order} size="md" className="mt-0.5" />
 
             <div className="min-w-0 flex-1 space-y-1">
-              {/* Row 1: Client Name + Unboxed Order # + Discreet Markers */}
-              <div className="flex items-baseline gap-2 flex-wrap">
+              {/* Row 1: Client Name + 20px Garment SVG + Unboxed Order # + Discreet Markers */}
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <GarmentMiniGlyph
+                  order={order}
+                  size={20}
+                  className="text-[#1E2B33] dark:text-[#F0A85E]"
+                />
                 <h3
-                  className="font-black text-[#121920] dark:text-white text-[15.5px] leading-snug truncate max-w-full group-hover:text-[#154A52] dark:group-hover:text-[#F5C794] transition-colors"
+                  className="font-black text-[#1E2B33] dark:text-[#F2F4F5] text-[15.5px] leading-snug line-clamp-2 max-w-full group-hover:text-[#264B53] dark:group-hover:text-[#F0A85E] transition-colors"
                   title={order.clientName}
                 >
                   {order.clientName}
                 </h3>
                 <bdi
                   dir="ltr"
-                  className="font-mono text-xs font-black text-[#9E4F1B] dark:text-[#F0B173] tabular-nums tracking-tight shrink-0"
+                  className="font-mono text-xs font-black text-[#A65C1B] dark:text-[#F0A85E] tabular-nums tracking-tight shrink-0"
                 >
                   #{order.orderNumber}
                 </bdi>
                 {order.isUrgent && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-black text-rose-700 dark:text-rose-400 shrink-0">
-                    <Flame className="w-3 h-3 shrink-0" />
+                  <span className="inline-flex items-center gap-1 text-xs font-black text-[#8E4F37] dark:text-[#E09F84] shrink-0">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#B87355] shrink-0" aria-hidden="true" />
                     <span>مستعجل</span>
                   </span>
                 )}
                 {isGraduationOrder(order) && (
                   <span
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#154A52] dark:text-[#78D3DC] tabular-nums shrink-0"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#A65C1B] dark:text-[#F0A85E] tabular-nums shrink-0"
                     title={
                       order.graduationDetails?.ceremonyDate
                         ? `طلب تخرج · تاريخ الحفل: ${order.graduationDetails.ceremonyDate}`
                         : 'طلب تخرج'
                     }
                   >
-                    <GraduationCap className="w-3 h-3 shrink-0" />
+                    <GraduationCap className="w-3.5 h-3.5 shrink-0" />
                     <span>تخرج</span>
                   </span>
                 )}
                 {(familyGroupName || order.familyGroupName) && (
                   <span
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#154A52] dark:text-[#78D3DC] shrink-0 max-w-[140px]"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#264B53] dark:text-[#A9B7C0] min-w-0 max-w-full"
                     title={`مرتبط بمجموعة: ${familyGroupName || order.familyGroupName}`}
                   >
-                    <Users className="w-3 h-3 shrink-0 opacity-80" />
-                    <span className="truncate">{familyGroupName || order.familyGroupName}</span>
+                    <Users className="w-3.5 h-3.5 shrink-0 opacity-80" />
+                    <span className="truncate max-w-[140px]">{familyGroupName || order.familyGroupName}</span>
                   </span>
                 )}
               </div>
 
               {/* Row 2: Garment Type · Click-to-Copy Phone */}
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#645B4E] dark:text-[#A4B6C2]">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#6F6046] dark:text-[#A4B6C2]">
                 <span className={`inline-flex items-center gap-1.5 font-bold ${garment.toneClass}`}>
                   {garment.isNecktie ? (
                     <Tag className="w-3.5 h-3.5 shrink-0" />
@@ -529,18 +541,18 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
 
                 {order.clientPhone && (
                   <>
-                    <span className="text-[#CFC2AB] dark:text-[#354B56]" aria-hidden="true">·</span>
+                    <span className="text-[#D1BC8E] dark:text-[#345E67]" aria-hidden="true">·</span>
                     <button
                       type="button"
                       onClick={(e) => onCopyPhone(order, e)}
                       title="نسخ رقم الجوال"
-                      className="inline-flex items-center gap-1 tabular-nums text-[11.5px] font-medium text-[#665E52] dark:text-[#9AB0BC] hover:text-[#154A52] dark:hover:text-[#F0B173] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 tabular-nums text-xs font-medium text-[#6F6046] dark:text-[#A9B7C0] hover:text-[#264B53] dark:hover:text-[#F0A85E] transition-colors cursor-pointer min-h-[44px] -my-2 px-1.5 rounded-lg"
                     >
                       <span dir="ltr">{order.clientPhone}</span>
                       {isPhoneCopied ? (
-                        <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        <Check className="w-3.5 h-3.5 text-[#264B53] dark:text-[#A9B7C0] shrink-0" />
                       ) : (
-                        <Copy className="w-3 h-3 opacity-45 shrink-0" />
+                        <Copy className="w-3.5 h-3.5 opacity-55 shrink-0" />
                       )}
                     </button>
                   </>
@@ -551,35 +563,48 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
 
           {/* End/Left: Unboxed Status + Crisp Financial Balance */}
           <div
-            className="flex xs:flex-col items-center xs:items-end justify-between gap-1.5 pt-2 xs:pt-0 border-t xs:border-t-0 border-[#E6DAC4]/75 dark:border-[#233640] xs:text-left shrink-0 tabular-nums"
+            className="flex xs:flex-col items-center xs:items-end justify-between gap-1.5 pt-2 xs:pt-0 border-t xs:border-t-0 border-[#DECDA6]/80 dark:border-[#345E67] xs:text-left shrink-0 tabular-nums"
             onClick={(e) => e.stopPropagation()}
           >
-            <span className={`inline-flex items-center gap-1.5 text-[11.5px] font-black whitespace-nowrap ${statusTextTone}`}>
+            <span className={`inline-flex items-center gap-1.5 text-xs font-black whitespace-nowrap ${statusTextTone}`}>
               <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusDotTone}`} aria-hidden="true" />
               <span>{statusConfig?.label || order.status}</span>
             </span>
 
-            <div className="flex xs:flex-col items-baseline xs:items-end gap-2 xs:gap-0">
+            <div className="flex xs:flex-col items-baseline xs:items-end gap-2 xs:gap-0.5">
               <div className="text-[13px] font-black leading-tight">
                 {fin.remainingPrice > 0 ? (
-                  <span className="text-[#A8531B] dark:text-[#F5C794]">
-                    متبقي {fin.remainingPrice.toLocaleString()} {currencySymbol}
+                  <span className="inline-flex items-baseline gap-1 text-[#8E4F37] dark:text-[#E09F84]">
+                    <span>متبقي</span>
+                    <MoneyDisplay
+                      amount={fin.remainingPrice}
+                      currency={currencySymbol}
+                      unitClassName="text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]"
+                    />
                   </span>
                 ) : (
-                  <span className="text-[#177247] dark:text-emerald-400">مسدد ✓</span>
+                  <span className="inline-flex items-center gap-1 text-[#217860] dark:text-[#5CD1B0]">
+                    <span>مسدد</span>
+                    <Check className="w-3.5 h-3.5 stroke-[2.75] shrink-0" aria-hidden="true" />
+                  </span>
                 )}
               </div>
-              <div className="text-[11px] font-medium text-[#756C5E] dark:text-[#8CA0AC]">
-                الإجمالي {fin.totalPrice.toLocaleString()} {currencySymbol}
+              <div className="text-xs font-medium text-[#6F6046] dark:text-[#A9B7C0] inline-flex items-baseline gap-1">
+                <span>الإجمالي</span>
+                <MoneyDisplay
+                  amount={fin.totalPrice}
+                  currency={currencySymbol}
+                  unitClassName="text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]"
+                />
               </div>
             </div>
 
-            <div className="hidden xs:block h-[2.5px] w-20 rounded-full bg-[#E5D9C3] dark:bg-[#223540] overflow-hidden mt-0.5">
+            <div className="hidden xs:block h-[2.5px] w-20 rounded-full bg-[#F0E2C6] dark:bg-[#141E26] overflow-hidden mt-0.5">
               <div
                 className={`h-full rounded-full transition-[width] duration-300 ${
                   fin.remainingPrice === 0
-                    ? 'bg-emerald-500'
-                    : 'bg-gradient-to-l from-[#CC7233] to-[#F0B173]'
+                    ? 'bg-[#264B53]'
+                    : 'bg-gradient-to-l from-[#C68B18] to-[#E08A3C]'
                 }`}
                 style={{ width: `${paidPct}%` }}
               />
@@ -590,13 +615,13 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
 
       {/* 1.5 Clean Typographic Specs Line (Zero Card-Inside-Card Boxing) */}
       {hasSpecsLine && (
-        <div className="relative z-10 mx-4 sm:mx-5 pb-3 pt-2 border-t border-[#E6DAC4]/65 dark:border-[#223540]/75 space-y-1">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] text-[#5C5347] dark:text-[#A4B6C2]">
+        <div className="relative z-10 mx-4 sm:mx-5 pb-3 pt-2 border-t border-[#DECDA6]/75 dark:border-[#345E67]/75 space-y-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#1E2B33] dark:text-[#A9B7C0]">
             {fabricLabel && (
-              <span className="font-semibold text-[#252D33] dark:text-[#DCE6EC] truncate max-w-[230px] sm:max-w-[280px]">
+              <span className="font-semibold text-[#1E2B33] dark:text-[#F2F4F5]">
                 {fabricLabel}
                 {!garment.isNecktie && order.fabricMeters ? (
-                  <span className="text-[#73695B] dark:text-[#8FA4B0] font-medium tabular-nums">
+                  <span className="text-[#6F6046] dark:text-[#A9B7C0] font-medium tabular-nums">
                     {' '}· {order.fabricMeters} م
                   </span>
                 ) : null}
@@ -605,7 +630,7 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
             {formattedRack && (
               <>
                 {fabricLabel && (
-                  <span className="text-[#CFC2AB] dark:text-[#354B56]" aria-hidden="true">·</span>
+                  <span className="text-[#D1BC8E] dark:text-[#345E67]" aria-hidden="true">·</span>
                 )}
                 <span className="font-medium">{formattedRack}</span>
               </>
@@ -613,34 +638,35 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
             {compactMeasurements && (
               <>
                 {(fabricLabel || formattedRack) && (
-                  <span className="text-[#CFC2AB] dark:text-[#354B56]" aria-hidden="true">·</span>
+                  <span className="text-[#D1BC8E] dark:text-[#345E67]" aria-hidden="true">·</span>
                 )}
-                <span className="font-bold text-[#154A52] dark:text-[#78D3DC] tabular-nums">
-                  {compactMeasurements}
+                <span className="inline-flex items-center gap-1 font-bold text-[#264B53] dark:text-[#A9B7C0] tabular-nums">
+                  <MeasuringTapeMiniSVG className="w-4 h-2.5 shrink-0 opacity-85" />
+                  <span>{compactMeasurements}</span>
                 </span>
               </>
             )}
             {craftSignature && (
               <>
                 {(fabricLabel || formattedRack || compactMeasurements) && (
-                  <span className="text-[#CFC2AB] dark:text-[#354B56]" aria-hidden="true">·</span>
+                  <span className="text-[#D1BC8E] dark:text-[#345E67]" aria-hidden="true">·</span>
                 )}
-                <span className="truncate max-w-[210px]">{craftSignature}</span>
+                <span>{craftSignature}</span>
               </>
             )}
           </div>
 
           {garment.isSuit && order.suitDetails && (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px]">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs">
               {getSuitPieceList(order.suitDetails).map((piece) => {
                 const pCfg = ORDER_STATUS_CONFIG[piece.status];
                 return (
                   <span
                     key={piece.key}
-                    className="inline-flex items-center gap-1 text-[#5C5347] dark:text-[#C5CDD2] font-bold"
+                    className="inline-flex items-center gap-1 text-[#1E2B33] dark:text-[#A9B7C0] font-bold"
                   >
                     <span>{piece.label}:</span>
-                    <span className="text-[#154A52] dark:text-[#78D3DC] font-black">
+                    <span className="text-[#264B53] dark:text-[#9AC9D6] font-black">
                       {pCfg?.label || piece.status}
                     </span>
                   </span>
@@ -666,10 +692,10 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
             {/* Continuous Silk-Gradient Progress Rail centered through sculpted nodes */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute top-[12px] sm:top-[9px] inset-x-[10%] h-[2.5px] bg-[#E3D7C1] dark:bg-[#233742] rounded-full -translate-y-1/2 overflow-hidden"
+              className="pointer-events-none absolute top-[13px] inset-x-[10%] h-[2.5px] bg-[#F0E2C6] dark:bg-[#141E26] rounded-full -translate-y-1/2 overflow-hidden"
             >
               <div
-                className="h-full bg-gradient-to-l from-[#154A52] via-[#1F8F5A] to-[#CC7233] dark:from-[#52BFC9] dark:via-[#4CD493] dark:to-[#F0B173] rounded-full transition-[width] duration-300 ease-out motion-reduce:transition-none"
+                className="h-full bg-gradient-to-l from-[#264B53] via-[#264B53] to-[#E08A3C] dark:from-[#9AC9D6] dark:via-[#E08A3C] dark:to-[#F0A85E] rounded-full transition-[width] duration-300 ease-out motion-reduce:transition-none"
                 style={{
                   width: `${
                     currentStepIdx >= 0 ? Math.min(100, Math.max(0, (currentStepIdx / 4) * 100)) : 0
@@ -696,31 +722,31 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
                       }
                     }}
                     title={isCurrent ? `المرحلة الحالية: ${step.shortLabel}` : `تحويل إلى: ${step.shortLabel}`}
-                    className="group/step relative flex flex-col items-center justify-start pt-1 sm:pt-0 gap-1.5 text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#154A52] dark:focus-visible:outline-[#F0B173] rounded-lg min-h-[38px] sm:min-h-0"
+                    className="group/step relative flex flex-col items-center justify-start pt-1 gap-1.5 text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#264B53] dark:focus-visible:outline-[#F0A85E] rounded-lg min-h-[44px]"
                   >
                     <span
                       className={`relative z-10 w-[18px] h-[18px] rounded-full flex items-center justify-center transition-all duration-200 ease-out motion-reduce:transition-none sm:group-hover/step:scale-110 ${
                         isCurrent
-                          ? 'bg-[#154A52] dark:bg-[#85673B] text-white ring-[3px] ring-[#154A52]/16 dark:ring-[#F0B173]/24 border-[1.5px] border-[#FEFCF7] dark:border-[#17262F] shadow-xs'
+                          ? 'bg-[#B87355] dark:bg-[#B87355] text-white ring-[3px] ring-[#B87355]/20 dark:ring-[#B87355]/28 border-[1.5px] border-[#FFFCF5] dark:border-[#244951] shadow-xs'
                           : isDone
-                          ? 'bg-emerald-600 dark:bg-emerald-500 text-white border-[1.5px] border-[#FEFCF7] dark:border-[#17262F]'
-                          : 'bg-[#F3EBD9] dark:bg-[#17262F] border-[1.5px] border-[#CFC0A5] dark:border-[#344B57] group-hover/step:border-[#154A52]/60 dark:group-hover/step:border-[#F0B173]/60'
+                          ? 'bg-[#264B53] dark:bg-[#264B53] text-white border-[1.5px] border-[#FFFCF5] dark:border-[#244951]'
+                          : 'bg-[#F0E2C6] dark:bg-[#141E26] border-[1.5px] border-[#D1BC8E] dark:border-[#345E67] group-hover/step:border-[#264B53]/70 dark:group-hover/step:border-[#F0A85E]/70'
                       }`}
                     >
                       {isDone ? (
                         <Check className="w-2.5 h-2.5 stroke-[3]" />
                       ) : isCurrent ? (
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#F5C794] dark:bg-white" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#FFFCF5] dark:bg-[#141E26]" />
                       ) : null}
                     </span>
 
                     <span
-                      className={`text-[10.5px] leading-tight truncate max-w-full transition-colors motion-reduce:transition-none ${
+                      className={`text-xs leading-tight max-w-full transition-colors motion-reduce:transition-none ${
                         isCurrent
-                          ? 'font-black text-[#154A52] dark:text-[#F5C794]'
+                          ? 'font-black text-[#8E4F37] dark:text-[#E09F84]'
                           : isDone
-                          ? 'font-bold text-[#177247] dark:text-[#4CD493]'
-                          : 'font-medium text-[#7D7261] dark:text-[#6E8490] group-hover/step:text-[#154A52] dark:group-hover/step:text-[#D0DBE2]'
+                          ? 'font-bold text-[#264B53] dark:text-[#A9B7C0]'
+                          : 'font-medium text-[#6F6046] dark:text-[#86A69E] group-hover/step:text-[#264B53] dark:group-hover/step:text-[#F5ECD7]'
                       }`}
                     >
                       {step.shortLabel}
@@ -757,7 +783,7 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
                   <button
                     type="button"
                     onClick={() => onRequestScrap(order)}
-                    className="px-3 min-h-[32px] bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                    className="px-3 min-h-[44px] bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                   >
                     <Scissors className="w-3.5 h-3.5" />
                     <span>إتلاف المخزون</span>
@@ -767,7 +793,7 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
                   <button
                     type="button"
                     onClick={() => onRequestUnscrap(order)}
-                    className="px-3 min-h-[32px] bg-[#FEFCF7] dark:bg-[#0C161D] text-[#171C20] dark:text-[#D5DEE4] border border-[#C9B99B] dark:border-[#304750] hover:bg-[#ECE2CE] dark:hover:bg-[#233742] rounded-lg text-xs font-bold cursor-pointer"
+                    className="px-3 min-h-[44px] bg-[#FEFCF7] dark:bg-[#141E26] text-[#1E2B33] dark:text-[#D5DEE4] border border-[#D1BC8E] dark:border-[#345E67] hover:bg-[#ECE2CE] dark:hover:bg-[#233742] rounded-lg text-xs font-bold cursor-pointer"
                   >
                     تراجع عن الإتلاف
                   </button>
@@ -780,40 +806,50 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
 
       {/* 3. Clean Hairline Schedule & Single-Primary Action Footer */}
       <div
-        className="relative z-10 mt-auto border-t border-[#E6DAC4]/75 dark:border-[#223540]/85 px-4 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 min-w-0"
+        className="relative z-10 mt-auto border-t border-[#DECDA6]/80 dark:border-[#345E67]/85 px-4 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 min-w-0"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs tabular-nums min-w-0">
-          <span className={`inline-flex items-center gap-1.5 font-bold ${scheduleToneClass}`}>
-            <Calendar className="w-3.5 h-3.5 shrink-0 opacity-75" />
+          <span
+            className={`inline-flex items-center gap-1.5 font-bold ${
+              schedule.isOverdue
+                ? 'px-2 py-0.5 rounded-lg bg-[#F7E7E1] dark:bg-[#B94A58]/20 text-[#B94A58] dark:text-[#E87E8B] border border-[#DFB1A6] dark:border-[#B94A58]/40'
+                : scheduleToneClass
+            }`}
+          >
+            {schedule.isOverdue ? (
+              <Clock className="w-3.5 h-3.5 shrink-0 text-[#B94A58] dark:text-[#E87E8B]" />
+            ) : (
+              <Calendar className="w-3.5 h-3.5 shrink-0 opacity-75" />
+            )}
             <span>تسليم <bdi dir="ltr">{order.deliveryDate || '—'}</bdi></span>
-            <span className="text-[#CFC2AB] dark:text-[#354B56]" aria-hidden="true">·</span>
+            <span className="opacity-45" aria-hidden="true">·</span>
             <span className="font-black">{schedule.label}</span>
           </span>
           {fittingInfo && (
             <>
-              <span className="text-[#CFC2AB] dark:text-[#354B56]" aria-hidden="true">·</span>
+              <span className="text-[#D1BC8E] dark:text-[#345E67]" aria-hidden="true">·</span>
               <span
-                className={`inline-flex items-center gap-1 text-[11px] font-bold ${
+                className={`inline-flex items-center gap-1 text-xs font-bold ${
                   fittingInfo.tone === 'rose'
-                    ? 'text-rose-700 dark:text-rose-400'
+                    ? 'text-[#B94A58] dark:text-[#E87E8B]'
                     : fittingInfo.tone === 'amber'
-                    ? 'text-[#9E4F1B] dark:text-[#F0B173]'
+                    ? 'text-[#8E4F37] dark:text-[#E09F84]'
                     : fittingInfo.tone === 'sky'
-                    ? 'text-[#154A52] dark:text-[#78D3DC]'
-                    : 'text-[#665E52] dark:text-[#A9BAC4]'
+                    ? 'text-[#264B53] dark:text-[#9AC9D6]'
+                    : 'text-[#6F6046] dark:text-[#A9B7C0]'
                 }`}
               >
-                <Scissors className="w-3 h-3 shrink-0 opacity-75" />
+                <Scissors className="w-3.5 h-3.5 shrink-0 opacity-75" />
                 <span>{fittingInfo.label} <bdi dir="ltr">({fittingInfo.dateStr})</bdi></span>
               </span>
             </>
           )}
           {order.fabricSource === 'inventory' && (
             <>
-              <span className="text-[#CFC2AB] dark:text-[#354B56]" aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-                <Package className="w-3 h-3 shrink-0" />
+              <span className="text-[#D1BC8E] dark:text-[#345E67]" aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#264B53] dark:text-[#A9B7C0]">
+                <Package className="w-3.5 h-3.5 shrink-0" />
                 <span>مخزون</span>
               </span>
             </>
@@ -828,7 +864,7 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
               size="sm"
               onClick={() => onUpdateStatus(order.id, nextStep.next)}
               rightIcon={<ArrowLeft className="w-3.5 h-3.5 shrink-0" />}
-              className="min-h-[40px] sm:min-h-[36px] text-xs px-4 rounded-xl shrink-0 whitespace-nowrap shadow-[0_4px_12px_-5px_rgba(21,74,82,0.45)] dark:shadow-[0_4px_12px_-5px_rgba(204,114,51,0.45)] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#154A52] dark:focus-visible:outline-[#F0B173]"
+              className="min-h-[44px] text-xs px-4 rounded-xl shrink-0 whitespace-nowrap shadow-[0_4px_12px_-5px_rgba(30,43,51,0.42)] dark:shadow-[0_4px_12px_-5px_rgba(240,168,94,0.35)] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#264B53] dark:focus-visible:outline-[#F0A85E]"
             >
               <span>{nextStep.label}</span>
             </Button>
@@ -838,7 +874,7 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
               variant="outline"
               size="sm"
               onClick={() => onOpenOrder(order)}
-              className="min-h-[40px] sm:min-h-[36px] text-xs px-4 rounded-xl shrink-0 whitespace-nowrap motion-reduce:transition-none"
+              className="min-h-[44px] text-xs px-4 rounded-xl shrink-0 whitespace-nowrap motion-reduce:transition-none"
             >
               <span>عرض التفاصيل</span>
             </Button>
@@ -849,10 +885,10 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
             <button
               type="button"
               onClick={() => onToggleMenu(order.id)}
-              className={`min-h-[40px] sm:min-h-[36px] px-3 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#154A52] dark:focus-visible:outline-[#F0B173] ${
+              className={`min-h-[44px] min-w-[44px] px-3 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#264B53] dark:focus-visible:outline-[#F0A85E] ${
                 isMenuOpen
-                  ? 'bg-[#154A52] text-white border-[#154A52] dark:bg-[#85673B] dark:border-[#C4A265] dark:text-white'
-                  : 'bg-[#FEFCF7] dark:bg-[#14232C] text-[#4C555C] dark:text-[#D0DBE2] border-[#DACDB5] dark:border-[#2C424E] hover:bg-[#ECE2CE] dark:hover:bg-[#223540]'
+                  ? 'bg-[#264B53] text-white border-[#264B53] dark:bg-[#F0A85E] dark:border-[#F0A85E] dark:text-[#141E26]'
+                  : 'bg-[#FFFCF5] dark:bg-[#141E26] text-[#1E2B33] dark:text-[#F2F4F5] border-[#DECDA6] dark:border-[#345E67] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53]'
               }`}
               title="المزيد من الإجراءات"
               aria-expanded={isMenuOpen}
@@ -862,14 +898,14 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
             </button>
 
             {isMenuOpen && (
-              <div className="absolute left-0 bottom-full mb-2 z-40 w-60 max-w-[calc(100vw-2rem)] bg-[#FEFCF7] dark:bg-[#192933] rounded-2xl border border-[#D8CAAF] dark:border-[#344C58] shadow-[0_18px_40px_-14px_rgba(12,24,30,0.3)] dark:shadow-[0_20px_44px_-12px_rgba(0,0,0,0.75)] py-1.5 text-right motion-reduce:animate-none animate-in fade-in slide-in-from-bottom-1">
+              <div className="absolute left-0 bottom-full mb-2 z-40 w-60 max-w-[calc(100vw-2rem)] bg-[#FFFCF5] dark:bg-[#244951] rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] shadow-[0_18px_40px_-14px_rgba(30,43,51,0.28)] dark:shadow-[0_20px_44px_-12px_rgba(0,0,0,0.75)] py-1.5 text-right motion-reduce:animate-none animate-in fade-in slide-in-from-bottom-1">
                 <button
                   type="button"
                   onClick={() => {
                     onCloseMenu();
                     onOpenOrder(order);
                   }}
-                  className="w-full px-3.5 py-2.5 text-xs font-black text-[#154A52] dark:text-[#F5C794] hover:bg-[#F3EBD9] dark:hover:bg-[#233742] flex items-center gap-2.5 cursor-pointer"
+                  className="w-full px-3.5 py-2.5 text-xs font-black text-[#264B53] dark:text-[#F0A85E] hover:bg-[#F0E2C6]/60 dark:hover:bg-[#264B53] flex items-center gap-2.5 cursor-pointer"
                 >
                   <Eye className="w-4 h-4 shrink-0" />
                   <span>عرض تفاصيل الطلب</span>
@@ -882,19 +918,19 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
                       onCloseMenu();
                       onOpenQuickPos(order);
                     }}
-                    className="w-full px-3.5 py-2.5 text-xs font-bold text-[#9E4F1B] dark:text-[#F0B173] hover:bg-amber-50/80 dark:hover:bg-amber-500/10 flex items-center gap-2.5 cursor-pointer"
+                    className="w-full px-3.5 py-2.5 text-xs font-bold text-[#A65C1B] dark:text-[#F0A85E] hover:bg-amber-50/80 dark:hover:bg-amber-500/10 flex items-center gap-2.5 cursor-pointer"
                   >
                     <Receipt className="w-4 h-4 shrink-0" />
-                    <span>تحصيل دفعة ({fin.remainingPrice.toLocaleString()} {currencySymbol})</span>
+                    <span>تحصيل دفعة ({formatMoney(fin.remainingPrice, currencySymbol)})</span>
                   </button>
                 )}
 
                 <button
                   type="button"
                   onClick={(e) => onOpenBarcode(order, e)}
-                  className="w-full px-3.5 py-2.5 text-xs font-bold text-[#252D33] dark:text-[#DCE6EC] hover:bg-[#F3EBD9] dark:hover:bg-[#233742] flex items-center gap-2.5 cursor-pointer"
+                  className="w-full px-3.5 py-2.5 text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] flex items-center gap-2.5 cursor-pointer"
                 >
-                  <QrCode className="w-4 h-4 text-[#154A52] dark:text-[#F0B173] shrink-0" />
+                  <QrCode className="w-4 h-4 text-[#1E2B33] dark:text-[#F0A85E] shrink-0" />
                   <span>باركود وتتبع الطلب</span>
                 </button>
 
@@ -904,9 +940,9 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
                     onCloseMenu();
                     onPrintReceipt(order);
                   }}
-                  className="w-full px-3.5 py-2.5 text-xs font-bold text-[#252D33] dark:text-[#DCE6EC] hover:bg-[#F3EBD9] dark:hover:bg-[#233742] flex items-center gap-2.5 cursor-pointer"
+                  className="w-full px-3.5 py-2.5 text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] flex items-center gap-2.5 cursor-pointer"
                 >
-                  <Printer className="w-4 h-4 text-[#665E52] dark:text-[#9AB0BC] shrink-0" />
+                  <Printer className="w-4 h-4 text-[#7A6B50] dark:text-[#A9B7C0] shrink-0" />
                   <span>طباعة سند / كرت ورشة</span>
                 </button>
 
@@ -928,7 +964,7 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
                       onCloseMenu();
                       onRepeatOrder(order);
                     }}
-                    className="w-full px-3.5 py-2.5 text-xs font-bold text-[#9E4F1B] dark:text-[#F0B173] hover:bg-amber-50/80 dark:hover:bg-amber-500/10 flex items-center gap-2.5 cursor-pointer"
+                    className="w-full px-3.5 py-2.5 text-xs font-bold text-[#A65C1B] dark:text-[#F0A85E] hover:bg-amber-50/80 dark:hover:bg-amber-500/10 flex items-center gap-2.5 cursor-pointer"
                   >
                     <RotateCcw className="w-4 h-4 shrink-0" />
                     <span>إعادة تفصيل بنفس المواصفات</span>
@@ -938,9 +974,9 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
                 <button
                   type="button"
                   onClick={(e) => onCopyTrackingLink(order, e)}
-                  className="w-full px-3.5 py-2.5 text-xs font-bold text-[#252D33] dark:text-[#DCE6EC] hover:bg-[#F3EBD9] dark:hover:bg-[#233742] flex items-center gap-2.5 cursor-pointer"
+                  className="w-full px-3.5 py-2.5 text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] flex items-center gap-2.5 cursor-pointer"
                 >
-                  <Link2 className="w-4 h-4 text-[#154A52] dark:text-[#78D3DC] shrink-0" />
+                  <Link2 className="w-4 h-4 text-[#1E2B33] dark:text-[#A9B7C0] shrink-0" />
                   <span>نسخ رابط تتبع العميل</span>
                 </button>
 
@@ -951,7 +987,7 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
                       onCloseMenu();
                       onEditOrder(order);
                     }}
-                    className="w-full px-3.5 py-2.5 text-xs font-bold text-[#252D33] dark:text-[#DCE6EC] hover:bg-[#F3EBD9] dark:hover:bg-[#233742] flex items-center gap-2.5 cursor-pointer"
+                    className="w-full px-3.5 py-2.5 text-xs font-bold text-[#252D33] dark:text-[#DCE6EC] hover:bg-[#F0E2C6] dark:hover:bg-[#233742] flex items-center gap-2.5 cursor-pointer"
                   >
                     <Edit className="w-4 h-4 text-[#665E52] dark:text-[#9AB0BC] shrink-0" />
                     <span>تعديل الطلب والمقاسات</span>
@@ -969,7 +1005,7 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
                         onUpdateStatus(order.id, 'cancelled');
                       }
                     }}
-                    className="w-full px-3.5 py-2.5 text-xs font-bold text-[#9E4F1B] dark:text-[#F0B173] hover:bg-amber-50/80 dark:hover:bg-amber-500/10 flex items-center gap-2.5 cursor-pointer"
+                    className="w-full px-3.5 py-2.5 text-xs font-bold text-[#A65C1B] dark:text-[#F0A85E] hover:bg-amber-50/80 dark:hover:bg-amber-500/10 flex items-center gap-2.5 cursor-pointer"
                   >
                     <X className="w-4 h-4 shrink-0" />
                     <span>إلغاء الطلب</span>
@@ -1040,25 +1076,25 @@ export const OrderTableRowItem: React.FC<OrderTableRowItemProps> = React.memo(({
 
   const statusTextTone =
     order.status === 'ready' || order.status === 'delivered'
-      ? 'text-emerald-700 dark:text-emerald-400'
+      ? 'text-[#264B53] dark:text-[#A9B7C0]'
       : order.status === 'cancelled'
-      ? 'text-rose-700 dark:text-rose-400'
+      ? 'text-[#B94A58] dark:text-[#E87E8B]'
       : order.status === 'cutting'
-      ? 'text-[#154A52] dark:text-[#78D3DC]'
+      ? 'text-[#264B53] dark:text-[#9AC9D6]'
       : order.status === 'sewing' || order.status === 'fitting'
-      ? 'text-[#1C619A] dark:text-[#8AC9F0]'
-      : 'text-[#9E4F1B] dark:text-[#F0B173]';
+      ? 'text-[#8E4F37] dark:text-[#E09F84]'
+      : 'text-[#A65C1B] dark:text-[#F0A85E]';
 
   const statusDotTone =
     order.status === 'ready' || order.status === 'delivered'
-      ? 'bg-emerald-500'
+      ? 'bg-[#264B53]'
       : order.status === 'cancelled'
-      ? 'bg-rose-500'
+      ? 'bg-[#B94A58]'
       : order.status === 'cutting'
-      ? 'bg-[#154A52] dark:bg-[#52BFC9]'
+      ? 'bg-[#264B53] dark:bg-[#9AC9D6]'
       : order.status === 'sewing' || order.status === 'fitting'
-      ? 'bg-[#2B82C9] dark:bg-[#5EB3E8]'
-      : 'bg-[#806237] dark:bg-[#C4A265]';
+      ? 'bg-[#B87355] dark:bg-[#B87355]'
+      : 'bg-[#E08A3C] dark:bg-[#F0A85E]';
 
   const garmentVectorType = garment.isYalak
     ? 'yalak'
@@ -1085,8 +1121,8 @@ export const OrderTableRowItem: React.FC<OrderTableRowItemProps> = React.memo(({
       }}
       className={`transition-colors duration-150 cursor-pointer group ${
         isSelected
-          ? 'bg-[#154A52]/8 dark:bg-[#CC7233]/12'
-          : 'hover:bg-[#F3EBD9]/70 dark:hover:bg-[#1E313C]/65'
+          ? 'bg-[#264B53]/10 dark:bg-[#F0A85E]/12'
+          : 'hover:bg-[#F0E2C6]/60 dark:hover:bg-[#264B53]/65'
       }`}
     >
       {selectionMode && onToggleSelect && (
@@ -1100,13 +1136,17 @@ export const OrderTableRowItem: React.FC<OrderTableRowItemProps> = React.memo(({
             aria-checked={isSelected}
             aria-label={`تحديد الطلب #${order.orderNumber}`}
             onClick={() => onToggleSelect(order.id)}
-            className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors cursor-pointer ${
-              isSelected
-                ? 'bg-[#154A52] dark:bg-[#85673B] border-[#154A52] dark:border-[#B69458] text-white'
-                : 'bg-[#FAF5EA] dark:bg-[#0E1A22] border-[#B8A689] dark:border-[#3E5862]'
-            }`}
+            className="-m-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer rounded-xl"
           >
-            {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+            <span
+              className={`w-5 h-5 rounded-md flex items-center justify-center transition-all ${
+                isSelected
+                  ? 'scale-105'
+                  : 'border bg-[#FFFCF5] dark:bg-[#141E26] border-[#D1BC8E] dark:border-[#345E67] hover:border-[#264B53] dark:hover:border-[#F0A85E]'
+              }`}
+            >
+              {isSelected && <TailorButtonCheckboxSVG className="w-5 h-5" />}
+            </span>
           </button>
         </td>
       )}
@@ -1117,18 +1157,18 @@ export const OrderTableRowItem: React.FC<OrderTableRowItemProps> = React.memo(({
           <div className="flex items-center gap-1.5">
             <bdi
               dir="ltr"
-              className="font-mono text-xs font-black text-[#9E4F1B] dark:text-[#F0B173] tabular-nums"
+              className="font-mono text-xs font-black text-[#A65C1B] dark:text-[#F0A85E] tabular-nums"
             >
               #{order.orderNumber}
             </bdi>
             {order.isUrgent && (
-              <span title="طلب مستعجل">
-                <Flame className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
+              <span title="طلب مستعجل" className="inline-flex items-center shrink-0">
+                <Clock className="w-3.5 h-3.5 text-[#8E4F37] dark:text-[#E09F84]" />
               </span>
             )}
             {isGraduationOrder(order) && (
               <span
-                className="inline-flex items-center gap-0.5 text-[10px] font-black px-1.5 py-0.5 rounded-md bg-[#154A52]/10 dark:bg-[#52BFC9]/14 text-[#154A52] dark:text-[#78D3DC] shrink-0"
+                className="inline-flex items-center gap-0.5 text-xs font-black px-1.5 py-0.5 rounded-md bg-[#E6ECEF]/60 dark:bg-[#9AC9D6]/14 text-[#264B53] dark:text-[#9AC9D6] shrink-0"
                 title={
                   order.graduationDetails?.ceremonyDate
                     ? `تخرج · حفل ${order.graduationDetails.ceremonyDate}`
@@ -1143,56 +1183,56 @@ export const OrderTableRowItem: React.FC<OrderTableRowItemProps> = React.memo(({
         </div>
       </td>
 
-      <td className="py-3 px-2.5 lg:px-3 min-w-[130px] max-w-[180px]">
+      <td className="py-3 px-2.5 lg:px-3 min-w-[140px] max-w-[220px]">
         <div className="flex items-center gap-1.5 flex-wrap">
           <div
-            className="font-black text-[#121920] dark:text-white group-hover:text-[#154A52] dark:group-hover:text-[#F5C794] transition-colors text-xs sm:text-[13px] truncate"
+            className="font-black text-[#1E2B33] dark:text-[#F2F4F5] group-hover:text-[#264B53] dark:group-hover:text-[#F0A85E] transition-colors text-xs sm:text-[13px] line-clamp-2 leading-snug"
             title={order.clientName}
           >
             {order.clientName}
           </div>
           {(familyGroupName || order.familyGroupName) && (
             <span
-              className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#154A52] dark:text-[#78D3DC] max-w-[110px]"
+              className="inline-flex items-center gap-1 text-xs font-bold text-[#264B53] dark:text-[#9AC9D6]"
               title={`مجموعة: ${familyGroupName || order.familyGroupName}`}
             >
               <Users className="w-3 h-3 shrink-0 opacity-80" />
-              <span className="truncate">{familyGroupName || order.familyGroupName}</span>
+              <span>{familyGroupName || order.familyGroupName}</span>
             </span>
           )}
         </div>
         <div
-          className="text-[11px] text-[#6B6254] dark:text-[#8DA0AC] tabular-nums mt-0.5 truncate"
+          className="text-xs text-[#6F6046] dark:text-[#A9B7C0] tabular-nums mt-0.5"
           dir="ltr"
         >
           {order.clientPhone || '—'}
         </div>
       </td>
 
-      <td className="py-3 px-2.5 lg:px-3 min-w-[115px] max-w-[155px]">
+      <td className="py-3 px-2.5 lg:px-3 min-w-[125px] max-w-[185px]">
         <div className={`inline-flex items-center gap-1.5 text-xs font-bold ${garment.toneClass}`}>
           {garment.isNecktie ? (
             <Tag className="w-3.5 h-3.5 shrink-0" />
           ) : (
             <BespokeGarmentSilhouette type={garmentVectorType} className="w-4 h-4 shrink-0" />
           )}
-          <span className="truncate max-w-[130px]">{garment.detailLabel}</span>
+          <span>{garment.detailLabel}</span>
         </div>
         {compactMeasurements && (
-          <div className="text-[10.5px] text-[#154A52] dark:text-[#78D3DC] font-semibold mt-0.5 tabular-nums truncate max-w-[145px]">
+          <div className="text-xs text-[#264B53] dark:text-[#9AC9D6] font-semibold mt-0.5 tabular-nums">
             {compactMeasurements}
           </div>
         )}
       </td>
 
-      <td className="py-3 px-2.5 lg:px-3 min-w-[125px] max-w-[165px]">
+      <td className="py-3 px-2.5 lg:px-3 min-w-[135px] max-w-[195px]">
         <div
-          className="text-xs font-semibold text-[#252D33] dark:text-[#D5DFE6] truncate max-w-[155px]"
+          className="text-xs font-semibold text-[#1E2B33] dark:text-[#F2F4F5] line-clamp-2 leading-snug"
           title={order.fabricDetails}
         >
           {garment.isNecktie ? order.necktieDetails?.productName || order.fabricDetails : order.fabricDetails}
         </div>
-        <div className="text-[11px] text-[#6B6254] dark:text-[#8DA0AC] mt-0.5 tabular-nums truncate">
+        <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0] mt-0.5 tabular-nums">
           {garment.isNecktie
             ? `${order.necktieDetails?.quantity || order.inventoryUsedQuantity || 1} قطعة`
             : order.fabricMeters
@@ -1200,7 +1240,7 @@ export const OrderTableRowItem: React.FC<OrderTableRowItemProps> = React.memo(({
             : '—'}
           {order.fabricLocation
             ? ` · ${
-                order.fabricLocation.trim().startsWith('رف')
+                /^(ال)?رف(\s|$)/.test(order.fabricLocation.trim())
                   ? order.fabricLocation.trim()
                   : `رف ${order.fabricLocation.trim()}`
               }`
@@ -1212,23 +1252,23 @@ export const OrderTableRowItem: React.FC<OrderTableRowItemProps> = React.memo(({
         <div
           className={`text-xs font-bold tabular-nums ${
             schedule.tone === 'rose'
-              ? 'text-rose-700 dark:text-rose-400 font-black'
+              ? 'text-[#B94A58] dark:text-[#E87E8B] font-black'
               : schedule.tone === 'amber'
-              ? 'text-[#A8531B] dark:text-[#F5C794] font-black'
-              : 'text-[#252D33] dark:text-[#D5DFE6]'
+              ? 'text-[#8E4F37] dark:text-[#E09F84] font-black'
+              : 'text-[#1E2B33] dark:text-[#F2F4F5]'
           }`}
         >
           <bdi dir="ltr">{order.deliveryDate || '—'}</bdi>
         </div>
         <span
-          className={`text-[10.5px] font-bold block mt-0.5 tabular-nums ${
+          className={`text-xs font-bold block mt-0.5 tabular-nums ${
             schedule.tone === 'rose'
-              ? 'text-rose-600 dark:text-rose-400'
+              ? 'text-[#B94A58] dark:text-[#E87E8B]'
               : schedule.tone === 'amber'
-              ? 'text-[#A8531B] dark:text-[#F0B173]'
+              ? 'text-[#8E4F37] dark:text-[#E09F84]'
               : schedule.tone === 'emerald'
-              ? 'text-emerald-700 dark:text-emerald-400'
-              : 'text-[#6B6254] dark:text-[#8DA0AC]'
+              ? 'text-[#264B53] dark:text-[#A9B7C0]'
+              : 'text-[#6F6046] dark:text-[#A9B7C0]'
           }`}
         >
           {schedule.label}
@@ -1248,10 +1288,10 @@ export const OrderTableRowItem: React.FC<OrderTableRowItemProps> = React.memo(({
                   key={step.key}
                   className={`h-1 rounded-full transition-all ${
                     i === currentStepIdx
-                      ? 'w-4 bg-[#154A52] dark:bg-[#F0B173]'
+                      ? 'w-4 bg-[#B87355] dark:bg-[#B87355]'
                       : i < currentStepIdx
-                      ? 'w-2 bg-emerald-500'
-                      : 'w-2 bg-[#DFD2BA] dark:bg-[#2A3F4B]'
+                      ? 'w-2 bg-[#264B53] dark:bg-[#264B53]'
+                      : 'w-2 bg-[#F0E2C6] dark:bg-[#345E67]'
                   }`}
                 />
               ))}
@@ -1263,20 +1303,33 @@ export const OrderTableRowItem: React.FC<OrderTableRowItemProps> = React.memo(({
       <td className="py-3 px-2.5 lg:px-3 whitespace-nowrap tabular-nums">
         <div className="text-xs font-black">
           {fin.remainingPrice > 0 ? (
-            <span className="text-[#A8531B] dark:text-[#F5C794]">
-              متبقي {fin.remainingPrice.toLocaleString()} {currencySymbol}
+            <span className="inline-flex items-baseline gap-1 text-[#8E4F37] dark:text-[#E09F84]">
+              <span>متبقي</span>
+              <MoneyDisplay
+                amount={fin.remainingPrice}
+                currency={currencySymbol}
+                unitClassName="text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]"
+              />
             </span>
           ) : (
-            <span className="text-emerald-700 dark:text-emerald-400">مسدد ✓</span>
+            <span className="inline-flex items-center gap-1 text-[#264B53] dark:text-[#A9B7C0]">
+              <span>مسدد</span>
+              <Check className="w-3.5 h-3.5 stroke-[2.75] shrink-0" aria-hidden="true" />
+            </span>
           )}
         </div>
-        <div className="text-[11px] text-[#6B6254] dark:text-[#8DA0AC] mt-0.5">
-          الإجمالي {fin.totalPrice.toLocaleString()} {currencySymbol}
+        <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0] mt-0.5 inline-flex items-baseline gap-1">
+          <span>الإجمالي</span>
+          <MoneyDisplay
+            amount={fin.totalPrice}
+            currency={currencySymbol}
+            unitClassName="text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]"
+          />
         </div>
-        <div className="mt-1 h-[2px] w-20 rounded-full bg-[#E5D9C3] dark:bg-[#223540] overflow-hidden">
+        <div className="mt-1 h-[2px] w-20 rounded-full bg-[#F0E2C6] dark:bg-[#141E26] overflow-hidden">
           <div
             className={`h-full rounded-full ${
-              fin.remainingPrice === 0 ? 'bg-emerald-500' : 'bg-[#806237] dark:bg-[#C4A265]'
+              fin.remainingPrice === 0 ? 'bg-[#264B53]' : 'bg-[#E08A3C] dark:bg-[#F0A85E]'
             }`}
             style={{ width: `${paidPct}%` }}
           />
@@ -1292,18 +1345,18 @@ export const OrderTableRowItem: React.FC<OrderTableRowItemProps> = React.memo(({
             <button
               type="button"
               onClick={() => onUpdateStatus(order.id, nextStep.next)}
-              className="h-8 px-3 rounded-xl bg-[#154A52] hover:bg-[#1E5D66] dark:bg-[#85673B] dark:hover:bg-[#937343] text-white font-black text-[11px] inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+              className="min-h-[44px] px-3.5 rounded-xl bg-[#264B53] hover:bg-[#1E2B33] dark:bg-[#F0A85E] dark:hover:bg-[#E08A3C] text-white dark:text-[#141E26] font-black text-xs inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
               title={nextStep.label}
             >
               <span>{nextStep.label}</span>
-              <ArrowLeft className="w-3 h-3 shrink-0" />
+              <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
             </button>
           )}
 
           <button
             type="button"
             onClick={() => onOpenOrder(order)}
-            className="w-8 h-8 rounded-xl text-[#252D33] dark:text-[#C5CDD2] hover:bg-[#EAE0CC] dark:hover:bg-[#233742] transition-colors motion-reduce:transition-none cursor-pointer flex items-center justify-center"
+            className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-xl text-[#1E2B33] dark:text-[#F2F4F5] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] transition-colors motion-reduce:transition-none cursor-pointer flex items-center justify-center"
             title="عرض تفاصيل الطلب"
           >
             <Eye className="w-4 h-4" />
@@ -1312,10 +1365,10 @@ export const OrderTableRowItem: React.FC<OrderTableRowItemProps> = React.memo(({
           <button
             type="button"
             onClick={() => onToggleMenu(order.id)}
-            className={`w-8 h-8 rounded-xl border transition-colors motion-reduce:transition-none cursor-pointer flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#154A52] dark:focus-visible:outline-[#F0B173] ${
+            className={`min-w-[44px] min-h-[44px] w-11 h-11 rounded-xl border transition-colors motion-reduce:transition-none cursor-pointer flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#264B53] dark:focus-visible:outline-[#F0A85E] ${
               isMenuOpen
-                ? 'bg-[#154A52] text-white border-[#154A52] dark:bg-[#85673B] dark:text-white dark:border-[#C4A265]'
-                : 'border-[#DFD2BA]/80 dark:border-[#2C424E] text-[#5C5347] dark:text-[#C5CDD2] hover:bg-[#EAE0CC] dark:hover:bg-[#233742]'
+                ? 'bg-[#264B53] text-white border-[#264B53] dark:bg-[#F0A85E] dark:text-[#141E26] dark:border-[#F0A85E]'
+                : 'border-[#DECDA6] dark:border-[#345E67] text-[#6F6046] dark:text-[#A9B7C0] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53]'
             }`}
             title="المزيد من الإجراءات"
             aria-expanded={isMenuOpen}
@@ -1325,7 +1378,7 @@ export const OrderTableRowItem: React.FC<OrderTableRowItemProps> = React.memo(({
 
           {isMenuOpen && (
             <div
-              className={`absolute left-0 z-40 w-56 bg-[#FEFCF7] dark:bg-[#192933] rounded-2xl border border-[#D8CAAF] dark:border-[#344C58] shadow-[0_18px_40px_-14px_rgba(12,24,30,0.3)] dark:shadow-[0_20px_44px_-12px_rgba(0,0,0,0.75)] py-1.5 text-right animate-in fade-in motion-reduce:animate-none ${
+              className={`absolute left-0 z-40 w-56 bg-[#FFFCF5] dark:bg-[#244951] rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] shadow-[0_18px_40px_-14px_rgba(30,43,51,0.28)] dark:shadow-[0_20px_44px_-12px_rgba(0,0,0,0.75)] py-1.5 text-right animate-in fade-in motion-reduce:animate-none ${
                 openUpward ? 'bottom-full mb-1.5 slide-in-from-bottom-1' : 'top-full mt-1.5 slide-in-from-top-1'
               }`}
             >
@@ -1336,18 +1389,18 @@ export const OrderTableRowItem: React.FC<OrderTableRowItemProps> = React.memo(({
                     onCloseMenu();
                     onOpenQuickPos(order);
                   }}
-                  className="w-full px-3.5 py-2.5 text-xs font-bold text-[#9E4F1B] dark:text-[#F0B173] hover:bg-amber-50/80 dark:hover:bg-amber-500/10 flex items-center gap-2.5 cursor-pointer"
+                  className="w-full px-3.5 py-2.5 text-xs font-bold text-[#A65C1B] dark:text-[#F0A85E] hover:bg-amber-50/80 dark:hover:bg-amber-500/10 flex items-center gap-2.5 cursor-pointer"
                 >
                   <Receipt className="w-3.5 h-3.5 shrink-0" />
-                  <span>تحصيل دفعة ({fin.remainingPrice.toLocaleString()} {currencySymbol})</span>
+                  <span>تحصيل دفعة ({formatMoney(fin.remainingPrice, currencySymbol)})</span>
                 </button>
               )}
               <button
                 type="button"
                 onClick={(e) => onOpenBarcode(order, e)}
-                className="w-full px-3.5 py-2.5 text-xs font-bold text-[#252D33] dark:text-[#DCE6EC] hover:bg-[#F3EBD9] dark:hover:bg-[#233742] flex items-center gap-2.5 cursor-pointer"
+                className="w-full px-3.5 py-2.5 text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] flex items-center gap-2.5 cursor-pointer"
               >
-                <QrCode className="w-3.5 h-3.5 text-[#154A52] dark:text-[#F0B173] shrink-0" />
+                <QrCode className="w-3.5 h-3.5 text-[#1E2B33] dark:text-[#F0A85E] shrink-0" />
                 <span>باركود وتتبع الطلب</span>
               </button>
               <button
@@ -1356,9 +1409,9 @@ export const OrderTableRowItem: React.FC<OrderTableRowItemProps> = React.memo(({
                   onCloseMenu();
                   onPrintReceipt(order);
                 }}
-                className="w-full px-3.5 py-2.5 text-xs font-bold text-[#252D33] dark:text-[#DCE6EC] hover:bg-[#F3EBD9] dark:hover:bg-[#233742] flex items-center gap-2.5 cursor-pointer"
+                className="w-full px-3.5 py-2.5 text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] flex items-center gap-2.5 cursor-pointer"
               >
-                <Printer className="w-3.5 h-3.5 text-[#665E52] dark:text-[#9AB0BC] shrink-0" />
+                <Printer className="w-3.5 h-3.5 text-[#7A6B50] dark:text-[#A9B7C0] shrink-0" />
                 <span>طباعة سند / كرت ورشة</span>
               </button>
               {whatsappEnabled && (
@@ -1375,7 +1428,7 @@ export const OrderTableRowItem: React.FC<OrderTableRowItemProps> = React.memo(({
                 <button
                   type="button"
                   onClick={(e) => onQuickWhatsApp(order, e)}
-                  className="w-full px-3.5 py-2.5 text-xs font-bold text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-[#283E48] flex items-center gap-2.5 cursor-pointer"
+                  className="w-full px-3.5 py-2.5 text-xs font-bold text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-[#264B53] flex items-center gap-2.5 cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <span>إرسال واتساب سريع</span>
@@ -1397,9 +1450,9 @@ export const OrderTableRowItem: React.FC<OrderTableRowItemProps> = React.memo(({
               <button
                 type="button"
                 onClick={(e) => onCopyTrackingLink(order, e)}
-                className="w-full px-3.5 py-2.5 text-xs font-bold text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-[#283E48] flex items-center gap-2.5 cursor-pointer"
+                className="w-full px-3.5 py-2.5 text-xs font-bold text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-[#264B53] flex items-center gap-2.5 cursor-pointer"
               >
-                <Link2 className="w-3.5 h-3.5 text-[#154A52] dark:text-[#78D3DC] shrink-0" />
+                <Link2 className="w-3.5 h-3.5 text-[#1E2B33] dark:text-[#A9B7C0] shrink-0" />
                 <span>نسخ رابط تتبع العميل</span>
               </button>
               {!garment.isNecktie && (
@@ -1411,7 +1464,7 @@ export const OrderTableRowItem: React.FC<OrderTableRowItemProps> = React.memo(({
                   }}
                   className="w-full px-3.5 py-2.5 text-xs font-bold text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-[#283E48] flex items-center gap-2.5 cursor-pointer"
                 >
-                  <Edit className="w-3.5 h-3.5 text-stone-500 dark:text-[#93A1AA] shrink-0" />
+                  <Edit className="w-3.5 h-3.5 text-stone-500 dark:text-[#A9B7C0] shrink-0" />
                   <span>تعديل الطلب</span>
                 </button>
               )}

@@ -292,7 +292,7 @@ export const OpsTab: React.FC<OpsTabProps> = ({
                 <div
                   key={ord.id}
                   onClick={() => setSelectedOrderForInspect(ord)}
-                  className="rounded-2xl border border-[#334448] bg-[#0F1B23] p-4 flex flex-col justify-between gap-3 hover:border-amber-500/40 hover:bg-[#14232D] transition-colors cursor-pointer"
+                  className="rounded-2xl border border-[#334448] bg-[#1E2B33] p-4 flex flex-col justify-between gap-3 hover:border-amber-500/40 hover:bg-[#14232D] transition-colors cursor-pointer"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -380,7 +380,7 @@ export const OpsTab: React.FC<OpsTabProps> = ({
                   <span className="font-mono text-[#93A1AA] text-[11px]">{ord.id}</span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#0F1B23] p-3.5 rounded-2xl border border-[#334448]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#1E2B33] p-3.5 rounded-2xl border border-[#334448]">
                   <div className="space-y-1">
                     <div className="text-[10px] text-[#93A1AA] flex items-center gap-1">
                       <UserIcon className="w-3 h-3 text-amber-400" />
@@ -402,7 +402,7 @@ export const OpsTab: React.FC<OpsTabProps> = ({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 xs:grid-cols-3 gap-2.5 text-center bg-[#0F1B23] p-3 rounded-2xl border border-[#334448]">
+                <div className="grid grid-cols-1 xs:grid-cols-3 gap-2.5 text-center bg-[#1E2B33] p-3 rounded-2xl border border-[#334448]">
                   <div className="min-w-0">
                     <div className="text-[10px] text-[#93A1AA]">الإجمالي</div>
                     <div className="text-sm font-black text-white tabular-nums mt-0.5 truncate">{total.toLocaleString()} ر.س</div>
@@ -419,7 +419,7 @@ export const OpsTab: React.FC<OpsTabProps> = ({
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-[#0F1B23] border border-[#334448] space-y-2">
+                <div className="p-3.5 rounded-2xl bg-[#1E2B33] border border-[#334448] space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-[#93A1AA]">نوع التفصيل والموديل:</span>
                     <span className="font-bold text-white">{ord.garmentType}{ord.thobeModelName ? ` · ${ord.thobeModelName}` : ''}</span>
@@ -552,7 +552,7 @@ export const OpsTab: React.FC<OpsTabProps> = ({
               return (
                 <div
                   key={fab.id}
-                  className="rounded-2xl border border-[#334448] bg-[#0F1B23] p-4 flex flex-col justify-between gap-3"
+                  className="rounded-2xl border border-[#334448] bg-[#1E2B33] p-4 flex flex-col justify-between gap-3"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">

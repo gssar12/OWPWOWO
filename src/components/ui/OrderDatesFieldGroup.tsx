@@ -84,6 +84,8 @@ export const OrderDatesFieldGroup: React.FC<OrderDatesFieldGroupProps> = ({
 }) => {
   const dateCheck = validateOrderDates(receivedDate, deliveryDate, showFittingDate ? fittingDate : undefined);
   const diffDays = getDateDiffDays(receivedDate, deliveryDate);
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const daysFromToday = getDateDiffDays(todayIso, deliveryDate);
 
   const handleReceivedChange = (nextReceived: string) => {
     onChangeReceivedDate(nextReceived);
@@ -98,12 +100,12 @@ export const OrderDatesFieldGroup: React.FC<OrderDatesFieldGroupProps> = ({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-xs font-black text-[#171C20] dark:text-stone-100">
-          <Calendar className="w-4 h-4 text-[#CC7233] shrink-0" />
+        <div className="flex items-center gap-1.5 text-xs font-black text-[#1E2B33] dark:text-stone-100">
+          <Calendar className="w-4 h-4 text-[#E08A3C] shrink-0" />
           <span>تاريخ الاستلام والتسليم</span>
         </div>
         {diffDays !== null && diffDays >= 0 && (
-          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#154A52] dark:text-[#78D3DC] tabular-nums">
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1E2B33] dark:text-[#A9B7C0] tabular-nums">
             <Clock className="w-3.5 h-3.5 shrink-0" />
             <span>
               {diffDays === 0
@@ -120,7 +122,7 @@ export const OrderDatesFieldGroup: React.FC<OrderDatesFieldGroupProps> = ({
 
       <div className={`grid grid-cols-1 ${showFittingDate && onChangeFittingDate ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-3`}>
         <div className="space-y-1.5">
-          <label className="block text-xs font-bold text-[#4F565B] dark:text-[#A6B6C0]">
+          <label className="block text-xs font-bold text-[#7A6B50] dark:text-[#A6B6C0]">
             تاريخ الاستلام
           </label>
           <input
@@ -132,9 +134,32 @@ export const OrderDatesFieldGroup: React.FC<OrderDatesFieldGroupProps> = ({
         </div>
 
         <div className="space-y-1.5">
-          <label className="block text-xs font-bold text-[#171C20] dark:text-stone-200">
-            تاريخ التسليم <span className="text-rose-600">*</span>
-          </label>
+          <div className="flex items-center justify-between gap-2">
+            <label className="block text-xs font-bold text-[#1E2B33] dark:text-stone-200">
+              تاريخ التسليم <span className="text-rose-600">*</span>
+            </label>
+            {daysFromToday !== null && (
+              <span
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black tabular-nums border ${
+                  daysFromToday < 0
+                    ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/35'
+                    : daysFromToday === 0
+                    ? 'bg-[#E08A3C]/15 text-[#7E5514] dark:text-[#F4DC9F] border-[#E08A3C]/45'
+                    : 'bg-[#FBF3E2] dark:bg-[#141E26] text-[#1E2B33] dark:text-[#A9B7C0] border-[#DECDA6] dark:border-[#345E67]'
+                }`}
+              >
+                {daysFromToday < 0
+                  ? `متأخر ${Math.abs(daysFromToday)} ${Math.abs(daysFromToday) === 1 ? 'يوم' : 'أيام'}`
+                  : daysFromToday === 0
+                  ? 'اليوم'
+                  : daysFromToday === 1
+                  ? 'غداً'
+                  : daysFromToday === 2
+                  ? 'بعد يومين'
+                  : `بعد ${daysFromToday} أيام`}
+              </span>
+            )}
+          </div>
           <input
             type="date"
             value={deliveryDate}
@@ -150,7 +175,7 @@ export const OrderDatesFieldGroup: React.FC<OrderDatesFieldGroupProps> = ({
 
         {showFittingDate && onChangeFittingDate && (
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-[#4F565B] dark:text-[#A6B6C0]">
+            <label className="block text-xs font-bold text-[#7A6B50] dark:text-[#A6B6C0]">
               موعد البروفة (اختياري)
             </label>
             <input
@@ -174,10 +199,10 @@ export const OrderDatesFieldGroup: React.FC<OrderDatesFieldGroupProps> = ({
               key={days}
               type="button"
               onClick={() => onChangeDeliveryDate(targetIso)}
-              className={`min-h-[42px] px-2 rounded-xl border text-xs font-bold transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#CC7233] ${
+              className={`min-h-[42px] px-2 rounded-xl border text-xs font-bold transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E08A3C] ${
                 isSelected
-                  ? 'bg-[#154A52] text-white border-[#154A52] shadow-2xs'
-                  : 'bg-[#ECE2CE] dark:bg-[#0C161D] border-[#C9B99B] dark:border-[#304750] text-[#4F565B] dark:text-[#D0DBE2] hover:border-[#CC7233]'
+                  ? 'bg-[#1E2B33] text-white border-[#1E2B33] shadow-2xs'
+                  : 'bg-[#ECE2CE] dark:bg-[#141E26] border-[#D1BC8E] dark:border-[#345E67] text-[#7A6B50] dark:text-[#F2F4F5] hover:border-[#E08A3C]'
               }`}
             >
               {PRESET_LABELS[days] || `بعد ${days} أيام`}
@@ -189,7 +214,7 @@ export const OrderDatesFieldGroup: React.FC<OrderDatesFieldGroupProps> = ({
       {!dateCheck.valid && dateCheck.error && (
         <div
           role="alert"
-          className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/35 border border-rose-200 dark:border-rose-500/40 text-xs font-bold text-rose-700 dark:text-rose-300 flex items-center gap-2"
+          className="atelier-field-shake p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/35 border border-rose-200 dark:border-rose-500/40 text-xs font-bold text-rose-700 dark:text-rose-300 flex items-center gap-2"
         >
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{dateCheck.error}</span>

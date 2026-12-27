@@ -221,26 +221,26 @@ const SuitVestPreviewSVGComponent: React.FC<SuitVestPreviewSVGProps> = ({
       : mixColors(litBase, '#0F172A', isVeryLight ? 0.36 : 0.48);
 
     const stitchStroke = isDark
-      ? 'rgba(241, 245, 249, 0.34)'
+      ? 'rgba(241,245,249,0.34)'
       : isVeryLight
-      ? 'rgba(51, 65, 85, 0.45)'
-      : 'rgba(15, 23, 42, 0.34)';
+      ? 'rgba(51,65,85,0.45)'
+      : 'rgba(15,23,42,0.34)';
 
     const foldShadow = isDark
-      ? 'rgba(0, 0, 0, 0.48)'
+      ? 'rgba(0,0,0,0.48)'
       : isVeryLight
-      ? 'rgba(15, 23, 42, 0.1)'
-      : 'rgba(15, 23, 42, 0.19)';
+      ? 'rgba(15,23,42,0.1)'
+      : 'rgba(15,23,42,0.19)';
 
     const textureStroke = isDark
-      ? 'rgba(255, 255, 255, 0.085)'
-      : 'rgba(15, 23, 42, 0.07)';
+      ? 'rgba(255,255,255,0.085)'
+      : 'rgba(15,23,42,0.07)';
 
     const buttonFill = isDark ? '#1E293B' : '#3E3228';
     const buttonHighlight = isDark ? '#94A3B8' : '#856F5B';
     const buttonRim = isDark ? '#64748B' : '#241B14';
 
-    const tieBase = isDark ? '#8B3A1B' : '#154A52';
+    const tieBase = isDark ? '#8B3A1B' : '#1E2B33';
     const tieDark = isDark ? '#4F1D0A' : '#0B2B30';
     const tieLight = isDark ? '#B95A33' : '#256F7A';
 
@@ -462,14 +462,14 @@ const SuitVestPreviewSVGComponent: React.FC<SuitVestPreviewSVGProps> = ({
         {/* Satin Back Cupro Lining + Diamond Jacquard */}
         <linearGradient id={`${uid}_liningGrad`} x1="0%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stopColor={palette.deepShadeColor} />
-          <stop offset="100%" stopColor="#090E1A" />
+          <stop offset="100%" stopColor="#141E26" />
         </linearGradient>
         <linearGradient id={`${uid}_satinBackSheen`} x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#090E1A" stopOpacity="0.65" />
+          <stop offset="0%" stopColor="#141E26" stopOpacity="0.65" />
           <stop offset="28%" stopColor={palette.deepShadeColor} stopOpacity="0.2" />
           <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.14" />
           <stop offset="72%" stopColor={palette.deepShadeColor} stopOpacity="0.2" />
-          <stop offset="100%" stopColor="#090E1A" stopOpacity="0.65" />
+          <stop offset="100%" stopColor="#141E26" stopOpacity="0.65" />
         </linearGradient>
         <pattern id={`${uid}_liningPat`} width="8" height="8" patternUnits="userSpaceOnUse">
           <path d="M 4 0 L 8 4 L 4 8 L 0 4 Z" fill="none" stroke="#FFFFFF" strokeOpacity="0.09" strokeWidth="0.55" />
@@ -868,8 +868,8 @@ const SuitVestPreviewSVGComponent: React.FC<SuitVestPreviewSVGProps> = ({
                 onClick={() => setViewSide('front')}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition-colors ${
                   viewSide === 'front'
-                    ? 'bg-white dark:bg-[#1E333C] text-[#154A52] dark:text-[#78D3DC] shadow-sm'
-                    : 'text-stone-600 dark:text-[#93A1AA] hover:text-stone-900 dark:hover:text-white'
+                    ? 'bg-white dark:bg-[#1E333C] text-[#1E2B33] dark:text-[#78D3DC] shadow-sm'
+                    : 'text-stone-600 dark:text-[#A9B7C0] hover:text-stone-900 dark:hover:text-white'
                 }`}
               >
                 أمامي
@@ -882,8 +882,8 @@ const SuitVestPreviewSVGComponent: React.FC<SuitVestPreviewSVGProps> = ({
                 }}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition-colors ${
                   viewSide === 'back'
-                    ? 'bg-white dark:bg-[#1E333C] text-[#154A52] dark:text-[#78D3DC] shadow-sm'
-                    : 'text-stone-600 dark:text-[#93A1AA] hover:text-stone-900 dark:hover:text-white'
+                    ? 'bg-white dark:bg-[#1E333C] text-[#1E2B33] dark:text-[#78D3DC] shadow-sm'
+                    : 'text-stone-600 dark:text-[#A9B7C0] hover:text-stone-900 dark:hover:text-white'
                 }`}
               >
                 خلفي
@@ -906,10 +906,10 @@ const SuitVestPreviewSVGComponent: React.FC<SuitVestPreviewSVGProps> = ({
                     onClick={() => setZoom(z)}
                     className={`px-2 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition-colors ${
                       zoom === z
-                        ? 'bg-white dark:bg-[#1E333C] text-[#154A52] dark:text-[#78D3DC] shadow-sm'
+                        ? 'bg-white dark:bg-[#1E333C] text-[#1E2B33] dark:text-[#78D3DC] shadow-sm'
                         : disabled
                         ? 'text-stone-400 dark:text-stone-600 cursor-not-allowed'
-                        : 'text-stone-600 dark:text-[#93A1AA] hover:text-stone-900 dark:hover:text-white'
+                        : 'text-stone-600 dark:text-[#A9B7C0] hover:text-stone-900 dark:hover:text-white'
                     }`}
                   >
                     {VIEWBOX_PRESETS[z].label}
@@ -934,8 +934,8 @@ const SuitVestPreviewSVGComponent: React.FC<SuitVestPreviewSVGProps> = ({
                     onClick={() => setLighting(opt.id)}
                     className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition-colors ${
                       lighting === opt.id
-                        ? 'bg-white dark:bg-[#1E333C] text-[#154A52] dark:text-[#78D3DC] shadow-sm'
-                        : 'text-stone-600 dark:text-[#93A1AA] hover:text-stone-900 dark:hover:text-white'
+                        ? 'bg-white dark:bg-[#1E333C] text-[#1E2B33] dark:text-[#78D3DC] shadow-sm'
+                        : 'text-stone-600 dark:text-[#A9B7C0] hover:text-stone-900 dark:hover:text-white'
                     }`}
                   >
                     <Icon className="w-3 h-3 shrink-0" />
@@ -952,7 +952,7 @@ const SuitVestPreviewSVGComponent: React.FC<SuitVestPreviewSVGProps> = ({
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border text-[11px] font-bold whitespace-nowrap transition-colors ${
                   hangerVisible
                     ? 'bg-amber-50 dark:bg-amber-950/35 border-amber-300/80 dark:border-amber-700/60 text-amber-800 dark:text-amber-200'
-                    : 'bg-stone-100 dark:bg-[#0D1820] border-stone-300/60 dark:border-[#2A3F47] text-stone-600 dark:text-[#93A1AA]'
+                    : 'bg-stone-100 dark:bg-[#0D1820] border-stone-300/60 dark:border-[#2A3F47] text-stone-600 dark:text-[#A9B7C0]'
                 }`}
               >
                 <Shirt className="w-3 h-3 shrink-0" />
@@ -963,7 +963,7 @@ const SuitVestPreviewSVGComponent: React.FC<SuitVestPreviewSVGProps> = ({
                   type="button"
                   onClick={() => setZoom('fit')}
                   title="إعادة العرض الكامل"
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded-xl border border-stone-300/60 dark:border-[#2A3F47] bg-white/80 dark:bg-[#0D1820] text-[11px] font-bold text-stone-600 dark:text-[#93A1AA] hover:text-stone-900 dark:hover:text-white whitespace-nowrap transition-colors"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-xl border border-stone-300/60 dark:border-[#2A3F47] bg-white/80 dark:bg-[#0D1820] text-[11px] font-bold text-stone-600 dark:text-[#A9B7C0] hover:text-stone-900 dark:hover:text-white whitespace-nowrap transition-colors"
                 >
                   <RotateCw className="w-3 h-3 shrink-0" />
                   <span>كامل</span>

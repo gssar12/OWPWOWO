@@ -143,13 +143,13 @@ export function computeThobeShaderPalette(
   // Lighting atmosphere calibration (adaptive silky sheen on darks, warm airy translucence on lights)
   let sheenOpacity = isDark ? 0.15 : 0.25;
   let sheenColor = isCoolBlueDark
-    ? 'rgba(138, 174, 224, 0.3)'
+    ? 'rgba(138,174,224,0.3)'
     : isDark
-    ? 'rgba(182, 190, 204, 0.22)'
-    : 'rgba(255, 252, 244, 0.56)';
+    ? 'rgba(182,190,204,0.22)'
+    : 'rgba(255,252,244,0.56)';
   let studioTint = isLightWarmOrCream
-    ? 'rgba(246, 238, 222, 0.04)'
-    : 'rgba(247, 241, 230, 0.035)';
+    ? 'rgba(246,238,222,0.04)'
+    : 'rgba(247,241,230,0.035)';
   let lightShiftX = -10;
   let shadowTarget = isLightWarmOrCream
     ? { r: 208, g: 199, b: 186 }
@@ -165,8 +165,8 @@ export function computeThobeShaderPalette(
     : { r: 255, g: 253, b: 249 };
 
   if (effectiveLighting === 'warm') {
-    sheenColor = isDark ? 'rgba(248, 220, 164, 0.16)' : 'rgba(255, 242, 214, 0.56)';
-    studioTint = 'rgba(245, 194, 107, 0.06)';
+    sheenColor = isDark ? 'rgba(248,220,164,0.16)' : 'rgba(255,242,214,0.56)';
+    studioTint = 'rgba(245,194,107,0.06)';
     lightShiftX = -22;
     highlightTarget = isCoolBlueDark
       ? { r: 94, g: 118, b: 160 }
@@ -179,11 +179,11 @@ export function computeThobeShaderPalette(
   } else if (effectiveLighting === 'bright') {
     sheenOpacity = isDark ? 0.19 : 0.3;
     sheenColor = isCoolBlueDark
-      ? 'rgba(182, 208, 244, 0.28)'
+      ? 'rgba(182,208,244,0.28)'
       : isDark
-      ? 'rgba(208, 216, 228, 0.24)'
-      : 'rgba(255, 254, 250, 0.72)';
-    studioTint = 'rgba(232, 244, 252, 0.04)';
+      ? 'rgba(208,216,228,0.24)'
+      : 'rgba(255,254,250,0.72)';
+    studioTint = 'rgba(232,244,252,0.04)';
     lightShiftX = 12;
     highlightTarget = isCoolBlueDark
       ? { r: 98, g: 138, b: 198 }
@@ -196,11 +196,11 @@ export function computeThobeShaderPalette(
   } else if (effectiveLighting === 'dim') {
     sheenOpacity = isDark ? 0.12 : 0.22;
     sheenColor = isCoolBlueDark
-      ? 'rgba(120, 152, 202, 0.22)'
+      ? 'rgba(120,152,202,0.22)'
       : isDark
-      ? 'rgba(164, 174, 188, 0.18)'
-      : 'rgba(226, 232, 240, 0.30)';
-    studioTint = 'rgba(10, 16, 28, 0.08)';
+      ? 'rgba(164,174,188,0.18)'
+      : 'rgba(226,232,240,0.30)';
+    studioTint = 'rgba(10,16,28,0.08)';
     lightShiftX = -16;
     if (isLightWarmOrCream) {
       shadowTarget = { r: 196, g: 194, b: 190 };
@@ -363,10 +363,10 @@ export function computeThobeShaderPalette(
     : mixRgb(rgb, { r: 18, g: 22, b: 30 }, 0.30);
 
   const pocketInnerShadow = isDark
-    ? 'rgba(0, 0, 0, 0.62)'
+    ? 'rgba(0,0,0,0.62)'
     : isLightWarmOrCream
-    ? 'rgba(56, 44, 30, 0.34)'
-    : 'rgba(22, 18, 14, 0.38)';
+    ? 'rgba(56,44,30,0.34)'
+    : 'rgba(22,18,14,0.38)';
 
   const placketStitchColor = isDark
     ? mixRgb(rgb, pocketThreadLightTarget, isVeryDark ? 0.25 : 0.22)
@@ -382,17 +382,17 @@ export function computeThobeShaderPalette(
     subtleStroke,
     stitchStroke,
     foldShadow: isVeryDark
-      ? 'rgba(2, 4, 10, 0.42)'
+      ? 'rgba(2,4,10,0.42)'
       : isDark
-      ? 'rgba(2, 6, 14, 0.30)'
+      ? 'rgba(2,6,14,0.30)'
       : isLightWarmOrCream
-      ? 'rgba(64, 52, 38, 0.105)'
-      : 'rgba(30, 26, 22, 0.115)',
+      ? 'rgba(64,52,38,0.105)'
+      : 'rgba(30,26,22,0.115)',
     deepFoldShadow: isDark
-      ? 'rgba(2, 4, 10, 0.50)'
+      ? 'rgba(2,4,10,0.50)'
       : isLightWarmOrCream
-      ? 'rgba(56, 44, 32, 0.165)'
-      : 'rgba(26, 22, 18, 0.18)',
+      ? 'rgba(56,44,32,0.165)'
+      : 'rgba(26,22,18,0.18)',
     edgeShadeColor: isDark
       ? isCoolBlueDark
         ? '#030711'
@@ -412,10 +412,10 @@ export function computeThobeShaderPalette(
     collarStandShade,
     interiorCavityHex,
     castShadowColor: isDark
-      ? 'rgba(2, 4, 10, 0.46)'
+      ? 'rgba(2,4,10,0.46)'
       : isLightWarmOrCream
-      ? 'rgba(58, 46, 34, 0.135)'
-      : 'rgba(26, 22, 18, 0.15)',
+      ? 'rgba(58,46,34,0.135)'
+      : 'rgba(26,22,18,0.15)',
     buttonFill,
     buttonBorder,
     buttonGleamCenter,

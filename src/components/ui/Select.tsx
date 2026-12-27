@@ -383,7 +383,7 @@ export const Select: React.FC<SelectProps> = ({
 
   const defaultSurfaceClasses = hasExplicitSurface
     ? ''
-    : 'w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF8F3] dark:bg-[#0B1518] border border-[#DDD1BC] dark:border-[#273E44] text-xs font-bold text-[#121817] dark:text-white shadow-[inset_0_1.5px_3px_rgba(12,42,36,0.055),0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[inset_0_1.5px_3px_rgba(0,0,0,0.42)] hover:border-[#C4B395] hover:bg-[#FFFFFF] dark:hover:border-[#36545B] dark:hover:bg-[#0E1B1F]';
+    : 'w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#FAF8F3] dark:bg-[#0B1518] border border-[#DECDA6] dark:border-[#345E67] text-xs font-bold text-[#1E2B33] dark:text-white shadow-[inset_0_1.5px_3px_rgba(20,30,38,0.055),0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[inset_0_1.5px_3px_rgba(0,0,0,0.42)] hover:border-[#C4B395] hover:bg-[#FFFFFF] dark:hover:border-[#36545B] dark:hover:bg-[#0E1B1F]';
 
   // Group filtered options while preserving order
   const groupedRender = useMemo(() => {
@@ -418,22 +418,22 @@ export const Select: React.FC<SelectProps> = ({
         onKeyDown={handleKeyDown}
         className={`flex items-center justify-between gap-2 text-right cursor-pointer select-none transition-[border-color,background-color,box-shadow] duration-150 disabled:opacity-55 disabled:cursor-not-allowed ${defaultSurfaceClasses} ${className} ${
           isOpen
-            ? '!border-[#C5963E] dark:!border-[#E8C986] ring-2 ring-[#C5963E]/20 dark:ring-[#E8C986]/24'
+            ? '!border-[#E08A3C] dark:!border-[#F0A85E] ring-2 ring-[#E08A3C]/20 dark:ring-[#F0A85E]/24'
             : ''
         }`}
       >
         <span
           className={`truncate min-w-0 flex-1 leading-snug tabular-nums ${
             isPlaceholderShown
-              ? 'text-[#666B6E] dark:text-[#869EA6]'
+              ? 'text-[#7A6B50] dark:text-[#869EA6]'
               : ''
           }`}
         >
           {displayLabel}
         </span>
         <ChevronDown
-          className={`w-4 h-4 shrink-0 text-[#4F565B] dark:text-[#9CB2B9] transition-transform duration-150 ${
-            isOpen ? 'rotate-180 text-[#C5963E] dark:text-[#E8C986]' : ''
+          className={`w-4 h-4 shrink-0 text-[#7A6B50] dark:text-[#9CB2B9] transition-transform duration-150 ${
+            isOpen ? 'rotate-180 text-[#E08A3C] dark:text-[#F0A85E]' : ''
           }`}
           aria-hidden="true"
         />
@@ -457,14 +457,14 @@ export const Select: React.FC<SelectProps> = ({
               width: `${menuPos.width}px`,
               zIndex: 9999,
             }}
-            className={`bg-[#FFFFFF]/[0.99] dark:bg-[#142327]/[0.99] md:bg-[#FFFFFF]/98 md:dark:bg-[#142327]/98 md:backdrop-blur-md border border-[#DDD1BC] dark:border-[#2C454C] rounded-2xl atelier-modal-elevation p-1.5 animate-in fade-in ${
+            className={`bg-[#FFFFFF]/[0.99] dark:bg-[#244951]/[0.99] md:bg-[#FFFFFF]/98 md:dark:bg-[#244951]/98 md:backdrop-blur-md border border-[#DECDA6] dark:border-[#2C454C] rounded-2xl atelier-modal-elevation p-1.5 animate-in fade-in ${
               menuPos.openUp ? 'slide-in-from-bottom-1' : 'slide-in-from-top-1'
             } ${menuClassName}`}
           >
             {showSearch && (
               <div className="p-1 pb-1.5 mb-1 border-b border-[#EAE2D2] dark:border-[#22373D]">
                 <div className="group relative">
-                  <Search className="w-3.5 h-3.5 text-[#666B6E] dark:text-[#869EA6] group-focus-within:text-[#C5963E] dark:group-focus-within:text-[#E8C986] transition-colors absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-3.5 h-3.5 text-[#7A6B50] dark:text-[#869EA6] group-focus-within:text-[#E08A3C] dark:group-focus-within:text-[#F0A85E] transition-colors absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     ref={searchInputRef}
                     type="text"
@@ -474,14 +474,14 @@ export const Select: React.FC<SelectProps> = ({
                       setHighlightedIndex(0);
                     }}
                     placeholder={searchPlaceholder}
-                    className="w-full min-h-[34px] pr-8 pl-7 py-1 rounded-xl bg-[#FAF8F3] dark:bg-[#0B1518] border border-[#DDD1BC] dark:border-[#273E44] text-xs font-medium text-[#121817] dark:text-white placeholder:text-[#666B6E] dark:placeholder:text-[#869EA6] focus:outline-none focus:border-[#C5963E] dark:focus:border-[#E8C986]"
+                    className="w-full min-h-[34px] pr-8 pl-7 py-1 rounded-xl bg-[#FAF8F3] dark:bg-[#0B1518] border border-[#DECDA6] dark:border-[#345E67] text-xs font-medium text-[#1E2B33] dark:text-white placeholder:text-[#7A6B50] dark:placeholder:text-[#869EA6] focus:outline-none focus:border-[#E08A3C] dark:focus:border-[#F0A85E]"
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery('')}
                       aria-label="مسح البحث"
-                      className="absolute left-1.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#666B6E] hover:text-[#121817] dark:text-[#9CB2B9] dark:hover:text-white cursor-pointer"
+                      className="absolute left-1.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#7A6B50] hover:text-[#1E2B33] dark:text-[#9CB2B9] dark:hover:text-white cursor-pointer"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -495,14 +495,14 @@ export const Select: React.FC<SelectProps> = ({
               className="overflow-y-auto overscroll-contain space-y-0.5 pr-0.5"
             >
               {groupedRender.length === 0 ? (
-                <div className="py-5 px-3 text-center text-xs font-semibold text-[#666B6E] dark:text-[#9CB2B9]">
+                <div className="py-5 px-3 text-center text-xs font-semibold text-[#7A6B50] dark:text-[#9CB2B9]">
                   لا توجد خيارات مطابقة
                 </div>
               ) : (
                 groupedRender.map((block, blockIdx) => (
                   <div key={`${block.group || 'root'}-${blockIdx}`} className="space-y-0.5">
                     {block.group && (
-                      <div className="px-2.5 pt-2 pb-1 text-[11px] font-black text-[#5A564D] dark:text-[#9CB2B9]">
+                      <div className="px-2.5 pt-2 pb-1 text-[11px] font-black text-[#7A6B50] dark:text-[#9CB2B9]">
                         {block.group}
                       </div>
                     )}
@@ -533,11 +533,11 @@ export const Select: React.FC<SelectProps> = ({
                           className={`w-full min-h-[38px] px-3 py-2 rounded-xl text-right text-xs sm:text-[13px] flex items-center justify-between gap-2.5 transition-colors duration-100 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
                             isSelected
                               ? isHighlighted
-                                ? 'bg-[#123E35]/14 dark:bg-[#C5963E]/24 text-[#123E35] dark:text-[#F0D395] font-black'
-                                : 'bg-[#123E35]/9 dark:bg-[#C5963E]/16 text-[#123E35] dark:text-[#F0D395] font-black'
+                                ? 'bg-[#1E2B33]/14 dark:bg-[#E08A3C]/24 text-[#1E2B33] dark:text-[#F0D395] font-black'
+                                : 'bg-[#1E2B33]/9 dark:bg-[#E08A3C]/16 text-[#1E2B33] dark:text-[#F0D395] font-black'
                               : isHighlighted
-                              ? 'bg-[#F5F0E6] dark:bg-[#1D3238] text-[#121817] dark:text-white font-semibold'
-                              : 'text-[#121817] dark:text-[#DCE8EC] hover:bg-[#F5F0E6] dark:hover:bg-[#1D3238] font-medium'
+                              ? 'bg-[#FBF3E2] dark:bg-[#1D3238] text-[#1E2B33] dark:text-white font-semibold'
+                              : 'text-[#1E2B33] dark:text-[#DCE8EC] hover:bg-[#FBF3E2] dark:hover:bg-[#1D3238] font-medium'
                           }`}
                         >
                           <span className="flex-1 min-w-0 leading-snug break-words tabular-nums">
@@ -545,7 +545,7 @@ export const Select: React.FC<SelectProps> = ({
                           </span>
                           {isSelected && (
                             <Check
-                              className="w-4 h-4 shrink-0 text-[#C5963E] dark:text-[#E8C986] stroke-[2.5]"
+                              className="w-4 h-4 shrink-0 text-[#E08A3C] dark:text-[#F0A85E] stroke-[2.5]"
                               aria-hidden="true"
                             />
                           )}

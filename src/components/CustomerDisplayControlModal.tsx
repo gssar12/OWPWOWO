@@ -164,14 +164,14 @@ export const CustomerDisplayControlModal: React.FC<CustomerDisplayControlModalPr
     >
       <div className="space-y-5">
         {/* Launch Actions Card */}
-        <div className="p-4 rounded-2xl bg-[#F9F3E6] dark:bg-[#0F1D26] border border-[#C9B99B] dark:border-[#304750] grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+        <div className="p-4 rounded-2xl bg-[#F9F3E6] dark:bg-[#0F1D26] border border-[#D1BC8E] dark:border-[#345E67] grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
           <div className="sm:col-span-8 space-y-3">
             <div className="space-y-1">
-              <h4 className="text-sm font-black text-[#171C20] dark:text-white flex items-center gap-1.5">
-                <Tv className="w-4 h-4 text-[#CC7233]" />
+              <h4 className="text-sm font-black text-[#1E2B33] dark:text-white flex items-center gap-1.5">
+                <Tv className="w-4 h-4 text-[#E08A3C]" />
                 تشغيل شاشة العميل الفورية
               </h4>
-              <p className="text-xs text-[#525E68] dark:text-[#A6B6C0] leading-relaxed">
+              <p className="text-xs text-[#7A6B50] dark:text-[#A6B6C0] leading-relaxed">
                 افتح الشاشة في نافذة مستقلة واسحبها للشاشة الثانية، أو فعّل العرض الكامل مباشرة لتسليم الجهاز للعميل. يتزامن كل تعديل في المخصص البصري تلقائياً.
               </p>
             </div>
@@ -182,9 +182,9 @@ export const CustomerDisplayControlModal: React.FC<CustomerDisplayControlModalPr
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => playAtelierSound('atelierReveal')}
-                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#154A52] hover:bg-[#1E616B] text-white text-xs font-black border border-[#E5944D]/45 transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#1B5363] hover:bg-[#1E616B] text-white text-xs font-black border border-[#E08A3C]/45 transition-colors cursor-pointer"
               >
-                <ExternalLink className="w-3.5 h-3.5 text-[#F0B173]" />
+                <ExternalLink className="w-3.5 h-3.5 text-[#F0A85E]" />
                 <span>فتح في شاشة / نافذة مستقلة</span>
               </a>
 
@@ -219,7 +219,7 @@ export const CustomerDisplayControlModal: React.FC<CustomerDisplayControlModalPr
                 alt="رمز QR لفتح شاشة العميل"
                 className="w-28 h-28 object-contain"
               />
-              <span className="text-[10px] font-bold text-[#4F565B] mt-1">
+              <span className="text-[10px] font-bold text-[#7A6B50] mt-1">
                 رابط شاشة العميل المباشر
               </span>
             </div>
@@ -227,13 +227,13 @@ export const CustomerDisplayControlModal: React.FC<CustomerDisplayControlModalPr
         </div>
 
         {/* Live Estimated Price for Studio Mode */}
-        <div className="p-3.5 rounded-2xl bg-[#F9F3E6]/80 dark:bg-[#122029] border border-[#C9B99B] dark:border-[#304750] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-3.5 rounded-2xl bg-[#F9F3E6]/80 dark:bg-[#122029] border border-[#D1BC8E] dark:border-[#345E67] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-0.5">
-            <span className="text-xs font-black text-[#171C20] dark:text-white flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#CC7233]" />
+            <span className="text-xs font-black text-[#1E2B33] dark:text-white flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-[#E08A3C]" />
               سعر تقديري حيّ في المخصص البصري
             </span>
-            <span className="text-[11px] font-semibold text-[#525E68] dark:text-[#A6B6C0] block">
+            <span className="text-[11px] font-semibold text-[#7A6B50] dark:text-[#A6B6C0] block">
               يظهر للعميل بوضوح أثناء استعراض التصميم الحي
             </span>
           </div>
@@ -244,7 +244,7 @@ export const CustomerDisplayControlModal: React.FC<CustomerDisplayControlModalPr
               value={customEstimatedPrice}
               onChange={(e) => setCustomEstimatedPrice(e.target.value)}
               placeholder={`مثلاً 280 ${currency}`}
-              className="w-32 h-9 px-3 rounded-xl bg-white dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-xs font-bold text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+              className="w-32 h-9 px-3 rounded-xl bg-white dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs font-bold text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
             />
             <Button variant="primary" size="sm" onClick={handleApplyStudioQuote}>
               تحديث السعر
@@ -254,12 +254,12 @@ export const CustomerDisplayControlModal: React.FC<CustomerDisplayControlModalPr
 
         {/* Quick-Push Recent Orders to Customer Screen */}
         <div className="space-y-2.5">
-          <h4 className="text-xs font-black text-[#4F565B] dark:text-[#CBD8E0] flex items-center gap-1.5">
-            <ClipboardList className="w-3.5 h-3.5 text-[#CC7233]" />
+          <h4 className="text-xs font-black text-[#7A6B50] dark:text-[#CBD8E0] flex items-center gap-1.5">
+            <ClipboardList className="w-3.5 h-3.5 text-[#E08A3C]" />
             بث ملخص طلب وسعره على شاشة العميل بضغطة واحدة
           </h4>
           {recentOrders.length === 0 ? (
-            <p className="text-xs text-[#666B6E] dark:text-[#93A1AA] py-3">
+            <p className="text-xs text-[#7A6B50] dark:text-[#A9B7C0] py-3">
               لا توجد طلبات نشطة حالياً للبث.
             </p>
           ) : (
@@ -274,19 +274,19 @@ export const CustomerDisplayControlModal: React.FC<CustomerDisplayControlModalPr
                     onClick={() => handlePushOrder(order)}
                     className={`p-3 rounded-xl border text-right transition-all cursor-pointer flex items-center justify-between gap-2 ${
                       isActive
-                        ? 'bg-[#154A52]/12 dark:bg-[#154A52]/30 border-[#154A52] dark:border-[#E5944D]'
-                        : 'bg-[#F9F3E6] dark:bg-[#122029] border-[#C9B99B] dark:border-[#304750] hover:border-[#CC7233]'
+                        ? 'bg-[#1B5363]/12 dark:bg-[#1B5363]/30 border-[#1B5363] dark:border-[#E08A3C]'
+                        : 'bg-[#F9F3E6] dark:bg-[#122029] border-[#D1BC8E] dark:border-[#345E67] hover:border-[#E08A3C]'
                     }`}
                   >
                     <div className="min-w-0">
-                      <div className="text-xs font-black text-[#171C20] dark:text-white truncate">
+                      <div className="text-xs font-black text-[#1E2B33] dark:text-white truncate">
                         #{order.orderNumber} · {order.clientName}
                       </div>
-                      <div className="text-[11px] font-semibold text-[#525E68] dark:text-[#A6B6C0] truncate">
+                      <div className="text-[11px] font-semibold text-[#7A6B50] dark:text-[#A6B6C0] truncate">
                         {order.garmentType} · {Number(order.totalPrice || 0).toLocaleString('en-US')} {currency}
                       </div>
                     </div>
-                    <span className="text-[11px] font-black text-[#CC7233] dark:text-[#F0B173] shrink-0">
+                    <span className="text-[11px] font-black text-[#E08A3C] dark:text-[#F0A85E] shrink-0">
                       {isActive ? 'معروض الآن' : 'عرض'}
                     </span>
                   </button>

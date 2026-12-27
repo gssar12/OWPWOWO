@@ -228,7 +228,7 @@ export const OrderScanLookupModal: React.FC<OrderScanLookupModalProps> = ({
       bodyClassName="p-3.5 sm:p-6 space-y-5 bg-[#F4F7F9] dark:bg-[#131F26]"
       footer={
         <div className="w-full flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2">
-          <span className="text-xs text-[#626B73] dark:text-[#93A1AA] text-center sm:text-right">
+          <span className="text-xs text-[#7A6B50] dark:text-[#A9B7C0] text-center sm:text-right">
             يدعم قارئات الباركود اللاسلكية والسلكية ورموز QR مباشرة
           </span>
           <Button type="button" variant="primary" size="md" onClick={onClose} className="w-full sm:w-auto">
@@ -274,7 +274,7 @@ export const OrderScanLookupModal: React.FC<OrderScanLookupModalProps> = ({
               {isCameraActive ? 'إيقاف الكاميرا' : 'مسح بالكاميرا'}
             </Button>
 
-            <label className="min-h-[42px] px-4 rounded-xl border border-[#C9B99B] dark:border-[#304750] bg-[#F9F3E6] dark:bg-[#1B2B34] hover:bg-[#ECE2CE] dark:hover:bg-[#22353E] text-xs font-bold text-[#171C20] dark:text-[#C5CDD2] inline-flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap">
+            <label className="min-h-[42px] px-4 rounded-xl border border-[#D1BC8E] dark:border-[#345E67] bg-[#F9F3E6] dark:bg-[#1B2B34] hover:bg-[#ECE2CE] dark:hover:bg-[#22353E] text-xs font-bold text-[#1E2B33] dark:text-[#A9B7C0] inline-flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap">
               <ImageUp className="w-4 h-4 text-amber-600" />
               <span>قراءة من صورة باركود</span>
               <input
@@ -374,7 +374,7 @@ export const OrderScanLookupModal: React.FC<OrderScanLookupModalProps> = ({
             </div>
           </section>
         ) : lookupAttempted ? (
-          <div className="p-4 rounded-2xl bg-[#F9F3E6] dark:bg-[#1B2B34] border border-[#C9B99B] dark:border-[#304750] text-center text-xs text-[#4F565B] dark:text-[#93A1AA]">
+          <div className="p-4 rounded-2xl bg-[#F9F3E6] dark:bg-[#1B2B34] border border-[#D1BC8E] dark:border-[#345E67] text-center text-xs text-[#7A6B50] dark:text-[#A9B7C0]">
             لا يوجد طلب مطابق لقيمة المسح المدخلة في هذا المشغل.
           </div>
         ) : null}

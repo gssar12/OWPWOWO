@@ -235,32 +235,32 @@ const ShirtPreviewSVGComponent: React.FC<ShirtPreviewSVGProps> = ({
 
     // Refined fine dove-grey couture topstitching harmonized cleanly with the fabric
     const stitchStroke = isDark
-      ? 'rgba(226, 236, 244, 0.28)'
+      ? 'rgba(226,236,244,0.28)'
       : isVeryLight
       ? lighting === 'warm'
-        ? 'rgba(112, 106, 98, 0.42)'
-        : 'rgba(92, 104, 110, 0.40)'
-      : 'rgba(34, 44, 48, 0.35)';
+        ? 'rgba(112,106,98,0.42)'
+        : 'rgba(92,104,110,0.40)'
+      : 'rgba(34,44,48,0.35)';
 
     const foldShadow = isDark
-      ? 'rgba(0, 0, 0, 0.54)'
+      ? 'rgba(0,0,0,0.54)'
       : isVeryLight
       ? lighting === 'warm'
-        ? 'rgba(52, 40, 28, 0.145)'
-        : 'rgba(28, 44, 42, 0.14)'
-      : 'rgba(16, 28, 30, 0.21)';
+        ? 'rgba(52,40,28,0.145)'
+        : 'rgba(28,44,42,0.14)'
+      : 'rgba(16,28,30,0.21)';
 
     const castShadow = isDark
-      ? 'rgba(0, 0, 0, 0.62)'
+      ? 'rgba(0,0,0,0.62)'
       : isVeryLight
       ? lighting === 'warm'
-        ? 'rgba(48, 36, 24, 0.22)'
-        : 'rgba(24, 39, 38, 0.215)'
-      : 'rgba(12, 24, 26, 0.29)';
+        ? 'rgba(48,36,24,0.22)'
+        : 'rgba(24,39,38,0.215)'
+      : 'rgba(12,24,26,0.29)';
 
     const foldHighlight = isDark
-      ? 'rgba(255, 255, 255, 0.12)'
-      : 'rgba(255, 255, 252, 0.66)';
+      ? 'rgba(255,255,255,0.12)'
+      : 'rgba(255,255,252,0.66)';
 
     const innerNeckDark = isDark
       ? mixColors(litBase, '#000000', 0.78)
@@ -276,12 +276,12 @@ const ShirtPreviewSVGComponent: React.FC<ShirtPreviewSVGProps> = ({
 
     // Ultra-fine cotton poplin/twill micro-weave stroke calibrated for quiet moderate clarity on white
     const textureStroke = isDark
-      ? 'rgba(255, 255, 255, 0.11)'
+      ? 'rgba(255,255,255,0.11)'
       : isVeryLight
       ? lighting === 'warm'
-        ? 'rgba(94, 84, 72, 0.148)'
-        : 'rgba(68, 82, 86, 0.145)'
-      : 'rgba(18, 30, 32, 0.115)';
+        ? 'rgba(94,84,72,0.148)'
+        : 'rgba(68,82,86,0.145)'
+      : 'rgba(18,30,32,0.115)';
 
     const sheenIntensity =
       lighting === 'bright'
@@ -1129,7 +1129,7 @@ const ShirtPreviewSVGComponent: React.FC<ShirtPreviewSVGProps> = ({
           height="4.0"
           rx="1.15"
           fill={`url(#${uid}_brassHook)`}
-          stroke="rgba(34, 24, 16, 0.55)"
+          stroke="rgba(34,24,16,0.55)"
           strokeWidth="0.42"
           opacity="0.88"
         />
@@ -1137,21 +1137,21 @@ const ShirtPreviewSVGComponent: React.FC<ShirtPreviewSVGProps> = ({
         <path
           d="M 180 35 C 164 35.5, 146 43, 134 53 C 132.5 54.5, 133 58, 137 59 C 151 54, 166 51, 180 51 C 194 51, 209 54, 223 59 C 227 58, 227.5 54.5, 226 53 C 214 43, 196 35.5, 180 35 Z"
           fill={`url(#${uid}_walnutWood)`}
-          stroke="rgba(16, 11, 8, 0.52)"
+          stroke="rgba(16,11,8,0.52)"
           strokeWidth="0.6"
         />
         {/* Subtle dark walnut wood grain contours */}
         <path
           d="M 146 50.5 C 158 43.5, 170 40.5, 180 40.5 C 190 40.5, 202 43.5, 214 50.5"
           fill="none"
-          stroke="rgba(15, 9, 5, 0.28)"
+          stroke="rgba(15,9,5,0.28)"
           strokeWidth="0.48"
           strokeLinecap="round"
         />
         <path
           d="M 155 48 C 164 44.5, 172 43.2, 180 43.2 C 188 43.2, 196 44.5, 205 48"
           fill="none"
-          stroke="rgba(220, 192, 160, 0.1)"
+          stroke="rgba(220,192,160,0.1)"
           strokeWidth="0.42"
           strokeLinecap="round"
         />
@@ -1159,7 +1159,7 @@ const ShirtPreviewSVGComponent: React.FC<ShirtPreviewSVGProps> = ({
         <path
           d="M 141 51.8 C 152 43.2, 166 38.2, 180 38 C 192 38.2, 204 42.2, 214 48.8"
           fill="none"
-          stroke="rgba(245, 232, 212, 0.16)"
+          stroke="rgba(245,232,212,0.16)"
           strokeWidth="0.65"
           strokeLinecap="round"
         />
@@ -1980,7 +1980,7 @@ const ShirtPreviewSVGComponent: React.FC<ShirtPreviewSVGProps> = ({
         <radialGradient id={`${uid}_cuffInlay`} cx="35%" cy="30%" r="72%">
           <stop offset="0%" stopColor="#334155" />
           <stop offset="55%" stopColor="#17242E" />
-          <stop offset="100%" stopColor="#091117" />
+          <stop offset="100%" stopColor="#141E26" />
         </radialGradient>
 
         {/* Soft Studio Ambient Shadow on Dark Emerald Backdrop */}
@@ -1993,9 +1993,9 @@ const ShirtPreviewSVGComponent: React.FC<ShirtPreviewSVGProps> = ({
 
       {/* Soft Directional Backdrop Cast Shadow onto Dark Emerald Studio Wall */}
       <g opacity="0.44" transform="translate(8, 10)" filter={`url(#${uid}_drapeBlur)`}>
-        <path d={currentTorsoPath} fill="#04100D" />
-        <path d={leftSleevePath} fill="#04100D" />
-        <path d={rightSleevePath} fill="#04100D" />
+        <path d={currentTorsoPath} fill="#141E26" />
+        <path d={leftSleevePath} fill="#141E26" />
+        <path d={rightSleevePath} fill="#141E26" />
       </g>
 
       {/* Grounded Ambient Studio Shadow */}
@@ -2519,8 +2519,8 @@ const ShirtPreviewSVGComponent: React.FC<ShirtPreviewSVGProps> = ({
                 onClick={() => setViewSide('front')}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition-all cursor-pointer ${
                   viewSide === 'front'
-                    ? 'bg-[#F9F3E6] dark:bg-[#1E333C] text-[#154A52] dark:text-[#F0B173] shadow-xs'
-                    : 'text-[#4F565B] dark:text-[#93A1AA] hover:text-[#171C20] dark:hover:text-white'
+                    ? 'bg-[#F9F3E6] dark:bg-[#1E333C] text-[#1E2B33] dark:text-[#F0B173] shadow-xs'
+                    : 'text-[#4F565B] dark:text-[#A9B7C0] hover:text-[#1E2B33] dark:hover:text-white'
                 }`}
               >
                 أمامي
@@ -2533,8 +2533,8 @@ const ShirtPreviewSVGComponent: React.FC<ShirtPreviewSVGProps> = ({
                 }}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition-all cursor-pointer ${
                   viewSide === 'back'
-                    ? 'bg-[#F9F3E6] dark:bg-[#1E333C] text-[#154A52] dark:text-[#F0B173] shadow-xs'
-                    : 'text-[#4F565B] dark:text-[#93A1AA] hover:text-[#171C20] dark:hover:text-white'
+                    ? 'bg-[#F9F3E6] dark:bg-[#1E333C] text-[#1E2B33] dark:text-[#F0B173] shadow-xs'
+                    : 'text-[#4F565B] dark:text-[#A9B7C0] hover:text-[#1E2B33] dark:hover:text-white'
                 }`}
               >
                 خلفي
@@ -2558,10 +2558,10 @@ const ShirtPreviewSVGComponent: React.FC<ShirtPreviewSVGProps> = ({
                     onClick={() => setZoom(z)}
                     className={`px-2 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition-all ${
                       zoom === z
-                        ? 'bg-[#F9F3E6] dark:bg-[#1E333C] text-[#154A52] dark:text-[#F0B173] shadow-xs cursor-pointer'
+                        ? 'bg-[#F9F3E6] dark:bg-[#1E333C] text-[#1E2B33] dark:text-[#F0B173] shadow-xs cursor-pointer'
                         : disabled
                         ? 'text-[#857862]/60 dark:text-[#4F616B] cursor-not-allowed'
-                        : 'text-[#4F565B] dark:text-[#93A1AA] hover:text-[#171C20] dark:hover:text-white cursor-pointer'
+                        : 'text-[#4F565B] dark:text-[#A9B7C0] hover:text-[#1E2B33] dark:hover:text-white cursor-pointer'
                     }`}
                   >
                     {VIEWBOX_PRESETS[z].label}
@@ -2587,8 +2587,8 @@ const ShirtPreviewSVGComponent: React.FC<ShirtPreviewSVGProps> = ({
                     onClick={() => setLighting(opt.id)}
                     className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition-all cursor-pointer ${
                       lighting === opt.id
-                        ? 'bg-[#F9F3E6] dark:bg-[#1E333C] text-[#154A52] dark:text-[#F0B173] shadow-xs'
-                        : 'text-[#4F565B] dark:text-[#93A1AA] hover:text-[#171C20] dark:hover:text-white'
+                        ? 'bg-[#F9F3E6] dark:bg-[#1E333C] text-[#1E2B33] dark:text-[#F0B173] shadow-xs'
+                        : 'text-[#4F565B] dark:text-[#A9B7C0] hover:text-[#1E2B33] dark:hover:text-white'
                     }`}
                   >
                     <Icon className="w-3 h-3 shrink-0" />
@@ -2605,7 +2605,7 @@ const ShirtPreviewSVGComponent: React.FC<ShirtPreviewSVGProps> = ({
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border text-[11px] font-bold whitespace-nowrap transition-all cursor-pointer ${
                   hangerVisible
                     ? 'bg-[#CC7233]/12 dark:bg-[#E5944D]/18 border-[#CC7233]/50 dark:border-[#E5944D]/50 text-[#9E4F1B] dark:text-[#F0B173]'
-                    : 'bg-[#DDD0B8]/60 dark:bg-[#0D1820] border-[#C9B99B] dark:border-[#2A3F47] text-[#4F565B] dark:text-[#93A1AA]'
+                    : 'bg-[#DDD0B8]/60 dark:bg-[#0D1820] border-[#C9B99B] dark:border-[#2A3F47] text-[#4F565B] dark:text-[#A9B7C0]'
                 }`}
               >
                 <Shirt className="w-3 h-3 shrink-0" />
@@ -2616,7 +2616,7 @@ const ShirtPreviewSVGComponent: React.FC<ShirtPreviewSVGProps> = ({
                   type="button"
                   onClick={() => setZoom('fit')}
                   title="إعادة العرض الكامل"
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded-xl border border-[#C9B99B] dark:border-[#2A3F47] bg-[#F9F3E6] dark:bg-[#0D1820] text-[11px] font-bold text-[#4F565B] dark:text-[#93A1AA] hover:text-[#171C20] dark:hover:text-white whitespace-nowrap transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-xl border border-[#C9B99B] dark:border-[#2A3F47] bg-[#F9F3E6] dark:bg-[#0D1820] text-[11px] font-bold text-[#4F565B] dark:text-[#A9B7C0] hover:text-[#1E2B33] dark:hover:text-white whitespace-nowrap transition-colors cursor-pointer"
                 >
                   <RotateCw className="w-3 h-3 shrink-0" />
                   <span>كامل</span>

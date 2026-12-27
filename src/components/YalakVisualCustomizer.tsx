@@ -132,7 +132,7 @@ export const YalakVisualCustomizer: React.FC<YalakVisualCustomizerProps> = ({
             onRedo={handleRedo}
             onReset={handleReset}
             endSlot={
-              <div className="flex items-center gap-1.5 text-[11px] text-stone-500 dark:text-[#93A1AA] font-semibold">
+              <div className="flex items-center gap-1.5 text-[11px] text-stone-500 dark:text-[#A9B7C0] font-semibold">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>تحديث فوري فوق الثوب أو منفرداً</span>
               </div>

@@ -8,9 +8,8 @@ import {
   ChevronRight,
   ClipboardCheck,
   ClipboardList,
-  DollarSign,
   Eye,
-  Flame,
+  Clock,
   Layers,
   Phone,
   RotateCcw,
@@ -18,6 +17,7 @@ import {
   Scissors,
   SlidersHorizontal,
   User,
+  Wallet,
   X,
 } from 'lucide-react';
 import {
@@ -42,7 +42,7 @@ import {
 } from '../data/pantsOptions';
 import { findMatchingClient } from '../data/yalakModels';
 import { ORDER_STATUS_CONFIG } from '../data/mockData';
-import { getCurrencySymbol } from '../utils/currency';
+import { getCurrencySymbol, formatNumber } from '../utils/currency';
 import { cmToInch, inchToCm } from '../utils/unitConverter';
 import {
   findFabricColorMatch,
@@ -707,11 +707,11 @@ export const PantsOrderModal: React.FC<PantsOrderModalProps> = ({
             : 'طلب تفصيل بنطال رجالي جديد'
         }
         subtitle="خطوات مرتبة لتسجيل العميل والمقاسات أولاً ثم الموديل والقماش والسعر"
-        icon={<Scissors className="w-5 h-5 text-[#F0B173]" />}
+        icon={<Scissors className="w-5 h-5 text-[#F0A85E]" />}
         headerTone="navy"
         badge={
           isUrgent ? (
-            <StatusBadge tone="rose" size="xs" icon={<Flame className="w-3 h-3" />}>
+            <StatusBadge tone="rose" size="xs" icon={<Clock className="w-3 h-3" />}>
               مستعجل VIP
             </StatusBadge>
           ) : undefined
@@ -794,13 +794,13 @@ export const PantsOrderModal: React.FC<PantsOrderModalProps> = ({
           {currentStep === 1 && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start animate-in fade-in duration-150">
               <section className={`lg:col-span-5 ${ORDER_MODAL_CARD_CLASS} space-y-4`}>
-                <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#E6EDF2] dark:border-[#243842] pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#E6EDF2] dark:border-[#345E67] pb-3">
                   <div className="min-w-0">
                     <h3 className="text-base font-extrabold text-stone-900 dark:text-white flex items-center gap-2">
-                      <User className="w-4 h-4 text-[#154A52] dark:text-[#78D3DC]" />
+                      <User className="w-4 h-4 text-[#1E2B33] dark:text-[#A9B7C0]" />
                       <span>الخطوة 1: بيانات العميل</span>
                     </h3>
-                    <p className="text-xs text-stone-500 dark:text-[#93A1AA] mt-0.5">
+                    <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5">
                       اختر عميلاً مسجلاً لاستيراد مقاسات البنطال السابقة، أو أدخل بيانات عميل جديد
                     </p>
                   </div>
@@ -828,7 +828,7 @@ export const PantsOrderModal: React.FC<PantsOrderModalProps> = ({
                       className="gap-1.5"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
-                      <span>⚡ استنساخ آخر طلب بنطال (#{lastClientPantsOrder.orderNumber})</span>
+                      <span>استنساخ آخر طلب بنطال (#{lastClientPantsOrder.orderNumber})</span>
                     </Button>
                   </div>
                 )}
@@ -855,7 +855,7 @@ export const PantsOrderModal: React.FC<PantsOrderModalProps> = ({
                             <div className="text-xs font-black text-stone-900 dark:text-white truncate">
                               {c.name}
                             </div>
-                            <div className="text-[11px] text-stone-500 dark:text-[#93A1AA] tabular-nums" dir="ltr">
+                            <div className="text-[11px] text-stone-500 dark:text-[#A9B7C0] tabular-nums" dir="ltr">
                               {c.phone}
                             </div>
                           </div>
@@ -920,13 +920,13 @@ export const PantsOrderModal: React.FC<PantsOrderModalProps> = ({
 
               {/* Pants 6 Measurements Card */}
               <section className={`lg:col-span-7 ${ORDER_MODAL_CARD_CLASS} space-y-4`}>
-                <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#E6EDF2] dark:border-[#243842] pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#E6EDF2] dark:border-[#345E67] pb-3">
                   <div className="min-w-0">
                     <h3 className="text-base font-extrabold text-stone-900 dark:text-white flex items-center gap-2">
-                      <Ruler className="w-4 h-4 text-[#CC7233] dark:text-[#E5944D]" />
+                      <Ruler className="w-4 h-4 text-[#E08A3C] dark:text-[#E08A3C]" />
                       <span>مقاسات البنطال الرجالي</span>
                     </h3>
-                    <p className="text-xs text-stone-500 dark:text-[#93A1AA] mt-0.5 tabular-nums">
+                    <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5 tabular-nums">
                       تم إدخال {recordedCount} من {PANTS_MEASUREMENT_FIELDS.length} مقاسات — التحويل بين السم والإنش يتم تلقائياً
                     </p>
                   </div>
@@ -960,7 +960,7 @@ export const PantsOrderModal: React.FC<PantsOrderModalProps> = ({
                           placeholder={measurements.unit === 'cm' ? field.placeholderCm : field.placeholderInch}
                           className="kh-input pl-11 font-black tabular-nums"
                         />
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-[#93A1AA] font-bold pointer-events-none">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-[#A9B7C0] font-bold pointer-events-none">
                           {measurements.unit === 'cm' ? 'سم' : 'إنش'}
                         </span>
                       </div>
@@ -990,12 +990,12 @@ export const PantsOrderModal: React.FC<PantsOrderModalProps> = ({
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
                 {/* Live Front SVG Preview on Desktop & Mobile */}
                 <div className={`lg:col-span-5 lg:sticky lg:top-0 ${ORDER_MODAL_CARD_CLASS} space-y-3`}>
-                  <div className="flex items-center justify-between gap-2 border-b border-[#E6EDF2] dark:border-[#243842] pb-2 shrink-0">
+                  <div className="flex items-center justify-between gap-2 border-b border-[#E6EDF2] dark:border-[#345E67] pb-2 shrink-0">
                     <div className="min-w-0">
                       <h4 className="text-xs font-black text-stone-950 dark:text-white">
                         معاينة البنطال التفاعلية
                       </h4>
-                      <p className="text-[11px] text-stone-500 dark:text-[#93A1AA] truncate">
+                      <p className="text-[11px] text-stone-500 dark:text-[#A9B7C0] truncate">
                         تحديث فوري للقَصّة والجيوب والخصر ونوع القماش واللون
                       </p>
                     </div>
@@ -1006,8 +1006,8 @@ export const PantsOrderModal: React.FC<PantsOrderModalProps> = ({
                         aria-pressed={showDesktopSpecs}
                         className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer ${
                           showDesktopSpecs
-                            ? 'bg-[#154A52] text-white border-[#154A52] dark:bg-[#1E5C66] dark:border-[#52BFC9]/40'
-                            : 'bg-[#F9F3E6] dark:bg-[#14222A] text-stone-700 dark:text-stone-200 border-[#C9B99B] dark:border-[#304750] hover:border-[#CC7233]'
+                            ? 'bg-[#1E2B33] text-white border-[#1E2B33] dark:bg-[#264B53] dark:border-[#345E67]/40'
+                            : 'bg-[#F9F3E6] dark:bg-[#141E26] text-stone-700 dark:text-stone-200 border-[#D1BC8E] dark:border-[#345E67] hover:border-[#E08A3C]'
                         }`}
                       >
                         {showDesktopSpecs ? (
@@ -1031,7 +1031,7 @@ export const PantsOrderModal: React.FC<PantsOrderModalProps> = ({
                   </div>
 
                   {!showDesktopSpecs ? (
-                    <div className="studio-svg-stage atelier-swatch-stage rounded-2xl bg-[radial-gradient(ellipse_at_top,_#FCF7EC_0%,_#F1E7D4_62%,_#E6DAC2_100%)] dark:bg-[radial-gradient(ellipse_at_top,_#172B36_0%,_#0D1A22_74%,_#081016_100%)] border border-[#C4A265]/55 dark:border-[#2C454F] ring-1 ring-inset ring-[#C4A265]/20 shadow-[0_14px_38px_-18px_rgba(21,74,82,0.22)] dark:shadow-[0_18px_42px_-18px_rgba(0,0,0,0.65)] p-3.5 sm:p-4 flex items-center justify-center min-h-[260px] sm:min-h-[360px]">
+                    <div className="studio-svg-stage atelier-swatch-stage rounded-2xl bg-[radial-gradient(ellipse_at_top,_#FCF7EC_0%,_#F1E7D4_62%,_#E6DAC2_100%)] dark:bg-[radial-gradient(ellipse_at_top,_#172B36_0%,_#0D1A22_74%,_#081016_100%)] border border-[#C4A265]/55 dark:border-[#2C454F] ring-1 ring-inset ring-[#C4A265]/20 shadow-[0_14px_38px_-18px_rgba(30,43,51,0.22)] dark:shadow-[0_18px_42px_-18px_rgba(0,0,0,0.65)] p-3.5 sm:p-4 flex items-center justify-center min-h-[260px] sm:min-h-[360px]">
                       <PantsPreviewSVG
                         design={deferredDesign}
                         measurements={measurements}
@@ -1040,7 +1040,7 @@ export const PantsOrderModal: React.FC<PantsOrderModalProps> = ({
                       />
                     </div>
                   ) : (
-                    <div className="p-3 rounded-2xl border border-[#C9B99B] dark:border-[#304750] bg-white/70 dark:bg-[#111C24]">
+                    <div className="p-3 rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] bg-white/70 dark:bg-[#111C24]">
                       <GarmentDesignSummary
                         garment={{ type: 'pants', design: deferredDesign }}
                         compact
@@ -1078,7 +1078,7 @@ export const PantsOrderModal: React.FC<PantsOrderModalProps> = ({
                     defaultOpen={false}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
-                      <span className="text-[11px] font-bold text-stone-500 dark:text-[#93A1AA]">
+                      <span className="text-[11px] font-bold text-stone-500 dark:text-[#A9B7C0]">
                         يمكنك تعديل المقاسات مباشرة ومتابعة المعاينة في نفس الوقت
                       </span>
                       <SegmentedTabs
@@ -1128,13 +1128,13 @@ export const PantsOrderModal: React.FC<PantsOrderModalProps> = ({
           {/* STEP 3: Fabric Source & Meters */}
           {currentStep === 3 && (
             <div className={`${ORDER_MODAL_CARD_CLASS} space-y-4 animate-in fade-in duration-150`}>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E6EDF2] dark:border-[#243842] pb-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E6EDF2] dark:border-[#345E67] pb-3">
                 <div>
                   <h3 className="text-base font-extrabold text-stone-900 dark:text-white flex items-center gap-2">
-                    <Layers className="w-4 h-4 text-[#154A52] dark:text-[#78D3DC]" />
+                    <Layers className="w-4 h-4 text-[#1E2B33] dark:text-[#A9B7C0]" />
                     <span>الخطوة 3: القماش والمصدر</span>
                   </h3>
-                  <p className="text-xs text-stone-500 dark:text-[#93A1AA] mt-0.5">
+                  <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5">
                     اختر القماش من مخزون المشغل لخصم الأمتار تلقائياً، أو أدخل تفاصيل قماش العميل
                   </p>
                 </div>
@@ -1171,14 +1171,14 @@ export const PantsOrderModal: React.FC<PantsOrderModalProps> = ({
                               <div className="text-xs font-black text-stone-900 dark:text-white truncate">
                                 {fab.name}
                               </div>
-                              <div className="text-[11px] text-stone-500 dark:text-[#93A1AA]">
+                              <div className="text-[11px] text-stone-500 dark:text-[#A9B7C0]">
                                 {fab.color || 'متنوع'} · متاح{' '}
                                 <strong className="tabular-nums text-emerald-700 dark:text-emerald-400">
                                   {fab.quantity} م
                                 </strong>
                               </div>
                             </div>
-                            {active && <Check className="w-4 h-4 text-[#CC7233] dark:text-[#E5944D] shrink-0" />}
+                            {active && <Check className="w-4 h-4 text-[#E08A3C] dark:text-[#E08A3C] shrink-0" />}
                           </OptionTile>
                         );
                       })}
@@ -1218,7 +1218,7 @@ export const PantsOrderModal: React.FC<PantsOrderModalProps> = ({
                       كمية القماش المطلوبة (متر)
                     </label>
                     {!isMetersManual && !isEditing ? (
-                      <span className="text-[11px] font-bold text-[#154A52] dark:text-[#78D3DC] tabular-nums">
+                      <span className="text-[11px] font-bold text-[#1E2B33] dark:text-[#A9B7C0] tabular-nums">
                         تلقائي ({autoPantsMeters} م)
                       </span>
                     ) : (
@@ -1228,7 +1228,7 @@ export const PantsOrderModal: React.FC<PantsOrderModalProps> = ({
                           setIsMetersManual(false);
                           setFabricMeters(autoPantsMeters);
                         }}
-                        className="text-[11px] font-black text-[#CC7233] hover:underline cursor-pointer tabular-nums"
+                        className="text-[11px] font-black text-[#E08A3C] hover:underline cursor-pointer tabular-nums"
                       >
                         حساب تلقائي ({autoPantsMeters} م)
                       </button>
@@ -1294,12 +1294,12 @@ export const PantsOrderModal: React.FC<PantsOrderModalProps> = ({
           {/* STEP 4: Pricing, Payment Method, Dates & Status */}
           {currentStep === 4 && (
             <div className={`${ORDER_MODAL_CARD_CLASS} space-y-4 animate-in fade-in duration-150`}>
-              <div className="pb-3 border-b border-[#E6EDF2] dark:border-[#243842]">
+              <div className="pb-3 border-b border-[#E6EDF2] dark:border-[#345E67]">
                 <h3 className="text-base font-extrabold text-stone-900 dark:text-white flex items-center gap-2">
-                  <DollarSign className="w-4 h-4 text-[#CC7233] dark:text-[#E5944D]" />
+                  <Wallet className="w-4 h-4 text-[#E08A3C] dark:text-[#F0A85E]" />
                   <span>الخطوة 4: السعر، الدفع، والمواعيد</span>
                 </h3>
-                <p className="text-xs text-stone-500 dark:text-[#93A1AA] mt-0.5">
+                <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5">
                   حدد إجمالي السعر والعربون وطريقة الدفع ومواعيد التسليم وحالة التنفيذ
                 </p>
               </div>
@@ -1320,7 +1320,7 @@ export const PantsOrderModal: React.FC<PantsOrderModalProps> = ({
                       }
                       className="kh-input pl-11 text-base font-black tabular-nums"
                     />
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-[#93A1AA] font-bold">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-[#A9B7C0] font-bold">
                       {currencySymbol}
                     </span>
                   </div>
@@ -1341,7 +1341,7 @@ export const PantsOrderModal: React.FC<PantsOrderModalProps> = ({
                       }
                       className="kh-input pl-11 text-base font-black !text-emerald-700 dark:!text-emerald-400 tabular-nums disabled:opacity-65"
                     />
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-[#93A1AA] font-bold">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-[#A9B7C0] font-bold">
                       {currencySymbol}
                     </span>
                   </div>
@@ -1350,14 +1350,14 @@ export const PantsOrderModal: React.FC<PantsOrderModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setDeposit(0)}
-                        className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#0C161D] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#525E68] dark:text-[#A6B6C0] cursor-pointer"
+                        className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#F0E2C6] dark:bg-[#141E26] hover:bg-[#E5D4B0] text-[11px] font-bold text-[#7A6B50] dark:text-[#A9B7C0] cursor-pointer"
                       >
                         بدون (0)
                       </button>
                       <button
                         type="button"
                         onClick={() => setDeposit(parseFloat((numTotalPrice * 0.5).toFixed(2)))}
-                        className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#0C161D] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#154A52] dark:text-[#78D3DC] cursor-pointer"
+                        className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#F0E2C6] dark:bg-[#141E26] hover:bg-[#E5D4B0] text-[11px] font-bold text-[#1E2B33] dark:text-[#A9B7C0] cursor-pointer"
                       >
                         نصف (50%)
                       </button>
@@ -1376,7 +1376,7 @@ export const PantsOrderModal: React.FC<PantsOrderModalProps> = ({
                     المبلغ المتبقي
                   </label>
                   <div className="min-h-[44px] px-4 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-500/35 rounded-xl flex items-center justify-between text-base font-black text-amber-900 dark:text-amber-300 tabular-nums">
-                    <span>{numRemaining.toLocaleString()}</span>
+                    <span>{formatNumber(numRemaining)}</span>
                     <span className="text-xs font-bold text-amber-700 dark:text-amber-400">{currencySymbol}</span>
                   </div>
                 </div>
@@ -1405,7 +1405,7 @@ export const PantsOrderModal: React.FC<PantsOrderModalProps> = ({
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[#E6EDF2] dark:border-[#243842] space-y-4">
+              <div className="pt-3 border-t border-[#E6EDF2] dark:border-[#345E67] space-y-4">
                 <OrderDatesFieldGroup
                   receivedDate={receivedDate}
                   deliveryDate={deliveryDate}
@@ -1452,13 +1452,13 @@ export const PantsOrderModal: React.FC<PantsOrderModalProps> = ({
           {/* STEP 5: Full Review */}
           {currentStep === 5 && (
             <div className={`${ORDER_MODAL_CARD_CLASS} space-y-4 animate-in fade-in duration-150`}>
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E6EDF2] dark:border-[#243842]">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E6EDF2] dark:border-[#345E67]">
                 <div>
                   <h3 className="text-base font-extrabold text-stone-900 dark:text-white flex items-center gap-2">
                     <ClipboardCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     <span>الخطوة 5: مراجعة الطلب وتأكيده</span>
                   </h3>
-                  <p className="text-xs text-stone-500 dark:text-[#93A1AA] mt-0.5">
+                  <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5">
                     تأكد من صحة المقاسات والتصميم والحسابات قبل الاعتماد النهائي
                   </p>
                 </div>
@@ -1473,7 +1473,7 @@ export const PantsOrderModal: React.FC<PantsOrderModalProps> = ({
                     <PantsPreviewSVG design={normalizedDesign} measurements={measurements} />
                   </div>
                   <h4 className="font-extrabold text-sm text-stone-900 dark:text-white">بنطال رجالي مفصّل</h4>
-                  <p className="text-xs text-stone-500 dark:text-[#93A1AA] mt-0.5">
+                  <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5">
                     {normalizedDesign.cutName} · {normalizedDesign.hemName}
                   </p>
                 </div>
@@ -1486,11 +1486,11 @@ export const PantsOrderModal: React.FC<PantsOrderModalProps> = ({
 
                   <div className={`p-3 ${ORDER_MODAL_INSET_CLASS} space-y-1`}>
                     <div className="flex items-center justify-between">
-                      <span className="text-stone-500 dark:text-[#93A1AA] font-bold">العميل:</span>
+                      <span className="text-stone-500 dark:text-[#A9B7C0] font-bold">العميل:</span>
                       <strong className="text-stone-900 dark:text-white text-sm">{clientName}</strong>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-stone-500 dark:text-[#93A1AA] font-bold">الجوال:</span>
+                      <span className="text-stone-500 dark:text-[#A9B7C0] font-bold">الجوال:</span>
                       <span dir="ltr" className="font-semibold text-stone-900 dark:text-white tabular-nums">{clientPhone}</span>
                     </div>
                   </div>
@@ -1519,7 +1519,7 @@ export const PantsOrderModal: React.FC<PantsOrderModalProps> = ({
                     <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-0.5 tabular-nums">
                       <span>تاريخ الاستلام: <strong className="text-stone-900 dark:text-white">{receivedDate}</strong></span>
                       <span className="text-[#D4DEE5] dark:text-[#3E5358]" aria-hidden="true">·</span>
-                      <span>تاريخ التسليم: <strong className="text-[#154A52] dark:text-[#E5944D]">{deliveryDate}</strong></span>
+                      <span>تاريخ التسليم: <strong className="text-[#1E2B33] dark:text-[#F0A85E]">{deliveryDate}</strong></span>
                     </div>
                   </div>
 
@@ -1527,16 +1527,16 @@ export const PantsOrderModal: React.FC<PantsOrderModalProps> = ({
                     <div>
                       <span className="text-stone-600 dark:text-stone-300 block text-[11px]">الإجمالي / العربون:</span>
                       <strong className="text-stone-900 dark:text-white text-base">
-                        {numTotalPrice.toLocaleString()} {currencySymbol}
+                        {formatNumber(numTotalPrice)} {currencySymbol}
                       </strong>
                       <span className="text-emerald-700 dark:text-emerald-400 text-xs font-bold mr-2">
-                        (عربون: {numDeposit.toLocaleString()} {currencySymbol})
+                        (عربون: {formatNumber(numDeposit)} {currencySymbol})
                       </span>
                     </div>
                     <div className="text-left">
-                      <span className="text-stone-500 dark:text-[#93A1AA] block text-[11px]">المتبقي:</span>
+                      <span className="text-stone-500 dark:text-[#A9B7C0] block text-[11px]">المتبقي:</span>
                       <strong className="text-amber-900 dark:text-amber-300 text-base">
-                        {numRemaining.toLocaleString()} {currencySymbol}
+                        {formatNumber(numRemaining)} {currencySymbol}
                       </strong>
                     </div>
                   </div>

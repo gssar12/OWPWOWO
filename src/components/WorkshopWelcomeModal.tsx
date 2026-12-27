@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { User, TailorShop, WorkshopType, Order, InventoryFabric, AppTab } from '../types';
 import { Button, ModalShell, StatusBadge } from './ui/DesignSystem';
+import { GuideTopicArtSVG } from './ui/GhurzahAestheticArt';
 
 interface WorkshopWelcomeModalProps {
   isOpen: boolean;
@@ -195,7 +196,7 @@ export const WorkshopWelcomeModal: React.FC<WorkshopWelcomeModalProps> = ({
     <ModalShell
       isOpen={isOpen}
       onClose={handleDismiss}
-      size="lg"
+      size="2xl"
       headerTone="navy"
       ariaLabelledBy="welcome-modal-title"
       title={shop?.name || 'دليل استخدام غُرزة'}
@@ -207,7 +208,7 @@ export const WorkshopWelcomeModal: React.FC<WorkshopWelcomeModalProps> = ({
       <div
         role="tablist"
         aria-label="أقسام دليل الاستخدام"
-        className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[#DDD0B8] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750]"
+        className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[#F0E2C6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67]"
       >
         {[
           { id: 'sections' as const, label: 'دليل الأقسام', icon: Compass },
@@ -223,10 +224,10 @@ export const WorkshopWelcomeModal: React.FC<WorkshopWelcomeModalProps> = ({
               role="tab"
               aria-selected={isActive}
               onClick={() => setActiveTab(t.id)}
-              className={`min-h-[42px] rounded-xl px-2.5 py-2 text-xs font-black flex items-center justify-center gap-1.5 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#CC7233] ${
+              className={`min-h-[42px] rounded-xl px-2.5 py-2 text-xs font-black flex items-center justify-center gap-1.5 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E08A3C] ${
                 isActive
-                  ? 'bg-[#154A52] text-white border border-[#E5944D]/55'
-                  : 'text-[#4F565B] dark:text-[#D0DBE2] hover:text-[#171C20] dark:hover:text-white'
+                  ? 'bg-[#264B53] text-white border border-[#E08A3C]/70'
+                  : 'text-[#7A6B50] dark:text-[#E5D7BC] hover:text-[#1E2B33] dark:hover:text-white'
               }`}
             >
               <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -239,32 +240,41 @@ export const WorkshopWelcomeModal: React.FC<WorkshopWelcomeModalProps> = ({
       {/* Sections Guide */}
       {activeTab === 'sections' && (
         <div className="space-y-3">
-          <p className="text-xs sm:text-sm text-[#4F565B] dark:text-[#A6B6C0] leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#7A6B50] dark:text-[#A6B6C0] leading-relaxed">
             أهلاً بك{currentUser?.name ? `، ${currentUser.name}` : ''}. اضغط على أي قسم للانتقال إليه مباشرة:
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[50vh] overflow-y-auto ps-0.5 pe-1">
-            {sections.map((sec) => {
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[54vh] overflow-y-auto ps-0.5 pe-1">
+            {sections.map((sec, idx) => {
               const Icon = sec.icon;
+              const wellTone = [
+                'bg-[#E6ECEF] border-[#264B53]/25 text-[#1E2B33] dark:bg-[#264B53] dark:border-[#6EE7B7]/25 dark:text-[#6EE7B7]',
+                'bg-[#F5DCBB] border-[#E08A3C]/45 text-[#A65C1B] dark:bg-[#352315] dark:border-[#F0A85E]/35 dark:text-[#F0A85E]',
+                'bg-[#C9DDE8] border-[#264B53]/20 text-[#1E2B33] dark:bg-[#264B53] dark:border-[#7CE0CA]/25 dark:text-[#7CE0CA]',
+                'bg-[#DFB1A6] border-[#B87355]/30 text-[#8E4F37] dark:bg-[#3A1718]/65 dark:border-[#B87355]/35 dark:text-[#E09F84]',
+              ][idx % 4];
               return (
                 <button
                   key={sec.tab}
                   type="button"
                   onClick={() => handleNavigate(sec.tab)}
-                  className="text-right p-3.5 min-h-[68px] rounded-xl border border-[#C9B99B] dark:border-[#304750] bg-[#F9F3E6] dark:bg-[#1B2B34] hover:border-[#CC7233] dark:hover:border-[#E5944D] hover:bg-[#ECE2CE] dark:hover:bg-[#22353E] transition-colors motion-reduce:transition-none cursor-pointer flex items-start gap-3 focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+                  className="text-right p-3 rounded-2xl border border-[#DECDA6] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#244951] hover:border-[#E08A3C] dark:hover:border-[#F0A85E]/70 hover:bg-[#F0E2C6]/40 dark:hover:bg-[#264B53] transition-colors motion-reduce:transition-none cursor-pointer flex flex-col gap-2.5 focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
                 >
-                  <div className="w-9 h-9 rounded-xl bg-[#ECE2CE] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-[#CC7233] dark:text-[#F0B173] flex items-center justify-center shrink-0">
-                    <Icon className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0 flex-1 space-y-0.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-black text-xs sm:text-sm text-[#171C20] dark:text-white">
-                        {sec.title}
-                      </span>
-                      <ArrowLeft className="w-3.5 h-3.5 text-[#857862] dark:text-[#93A1AA] shrink-0" />
+                  <GuideTopicArtSVG index={idx} />
+                  <div className="flex items-start gap-2.5 w-full">
+                    <div className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 mt-0.5 ${wellTone}`}>
+                      <Icon className="w-4 h-4" />
                     </div>
-                    <p className="text-[11px] text-[#52585D] dark:text-[#A6B6C0] leading-relaxed">
-                      {sec.desc}
-                    </p>
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="font-black text-xs sm:text-[13px] text-[#1E2B33] dark:text-[#F2F4F5] leading-snug line-clamp-2">
+                          {sec.title}
+                        </span>
+                        <ArrowLeft className="w-3.5 h-3.5 text-[#7A6B50] dark:text-[#B9AD95] shrink-0 mt-0.5" />
+                      </div>
+                      <p className="text-[11px] text-[#1E2B33] dark:text-[#E5D7BC] leading-relaxed">
+                        {sec.desc}
+                      </p>
+                    </div>
                   </div>
                 </button>
               );
@@ -279,16 +289,16 @@ export const WorkshopWelcomeModal: React.FC<WorkshopWelcomeModalProps> = ({
           {workflowSteps.map((item) => (
             <div
               key={item.step}
-              className="p-3.5 rounded-xl bg-[#ECE2CE]/75 dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] flex items-start gap-3"
+              className="p-3.5 rounded-xl bg-[#FFFCF5] dark:bg-[#244951] border border-[#DECDA6] dark:border-[#345E67] flex items-start gap-3"
             >
               <StatusBadge tone="amber" size="xs" className="shrink-0 mt-0.5 tabular-nums">
                 {item.step}
               </StatusBadge>
               <div className="space-y-0.5">
-                <div className="font-black text-xs sm:text-sm text-[#171C20] dark:text-white">
+                <div className="font-black text-xs sm:text-sm text-[#1E2B33] dark:text-[#F2F4F5]">
                   {item.title}
                 </div>
-                <p className="text-xs text-[#52585D] dark:text-[#A6B6C0] leading-relaxed">
+                <p className="text-xs text-[#1E2B33] dark:text-[#E5D7BC] leading-relaxed">
                   {item.desc}
                 </p>
               </div>
@@ -301,13 +311,13 @@ export const WorkshopWelcomeModal: React.FC<WorkshopWelcomeModalProps> = ({
       {activeTab === 'welcome' && (
         <div className="space-y-4">
           <div className="text-center space-y-2 py-2">
-            <div className="w-12 h-12 mx-auto rounded-2xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/35 text-amber-700 dark:text-amber-400 flex items-center justify-center">
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-[#F5DCBB] dark:bg-[#A65C1B]/30 border border-[#E08A3C]/60 dark:border-[#F0A85E]/45 text-[#A65C1B] dark:text-[#F0A85E] flex items-center justify-center">
               <Sparkles className="w-6 h-6" />
             </div>
-            <h3 className="text-base sm:text-lg font-black text-[#171C20] dark:text-white">
+            <h3 className="text-base sm:text-lg font-black text-[#1E2B33] dark:text-[#F2F4F5]">
               أهلاً وسهلاً بك{currentUser?.name ? `، ${currentUser.name}` : ''}
             </h3>
-            <p className="text-xs sm:text-sm text-[#52585D] dark:text-[#A6B6C0] leading-relaxed max-w-md mx-auto">
+            <p className="text-xs sm:text-sm text-[#7A6B50] dark:text-[#B9AD95] leading-relaxed max-w-md mx-auto">
               ابدأ مباشرة بتسجيل طلب أو إضافة عميل جديد، ويمكنك الرجوع لهذا الدليل في أي وقت من القائمة.
             </p>
           </div>
@@ -319,7 +329,7 @@ export const WorkshopWelcomeModal: React.FC<WorkshopWelcomeModalProps> = ({
                 variant="outline"
                 size="md"
                 onClick={() => handleQuickAction(onOpenNewOrder)}
-                leftIcon={<Plus className="w-4 h-4 text-amber-600 dark:text-amber-400" />}
+                leftIcon={<Plus className="w-4 h-4 text-[#A65C1B] dark:text-[#F0A85E]" />}
                 className="justify-start min-h-[44px]"
               >
                 تسجيل طلب جديد
@@ -331,7 +341,7 @@ export const WorkshopWelcomeModal: React.FC<WorkshopWelcomeModalProps> = ({
                 variant="outline"
                 size="md"
                 onClick={() => handleQuickAction(onOpenNewClient)}
-                leftIcon={<UserPlus className="w-4 h-4 text-[#154A52] dark:text-[#78D3DC]" />}
+                leftIcon={<UserPlus className="w-4 h-4 text-[#264B53] dark:text-[#6EE7B7]" />}
                 className="justify-start min-h-[44px]"
               >
                 إضافة عميل جديد
@@ -340,18 +350,18 @@ export const WorkshopWelcomeModal: React.FC<WorkshopWelcomeModalProps> = ({
           </div>
 
           <div className="space-y-2">
-            <div className="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/30 text-xs text-amber-950 dark:text-amber-200 flex items-start gap-2.5">
-              <Keyboard className="w-4 h-4 shrink-0 mt-0.5 text-amber-700 dark:text-amber-400" />
+            <div className="p-3.5 rounded-xl bg-[#F5DCBB]/45 dark:bg-[#352315]/50 border border-[#E08A3C]/50 dark:border-[#F0A85E]/35 text-xs text-[#1E2B33] dark:text-[#F2F4F5] flex items-start gap-2.5">
+              <Keyboard className="w-4 h-4 shrink-0 mt-0.5 text-[#A65C1B] dark:text-[#F0A85E]" />
               <div className="leading-relaxed">
                 <span className="font-black">البحث الموحّد:</span> اضغط{' '}
-                <kbd dir="ltr" className="px-1.5 py-0.5 rounded bg-[#F9F3E6] dark:bg-[#0C161D] border border-amber-300/70 dark:border-amber-500/40 font-mono text-[11px]">
+                <kbd dir="ltr" className="px-1.5 py-0.5 rounded bg-[#FFFCF5] dark:bg-[#141E26] border border-[#E08A3C]/60 dark:border-[#F0A85E]/40 font-mono text-[11px]">
                   Ctrl + K
                 </kbd>{' '}
                 أو مربع البحث أعلى الشاشة للوصول السريع إلى أي طلب أو عميل أو قماش.
               </div>
             </div>
-            <div className="p-3 rounded-xl bg-[#ECE2CE]/75 dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-xs text-[#4F565B] dark:text-[#D0DBE2] leading-relaxed">
-              <span className="font-black text-[#171C20] dark:text-white">المظهر النهاري والليلي:</span>{' '}
+            <div className="p-3 rounded-xl bg-[#F0E2C6]/70 dark:bg-[#244951] border border-[#D1BC8E] dark:border-[#345E67] text-xs text-[#1E2B33] dark:text-[#E5D7BC] leading-relaxed">
+              <span className="font-black text-[#1E2B33] dark:text-[#F2F4F5]">المظهر النهاري والليلي:</span>{' '}
               اضغط أيقونة الشمس / القمر أعلى الشاشة (أو من الإعدادات) للتبديل فوراً بين الوضع النهاري الدافئ والوضع الليلي المريح للعين.
             </div>
           </div>
@@ -359,8 +369,8 @@ export const WorkshopWelcomeModal: React.FC<WorkshopWelcomeModalProps> = ({
       )}
 
       {/* Footer Actions */}
-      <div className="pt-3 border-t border-[#C9B99B]/70 dark:border-[#304750] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-xs text-[#52585D] dark:text-[#A6B6C0] hover:text-[#171C20] dark:hover:text-white cursor-pointer">
+      <div className="pt-3 border-t border-[#D1BC8E]/70 dark:border-[#345E67] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <label className="flex items-center gap-2 min-h-[44px] sm:min-h-0 text-xs text-[#52585D] dark:text-[#A6B6C0] hover:text-[#1E2B33] dark:hover:text-white cursor-pointer">
           <input
             type="checkbox"
             checked={dontShowAgainToday}

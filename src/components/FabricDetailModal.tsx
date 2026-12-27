@@ -56,6 +56,7 @@ import {
 } from '../utils/thobeInventoryStorage';
 import { toast } from './ui/ToastNotification';
 import { copyTextToClipboard } from '../utils/clipboard';
+import { FabricRollMovementSVG } from './ui/GhurzahAestheticArt';
 import {
   AtelierCornerCrests,
   AtelierFabricBolt,
@@ -208,7 +209,7 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
         .map((c) => c.colorHex || fabric.colorHex || '#E2E8F0')
     : undefined;
 
-  const activeHex = activeColor?.colorHex || fabric.colorHex || '#E5944D';
+  const activeHex = activeColor?.colorHex || fabric.colorHex || '#E08A3C';
   const textileWeave = inferTextileWeave(fabric.category, fabric.composition, fabric.season);
   const weaveLabel = WEAVE_LABEL_AR[textileWeave];
 
@@ -255,7 +256,7 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
                 onClose();
                 onOpenMovement(fabric.id, reorder?.needsReorder ? 'in' : 'out', activeColor?.id);
               }}
-              leftIcon={<History className="w-4 h-4 text-[#F0B173]" />}
+              leftIcon={<History className="w-4 h-4 text-[#F0A85E]" />}
               className="col-span-2 sm:w-auto"
             >
               تسجيل حركة
@@ -311,7 +312,7 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
                   reorderCopied ? (
                     <Check className="w-3.5 h-3.5 text-emerald-600" />
                   ) : (
-                    <Copy className="w-3.5 h-3.5 text-[#154A52] dark:text-[#78D3DC]" />
+                    <Copy className="w-3.5 h-3.5 text-[#1B5363] dark:text-[#9AC9D6]" />
                   )
                 }
                 title="نسخ رسالة إعادة طلب للمورد"
@@ -331,7 +332,7 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
                   });
                   toast.success('تم تنزيل بطاقة تعليق الطاقة للطباعة', fabric.name);
                 }}
-                leftIcon={<Download className="w-3.5 h-3.5 text-[#9E4F1B] dark:text-[#F0B173]" />}
+                leftIcon={<Download className="w-3.5 h-3.5 text-[#A65C1B] dark:text-[#F0A85E]" />}
                 title="تنزيل بطاقة تعليق القماش للطباعة"
                 className="min-h-[40px]"
               >
@@ -361,8 +362,8 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
       }
     >
       {/* Bespoke Fabric Hero Specimen Stage */}
-      <section className="relative overflow-hidden rounded-2xl border border-[#C9B99B] dark:border-[#304750] bg-[#F3EBD9] dark:bg-[#1B2B34] atelier-swatch-stage atelier-luxe-frame p-4 sm:p-5">
-        <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-0 atelier-selvedge-top opacity-85" />
+      <section className="relative overflow-hidden rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] bg-[#F0E2C6] dark:bg-[#1B2B34] atelier-swatch-stage atelier-luxe-frame p-4 sm:p-5">
+        <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-8 h-[1.5px] bg-gradient-to-l from-transparent via-[#E08A3C]/70 to-transparent" />
         <AtelierCornerCrests tone="subtle" />
         <div
           aria-hidden="true"
@@ -393,7 +394,7 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
                   weave={textileWeave}
                   className="w-[74px] h-[60px]"
                 />
-                <span className="text-[10px] font-bold text-[#9E4F1B] dark:text-[#F0B173] leading-none">
+                <span className="text-[10px] font-bold text-[#A65C1B] dark:text-[#F0A85E] leading-none">
                   {weaveLabel}
                 </span>
               </div>
@@ -415,7 +416,7 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
                       }
                     }}
                     title="نسخ كود الصنف"
-                    className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[#9E4F1B] dark:text-[#F0B173] hover:underline tabular-nums cursor-pointer"
+                    className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[#A65C1B] dark:text-[#F0A85E] hover:underline tabular-nums cursor-pointer"
                   >
                     <span>#{fabric.skuCode}</span>
                     {skuCopied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3 opacity-60" />}
@@ -437,13 +438,13 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-stone-500 dark:text-[#A6B6C0]">
                 {fabric.location && (
                   <span className="inline-flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-[#CC7233] dark:text-[#E5944D]" />
+                    <MapPin className="w-3.5 h-3.5 text-[#E08A3C] dark:text-[#E08A3C]" />
                     <span>{fabric.location}</span>
                   </span>
                 )}
                 {fabric.supplierName && (
                   <span className="inline-flex items-center gap-1">
-                    <Store className="w-3.5 h-3.5 text-[#154A52] dark:text-[#78D3DC]" />
+                    <Store className="w-3.5 h-3.5 text-[#1B5363] dark:text-[#9AC9D6]" />
                     <span>{fabric.supplierName}</span>
                   </span>
                 )}
@@ -470,23 +471,23 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
                         type="button"
                         onClick={() => setSelectedColorId((prev) => (prev === c.id ? null : c.id))}
                         title={c.name}
-                        className={`atelier-thread-button inline-flex items-center gap-1.5 text-[11px] font-bold cursor-pointer ${
+                        className={`atelier-thread-button inline-flex items-center gap-1.5 min-h-[40px] px-2.5 py-1.5 rounded-xl border text-[11px] font-bold cursor-pointer transition-colors ${
                           isSel
-                            ? 'text-[#9E4F1B] dark:text-[#F0B173]'
-                            : 'text-stone-600 dark:text-stone-300 hover:opacity-90'
+                            ? 'border-[#E08A3C] bg-[#FBF3E2] dark:bg-[#1E333D] text-[#A65C1B] dark:text-[#F4DC9F]'
+                            : 'border-[#D1BC8E]/70 dark:border-[#2C424B] bg-white/60 dark:bg-[#0B221C]/60 text-stone-700 dark:text-[#A9B7C0] hover:border-[#E08A3C]/60'
                         }`}
                       >
                         <span
                           className={`w-3.5 h-3.5 rounded-full shrink-0 ${
                             isSel
-                              ? 'ring-2 ring-[#CC7233] dark:ring-[#F0B173] ring-offset-1 ring-offset-white dark:ring-offset-[#1B2B34]'
+                              ? 'ring-2 ring-[#E08A3C] dark:ring-[#F0A85E] ring-offset-1 ring-offset-white dark:ring-offset-[#1B2B34]'
                               : 'ring-1 ring-inset ring-black/15 dark:ring-white/25'
                           }`}
                           style={{ backgroundColor: c.colorHex || '#FFFFFF' }}
                         />
                         <span>{c.name}</span>
                         {colorMode === 'per_color' && (
-                          <span className="text-[10px] font-black opacity-75 tabular-nums">
+                          <span className="text-[10px] font-black opacity-85 tabular-nums">
                             ({c.quantity ?? 0}{unitShort})
                           </span>
                         )}
@@ -494,7 +495,7 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
                     );
                   })}
                   {colorList.length > 8 && (
-                    <span className="text-[11px] text-stone-400">+{colorList.length - 8}</span>
+                    <span className="text-[11px] font-bold text-stone-500 dark:text-[#A9B7C0]">+{colorList.length - 8}</span>
                   )}
                 </div>
               )}
@@ -526,6 +527,39 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
             <div className="text-[11px] text-stone-500 dark:text-[#A6B6C0] tabular-nums">
               حد التنبيه: {fabric.minAlertThreshold} {unitShort}
             </div>
+            {(() => {
+              const currentQty = activeColor && colorMode === 'per_color' ? (activeColor.quantity ?? 0) : fabric.quantity;
+              const minThr = Math.max(0, Number(fabric.minAlertThreshold) || 0);
+              const barMax = Math.max(currentQty, minThr * 2.5, 10);
+              const fillPct = Math.min(100, Math.max(0, Math.round((currentQty / barMax) * 100)));
+              const thrPct = Math.min(92, Math.max(8, Math.round((minThr / barMax) * 100)));
+              return (
+                <div className="mt-2.5 w-full sm:w-44" title={`المتاح ${currentQty} ${unitShort} · حد التنبيه ${minThr} ${unitShort}`}>
+                  <div className="relative h-2 rounded-full bg-[#DDD0B8] dark:bg-[#0B141A] overflow-visible">
+                    <div
+                      className={`h-full rounded-full transition-all ${
+                        isOut
+                          ? 'bg-rose-500'
+                          : isLow
+                          ? 'bg-amber-500'
+                          : 'bg-gradient-to-l from-[#124238] to-[#237B67]'
+                      }`}
+                      style={{ width: `${fillPct}%` }}
+                    />
+                    {minThr > 0 && (
+                      <span
+                        aria-hidden="true"
+                        style={{ right: `${thrPct}%` }}
+                        className="absolute top-1/2 -translate-y-1/2 translate-x-1/2 w-5 h-5 rounded-full bg-[#FBF3E2] dark:bg-[#13252C] border border-[#E08A3C] text-[#8A611C] dark:text-[#F4DC9F] shadow-xs flex items-center justify-center"
+                        title={`حد التنبيه (${minThr} ${unitShort})`}
+                      >
+                        <Scissors className="w-2.5 h-2.5" />
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         </div>
 
@@ -576,7 +610,7 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
         {(usageStats?.activeOrdersCount ?? 0) > 0 && (
           <div className="mt-4 space-y-2.5">
             <div className="atelier-brass-stitch" aria-hidden="true" />
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#154A52] dark:text-[#78D3DC]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#1B5363] dark:text-[#9AC9D6]">
               <span className="font-bold tabular-nums">
                 مطلوب لطلبات جارية: <strong>{usageStats!.activeOrdersCount}</strong>
               </span>
@@ -587,7 +621,7 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
                     onClose();
                     onViewActiveOrders(fabric);
                   }}
-                  className="inline-flex items-center gap-1 min-h-[36px] px-3 py-1 rounded-xl border border-[#154A52]/25 dark:border-[#52BFC9]/35 bg-[#154A52]/8 dark:bg-[#52BFC9]/12 font-bold hover:bg-[#154A52]/15 dark:hover:bg-[#52BFC9]/20 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+                  className="inline-flex items-center gap-1 min-h-[36px] px-3 py-1 rounded-xl border border-[#1B5363]/25 dark:border-[#9AC9D6]/35 bg-[#1B5363]/8 dark:bg-[#9AC9D6]/12 font-bold hover:bg-[#1B5363]/15 dark:hover:bg-[#9AC9D6]/20 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
                 >
                   <span>عرض الطلبات</span>
                 </button>
@@ -679,7 +713,7 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
               batchCost !== null && batchRetail !== null ? batchRetail - batchCost : null;
 
             return (
-              <section className="rounded-2xl border border-[#C9B99B] dark:border-[#304750] bg-[#F3EBD9] dark:bg-[#1B2B34] p-4 sm:p-5 space-y-4 atelier-luxe-frame">
+              <section className="rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] bg-[#F0E2C6] dark:bg-[#1B2B34] p-4 sm:p-5 space-y-4 atelier-luxe-frame">
                 <SectionHeading
                   icon={<Scissors className="w-4 h-4" />}
                   title="حاسبة القص والربحية وطاقة القماش"
@@ -707,24 +741,24 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
                         onClick={() => setSimGarment(item.id)}
                         className={`group rounded-xl border transition-colors p-3 flex flex-col items-center text-center gap-1.5 cursor-pointer atelier-herringbone-subtle ${
                           isPicked
-                            ? 'border-[#8A6B3E] dark:border-[#C4A265] bg-[#F9F3E6] dark:bg-[#1F343E] ring-1 ring-[#CC7233]/40'
-                            : 'border-[#C9B99B]/85 dark:border-[#2C424B] bg-[#ECE2CE] dark:bg-[#14222A] hover:border-[#CC7233]/55 dark:hover:border-[#E5944D]/55'
+                            ? 'border-[#8A6B3E] dark:border-[#C4A265] bg-[#F9F3E6] dark:bg-[#1F343E] ring-1 ring-[#E08A3C]/40'
+                            : 'border-[#D1BC8E]/85 dark:border-[#2C424B] bg-[#ECE2CE] dark:bg-[#141E26] hover:border-[#E08A3C]/55 dark:hover:border-[#E08A3C]/55'
                         }`}
                       >
                         <BespokeGarmentSilhouette
                           type={item.id}
-                          className="w-8 h-8 text-[#154A52] dark:text-[#78D3DC] transition-transform duration-200 group-hover:scale-105"
+                          className="w-8 h-8 text-[#1B5363] dark:text-[#9AC9D6] transition-transform duration-200 group-hover:scale-105"
                         />
                         <div className="text-xs font-bold text-stone-800 dark:text-stone-200">
                           {item.label}
                         </div>
-                        <div className="text-lg font-black text-[#CC7233] dark:text-[#F0B173] tabular-nums leading-none">
+                        <div className="text-lg font-black text-[#A65C1B] dark:text-[#F0A85E] tabular-nums leading-none">
                           {item.count > 0 ? `~${item.count}` : '0'}
                         </div>
-                        <div className="text-[10px] text-stone-600 dark:text-[#93A1AA] tabular-nums leading-tight">
+                        <div className="text-[10px] text-stone-600 dark:text-[#A9B7C0] tabular-nums leading-tight">
                           <span>{item.metersPerPiece} م / قطعة</span>
                           {remainderMeters !== null && (
-                            <span className="block text-[10px] text-[#154A52] dark:text-[#78D3DC] font-semibold mt-0.5">
+                            <span className="block text-[10px] text-[#1B5363] dark:text-[#9AC9D6] font-semibold mt-0.5">
                               متبقي ~{remainderMeters} م
                             </span>
                           )}
@@ -735,37 +769,37 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
                 </div>
 
                 {/* Interactive Batch Calculator Bar */}
-                <div className="rounded-xl border border-[#C9B99B] dark:border-[#2C424B] bg-[#ECE2CE]/90 dark:bg-[#132128] p-3.5 sm:p-4 space-y-3">
+                <div className="rounded-xl border border-[#D1BC8E] dark:border-[#2C424B] bg-[#ECE2CE]/90 dark:bg-[#132128] p-3.5 sm:p-4 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-2.5 text-xs">
-                      <span className="font-black text-[#171C20] dark:text-white inline-flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5 text-[#CC7233] dark:text-[#F0B173]" />
+                      <span className="font-black text-[#1E2B33] dark:text-white inline-flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-[#E08A3C] dark:text-[#F0A85E]" />
                         <span>محاكي قص دفعة ({selectedBase.label}):</span>
                       </span>
 
-                      <div className="inline-flex items-center rounded-lg border border-[#C9B99B] dark:border-[#344C56] bg-[#F9F3E6] dark:bg-[#1B2B34] overflow-hidden">
+                      <div className="inline-flex items-center rounded-lg border border-[#D1BC8E] dark:border-[#344C56] bg-[#F9F3E6] dark:bg-[#1B2B34] overflow-hidden">
                         <button
                           type="button"
                           onClick={() => setSimQty((q) => Math.max(1, q - 1))}
-                          className="w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center font-black hover:bg-[#E4D7BF] dark:hover:bg-[#233742] cursor-pointer"
+                          className="w-10 h-10 flex items-center justify-center font-black hover:bg-[#E4D7BF] dark:hover:bg-[#233742] cursor-pointer"
                           aria-label="إنقاص العدد"
                         >
                           -
                         </button>
-                        <span className="px-3 font-black text-[#171C20] dark:text-white tabular-nums">
+                        <span className="px-3 font-black text-[#1E2B33] dark:text-white tabular-nums">
                           {simQty} {simQty === 1 ? 'قطعة' : simQty <= 10 ? 'قطع' : 'قطعة'}
                         </span>
                         <button
                           type="button"
                           onClick={() => setSimQty((q) => Math.min(40, q + 1))}
-                          className="w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center font-black hover:bg-[#E4D7BF] dark:hover:bg-[#233742] cursor-pointer"
+                          className="w-10 h-10 flex items-center justify-center font-black hover:bg-[#E4D7BF] dark:hover:bg-[#233742] cursor-pointer"
                           aria-label="زيادة العدد"
                         >
                           +
                         </button>
                       </div>
 
-                      <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[#C9B99B] dark:border-[#344C56] bg-[#F9F3E6] dark:bg-[#1B2B34] p-0.5 text-[11px]">
+                      <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[#D1BC8E] dark:border-[#344C56] bg-[#F9F3E6] dark:bg-[#1B2B34] p-1 text-[11px]">
                         {[
                           { factor: 0.88 as const, label: 'شبابي S' },
                           { factor: 1 as const, label: 'قياسي M' },
@@ -775,10 +809,10 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
                             key={opt.factor}
                             type="button"
                             onClick={() => setSimSizeFactor(opt.factor)}
-                            className={`px-2.5 py-1.5 sm:px-2 sm:py-1 min-h-[36px] sm:min-h-0 rounded-md font-bold cursor-pointer transition-colors ${
+                            className={`px-3 py-1.5 min-h-[40px] rounded-md font-bold cursor-pointer transition-colors ${
                               simSizeFactor === opt.factor
-                                ? 'bg-[#154A52] dark:bg-[#85673B] text-white'
-                                : 'text-[#525E68] dark:text-[#A6B6C0] hover:text-[#171C20] dark:hover:text-white'
+                                ? 'bg-[#1B5363] dark:bg-[#85673B] text-white'
+                                : 'text-[#6E6049] dark:text-[#A9B7C0] hover:text-[#1E2B33] dark:hover:text-white'
                             }`}
                           >
                             {opt.label}
@@ -807,34 +841,34 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs tabular-nums">
                     <div>
-                      <span className="text-[10px] text-[#5F6B75] dark:text-[#93A1AA] block">الاحتياج المطلوب</span>
-                      <strong className="text-sm font-black text-[#171C20] dark:text-white">
+                      <span className="text-[10px] text-[#5F6B75] dark:text-[#A9B7C0] block">الاحتياج المطلوب</span>
+                      <strong className="text-sm font-black text-[#1E2B33] dark:text-white">
                         {neededMeters} م
                       </strong>
-                      <span className="block text-[10px] text-[#5F6B75] dark:text-[#93A1AA]">
+                      <span className="block text-[10px] text-[#5F6B75] dark:text-[#A9B7C0]">
                         ({metersPerPieceAdjusted} م / قطعة)
                       </span>
                     </div>
 
                     <div>
-                      <span className="text-[10px] text-[#5F6B75] dark:text-[#93A1AA] block">كفاية المخزون</span>
+                      <span className="text-[10px] text-[#5F6B75] dark:text-[#A9B7C0] block">كفاية المخزون</span>
                       <strong
                         className={`text-sm font-black ${
                           hasEnough
-                            ? 'text-[#177247] dark:text-[#4CD493]'
-                            : 'text-[#D83E53] dark:text-[#EE687B]'
+                            ? 'text-[#264B53] dark:text-[#A9B7C0]'
+                            : 'text-[#B94A58] dark:text-[#E87E8B]'
                         }`}
                       >
                         {hasEnough ? `يكفي (+${deltaMeters} م)` : `عجز ${Math.abs(deltaMeters)} م`}
                       </strong>
-                      <span className="block text-[10px] text-[#5F6B75] dark:text-[#93A1AA]">
+                      <span className="block text-[10px] text-[#5F6B75] dark:text-[#A9B7C0]">
                         متاح {availableMeters} م
                       </span>
                     </div>
 
                     <div>
-                      <span className="text-[10px] text-[#5F6B75] dark:text-[#93A1AA] block">التكلفة / المبيع التقديري</span>
-                      <strong className="text-sm font-black text-[#171C20] dark:text-white">
+                      <span className="text-[10px] text-[#5F6B75] dark:text-[#A9B7C0] block">التكلفة / المبيع التقديري</span>
+                      <strong className="text-sm font-black text-[#1E2B33] dark:text-white">
                         {batchRetail !== null
                           ? `${batchRetail.toLocaleString('en-US')} ${currencySymbol}`
                           : batchCost !== null
@@ -842,19 +876,19 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
                           : '—'}
                       </strong>
                       {batchCost !== null && batchRetail !== null && (
-                        <span className="block text-[10px] text-[#5F6B75] dark:text-[#93A1AA]">
+                        <span className="block text-[10px] text-[#5F6B75] dark:text-[#A9B7C0]">
                           تكلفة: {batchCost.toLocaleString('en-US')} {currencySymbol}
                         </span>
                       )}
                     </div>
 
                     <div>
-                      <span className="text-[10px] text-[#5F6B75] dark:text-[#93A1AA] block">صافي هامش القماش</span>
+                      <span className="text-[10px] text-[#5F6B75] dark:text-[#A9B7C0] block">صافي هامش القماش</span>
                       <strong
                         className={`text-sm font-black ${
                           batchProfit !== null && batchProfit > 0
-                            ? 'text-[#154A52] dark:text-[#78D3DC]'
-                            : 'text-[#525E68] dark:text-[#A6B6C0]'
+                            ? 'text-[#1B5363] dark:text-[#9AC9D6]'
+                            : 'text-[#7A6B50] dark:text-[#A6B6C0]'
                         }`}
                       >
                         {batchProfit !== null
@@ -862,7 +896,7 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
                           : '—'}
                       </strong>
                       {valuation?.marginPct !== null && valuation?.marginPct !== undefined && (
-                        <span className="block text-[10px] text-[#177247] dark:text-[#4CD493] font-bold">
+                        <span className="block text-[10px] text-[#264B53] dark:text-[#A9B7C0] font-bold">
                           هامش {valuation.marginPct}%
                         </span>
                       )}
@@ -885,8 +919,8 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
                     return (
                       <div className="pt-2 space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-bold">
-                          <span className="inline-flex items-center gap-1.5 text-[#154A52] dark:text-[#78D3DC]">
-                            <Ruler className="w-3.5 h-3.5 text-[#CC7233] dark:text-[#F0B173]" />
+                          <span className="inline-flex items-center gap-1.5 text-[#1B5363] dark:text-[#9AC9D6]">
+                            <Ruler className="w-3.5 h-3.5 text-[#E08A3C] dark:text-[#F0A85E]" />
                             <span>مخطط قص الطاقة بالمسطرة ({simQty} × {metersPerPieceAdjusted} م)</span>
                           </span>
                           <span className="text-[#595246] dark:text-[#A6B6C0] tabular-nums">
@@ -898,7 +932,7 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
 
                         <div
                           aria-label="مخطط توزيع القص على الطاقة"
-                          className="relative h-7 w-full rounded-xl border border-[#C9B99B] dark:border-[#2C424B] bg-[#F9F3E6] dark:bg-[#0D1820] overflow-hidden flex items-stretch"
+                          className="relative h-7 w-full rounded-xl border border-[#D1BC8E] dark:border-[#2C424B] bg-[#F9F3E6] dark:bg-[#0D1820] overflow-hidden flex items-stretch"
                         >
                           <span
                             aria-hidden="true"
@@ -912,7 +946,7 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
                                 style={{ width: `${perPieceWidthPct}%` }}
                                 className={`h-full flex items-center justify-center text-[10px] font-black text-white border-l border-white/25 tabular-nums ${
                                   idx % 2 === 0
-                                    ? 'bg-[#154A52] dark:bg-[#1E6A75]'
+                                    ? 'bg-[#1B5363] dark:bg-[#1E6A75]'
                                     : 'bg-[#806237] dark:bg-[#6F552E]'
                                 }`}
                               >
@@ -922,7 +956,7 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
                           ) : (
                             <div
                               style={{ width: `${usedPct}%` }}
-                              className="h-full bg-[#154A52] dark:bg-[#1E6A75] text-white text-[10px] font-black flex items-center justify-center px-2 tabular-nums"
+                              className="h-full bg-[#1B5363] dark:bg-[#1E6A75] text-white text-[10px] font-black flex items-center justify-center px-2 tabular-nums"
                             >
                               {simQty} قطعة ({neededMeters} م)
                             </div>
@@ -948,7 +982,7 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
 
           {/* Per-Color Stock Matrix (when fabric has multiple colors) */}
           {colorList.length > 0 && (
-            <section className="rounded-2xl border border-[#C9B99B] dark:border-[#304750] bg-[#F3EBD9] dark:bg-[#1B2B34] p-4 sm:p-5 space-y-3.5">
+            <section className="rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] bg-[#F0E2C6] dark:bg-[#1B2B34] p-4 sm:p-5 space-y-3.5">
               <SectionHeading
                 icon={<Palette className="w-4 h-4" />}
                 title={`توزيع الألوان (${colorList.length})`}
@@ -988,10 +1022,10 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
                             )}
                           </div>
                           {colorMode === 'per_color' && (
-                            <div className="mt-1 w-40 max-w-full h-1.5 rounded-full bg-stone-100 dark:bg-[#0F1B23] overflow-hidden">
+                            <div className="mt-1 w-40 max-w-full h-1.5 rounded-full bg-stone-100 dark:bg-[#1E2B33] overflow-hidden">
                               <div
                                 className={`h-full rounded-full ${
-                                  colQty <= 0 ? 'bg-rose-500' : 'bg-[#154A52] dark:bg-[#52BFC9]'
+                                  colQty <= 0 ? 'bg-rose-500' : 'bg-[#1B5363] dark:bg-[#9AC9D6]'
                                 }`}
                                 style={{ width: `${colQty > 0 ? Math.max(6, pct) : 0}%` }}
                               />
@@ -1012,7 +1046,7 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
                             >
                               {colQty} {unitShort}
                             </strong>
-                            <span className="block text-[10px] text-stone-400 dark:text-[#93A1AA]">
+                            <span className="block text-[10px] text-stone-400 dark:text-[#A9B7C0]">
                               {pct}% من الرصيد
                             </span>
                           </div>
@@ -1037,7 +1071,7 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
           )}
 
           {/* Textile & Warehouse Specification Ledger */}
-          <section className="relative overflow-hidden rounded-2xl border border-[#C9B99B] dark:border-[#304750] bg-[#F3EBD9] dark:bg-[#16252D] atelier-measurement-paper p-4 sm:p-5 space-y-3.5">
+          <section className="relative overflow-hidden rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] bg-[#F0E2C6] dark:bg-[#16252D] atelier-measurement-paper p-4 sm:p-5 space-y-3.5">
             <AtelierCornerCrests tone="subtle" />
             <div className="relative z-10 space-y-3.5">
               <SectionHeading
@@ -1049,37 +1083,37 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
 
               <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3 text-xs">
                 <div>
-                  <dt className="text-[11px] text-stone-500 dark:text-[#93A1AA]">التصنيف</dt>
+                  <dt className="text-[11px] text-stone-500 dark:text-[#A9B7C0]">التصنيف</dt>
                   <dd className="font-bold text-stone-900 dark:text-white mt-0.5">
                     {fabric.category || 'عام'}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] text-stone-500 dark:text-[#93A1AA]">كود الصنف (SKU)</dt>
+                  <dt className="text-[11px] text-stone-500 dark:text-[#A9B7C0]">كود الصنف (SKU)</dt>
                   <dd className="font-mono font-bold text-stone-900 dark:text-white mt-0.5 tabular-nums">
                     {fabric.skuCode || '—'}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] text-stone-500 dark:text-[#93A1AA]">الموسم</dt>
+                  <dt className="text-[11px] text-stone-500 dark:text-[#A9B7C0]">الموسم</dt>
                   <dd className="font-bold text-stone-900 dark:text-white mt-0.5">
                     {fabric.season ? FABRIC_SEASON_LABELS[fabric.season] : '—'}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] text-stone-500 dark:text-[#93A1AA]">بلد المنشأ / المصنع</dt>
+                  <dt className="text-[11px] text-stone-500 dark:text-[#A9B7C0]">بلد المنشأ / المصنع</dt>
                   <dd className="font-bold text-stone-900 dark:text-white mt-0.5">
                     {fabric.originCountry || '—'}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] text-stone-500 dark:text-[#93A1AA]">خامة النسيج / التركيب</dt>
+                  <dt className="text-[11px] text-stone-500 dark:text-[#A9B7C0]">خامة النسيج / التركيب</dt>
                   <dd className="font-bold text-stone-900 dark:text-white mt-0.5">
                     {fabric.composition || weaveLabel}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] text-stone-500 dark:text-[#93A1AA] flex items-center gap-1">
+                  <dt className="text-[11px] text-stone-500 dark:text-[#A9B7C0] flex items-center gap-1">
                     <Ruler className="w-3 h-3" />
                     <span>عرض الطاقة</span>
                   </dt>
@@ -1088,7 +1122,7 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] text-stone-500 dark:text-[#93A1AA] flex items-center gap-1">
+                  <dt className="text-[11px] text-stone-500 dark:text-[#A9B7C0] flex items-center gap-1">
                     <Store className="w-3 h-3" />
                     <span>المورد / التاجر</span>
                   </dt>
@@ -1097,7 +1131,7 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] text-stone-500 dark:text-[#93A1AA] flex items-center gap-1">
+                  <dt className="text-[11px] text-stone-500 dark:text-[#A9B7C0] flex items-center gap-1">
                     <MapPin className="w-3 h-3" />
                     <span>مكان التخزين / الرف</span>
                   </dt>
@@ -1106,7 +1140,7 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] text-stone-500 dark:text-[#93A1AA] flex items-center gap-1">
+                  <dt className="text-[11px] text-stone-500 dark:text-[#A9B7C0] flex items-center gap-1">
                     <Tag className="w-3 h-3" />
                     <span>آخر جرد وتحديث</span>
                   </dt>
@@ -1121,21 +1155,21 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
                 return (
                   <div className="pt-3 space-y-2.5 text-xs">
                     <div className="atelier-brass-stitch" aria-hidden="true" />
-                    <div className="flex items-center gap-1.5 text-[11px] font-black text-[#154A52] dark:text-[#78D3DC] pt-0.5">
-                      <Scissors className="w-3.5 h-3.5 text-[#CC7233] dark:text-[#F0B173]" />
+                    <div className="flex items-center gap-1.5 text-[11px] font-black text-[#1B5363] dark:text-[#9AC9D6] pt-0.5">
+                      <Scissors className="w-3.5 h-3.5 text-[#E08A3C] dark:text-[#F0A85E]" />
                       <span>إرشادات القص والكيّ للخياط ({guide.weaveTitle})</span>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px]">
-                      <div className="rounded-xl bg-[#ECE2CE]/80 dark:bg-[#101C22] border border-[#C9B99B]/80 dark:border-[#293E47] p-2.5">
-                        <span className="font-bold text-[#9E4F1B] dark:text-[#F0B173] block mb-0.5">طبيعة القص والانسياب</span>
+                      <div className="rounded-xl bg-[#ECE2CE]/80 dark:bg-[#101C22] border border-[#D1BC8E]/80 dark:border-[#293E47] p-2.5">
+                        <span className="font-bold text-[#A65C1B] dark:text-[#F0A85E] block mb-0.5">طبيعة القص والانسياب</span>
                         <span className="text-stone-700 dark:text-stone-300 leading-relaxed">{guide.drapeNote}</span>
                       </div>
-                      <div className="rounded-xl bg-[#ECE2CE]/80 dark:bg-[#101C22] border border-[#C9B99B]/80 dark:border-[#293E47] p-2.5">
-                        <span className="font-bold text-[#9E4F1B] dark:text-[#F0B173] block mb-0.5">الكيّ والبخار</span>
+                      <div className="rounded-xl bg-[#ECE2CE]/80 dark:bg-[#101C22] border border-[#D1BC8E]/80 dark:border-[#293E47] p-2.5">
+                        <span className="font-bold text-[#A65C1B] dark:text-[#F0A85E] block mb-0.5">الكيّ والبخار</span>
                         <span className="text-stone-700 dark:text-stone-300 leading-relaxed">{guide.ironingNote}</span>
                       </div>
-                      <div className="rounded-xl bg-[#ECE2CE]/80 dark:bg-[#101C22] border border-[#C9B99B]/80 dark:border-[#293E47] p-2.5">
-                        <span className="font-bold text-[#9E4F1B] dark:text-[#F0B173] block mb-0.5">الإبرة والخيط</span>
+                      <div className="rounded-xl bg-[#ECE2CE]/80 dark:bg-[#101C22] border border-[#D1BC8E]/80 dark:border-[#293E47] p-2.5">
+                        <span className="font-bold text-[#A65C1B] dark:text-[#F0A85E] block mb-0.5">الإبرة والخيط</span>
                         <span className="text-stone-700 dark:text-stone-300 leading-relaxed">{guide.needleNote}</span>
                       </div>
                     </div>
@@ -1146,7 +1180,7 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
               {fabric.notes && (
                 <div className="pt-3 space-y-2 text-xs">
                   <div className="atelier-brass-stitch" aria-hidden="true" />
-                  <span className="text-[11px] font-bold text-[#9E4F1B] dark:text-[#F0B173] block pt-1">
+                  <span className="text-[11px] font-bold text-[#A65C1B] dark:text-[#F0A85E] block pt-1">
                     ملاحظات الخياط والمستودع
                   </span>
                   <p className="text-stone-700 dark:text-stone-200 leading-relaxed">
@@ -1158,7 +1192,7 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
           </section>
 
           {/* Merged Supplier & Reorder Section inside Overview */}
-          <section className="rounded-2xl border border-[#C9B99B] dark:border-[#304750] bg-[#F3EBD9] dark:bg-[#1B2B34] p-4 sm:p-5 space-y-3">
+          <section className="rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] bg-[#F0E2C6] dark:bg-[#1B2B34] p-4 sm:p-5 space-y-3">
             <SectionHeading
               icon={<Store className="w-4 h-4" />}
               title="المورد وإعادة الطلب"
@@ -1170,29 +1204,29 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
             />
 
             {fabric.supplierName ? (
-              <div className="rounded-xl border border-[#C9B99B]/85 dark:border-[#2C424B] bg-[#FBF6EB] dark:bg-[#14222A] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="rounded-xl border border-[#D1BC8E]/85 dark:border-[#2C424B] bg-[#FBF6EB] dark:bg-[#141E26] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1 min-w-0">
-                  <div className="text-sm font-black text-[#151B1F] dark:text-white flex items-center gap-2">
-                    <Store className="w-4 h-4 text-[#CC7233] dark:text-[#E5944D] shrink-0" />
+                  <div className="text-sm font-black text-[#1E2B33] dark:text-white flex items-center gap-2">
+                    <Store className="w-4 h-4 text-[#E08A3C] dark:text-[#E08A3C] shrink-0" />
                     <span className="truncate">{fabric.supplierName}</span>
                   </div>
                   {matchedSupplier && (
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#5C5447] dark:text-[#9CB0BC]">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#5C5447] dark:text-[#A9B7C0]">
                       {matchedSupplier.phone && (
                         <span className="inline-flex items-center gap-1 tabular-nums" dir="ltr">
-                          <Phone className="w-3.5 h-3.5 text-[#154A52] dark:text-[#78D3DC]" />
+                          <Phone className="w-3.5 h-3.5 text-[#1B5363] dark:text-[#9AC9D6]" />
                           <span>{matchedSupplier.phone}</span>
                         </span>
                       )}
                       {matchedSupplier.email && (
                         <span className="inline-flex items-center gap-1" dir="ltr">
-                          <Mail className="w-3.5 h-3.5 text-[#154A52] dark:text-[#78D3DC]" />
+                          <Mail className="w-3.5 h-3.5 text-[#1B5363] dark:text-[#9AC9D6]" />
                           <span>{matchedSupplier.email}</span>
                         </span>
                       )}
                       {matchedSupplier.city && (
                         <span className="inline-flex items-center gap-1">
-                          <MapPin className="w-3.5 h-3.5 text-[#CC7233] dark:text-[#E5944D]" />
+                          <MapPin className="w-3.5 h-3.5 text-[#E08A3C] dark:text-[#E08A3C]" />
                           <span>{matchedSupplier.city}</span>
                         </span>
                       )}
@@ -1241,17 +1275,19 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
             )}
 
             {relatedPurchases.length > 0 && (
-              <div className="divide-y divide-[#DFD2BA] dark:divide-[#273B44] rounded-xl border border-[#C9B99B]/80 dark:border-[#2C424B] bg-[#FBF6EB] dark:bg-[#14222A] px-3.5">
+              <div className="divide-y divide-[#DFD2BA] dark:divide-[#273B44] rounded-xl border border-[#D1BC8E]/80 dark:border-[#2C424B] bg-[#FBF6EB] dark:bg-[#141E26] px-3.5">
                 {relatedPurchases.slice(0, 3).map((po) => (
                   <div
                     key={po.id}
                     className="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums"
                   >
                     <div className="min-w-0">
-                      <span className="font-bold text-[#151B1F] dark:text-white">{po.quantity} {po.unit}</span>
+                      <span className="font-bold text-[#1E2B33] dark:text-white">
+                        {po.quantity} {FABRIC_UNIT_LABELS[po.unit as FabricUnit] || (po.unit === 'meter' ? 'متر' : po.unit)}
+                      </span>
                       <span className="text-[#6E6557] dark:text-[#93A7B3]"> · {po.purchaseDate}</span>
                     </div>
-                    <strong className="font-black text-[#151B1F] dark:text-white">
+                    <strong className="font-black text-[#1E2B33] dark:text-white">
                       {po.totalCost.toLocaleString('en-US')} {currencySymbol}
                     </strong>
                   </div>
@@ -1263,7 +1299,7 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
       )}
 
       {detailTab === 'movements' && (
-        <section className="rounded-2xl border border-[#C9B99B] dark:border-[#304750] bg-[#F3EBD9] dark:bg-[#1B2B34] p-4 sm:p-5 space-y-3">
+        <section className="rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] bg-[#F0E2C6] dark:bg-[#1B2B34] p-4 sm:p-5 space-y-3">
           <SectionHeading
             title={`سجل حركات القماش (${fabricMovements.length})`}
             actions={
@@ -1281,9 +1317,14 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
             }
           />
           {fabricMovements.length === 0 ? (
-            <p className="text-xs text-stone-500 dark:text-[#A6B6C0] py-6 text-center">
-              لم تُسجل حركات مخزنية لهذا القماش بعد.
-            </p>
+            <div className="py-8 px-5 rounded-2xl border border-dashed border-[#E08A3C]/55 dark:border-[#345E67] bg-[#FBF3E2]/85 dark:bg-[#0F1B22]/70 text-center space-y-2.5">
+              <div className="w-28 h-22 mx-auto rounded-t-[56px] rounded-b-xl bg-white dark:bg-[#13252C] border border-[#E08A3C]/30 flex items-center justify-center shadow-2xs">
+                <FabricRollMovementSVG className="w-24 h-18" />
+              </div>
+              <p className="text-xs font-bold text-[#3D3529] dark:text-[#DCE8EC]">
+                لم تُسجل حركات توريد أو صرف لهذا القماش بعد.
+              </p>
+            </div>
           ) : (
             <div className="space-y-3">
               {(() => {
@@ -1299,7 +1340,7 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
                 const flowSum = Math.max(0.01, totalIn + totalOut);
                 const inPct = Math.round((totalIn / flowSum) * 100);
                 return (
-                  <div className="rounded-xl border border-[#C9B99B]/85 dark:border-[#2C424B] bg-[#ECE2CE]/80 dark:bg-[#132128] p-3 space-y-2 text-xs tabular-nums">
+                  <div className="rounded-xl border border-[#D1BC8E]/85 dark:border-[#2C424B] bg-[#ECE2CE]/80 dark:bg-[#132128] p-3 space-y-2 text-xs tabular-nums">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-emerald-700 dark:text-emerald-400 font-black">
                         إجمالي الوارد: +{totalIn} {unitShort}
@@ -1357,7 +1398,7 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
                           </span>
                         )}
                         {m.orderNumber && (
-                          <span className="font-mono font-bold text-[#9E4F1B] dark:text-[#F0B173] tabular-nums">
+                          <span className="font-mono font-bold text-[#A65C1B] dark:text-[#F0A85E] tabular-nums">
                             #{m.orderNumber}
                           </span>
                         )}
@@ -1383,7 +1424,7 @@ export const FabricDetailModal: React.FC<FabricDetailModalProps> = ({
                           {m.quantityAfter})
                         </span>
                       </div>
-                      <div className="text-[10px] font-mono text-stone-400 dark:text-[#93A1AA]">
+                      <div className="text-[10px] font-mono text-stone-400 dark:text-[#A9B7C0]">
                         {m.date}
                       </div>
                     </div>

@@ -50,13 +50,13 @@ export const DesignOptionCard: React.FC<DesignOptionCardProps> = React.memo(({
       title={displayName}
       className={`group relative flex flex-col items-center justify-between rounded-xl border p-1.5 text-center transition-[transform,border-color,background-color,box-shadow] duration-150 active:scale-[0.97] cursor-pointer select-none outline-hidden ${
         selected
-          ? 'border-[#CC7233] bg-amber-50/75 text-amber-950 ring-1 ring-[#CC7233]/35 shadow-2xs dark:border-[#E5944D] dark:bg-[#E5944D]/15 dark:text-amber-200 dark:ring-[#E5944D]/35'
-          : 'border-[#CFDCE4] bg-white text-stone-700 hover:border-[#CC7233]/70 hover:bg-[#FAFAF8] shadow-2xs dark:border-[#304750] dark:bg-[#1B2B34] dark:text-stone-200 dark:hover:border-[#E5944D]/60 dark:hover:bg-[#22353E]'
+          ? 'border-[#E08A3C] bg-[#FDF7EA] text-[#1E2B33] ring-1 ring-[#E08A3C]/35 shadow-2xs dark:border-[#F0A85E] dark:bg-[#E08A3C]/16 dark:text-[#F5E0B5] dark:ring-[#F0A85E]/35'
+          : 'border-[#DECDA6] bg-[#FFFFFF] text-[#353D3B] hover:border-[#E08A3C]/65 hover:bg-[#FBF3E2] shadow-2xs dark:border-[#2C424B] dark:bg-[#16262C] dark:text-stone-200 dark:hover:border-[#F0A85E]/55 dark:hover:bg-[#1D3138]'
       } ${disabled ? 'opacity-60 cursor-not-allowed' : ''} ${className}`}
     >
       {/* Selected Indicator Checkmark */}
       {selected && (
-        <span className="atelier-check-pop absolute top-1 right-1 z-10 flex h-3.5 w-3.5 items-center justify-center rounded bg-[#B87542] text-white">
+        <span className="atelier-check-pop absolute top-1 right-1 z-10 flex h-3.5 w-3.5 items-center justify-center rounded bg-[#B6873B] text-white">
           <Check className="h-2.5 w-2.5 stroke-[3]" />
         </span>
       )}
@@ -64,8 +64,8 @@ export const DesignOptionCard: React.FC<DesignOptionCardProps> = React.memo(({
       {/* Visual Drawing Area */}
       <div className={`relative flex h-10 sm:h-11 w-full items-center justify-center rounded-lg p-1 transition-colors overflow-hidden ${
         selected
-          ? 'bg-amber-100/55 dark:bg-[#E5944D]/12'
-          : 'bg-[#F8FAFB] dark:bg-[#0F1B23] group-hover:bg-amber-50/40 dark:group-hover:bg-[#22353E]'
+          ? 'bg-[#F6E9CE]/75 dark:bg-[#F0A85E]/12'
+          : 'bg-[#F8F3E8] dark:bg-[#0F1B21] group-hover:bg-[#F5ECD9] dark:group-hover:bg-[#1B2E36]'
       }`}>
         <DesignOptionVisual
           category={category}
@@ -77,7 +77,7 @@ export const DesignOptionCard: React.FC<DesignOptionCardProps> = React.memo(({
 
       {/* Short Name Label */}
       <div className="w-full pt-1 px-0.5">
-        <span className={`block truncate text-[11px] font-bold leading-tight ${selected ? 'text-amber-950 dark:text-amber-200' : 'text-stone-800 dark:text-stone-100'}`}>
+        <span className={`block truncate text-[11px] font-bold leading-tight ${selected ? 'text-[#8C611C] dark:text-[#F0D395]' : 'text-[#1A2421] dark:text-stone-100'}`}>
           {displayName}
         </span>
       </div>

@@ -56,8 +56,8 @@ export const GhurzahAlertBadge: React.FC<GhurzahAlertBadgeProps> = ({
 
   const toneClasses = {
     rose: `bg-[#C42D42] text-white ${appliedBorder} shadow-[0_2px_6px_-2px_rgba(196,45,66,0.48)]`,
-    amber: `bg-[#C5963E] text-[#FFFFFF] ${appliedBorder} shadow-[0_2px_6px_-2px_rgba(148,102,32,0.38)]`,
-    emerald: `bg-[#123E35] text-[#FFFFFF] ${appliedBorder} shadow-[0_2px_6px_-2px_rgba(12,42,36,0.44)]`,
+    amber: `bg-[#E08A3C] text-[#FFFFFF] ${appliedBorder} shadow-[0_2px_6px_-2px_rgba(148,102,32,0.38)]`,
+    emerald: `bg-[#1E2B33] text-[#FFFFFF] ${appliedBorder} shadow-[0_2px_6px_-2px_rgba(20,30,38,0.44)]`,
     navy: `bg-[#1B4252] text-white ${appliedBorder} shadow-[0_2px_6px_-2px_rgba(27,66,82,0.48)]`,
   }[tone];
 

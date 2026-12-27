@@ -121,15 +121,15 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
             dir="rtl"
             role="dialog"
             aria-modal="true"
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#0A171D]/82 p-3 sm:p-5 modal-backdrop-animate select-text"
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#141E26]/82 p-3 sm:p-5 modal-backdrop-animate select-text"
             onClick={() => setShowGuideModal(false)}
           >
             <div
-              className="w-full max-w-lg rounded-3xl bg-[#F3EBD9] dark:bg-[#1D2B33] border border-[#C9B99B] dark:border-[#304750] shadow-2xl overflow-hidden text-right flex flex-col max-h-[92dvh] modal-content-animate"
+              className="w-full max-w-lg rounded-3xl bg-[#F0E2C6] dark:bg-[#1D2B33] border border-[#D1BC8E] dark:border-[#345E67] shadow-2xl overflow-hidden text-right flex flex-col max-h-[92dvh] modal-content-animate"
               onClick={(e) => e.stopPropagation()}
             >
               {/* 1. Top Header Banner */}
-              <div className="relative bg-[#0F1B23] dark:bg-[#0A171D] px-5 py-5 sm:px-6 sm:py-6 border-b border-[#B87542]/30 shrink-0">
+              <div className="relative bg-[#1E2B33] dark:bg-[#141E26] px-5 py-5 sm:px-6 sm:py-6 border-b border-[#B87542]/30 shrink-0">
                 <button
                   type="button"
                   onClick={() => setShowGuideModal(false)}
@@ -171,10 +171,10 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                 {isInstallable && (
                   <div className="p-4 rounded-2xl bg-[#B87542]/12 dark:bg-[#B87542]/15 border border-[#B87542]/40 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xs">
                     <div className="text-right">
-                      <div className="text-xs sm:text-sm font-black text-[#171C20] dark:text-white">
+                      <div className="text-xs sm:text-sm font-black text-[#1E2B33] dark:text-white">
                         متصفحك يدعم التثبيت المباشر!
                       </div>
-                      <div className="text-[11px] text-[#4F565B] dark:text-[#C5CDD2] mt-0.5">
+                      <div className="text-[11px] text-[#7A6B50] dark:text-[#A9B7C0] mt-0.5">
                         اضغط الزر لتثبيت أيقونة تطبيق «غرزة» فوراً على جهازك.
                       </div>
                     </div>
@@ -192,17 +192,17 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
 
                 {/* Device Type Tabs */}
                 <div>
-                  <div className="text-xs font-black text-[#4F565B] dark:text-[#C5CDD2] mb-2">
+                  <div className="text-xs font-black text-[#7A6B50] dark:text-[#A9B7C0] mb-2">
                     اختر نوع جهازك لعرض خطوات التثبيت:
                   </div>
-                  <div className="grid grid-cols-1 xs:grid-cols-3 gap-1.5 sm:gap-2 bg-[#DDD0B8]/80 dark:bg-[#0F1B23] p-1.5 rounded-2xl border border-[#C9B99B] dark:border-[#304750]">
+                  <div className="grid grid-cols-1 xs:grid-cols-3 gap-1.5 sm:gap-2 bg-[#DDD0B8]/80 dark:bg-[#1E2B33] p-1.5 rounded-2xl border border-[#D1BC8E] dark:border-[#345E67]">
                     <button
                       type="button"
                       onClick={() => setGuideTab('ios')}
                       className={`min-h-[42px] flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-black transition-colors cursor-pointer ${
                         guideTab === 'ios'
                           ? 'bg-[#143C42] dark:bg-[#224A4F] text-white border border-[#B87542]/45 shadow-sm'
-                          : 'text-[#4F565B] dark:text-[#93A1AA] hover:bg-[#F9F3E6]/80 dark:hover:bg-[#1D2B33] hover:text-[#171C20] dark:hover:text-white'
+                          : 'text-[#7A6B50] dark:text-[#A9B7C0] hover:bg-[#F9F3E6]/80 dark:hover:bg-[#1D2B33] hover:text-[#1E2B33] dark:hover:text-white'
                       }`}
                     >
                       <Tablet className="w-3.5 h-3.5 shrink-0" />
@@ -214,7 +214,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                       className={`min-h-[42px] flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-black transition-colors cursor-pointer ${
                         guideTab === 'android'
                           ? 'bg-[#143C42] dark:bg-[#224A4F] text-white border border-[#B87542]/45 shadow-sm'
-                          : 'text-[#4F565B] dark:text-[#93A1AA] hover:bg-[#F9F3E6]/80 dark:hover:bg-[#1D2B33] hover:text-[#171C20] dark:hover:text-white'
+                          : 'text-[#7A6B50] dark:text-[#A9B7C0] hover:bg-[#F9F3E6]/80 dark:hover:bg-[#1D2B33] hover:text-[#1E2B33] dark:hover:text-white'
                       }`}
                     >
                       <Smartphone className="w-3.5 h-3.5 shrink-0" />
@@ -226,7 +226,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                       className={`min-h-[42px] flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-black transition-colors cursor-pointer ${
                         guideTab === 'desktop'
                           ? 'bg-[#143C42] dark:bg-[#224A4F] text-white border border-[#B87542]/45 shadow-sm'
-                          : 'text-[#4F565B] dark:text-[#93A1AA] hover:bg-[#F9F3E6]/80 dark:hover:bg-[#1D2B33] hover:text-[#171C20] dark:hover:text-white'
+                          : 'text-[#7A6B50] dark:text-[#A9B7C0] hover:bg-[#F9F3E6]/80 dark:hover:bg-[#1D2B33] hover:text-[#1E2B33] dark:hover:text-white'
                       }`}
                     >
                       <Laptop className="w-3.5 h-3.5 shrink-0" />
@@ -238,16 +238,16 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                 {/* Organized Step Cards */}
                 {guideTab === 'ios' && (
                   <div className="space-y-2.5">
-                    <div className="flex items-center justify-between bg-[#F9F3E6] dark:bg-[#1D2B33] p-3.5 rounded-2xl border border-[#C9B99B] dark:border-[#304750] shadow-2xs gap-3">
+                    <div className="flex items-center justify-between bg-[#F9F3E6] dark:bg-[#1D2B33] p-3.5 rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] shadow-2xs gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         <span className="w-7 h-7 rounded-xl bg-[#143C42] dark:bg-[#22353E] text-[#C0AA96] border border-[#B87542]/35 text-xs font-black flex items-center justify-center shrink-0 tabular-nums">
                           1
                         </span>
                         <div className="min-w-0">
-                          <div className="text-xs sm:text-sm font-black text-[#171C20] dark:text-white">
+                          <div className="text-xs sm:text-sm font-black text-[#1E2B33] dark:text-white">
                             اضغط زر «المشاركة» في متصفح Safari
                           </div>
-                          <div className="text-[11px] text-[#4F565B] dark:text-[#93A1AA] mt-0.5">
+                          <div className="text-[11px] text-[#7A6B50] dark:text-[#A9B7C0] mt-0.5">
                             موجود في شريط المتصفح السفلي (آيفون) أو العلوي (آيباد)
                           </div>
                         </div>
@@ -257,16 +257,16 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between bg-[#F9F3E6] dark:bg-[#1D2B33] p-3.5 rounded-2xl border border-[#C9B99B] dark:border-[#304750] shadow-2xs gap-3">
+                    <div className="flex items-center justify-between bg-[#F9F3E6] dark:bg-[#1D2B33] p-3.5 rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] shadow-2xs gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         <span className="w-7 h-7 rounded-xl bg-[#143C42] dark:bg-[#22353E] text-[#C0AA96] border border-[#B87542]/35 text-xs font-black flex items-center justify-center shrink-0 tabular-nums">
                           2
                         </span>
                         <div className="min-w-0">
-                          <div className="text-xs sm:text-sm font-black text-[#171C20] dark:text-white">
+                          <div className="text-xs sm:text-sm font-black text-[#1E2B33] dark:text-white">
                             اختر «إضافة إلى الشاشة الرئيسية»
                           </div>
-                          <div className="text-[11px] text-[#4F565B] dark:text-[#93A1AA] mt-0.5">
+                          <div className="text-[11px] text-[#7A6B50] dark:text-[#A9B7C0] mt-0.5">
                             مرّر القائمة للأسفل واختر Add to Home Screen
                           </div>
                         </div>
@@ -276,16 +276,16 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between bg-[#F9F3E6] dark:bg-[#1D2B33] p-3.5 rounded-2xl border border-[#C9B99B] dark:border-[#304750] shadow-2xs gap-3">
+                    <div className="flex items-center justify-between bg-[#F9F3E6] dark:bg-[#1D2B33] p-3.5 rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] shadow-2xs gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         <span className="w-7 h-7 rounded-xl bg-[#143C42] dark:bg-[#22353E] text-[#C0AA96] border border-[#B87542]/35 text-xs font-black flex items-center justify-center shrink-0 tabular-nums">
                           3
                         </span>
                         <div className="min-w-0">
-                          <div className="text-xs sm:text-sm font-black text-[#171C20] dark:text-white">
+                          <div className="text-xs sm:text-sm font-black text-[#1E2B33] dark:text-white">
                             اضغط «إضافة» (Add) في أعلى الزاوية
                           </div>
-                          <div className="text-[11px] text-[#4F565B] dark:text-[#93A1AA] mt-0.5">
+                          <div className="text-[11px] text-[#7A6B50] dark:text-[#A9B7C0] mt-0.5">
                             ستظهر أيقونة «غرزة» فوراً على شاشة جهازك الرئيسية
                           </div>
                         </div>
@@ -299,16 +299,16 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
 
                 {guideTab === 'android' && (
                   <div className="space-y-2.5">
-                    <div className="flex items-center justify-between bg-[#F9F3E6] dark:bg-[#1D2B33] p-3.5 rounded-2xl border border-[#C9B99B] dark:border-[#304750] shadow-2xs gap-3">
+                    <div className="flex items-center justify-between bg-[#F9F3E6] dark:bg-[#1D2B33] p-3.5 rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] shadow-2xs gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         <span className="w-7 h-7 rounded-xl bg-[#143C42] dark:bg-[#22353E] text-[#C0AA96] border border-[#B87542]/35 text-xs font-black flex items-center justify-center shrink-0 tabular-nums">
                           1
                         </span>
                         <div className="min-w-0">
-                          <div className="text-xs sm:text-sm font-black text-[#171C20] dark:text-white">
+                          <div className="text-xs sm:text-sm font-black text-[#1E2B33] dark:text-white">
                             افتح قائمة متصفح Chrome العلوية
                           </div>
-                          <div className="text-[11px] text-[#4F565B] dark:text-[#93A1AA] mt-0.5">
+                          <div className="text-[11px] text-[#7A6B50] dark:text-[#A9B7C0] mt-0.5">
                             اضغط على النقاط الثلاث (⋮) في أعلى زاوية المتصفح
                           </div>
                         </div>
@@ -318,16 +318,16 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between bg-[#F9F3E6] dark:bg-[#1D2B33] p-3.5 rounded-2xl border border-[#C9B99B] dark:border-[#304750] shadow-2xs gap-3">
+                    <div className="flex items-center justify-between bg-[#F9F3E6] dark:bg-[#1D2B33] p-3.5 rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] shadow-2xs gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         <span className="w-7 h-7 rounded-xl bg-[#143C42] dark:bg-[#22353E] text-[#C0AA96] border border-[#B87542]/35 text-xs font-black flex items-center justify-center shrink-0 tabular-nums">
                           2
                         </span>
                         <div className="min-w-0">
-                          <div className="text-xs sm:text-sm font-black text-[#171C20] dark:text-white">
+                          <div className="text-xs sm:text-sm font-black text-[#1E2B33] dark:text-white">
                             اختر «تثبيت التطبيق» (Install App)
                           </div>
-                          <div className="text-[11px] text-[#4F565B] dark:text-[#93A1AA] mt-0.5">
+                          <div className="text-[11px] text-[#7A6B50] dark:text-[#A9B7C0] mt-0.5">
                             أو اختر «الإضافة إلى الشاشة الرئيسية»
                           </div>
                         </div>
@@ -337,16 +337,16 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between bg-[#F9F3E6] dark:bg-[#1D2B33] p-3.5 rounded-2xl border border-[#C9B99B] dark:border-[#304750] shadow-2xs gap-3">
+                    <div className="flex items-center justify-between bg-[#F9F3E6] dark:bg-[#1D2B33] p-3.5 rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] shadow-2xs gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         <span className="w-7 h-7 rounded-xl bg-[#143C42] dark:bg-[#22353E] text-[#C0AA96] border border-[#B87542]/35 text-xs font-black flex items-center justify-center shrink-0 tabular-nums">
                           3
                         </span>
                         <div className="min-w-0">
-                          <div className="text-xs sm:text-sm font-black text-[#171C20] dark:text-white">
+                          <div className="text-xs sm:text-sm font-black text-[#1E2B33] dark:text-white">
                             أكّد الضغط على «تثبيت»
                           </div>
-                          <div className="text-[11px] text-[#4F565B] dark:text-[#93A1AA] mt-0.5">
+                          <div className="text-[11px] text-[#7A6B50] dark:text-[#A9B7C0] mt-0.5">
                             سيتم تثبيت تطبيق «غرزة» مع دعم العمل بدون إنترنت
                           </div>
                         </div>
@@ -360,16 +360,16 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
 
                 {guideTab === 'desktop' && (
                   <div className="space-y-2.5">
-                    <div className="flex items-center justify-between bg-[#F9F3E6] dark:bg-[#1D2B33] p-3.5 rounded-2xl border border-[#C9B99B] dark:border-[#304750] shadow-2xs gap-3">
+                    <div className="flex items-center justify-between bg-[#F9F3E6] dark:bg-[#1D2B33] p-3.5 rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] shadow-2xs gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         <span className="w-7 h-7 rounded-xl bg-[#143C42] dark:bg-[#22353E] text-[#C0AA96] border border-[#B87542]/35 text-xs font-black flex items-center justify-center shrink-0 tabular-nums">
                           1
                         </span>
                         <div className="min-w-0">
-                          <div className="text-xs sm:text-sm font-black text-[#171C20] dark:text-white">
+                          <div className="text-xs sm:text-sm font-black text-[#1E2B33] dark:text-white">
                             اضغط أيقونة التثبيت في شريط العنوان
                           </div>
-                          <div className="text-[11px] text-[#4F565B] dark:text-[#93A1AA] mt-0.5">
+                          <div className="text-[11px] text-[#7A6B50] dark:text-[#A9B7C0] mt-0.5">
                             توجد أعلى متصفح Chrome أو Edge بجوار علامة النجمة (☆)
                           </div>
                         </div>
@@ -379,16 +379,16 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between bg-[#F9F3E6] dark:bg-[#1D2B33] p-3.5 rounded-2xl border border-[#C9B99B] dark:border-[#304750] shadow-2xs gap-3">
+                    <div className="flex items-center justify-between bg-[#F9F3E6] dark:bg-[#1D2B33] p-3.5 rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] shadow-2xs gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         <span className="w-7 h-7 rounded-xl bg-[#143C42] dark:bg-[#22353E] text-[#C0AA96] border border-[#B87542]/35 text-xs font-black flex items-center justify-center shrink-0 tabular-nums">
                           2
                         </span>
                         <div className="min-w-0">
-                          <div className="text-xs sm:text-sm font-black text-[#171C20] dark:text-white">
+                          <div className="text-xs sm:text-sm font-black text-[#1E2B33] dark:text-white">
                             اضغط «تثبيت» (Install)
                           </div>
-                          <div className="text-[11px] text-[#4F565B] dark:text-[#93A1AA] mt-0.5">
+                          <div className="text-[11px] text-[#7A6B50] dark:text-[#A9B7C0] mt-0.5">
                             سيفتح النظام في نافذة مستقلة ويُضاف إلى سطح المكتب وشريط المهام
                           </div>
                         </div>
@@ -401,12 +401,12 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                 )}
 
                 {/* Copy Direct Link Box */}
-                <div className="p-3.5 rounded-2xl bg-[#F9F3E6] dark:bg-[#1D2B33] border border-[#C9B99B] dark:border-[#304750] flex flex-wrap items-center justify-between gap-3">
+                <div className="p-3.5 rounded-2xl bg-[#F9F3E6] dark:bg-[#1D2B33] border border-[#D1BC8E] dark:border-[#345E67] flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0 flex-1">
-                    <div className="text-xs font-black text-[#171C20] dark:text-white">
+                    <div className="text-xs font-black text-[#1E2B33] dark:text-white">
                       تود إرسال رابط التطبيق لجهاز الآيباد أو الجوال؟
                     </div>
-                    <div className="text-[11px] text-[#4F565B] dark:text-[#93A1AA] mt-0.5 break-words">
+                    <div className="text-[11px] text-[#7A6B50] dark:text-[#A9B7C0] mt-0.5 break-words">
                       انسخ الرابط وافتحه في Safari أو Chrome لتثبيته مباشرة
                     </div>
                   </div>
@@ -423,8 +423,8 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
               </div>
 
               {/* 3. Footer */}
-              <div className="px-5 py-3.5 bg-[#F3EBD9] dark:bg-[#0F1B23] border-t border-[#C9B99B] dark:border-[#304750] flex flex-wrap items-center justify-between gap-2.5 shrink-0">
-                <div className="flex items-center gap-2 text-[11px] font-bold text-[#4F565B] dark:text-[#93A1AA]">
+              <div className="px-5 py-3.5 bg-[#F0E2C6] dark:bg-[#1E2B33] border-t border-[#D1BC8E] dark:border-[#345E67] flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+                <div className="flex items-center gap-2 text-[11px] font-bold text-[#7A6B50] dark:text-[#A9B7C0]">
                   <span className="w-2 h-2 rounded-full bg-[#65B58F] shrink-0" />
                   <span>التخزين المحلي للعمل بدون إنترنت مفعّل</span>
                 </div>
@@ -475,7 +475,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                 sessionStorage.setItem('ghorzah_navbar_install_dismissed', 'true');
               } catch {}
             }}
-            className="w-5 h-5 -mr-1 text-[#666B6E] hover:text-[#171C20] dark:text-[#93A1AA] dark:hover:text-white flex items-center justify-center rounded-full hover:bg-[#DDD0B8]/80 dark:hover:bg-[#22353E] transition-colors cursor-pointer shrink-0"
+            className="w-5 h-5 -mr-1 text-[#7A6B50] hover:text-[#1E2B33] dark:text-[#A9B7C0] dark:hover:text-white flex items-center justify-center rounded-full hover:bg-[#DDD0B8]/80 dark:hover:bg-[#22353E] transition-colors cursor-pointer shrink-0"
             title="إخفاء زر التثبيت من الشريط العلوي"
             aria-label="إخفاء زر التثبيت"
           >
@@ -489,18 +489,18 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
           type="button"
           id="btn-pwa-install-login"
           onClick={handleOpenModalOrInstall}
-          className="w-full min-h-[50px] lg:min-h-[44px] px-4 py-3 lg:py-2.5 rounded-2xl lg:rounded-xl bg-[#F4EEE3]/90 hover:bg-[#ECE3D3] border border-[#DFD2BC] hover:border-[#C6A276] text-[#0E2C33] transition-all duration-150 flex items-center justify-between gap-2.5 cursor-pointer group active:scale-[0.985]"
+          className="w-full min-h-[50px] lg:min-h-[44px] px-4 py-3 lg:py-2.5 rounded-2xl lg:rounded-xl bg-[#F4EEE3]/90 hover:bg-[#ECE3D3] dark:bg-[#244951] dark:hover:bg-[#264B53] border border-[#DFD2BC] hover:border-[#C6A276] dark:border-[#345E67] dark:hover:border-[#E08A3C] text-[#0E2C33] dark:text-[#F2F4F5] transition-all duration-150 flex items-center justify-between gap-2.5 cursor-pointer group active:scale-[0.985]"
           title="تثبيت تطبيق غرزة على جهازك"
         >
           <span className="inline-flex items-center gap-2.5 min-w-0">
-            <span className="w-8 h-8 lg:w-7 lg:h-7 rounded-xl lg:rounded-lg bg-white border border-[#E2D6C1] flex items-center justify-center shrink-0 group-hover:border-[#C6A276] transition-colors">
-              <Smartphone className="w-4 h-4 lg:w-3.5 lg:h-3.5 text-[#9A7142]" />
+            <span className="w-8 h-8 lg:w-7 lg:h-7 rounded-xl lg:rounded-lg bg-white dark:bg-[#141E26] border border-[#E2D6C1] dark:border-[#345E67] flex items-center justify-center shrink-0 group-hover:border-[#C6A276] dark:group-hover:border-[#E08A3C] transition-colors">
+              <Smartphone className="w-4 h-4 lg:w-3.5 lg:h-3.5 text-[#9A7142] dark:text-[#F0A85E]" />
             </span>
-            <span className="text-xs font-bold text-[#0E2C33] truncate">
+            <span className="text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5] truncate">
               تثبيت تطبيق «غرزة» على الجهاز
             </span>
           </span>
-          <span className="text-[11px] font-medium text-[#7A6344] whitespace-nowrap shrink-0">
+          <span className="text-[11px] font-medium text-[#7A6344] dark:text-[#A9B7C0] whitespace-nowrap shrink-0">
             يعمل بدون إنترنت
           </span>
         </button>
@@ -522,7 +522,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
         <button
           type="button"
           onClick={handleOpenModalOrInstall}
-          className="w-full min-h-[42px] flex items-center justify-between px-3 py-2 text-xs text-[#171C20] dark:text-[#C0AA96] bg-[#B87542]/12 dark:bg-[#B87542]/15 hover:bg-[#B87542]/20 dark:hover:bg-[#B87542]/25 border border-[#B87542]/40 rounded-xl text-right font-black transition-colors cursor-pointer"
+          className="w-full min-h-[42px] flex items-center justify-between px-3 py-2 text-xs text-[#1E2B33] dark:text-[#C0AA96] bg-[#B87542]/12 dark:bg-[#B87542]/15 hover:bg-[#B87542]/20 dark:hover:bg-[#B87542]/25 border border-[#B87542]/40 rounded-xl text-right font-black transition-colors cursor-pointer"
         >
           <div className="flex items-center gap-2.5">
             <Smartphone className="w-4 h-4 text-[#B87542] dark:text-[#C0AA96] shrink-0" />
@@ -620,7 +620,7 @@ export const OfflineStatusBanner: React.FC = () => {
     <div className="fixed bottom-4 md:bottom-6 left-3 md:left-6 z-40 pointer-events-none animate-in fade-in slide-in-from-bottom-2 duration-200 max-w-[calc(100vw-4.5rem)] sm:max-w-sm">
       {!isOnline ? (
         isCardExpanded ? (
-          <div className="pointer-events-auto flex items-center gap-2.5 rounded-2xl bg-[#0F1B23] border border-[#B87542]/70 px-3.5 py-2.5 text-xs font-bold text-white shadow-2xl relative">
+          <div className="pointer-events-auto flex items-center gap-2.5 rounded-2xl bg-[#1E2B33] border border-[#B87542]/70 px-3.5 py-2.5 text-xs font-bold text-white shadow-2xl relative">
             <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#B87542] shrink-0" />
             <WifiOff className="w-4 h-4 text-[#C0AA96] shrink-0" />
             <div className="min-w-0 flex-1 pr-0.5">
@@ -647,7 +647,7 @@ export const OfflineStatusBanner: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsCardExpanded(true)}
-            className="pointer-events-auto inline-flex items-center gap-2 rounded-xl bg-[#0F1B23]/95 hover:bg-[#142630] border border-[#B87542]/65 px-3 py-1.5 text-[11px] font-black text-[#F3EBD9] shadow-xl cursor-pointer transition-colors"
+            className="pointer-events-auto inline-flex items-center gap-2 rounded-xl bg-[#1E2B33]/95 hover:bg-[#142630] border border-[#B87542]/65 px-3 py-1.5 text-[11px] font-black text-[#F0E2C6] shadow-xl cursor-pointer transition-colors"
             title="النظام يعمل محلياً دون اتصال بالإنترنت"
           >
             <span className="inline-flex rounded-full h-2 w-2 bg-[#E09B64] shrink-0" />
@@ -700,8 +700,8 @@ export const PWAUpdateBanner: React.FC = () => {
       aria-live="polite"
       className="fixed bottom-4 md:bottom-6 right-3 md:right-6 z-40 max-w-[calc(100vw-1.5rem)] sm:max-w-md no-print"
     >
-      <div className="flex items-center gap-3 rounded-2xl bg-[#0F1B23] border border-[#E5944D]/70 px-3.5 py-2.5 text-white shadow-2xl">
-        <span className="w-9 h-9 rounded-xl bg-[#E5944D]/18 border border-[#E5944D]/45 text-[#F0B173] flex items-center justify-center shrink-0">
+      <div className="flex items-center gap-3 rounded-2xl bg-[#1E2B33] border border-[#E08A3C]/70 px-3.5 py-2.5 text-white shadow-2xl">
+        <span className="w-9 h-9 rounded-xl bg-[#E08A3C]/18 border border-[#E08A3C]/45 text-[#F0A85E] flex items-center justify-center shrink-0">
           <RefreshCw className={`w-4 h-4 ${applying ? 'animate-spin' : ''}`} />
         </span>
         <div className="min-w-0 flex-1">

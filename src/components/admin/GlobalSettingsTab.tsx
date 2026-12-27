@@ -258,7 +258,7 @@ export const GlobalSettingsTab: React.FC<GlobalSettingsTabProps> = ({
               />
             </div>
           </div>
-          <label className="p-3 rounded-xl bg-[#0F1B23] border border-[#334448] flex items-start gap-2.5 cursor-pointer">
+          <label className="p-3 rounded-xl bg-[#1E2B33] border border-[#334448] flex items-start gap-2.5 cursor-pointer">
             <input
               type="checkbox"
               disabled={!canManageSettings}
@@ -280,7 +280,7 @@ export const GlobalSettingsTab: React.FC<GlobalSettingsTabProps> = ({
             <Sparkles className="w-4 h-4 text-amber-400" />
             <span>حوكمة المساعد الذكي</span>
           </h3>
-          <label className="p-3 rounded-xl bg-[#0F1B23] border border-[#334448] flex items-start gap-2.5 cursor-pointer">
+          <label className="p-3 rounded-xl bg-[#1E2B33] border border-[#334448] flex items-start gap-2.5 cursor-pointer">
             <input
               type="checkbox"
               disabled={!canManageSettings}
@@ -331,7 +331,7 @@ export const GlobalSettingsTab: React.FC<GlobalSettingsTabProps> = ({
             ).map(([key, label]) => (
               <label
                 key={String(key)}
-                className="p-2.5 rounded-xl bg-[#0F1B23] border border-[#334448] flex items-center gap-2 cursor-pointer"
+                className="p-2.5 rounded-xl bg-[#1E2B33] border border-[#334448] flex items-center gap-2 cursor-pointer"
               >
                 <input
                   type="checkbox"

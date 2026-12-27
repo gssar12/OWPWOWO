@@ -11,7 +11,7 @@ import {
   Receipt,
   Send,
   Settings2,
-  Flame,
+  Clock,
   Calendar,
   ArrowLeft,
   Check,
@@ -29,7 +29,7 @@ import {
   saveCustomYalakModel,
 } from '../data/yalakModels';
 import { calculateOrderFinancials } from '../utils/orderFinancials';
-import { getCurrencySymbol } from '../utils/currency';
+import { getCurrencySymbol, formatNumber } from '../utils/currency';
 import { matchesPhone, matchesQuery } from '../utils/searchUtils';
 import { getQuickWhatsAppMessageForOrder } from '../utils/whatsAppStorage';
 import { getWhatsAppDirectUrl } from '../utils/phoneUtils';
@@ -52,7 +52,7 @@ import {
 } from './ui/DesignSystem';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { AnimatedCounter } from './ui/AnimatedCounter';
-import yalakVestHeroImg from '../assets/images/yalak_vest_hero_v2_1798130219029.jpg';
+import yalakVestHeroImg from '../assets/images/ghurza_couture_yalak_4k_1798300835426.jpg';
 
 const LazyOrderBarcodeModal = lazyWithRetry(() =>
   import('./OrderBarcodeModal').then((m) => ({ default: m.OrderBarcodeModal }))
@@ -293,8 +293,8 @@ const YalakSectionComponent: React.FC<YalakSectionProps> = ({
               <Button
                 variant="outline"
                 size="md"
-                className="flex-1 sm:flex-none bg-[#0D2A33]/80! hover:bg-[#153E4A]/95! text-white! border-[#F0B173]/30! backdrop-blur-sm"
-                leftIcon={<Layers className="w-4 h-4 text-[#F5C794] shrink-0" />}
+                className="flex-1 sm:flex-none bg-[#0D2A33]/80! hover:bg-[#153E4A]/95! text-white! border-[#F0A85E]/30! backdrop-blur-sm"
+                leftIcon={<Layers className="w-4 h-4 text-[#F0A85E] shrink-0" />}
                 onClick={onOpenCombinedOrder}
               >
                 طلب مشترك (ثوب + يلق)
@@ -408,7 +408,7 @@ const YalakSectionComponent: React.FC<YalakSectionProps> = ({
       {/* Orders List */}
       {filteredYalakOrders.length === 0 ? (
         <EmptyState
-          icon={<Shirt className="w-6 h-6 text-[#154A52] dark:text-[#78D3DC]" />}
+          icon={<Shirt className="w-6 h-6 text-[#1B5363] dark:text-[#9AC9D6]" />}
           backdropImage={yalakVestHeroImg}
           backdropAlt="يلق وسديري رجالي فاخر بتفصيل يدوي"
           title={
@@ -483,7 +483,7 @@ const YalakSectionComponent: React.FC<YalakSectionProps> = ({
                             </span>
                             {order.isUrgent && (
                               <span title="مستعجل" className="inline-flex items-center gap-0.5 text-[10px] font-black text-rose-600 dark:text-rose-400">
-                                <Flame className="w-3.5 h-3.5 shrink-0" />
+                                <Clock className="w-3.5 h-3.5 shrink-0" />
                                 مستعجل
                               </span>
                             )}
@@ -500,19 +500,19 @@ const YalakSectionComponent: React.FC<YalakSectionProps> = ({
                           <span
                             className={`inline-block px-2.5 py-1 text-[10.5px] font-black rounded-lg border ${
                               statusCfg?.color ||
-                              'bg-[#ECE2CE] dark:bg-[#1F3538] text-[#171C20] dark:text-[#C5CDD2] border-[#C9B99B] dark:border-[#334B4E]'
+                              'bg-[#ECE2CE] dark:bg-[#1F3538] text-[#1E2B33] dark:text-[#A9B7C0] border-[#D1BC8E] dark:border-[#334B4E]'
                             }`}
                           >
                             {statusCfg?.label || order.status}
                           </span>
                           <div className="text-xs font-black text-[#122628] dark:text-[#FBF6EB] tabular-nums">
-                            {fin.totalPrice.toLocaleString()} {currencySymbol}
+                            {formatNumber(fin.totalPrice)} {currencySymbol}
                           </div>
                         </div>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-[#5C5345] dark:text-[#B9C5C2] pt-0.5">
-                        <span className="font-black text-[#143C42] dark:text-[#98C8C4] truncate">
+                        <span className="font-black text-[#1E2B33] dark:text-[#A9B7C0] truncate">
                           {yDetails?.modelName || order.garmentType}
                         </span>
                         <span className="inline-flex items-center gap-1">
@@ -536,9 +536,9 @@ const YalakSectionComponent: React.FC<YalakSectionProps> = ({
                     </div>
                   </div>
 
-                  <div className="rounded-xl bg-[#F3EBD9]/85 dark:bg-[#0F1C1E] border border-[#E2D4BA] dark:border-[#263E40] p-3 space-y-2 text-xs">
+                  <div className="rounded-xl bg-[#F0E2C6]/85 dark:bg-[#141E26] border border-[#E2D4BA] dark:border-[#345E67] p-3 space-y-2 text-xs">
                     <div className="flex items-center justify-between gap-2 text-[11px]">
-                      <span className="text-[#143C42] dark:text-[#98C8C4] font-bold truncate">
+                      <span className="text-[#1E2B33] dark:text-[#A9B7C0] font-bold truncate">
                         {yDetails?.collarName ? `${yDetails.collarName} · ` : ''}
                         {order.fabricDetails}
                       </span>
@@ -549,8 +549,8 @@ const YalakSectionComponent: React.FC<YalakSectionProps> = ({
                     </div>
 
                     {/* Subtle Payment Progress Hairline Bar */}
-                    <div className="space-y-1.5 pt-1.5 border-t border-[#E2D4BA]/80 dark:border-[#223638]">
-                      <div className="h-1.5 w-full rounded-full bg-[#E5D8BF] dark:bg-[#1E3133] overflow-hidden">
+                    <div className="space-y-1.5 pt-1.5 border-t border-[#E2D4BA]/80 dark:border-[#345E67]">
+                      <div className="h-1.5 w-full rounded-full bg-[#E5D8BF] dark:bg-[#244951] overflow-hidden">
                         <div
                           className={`h-full rounded-full transition-all duration-300 ${
                             fin.remainingPrice <= 0 ? 'bg-emerald-600 dark:bg-emerald-500' : 'bg-[#B8894A] dark:bg-[#C8A96E]'
@@ -570,11 +570,11 @@ const YalakSectionComponent: React.FC<YalakSectionProps> = ({
 
                         <div className="flex items-center gap-2">
                           <span className="text-emerald-700 dark:text-emerald-400 font-bold">
-                            مدفوع {fin.totalPaid.toLocaleString()} {currencySymbol}
+                            مدفوع {formatNumber(fin.totalPaid)} {currencySymbol}
                           </span>
                           {fin.remainingPrice > 0 && (
                             <span className="font-black text-[#9E6E36] dark:text-[#DFC48C]">
-                              · متبقي {fin.remainingPrice.toLocaleString()} {currencySymbol}
+                              · متبقي {formatNumber(fin.remainingPrice)} {currencySymbol}
                             </span>
                           )}
                         </div>
@@ -617,7 +617,7 @@ const YalakSectionComponent: React.FC<YalakSectionProps> = ({
                       <Button
                         variant="outline"
                         size="sm"
-                        className="min-h-[34px] px-2.5 text-[11px] bg-[#154A52]/10 dark:bg-[#1E616B]/30 text-[#154A52] dark:text-[#78D3DC] border-[#154A52]/25 dark:border-[#52BFC9]/35"
+                        className="min-h-[34px] px-2.5 text-[11px] bg-[#1E2B33]/10 dark:bg-[#1E2B33]/35 text-[#1E2B33] dark:text-[#A9B7C0] border-[#1E2B33]/25 dark:border-[#345E67]/35"
                         rightIcon={<ArrowLeft className="w-3.5 h-3.5" />}
                         onClick={() => onUpdateOrderStatus(order.id, nextStage.next)}
                       >
@@ -664,20 +664,20 @@ const YalakSectionComponent: React.FC<YalakSectionProps> = ({
                       onClick={() => setOpenMenuOrderId((prev) => (prev === order.id ? null : order.id))}
                       aria-expanded={openMenuOrderId === order.id}
                       aria-label="خيارات إضافية"
-                      className="w-8 h-8 rounded-lg border border-stone-200 dark:border-[#334448] bg-stone-50 dark:bg-[#0F1B23] hover:bg-stone-100 dark:hover:bg-[#22353E] text-stone-700 dark:text-stone-200 inline-flex items-center justify-center cursor-pointer"
+                      className="w-8 h-8 rounded-lg border border-stone-200 dark:border-[#345E67] bg-stone-50 dark:bg-[#141E26] hover:bg-stone-100 dark:hover:bg-[#264B53] text-stone-700 dark:text-stone-200 inline-flex items-center justify-center cursor-pointer"
                     >
                       <MoreHorizontal className="w-4 h-4" />
                     </button>
 
                     {openMenuOrderId === order.id && (
-                      <div className="absolute left-0 bottom-full mb-1.5 w-48 rounded-2xl bg-[#F9F3E6] dark:bg-[#1B2B34] border border-[#C9B99B] dark:border-[#304750] shadow-xl py-1.5 z-40 text-xs">
+                      <div className="absolute left-0 bottom-full mb-1.5 w-48 rounded-2xl bg-[#FFFCF5] dark:bg-[#244951] border border-[#D1BC8E] dark:border-[#345E67] shadow-xl py-1.5 z-40 text-xs">
                         <button
                           type="button"
                           onClick={() => {
                             setOpenMenuOrderId(null);
                             setBarcodeModalOrder(order);
                           }}
-                          className="w-full px-3.5 py-2 text-right font-bold text-[#143C42] dark:text-amber-300 hover:bg-amber-50/70 dark:hover:bg-amber-500/10 flex items-center gap-2 cursor-pointer"
+                          className="w-full px-3.5 py-2 text-right font-bold text-[#1E2B33] dark:text-amber-300 hover:bg-amber-50/70 dark:hover:bg-amber-500/10 flex items-center gap-2 cursor-pointer"
                         >
                           <QrCode className="w-3.5 h-3.5 shrink-0" />
                           <span>باركود وتفصيل العميل</span>

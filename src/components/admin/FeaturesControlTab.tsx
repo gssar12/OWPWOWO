@@ -283,7 +283,7 @@ export const FeaturesControlTab: React.FC<FeaturesControlTabProps> = ({
                     className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 transition-colors cursor-pointer ${
                       diagShop?.id === shop.id
                         ? 'bg-[#192A35] border-amber-500/55'
-                        : 'bg-[#0F1B23] border-[#334448] hover:border-amber-500/35'
+                        : 'bg-[#1E2B33] border-[#334448] hover:border-amber-500/35'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -417,7 +417,7 @@ export const FeaturesControlTab: React.FC<FeaturesControlTabProps> = ({
               const blocker = getShopBlockingReason(diagShop);
               const available = !blocker && flag;
               return (
-                <div key={String(f.key)} className="p-2.5 rounded-xl bg-[#0F1B23] border border-[#334448] flex items-center justify-between gap-2">
+                <div key={String(f.key)} className="p-2.5 rounded-xl bg-[#1E2B33] border border-[#334448] flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <div className="font-bold text-white truncate">{f.label}</div>
                     <div className="text-[10px] text-[#93A1AA] truncate">

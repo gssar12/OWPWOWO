@@ -44,7 +44,7 @@ import {
   User,
   WorkshopType,
 } from '../types';
-import { getCurrencySymbol } from '../utils/currency';
+import { getCurrencySymbol, formatNumber, formatMoney } from '../utils/currency';
 import { copyTextToClipboard } from '../utils/clipboard';
 import { normalizeArabicText, prepareSearchMatcher } from '../utils/searchUtils';
 import { useProgressiveList } from '../utils/useProgressiveList';
@@ -63,6 +63,12 @@ import {
   recordThobeFabricMovement,
   logThobeStockAdjustmentAudit,
 } from '../utils/thobeInventoryStorage';
+import {
+  FabricWeaveTextureOverlay,
+  getFabricWeaveLabel,
+  resolveFabricWeaveKind,
+} from '../utils/fabricTextureAssets';
+import { DynamicFabricRollMeterSVG } from './ui/GhurzahAestheticArt';
 import { getWorkshopAuditSessions } from '../utils/inventoryAuditStorage';
 import { getWorkshopPurchases, getWorkshopSuppliers } from '../utils/workshopOperationsStorage';
 import { getStoredFabrics, getStoredOrders } from '../utils/storage';
@@ -102,6 +108,7 @@ import {
   OptionTile,
   SectionCard,
   Select,
+  MoneyDisplay,
 } from './ui/DesignSystem';
 import {
   AtelierFabricBolt,
@@ -113,8 +120,8 @@ import {
 import { FabricDetailModal } from './FabricDetailModal';
 import { ShelfLabelsPreviewModal } from './ShelfLabelsPreviewModal';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
-import fabricVaultHeroImg from '../assets/images/fabric_vault_hero_1797713274244.jpg';
-import fabricEmptyAtelierImg from '../assets/images/fabric_empty_atelier_1797713273428.jpg';
+import fabricVaultHeroImg from '../assets/images/ghurza_fabric_vault_4k_1798299654348.jpg';
+import fabricEmptyAtelierImg from '../assets/images/ghurza_empty_atelier_4k_1798351353380.jpg';
 
 const LazyInventoryAuditModal = lazyWithRetry(() =>
   import('./InventoryAuditModal').then(m => ({ default: m.InventoryAuditModal }))
@@ -258,84 +265,114 @@ const FabricCardItem = React.memo<FabricTableRowProps>(({
   return (
     <article
       onClick={() => onOpenDetails(fabric)}
-      className={`group relative overflow-hidden rounded-[22px] border bg-gradient-to-b from-[#FDF9F0] via-[#FAF4E7] to-[#F4ECDC] dark:from-[#1B2C36] dark:via-[#17262F] dark:to-[#132028] p-4 sm:p-[18px] flex flex-col justify-between gap-3.5 cursor-pointer transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_18px_36px_-18px_rgba(21,74,82,0.22)] dark:hover:shadow-[0_18px_36px_-16px_rgba(0,0,0,0.55)] shadow-[0_6px_20px_-14px_rgba(23,28,32,0.16)] ${
+      className={`content-visibility-auto group relative overflow-hidden rounded-[22px] border bg-gradient-to-b from-[#FDF9F0] via-[#FAF4E7] to-[#F4ECDC] dark:from-[#264B53] dark:via-[#244951] dark:to-[#141E26] p-4 sm:p-[18px] flex flex-col justify-between gap-3.5 cursor-pointer transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-[0_18px_36px_-18px_rgba(30,43,51,0.22)] dark:hover:shadow-[0_18px_36px_-16px_rgba(0,0,0,0.55)] shadow-[0_6px_20px_-14px_rgba(23,28,32,0.16)] ${
         isOut
           ? 'border-rose-400/65 dark:border-rose-500/45 hover:border-rose-500/80'
           : isLow
           ? 'border-amber-400/70 dark:border-amber-500/45 hover:border-amber-500/80'
-          : 'border-[#D5C6AA]/90 dark:border-[#2B414C] hover:border-[#C5A059]/85 dark:hover:border-[#C5A059]/60'
+          : 'border-[#D5C6AA]/90 dark:border-[#345E67] hover:border-[#C5A059]/85 dark:hover:border-[#C5A059]/60'
       }`}
     >
       {/* Delicate luxury top hairline accent */}
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute top-0 inset-x-6 h-[2px] rounded-full opacity-80 transition-opacity duration-300 group-hover:opacity-100 ${
+        className={`pointer-events-none absolute top-0 inset-x-6 h-[2px] rounded-full opacity-80 transition-opacity duration-200 group-hover:opacity-100 ${
           isOut
             ? 'bg-gradient-to-l from-transparent via-rose-500/75 to-transparent'
             : isLow
             ? 'bg-gradient-to-l from-transparent via-amber-500/75 to-transparent'
-            : 'bg-gradient-to-l from-transparent via-[#C5A059]/65 to-transparent dark:via-[#E5944D]/60'
+            : 'bg-gradient-to-l from-transparent via-[#C5A059]/65 to-transparent dark:via-[#E08A3C]/60'
         }`}
       />
 
-      {/* Soft ambient fabric-color wash peeking behind the roll */}
+      {/* Soft ambient fabric-color wash peeking behind the roll (zero-blur GPU radial gradient) */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -top-10 -right-10 w-40 h-40 rounded-full opacity-[0.09] dark:opacity-[0.14] blur-2xl transition-opacity duration-300 group-hover:opacity-[0.15] dark:group-hover:opacity-[0.2]"
-        style={{ backgroundColor: isVeryLightRoll ? '#C5A059' : activeAccentHex }}
+        className="pointer-events-none absolute -top-12 -right-12 w-48 h-48 rounded-full opacity-[0.12] dark:opacity-[0.18] transition-opacity duration-200 group-hover:opacity-[0.18] dark:group-hover:opacity-[0.24]"
+        style={{
+          background: `radial-gradient(circle, ${isVeryLightRoll ? '#C5A059' : activeAccentHex} 0%, transparent 70%)`,
+        }}
       />
 
       <div className="relative z-10 space-y-3.5">
         {/* Header: Iconic 3D Fabric Roll + Title & Status Badge */}
         <div className="flex items-start gap-3">
-          {/* Sculpted Atelier Roll Stage */}
-          <div
-            className={`relative w-[88px] h-[68px] sm:w-[96px] sm:h-[72px] rounded-2xl border flex items-center justify-center shrink-0 overflow-hidden transition-colors duration-300 ${
-              isVeryLightRoll
-                ? 'bg-gradient-to-br from-[#E9DFC9] via-[#E1D4B8] to-[#D4C5A3] dark:from-[#101C23] dark:via-[#14232C] dark:to-[#0C161C] border-[#C9B796] dark:border-[#2C434F]'
-                : 'bg-gradient-to-br from-[#F4ECDC] via-[#EDE3CE] to-[#E5D8BC] dark:from-[#101C23] dark:via-[#13222A] dark:to-[#0D1820] border-[#D8C9AE] dark:border-[#2A404B]'
-            } shadow-[inset_0_1px_0_rgba(255,255,255,0.42)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]`}
-          >
-            {/* Subtle cloth glow under bolt */}
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-2 rounded-full blur-md opacity-[0.18] dark:opacity-[0.22]"
-              style={{ backgroundColor: isVeryLightRoll ? '#C5A059' : activeAccentHex }}
-            />
-            <AtelierFabricBolt
-              primaryColor={activeAccentHex}
-              colors={boltColors}
-              weave={weaveType}
-              className="relative w-[80px] h-[60px] sm:w-[86px] sm:h-[64px]"
-            />
-          </div>
+          {/* Real Woven Fabric Swatch Stage (distinguishes white fabrics by actual weave + dark gold rim) */}
+          {(() => {
+            const weaveKind = resolveFabricWeaveKind({
+              name: fabric.name,
+              composition: fabric.composition,
+              category: fabric.category,
+              origin: fabric.originCountry,
+              notes: fabric.notes,
+            });
+            const weaveLabel = getFabricWeaveLabel(weaveKind);
+            return (
+              <div
+                className={`relative w-[90px] h-[74px] sm:w-[98px] sm:h-[78px] rounded-2xl border flex items-center justify-center shrink-0 overflow-hidden transition-[border-color,box-shadow] duration-200 ${
+                  isVeryLightRoll
+                    ? 'border-[#C9B796] dark:border-[#E08A3C]/50'
+                    : 'border-[#D8C9AE] dark:border-[#E08A3C]/45'
+                } ring-1 ring-inset ring-white/40 dark:ring-[#F0A85E]/22 shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_8px_18px_-12px_rgba(20,30,38,0.45)]`}
+                style={{ backgroundColor: activeAccentHex }}
+                title={weaveLabel}
+              >
+                {/* Tiny lazy-loaded WebP macro weave texture (<25KB) */}
+                <FabricWeaveTextureOverlay
+                  kind={weaveKind}
+                  opacity={isVeryLightRoll ? 0.56 : 0.44}
+                />
+                {/* Soft studio fold sheen & whisper-thin top specular rim (stitch-free) */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/28 via-transparent to-[#141E26]/28"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 inset-x-3 h-[1px] bg-gradient-to-l from-transparent via-white/70 dark:via-[#F0A85E]/55 to-transparent"
+                />
+                {/* Clean 3D fabric bolt resting calmly inside the swatch stage */}
+                <div className="relative z-10 w-[58px] h-[44px] -mt-2.5 opacity-95 drop-shadow-[0_4px_6px_rgba(20,30,38,0.28)] transition-transform duration-300 group-hover:scale-[1.04]">
+                  <AtelierFabricBolt
+                    primaryColor={activeAccentHex}
+                    colors={boltColors}
+                    weave={weaveType}
+                    className="w-full h-full"
+                  />
+                </div>
+                <span className="absolute bottom-1.5 inset-x-1.5 text-center text-[10px] font-bold tracking-tight bg-[#141E26]/84 text-[#F6E4B8] border border-[#F0A85E]/22 rounded-lg px-1.5 py-0.5 leading-tight truncate backdrop-blur-[2px]">
+                  {weaveLabel.replace('نسيج ', '')}
+                </span>
+              </div>
+            );
+          })()}
 
           <div className="min-w-0 flex-1 space-y-1.5 pt-0.5">
             <div className="flex items-start justify-between gap-2">
-              <h3 className="font-black text-[14.5px] leading-snug text-[#152026] dark:text-[#F5EFE2] group-hover:text-[#154A52] dark:group-hover:text-[#F0B173] transition-colors line-clamp-1">
+              <h3 className="font-black text-[14.5px] leading-snug text-[#1E2B33] dark:text-[#F2F4F5] group-hover:text-[#1E2B33] dark:group-hover:text-[#F0A85E] transition-colors line-clamp-2">
                 {fabric.name}
               </h3>
               <span
-                className={`text-[10.5px] font-black px-2 py-0.5 rounded-lg border shrink-0 tabular-nums leading-tight ${
+                className={`text-xs font-black px-2 py-0.5 rounded-lg border shrink-0 tabular-nums leading-tight ${
                   isOut
                     ? 'bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/30'
                     : isLow
                     ? 'bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-500/30'
-                    : 'bg-[#154A52]/10 text-[#154A52] dark:bg-[#4CD493]/12 dark:text-[#6EE2AB] border-[#154A52]/20 dark:border-[#4CD493]/25'
+                    : 'bg-[#264B53]/10 text-[#1E2B33] dark:bg-[#264B53]/12 dark:text-[#A9B7C0] border-[#264B53]/20 dark:border-[#345E67]/25'
                 }`}
               >
                 {isOut ? 'نفد' : isLow ? `حد ${fabric.minAlertThreshold}` : thobesYield > 0 ? `~${thobesYield} ثوب` : 'متوفر'}
               </span>
             </div>
 
-            <div className="text-[11px] font-medium text-[#6B6051] dark:text-[#9CB0BC] truncate">
+            <div className="text-xs font-medium text-[#6F6046] dark:text-[#A9B7C0] line-clamp-1">
               {[fabric.category, fabric.season ? FABRIC_SEASON_LABELS[fabric.season] : '', fabric.originCountry]
                 .filter(Boolean)
                 .join(' · ') || 'قماش فاخر'}
             </div>
 
             {/* Color Swatches & Shelf Location Row */}
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-0.5 text-[11px]">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-0.5 text-xs">
               <span className="inline-flex items-center gap-1.5 min-w-0">
                 {visibleColors.length > 0 ? (
                   <span className="inline-flex items-center -space-x-1.5 space-x-reverse shrink-0">
@@ -343,7 +380,7 @@ const FabricCardItem = React.memo<FabricTableRowProps>(({
                       <span
                         key={col.id}
                         title={col.name}
-                        className="w-3.5 h-3.5 rounded-full ring-[1.5px] ring-[#FAF4E7] dark:ring-[#3E5866] shadow-[0_1px_2px_rgba(0,0,0,0.28)]"
+                        className="w-3.5 h-3.5 rounded-full ring-[1.5px] ring-[#FAF4E7] dark:ring-[#345E67] shadow-[0_1px_2px_rgba(0,0,0,0.28)]"
                         style={{ backgroundColor: col.colorHex || '#FFFFFF' }}
                       />
                     ))}
@@ -354,14 +391,14 @@ const FabricCardItem = React.memo<FabricTableRowProps>(({
                     style={{ backgroundColor: activeAccentHex }}
                   />
                 )}
-                <span className="font-bold text-[#3C352B] dark:text-[#D9E4EA] truncate max-w-[100px]">
+                <span className="font-bold text-[#3C352B] dark:text-[#EAE2CF]">
                   {visibleColors.length > 1 ? `${visibleColors.length} ألوان` : colorBadgeText}
                 </span>
               </span>
 
               {fabric.location && (
-                <span className="inline-flex items-center gap-0.5 rounded-md bg-[#EFE5D2]/85 dark:bg-[#122129] px-1.5 py-0.5 text-[10.5px] font-bold text-[#5A4D3E] dark:text-[#B4C6D0] border border-[#DDD0B6] dark:border-[#293F4A] shrink-0">
-                  <MapPin className="w-2.5 h-2.5 text-[#B87542] dark:text-[#E5944D] shrink-0" />
+                <span className="inline-flex items-center gap-1 rounded-md bg-[#EFE5D2]/85 dark:bg-[#141E26] px-2 py-0.5 text-xs font-bold text-[#5A4D3E] dark:text-[#A9B7C0] border border-[#DDD0B6] dark:border-[#345E67] shrink-0">
+                  <MapPin className="w-3 h-3 text-[#B87542] dark:text-[#E08A3C] shrink-0" />
                   <span>رف {fabric.location}</span>
                 </span>
               )}
@@ -370,50 +407,75 @@ const FabricCardItem = React.memo<FabricTableRowProps>(({
         </div>
 
         {/* Recessed Tactile Silk Stock Balance Panel */}
-        <div className="rounded-2xl bg-[#F1E8D5]/80 dark:bg-[#111E26] border border-[#E0D1B6]/90 dark:border-[#233742] px-3.5 py-3 space-y-2.5 tabular-nums">
-          <div className="flex items-end justify-between gap-3">
-            <div className="space-y-0.5">
-              <span className="block text-[10.5px] font-bold text-[#6E6354] dark:text-[#8CA0AC]">
-                الرصيد المتاح
-              </span>
-              <div
-                className={`font-black text-[18px] leading-none tracking-tight ${
-                  isOut
-                    ? 'text-rose-600 dark:text-rose-400'
-                    : isLow
-                    ? 'text-amber-700 dark:text-amber-400'
-                    : 'text-[#154A52] dark:text-white'
-                }`}
-              >
-                {fabric.quantity}{' '}
-                <span className="text-[11px] font-bold text-[#6E6354] dark:text-[#9CB0BC]">
-                  {unitShort}
+        <div className="rounded-2xl bg-[#FBF3E2] dark:bg-[#141E26] border border-[#DECDA6] dark:border-[#345E67] px-3.5 py-3 space-y-2.5 tabular-nums">
+          <div className="flex items-baseline justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <DynamicFabricRollMeterSVG
+                quantity={fabric.quantity}
+                minAlertThreshold={fabric.minAlertThreshold}
+                colorHex={activeAccentHex}
+                size={34}
+              />
+              <div className="space-y-0.5 min-w-0">
+                <span className="block text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]">
+                  الرصيد المتاح
                 </span>
+                <div
+                  className={`font-black text-[18px] leading-[1.2] tracking-tight inline-flex items-baseline gap-1 ${
+                    isOut
+                      ? 'text-rose-600 dark:text-rose-400'
+                      : isLow
+                      ? 'text-amber-700 dark:text-amber-400'
+                      : 'text-[#1E2B33] dark:text-white'
+                  }`}
+                >
+                  <span>{formatNumber(fabric.quantity)}</span>
+                  <span className="text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]">
+                    {unitShort}
+                  </span>
+                </div>
               </div>
             </div>
 
             <div className="text-left space-y-0.5 shrink-0">
-              <span className="block text-[10px] font-bold text-[#7A6E5D] dark:text-[#8599A5]">
+              <span className="block text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]">
                 {fabric.sellingPrice !== undefined ? 'سعر البيع' : valuation.costTotal !== null && valuation.costTotal > 0 ? 'القيمة التقديرية' : 'السعر'}
               </span>
-              <div className="font-black text-[13px] leading-none text-[#1C272D] dark:text-[#EAE1D2]">
-                {fabric.sellingPrice !== undefined
-                  ? `${fabric.sellingPrice} ${currencySymbol}/${unitShort}`
-                  : valuation.costTotal !== null && valuation.costTotal > 0
-                  ? `${valuation.costTotal.toLocaleString('en-US')} ${currencySymbol}`
-                  : '—'}
+              <div className="font-black text-[14px] leading-[1.2] text-[#1E2B33] dark:text-[#F2F4F5]">
+                {fabric.sellingPrice !== undefined ? (
+                  <span className="inline-flex items-baseline gap-1 flex-wrap justify-end">
+                    <MoneyDisplay
+                      amount={fabric.sellingPrice}
+                      currency={currencySymbol}
+                      amountClassName="text-sm font-black"
+                      unitClassName="text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]"
+                    />
+                    <span className="text-[11px] font-bold text-[#6F6046] dark:text-[#A9B7C0]">
+                      لكل {unitShort}
+                    </span>
+                  </span>
+                ) : valuation.costTotal !== null && valuation.costTotal > 0 ? (
+                  <MoneyDisplay
+                    amount={valuation.costTotal}
+                    currency={currencySymbol}
+                    amountClassName="text-sm font-black"
+                    unitClassName="text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]"
+                  />
+                ) : (
+                  '—'
+                )}
               </div>
             </div>
           </div>
 
-          <div className="h-[6px] w-full rounded-full bg-[#E1D3B9] dark:bg-[#0A1318] overflow-hidden shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)]">
+          <div className="h-[6px] w-full rounded-full bg-[#F0E2C6] dark:bg-[#141E26] overflow-hidden shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)]">
             <div
               className={`h-full rounded-full transition-all duration-500 ease-out ${
                 isOut
                   ? 'bg-gradient-to-l from-rose-500 to-rose-400'
                   : isLow
                   ? 'bg-gradient-to-l from-amber-500 to-amber-400'
-                  : 'bg-gradient-to-l from-[#154A52] to-[#2B828E] dark:from-[#34A874] dark:to-[#5FE0A2]'
+                  : 'bg-gradient-to-l from-[#1E2B33] to-[#264B53] dark:from-[#264B53] dark:to-[#E08A3C]'
               }`}
               style={{ width: `${ratio}%` }}
             />
@@ -425,13 +487,13 @@ const FabricCardItem = React.memo<FabricTableRowProps>(({
                 <button
                   type="button"
                   onClick={() => onViewActiveOrders(fabric)}
-                  className="inline-flex items-center gap-1 font-bold text-[#154A52] dark:text-[#78D3DC] hover:text-[#B87542] dark:hover:text-[#F0B173] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 font-bold text-[#1E2B33] dark:text-[#A9B7C0] hover:text-[#A65C1B] dark:hover:text-[#F0A85E] transition-colors cursor-pointer"
                 >
                   <Scissors className="w-3 h-3 shrink-0" />
                   <span>مرتبط بـ {activeOrdersCount} طلب جاري</span>
                 </button>
               ) : (
-                <span className="inline-flex items-center gap-1 font-bold text-[#154A52] dark:text-[#78D3DC]">
+                <span className="inline-flex items-center gap-1 font-bold text-[#1E2B33] dark:text-[#A9B7C0]">
                   <Scissors className="w-3 h-3 shrink-0" />
                   <span>{activeOrdersCount} طلب جاري</span>
                 </span>
@@ -443,11 +505,11 @@ const FabricCardItem = React.memo<FabricTableRowProps>(({
 
       {/* Footer Actions */}
       <div
-        className="relative z-10 flex items-center justify-between gap-2 pt-2.5 border-t border-[#E0D1B6]/90 dark:border-[#243944]"
+        className="relative z-10 flex items-center justify-between gap-2 pt-2.5 border-t border-[#E0D1B6]/90 dark:border-[#345E67]"
         onClick={(e) => e.stopPropagation()}
       >
         <div
-          className="inline-flex items-center rounded-xl border border-[#CFC0A5] dark:border-[#2F4652] bg-[#FCF8EF] dark:bg-[#192B35] overflow-hidden shadow-2xs"
+          className="inline-flex items-center rounded-xl border border-[#DECDA6] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#244951] overflow-hidden shadow-2xs"
           role="group"
           aria-label={`تعديل سريع لرصيد ${fabric.name}`}
         >
@@ -457,19 +519,19 @@ const FabricCardItem = React.memo<FabricTableRowProps>(({
             onClick={() => onQuickAdjust(fabric, -1)}
             title="خصم 1 سريع"
             aria-label={`خصم 1 من ${fabric.name}`}
-            className="w-8 h-8 flex items-center justify-center text-[#4A4338] dark:text-[#D2DFE6] hover:bg-[#EDE1C9] dark:hover:bg-[#253A46] hover:text-rose-700 disabled:opacity-35 transition-colors cursor-pointer"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#4A4338] dark:text-[#EAE2CF] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] hover:text-rose-700 dark:hover:text-[#E87E8B] disabled:opacity-35 transition-colors cursor-pointer"
           >
-            <Minus className="w-3 h-3 stroke-[2.5]" />
+            <Minus className="w-3.5 h-3.5 stroke-[2.5]" />
           </button>
-          <span className="w-px h-4 bg-[#E1D4BC] dark:bg-[#2E444F]" aria-hidden="true" />
+          <span className="w-px h-5 bg-[#DECDA6] dark:bg-[#345E67]" aria-hidden="true" />
           <button
             type="button"
             onClick={() => onQuickAdjust(fabric, 1)}
             title="إضافة 1 سريع"
             aria-label={`إضافة 1 إلى ${fabric.name}`}
-            className="w-8 h-8 flex items-center justify-center text-[#4A4338] dark:text-[#D2DFE6] hover:bg-[#EDE1C9] dark:hover:bg-[#253A46] hover:text-emerald-700 transition-colors cursor-pointer"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[#4A4338] dark:text-[#EAE2CF] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] hover:text-[#1E2B33] dark:hover:text-[#A9B7C0] transition-colors cursor-pointer"
           >
-            <Plus className="w-3 h-3 stroke-[2.5]" />
+            <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
           </button>
         </div>
 
@@ -479,8 +541,8 @@ const FabricCardItem = React.memo<FabricTableRowProps>(({
             variant={isOut || isLow ? 'primary' : 'outline'}
             size="sm"
             onClick={() => onOpenMovement(fabric.id, isOut || isLow ? 'in' : 'out')}
-            leftIcon={<History className={`w-3.5 h-3.5 ${isOut || isLow ? 'text-[#F0B173]' : 'text-[#B87542] dark:text-[#E5944D]'}`} />}
-            className="min-h-[34px] px-3 text-[11px]"
+            leftIcon={<History className={`w-3.5 h-3.5 ${isOut || isLow ? 'text-[#F0A85E]' : 'text-[#B87542] dark:text-[#E08A3C]'}`} />}
+            className="min-h-[44px] px-3.5 text-xs"
           >
             {isOut || isLow ? 'توريد' : 'حركة'}
           </Button>
@@ -490,9 +552,9 @@ const FabricCardItem = React.memo<FabricTableRowProps>(({
             onClick={() => onOpenEdit(fabric)}
             title={`تعديل ${fabric.name}`}
             aria-label={`تعديل ${fabric.name}`}
-            className="w-8 h-8 rounded-xl border border-transparent hover:border-[#CFC0A5] dark:hover:border-[#304750] hover:bg-[#EDE1C9] dark:hover:bg-[#1E303A] text-[#5C5447] dark:text-[#A6B9C4] flex items-center justify-center transition-colors cursor-pointer"
+            className="min-w-[44px] min-h-[44px] rounded-xl border border-transparent hover:border-[#DECDA6] dark:hover:border-[#345E67] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] text-[#5C5447] dark:text-[#A9B7C0] flex items-center justify-center transition-colors cursor-pointer"
           >
-            <Edit3 className="w-3.5 h-3.5" />
+            <Edit3 className="w-4 h-4" />
           </button>
 
           <button
@@ -500,9 +562,9 @@ const FabricCardItem = React.memo<FabricTableRowProps>(({
             onClick={() => onOpenActionMenu(fabric)}
             title={`المزيد من الإجراءات لـ ${fabric.name}`}
             aria-label={`المزيد من الإجراءات لـ ${fabric.name}`}
-            className="w-8 h-8 rounded-xl border border-[#CFC0A5]/85 dark:border-[#2F4652] bg-[#FCF8EF] dark:bg-[#192B35] hover:border-[#C5A059] text-[#4A4338] dark:text-[#D2DFE6] flex items-center justify-center transition-colors cursor-pointer"
+            className="min-w-[44px] min-h-[44px] rounded-xl border border-[#CFC0A5]/85 dark:border-[#2F4652] bg-[#FCF8EF] dark:bg-[#192B35] hover:border-[#C5A059] text-[#4A4338] dark:text-[#D2DFE6] flex items-center justify-center transition-colors cursor-pointer"
           >
-            <MoreHorizontal className="w-3.5 h-3.5" />
+            <MoreHorizontal className="w-4 h-4" />
           </button>
         </div>
       </div>
@@ -1853,7 +1915,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
       currencySymbol,
       workshopName: shop?.name,
     });
-    toast.success(`تم تصدير (${filteredFabrics.length}) صنف قماش إلى ملف CSV`);
+    toast.success(`تم تصدير (${filteredFabrics.length}) صنف قماش إلى جدول بيانات`);
   }, [filteredFabrics, fabricUsageIndex, currencySymbol, shop?.name]);
 
   const knownSupplierNames = useMemo(() => {
@@ -1892,35 +1954,40 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
       {/* 1. Editorial Luxury Fabric Vault Hero */}
       <section
         aria-label="مخزون الأقمشة والخامات"
-        className="relative rounded-[24px] overflow-hidden bg-gradient-to-l from-[#133A42] via-[#0E2830] to-[#08151B] border border-[#E5944D]/40 px-5 py-6 sm:px-7 sm:py-7 text-white shadow-[0_14px_34px_-18px_rgba(8,21,27,0.65)] min-h-[146px] sm:min-h-[164px] flex items-center"
+        className="ghorzah-hero-depth relative rounded-[20px] sm:rounded-[24px] overflow-hidden bg-gradient-to-l from-[#1E2B33] via-[#1E2B33] to-[#244951] border border-[#E08A3C]/42 ring-1 ring-inset ring-[#F0A85E]/18 px-4 py-4 sm:px-7 sm:py-6 text-white shadow-[0_16px_38px_-18px_rgba(10,22,28,0.72)] min-h-[124px] sm:min-h-[160px] flex items-center"
       >
-        {/* Editorial Photography Backdrop */}
+        {/* 4K Editorial Photography Backdrop */}
         <img
           src={fabricVaultHeroImg}
           alt="خزانة أقمشة فاخرة مرتبة على أرفف خشبية"
           loading="eager"
           decoding="sync"
           referrerPolicy="no-referrer"
-          className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-75 sm:opacity-85"
+          className="pointer-events-none absolute inset-0 w-full h-full object-cover object-left opacity-92 sm:opacity-100 brightness-[1.04] contrast-[1.05]"
         />
-        {/* Balanced Full-Width Scrim for Even Readability */}
+        {/* Sculpted Deep Petrol RTL Scrim — luminous vault left, crisp typography right */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[#0A2027]/68"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#141E26]/92 via-[#1E2B33]/66 to-[#244951]/18"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#07181E]/28 via-transparent to-[#07181E]/42"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#141E26]/24 via-transparent to-[#141E26]/48"
         />
-        <AtelierSilkThreadArc className="pointer-events-none absolute inset-x-0 bottom-0 h-20 opacity-45" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-20 left-4 w-72 h-72 rounded-full"
+          style={{ background: 'radial-gradient(circle, rgba(224,138,60,0.16) 0%, transparent 70%)' }}
+        />
+        <AtelierSilkThreadArc className="pointer-events-none absolute inset-x-0 bottom-0 h-20 opacity-40" />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] bg-gradient-to-l from-transparent via-[#F5C794]/70 to-transparent"
+          className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] bg-gradient-to-l from-transparent via-[#F0A85E]/80 to-transparent"
         />
 
-        <div className="relative z-10 w-full flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div className="flex items-center gap-4 sm:gap-5 min-w-0">
-            <div className="hidden sm:flex items-center justify-center shrink-0 rounded-2xl bg-[#091D23]/65 backdrop-blur-sm p-1.5 border border-[#F0B173]/25">
+        <div className="relative z-10 w-full flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 sm:gap-5">
+          <div className="flex items-center gap-3 sm:gap-5 min-w-0">
+            <div className="hidden sm:flex items-center justify-center shrink-0 rounded-2xl bg-[#1E2B33]/75 backdrop-blur-sm p-1.5 border border-[#F0A85E]/30">
               <AtelierPrecisionDial
                 percentage={stockReadinessPct}
                 secondaryPercentage={
@@ -1933,16 +2000,16 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
               />
             </div>
 
-            <div className="sm:hidden w-12 h-12 rounded-2xl bg-[#091D23]/75 backdrop-blur-sm border border-[#F0B173]/35 flex items-center justify-center shrink-0 text-[#F0B173]">
-              <AtelierTextileCrest className="w-7 h-7" />
+            <div className="sm:hidden w-11 h-11 rounded-2xl bg-[#1E2B33]/85 backdrop-blur-sm border border-[#F0A85E]/40 flex items-center justify-center shrink-0 text-[#F0A85E]">
+              <AtelierTextileCrest className="w-6 h-6" />
             </div>
 
-            <div className="min-w-0 space-y-1.5">
-              <div className="text-[11px] font-bold tracking-wide text-[#F5C794]">
+            <div className="min-w-0 space-y-1">
+              <div className="text-xs font-bold tracking-wide text-[#F0A85E]">
                 خزانة الأتيليه · {fabrics.length} صنف مسجل
               </div>
 
-              <h1 className="text-xl sm:text-2xl lg:text-[26px] font-black text-white leading-tight tracking-tight">
+              <h1 className="text-lg sm:text-2xl lg:text-[26px] font-black text-white leading-tight tracking-tight break-words">
                 مخزون الأقمشة والخامات
               </h1>
 
@@ -1953,17 +2020,17 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
           </div>
 
           {/* Primary Actions Only: Add Fabric & Record Movement */}
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 w-full lg:w-auto shrink-0">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 w-full lg:w-auto shrink-0">
             <Button
               id="btn-add-inventory-fabric"
               type="button"
               variant="luxury"
               size="md"
               onClick={handleOpenAdd}
-              leftIcon={<Plus className="w-4 h-4 stroke-[2.5]" />}
-              className="sm:order-2 min-h-[44px] atelier-gold-sheen border border-amber-200/45 shadow-lg shadow-black/25 whitespace-nowrap"
+              leftIcon={<Plus className="w-4 h-4 stroke-[2.5] shrink-0" />}
+              className="sm:order-2 min-w-0 min-h-[46px] px-3 sm:px-4 atelier-gold-sheen border border-amber-200/45 shadow-lg shadow-black/25"
             >
-              <span>إضافة قماش</span>
+              <span className="truncate">إضافة قماش</span>
             </Button>
 
             <Button
@@ -1972,19 +2039,19 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
               variant="secondary"
               size="md"
               onClick={() => handleOpenMovement()}
-              leftIcon={<History className="w-4 h-4 text-[#F0B173]" />}
-              className="sm:order-1 min-h-[44px] whitespace-nowrap bg-[#133D46]/85! hover:bg-[#19505C]/95! backdrop-blur-sm text-white! border-[#52BFC9]/35!"
+              leftIcon={<History className="w-4 h-4 text-[#F0A85E] shrink-0" />}
+              className="sm:order-1 min-w-0 min-h-[44px] px-3 sm:px-4 bg-[#1E2B33]/90! hover:bg-[#264B53]! backdrop-blur-sm text-white! border-[#E08A3C]/65!"
             >
-              <span>تسجيل حركة</span>
+              <span className="truncate">تسجيل حركة</span>
             </Button>
           </div>
         </div>
       </section>
 
-      {/* 2. Single Concise 4-Metric Strip (Responsive 2x2 Mobile -> 4-Col Desktop) */}
+      {/* 2. Single Concise 4-Metric Strip (Separated Cards with 12px Gap) */}
       <section
         aria-label="ملخص أرصدة المخزون"
-        className="rounded-[22px] border border-[#CFC0A5] dark:border-[#2B414C] bg-[#DFD2BA] dark:bg-[#263A44] lg:bg-[#FBF6EB] lg:dark:bg-[#182730] grid grid-cols-2 lg:grid-cols-4 gap-px lg:gap-0 lg:divide-y-0 lg:divide-x lg:divide-x-reverse lg:divide-[#E1D4BC] lg:dark:divide-[#263B45] overflow-hidden shadow-[0_6px_22px_-14px_rgba(23,28,32,0.16)]"
+        className="grid grid-cols-2 lg:grid-cols-4 gap-3"
       >
         <button
           type="button"
@@ -1995,62 +2062,64 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
           }}
           aria-pressed={!filterLowOnly && statusFilter === 'all' && activeTab === 'fabrics'}
           aria-label={`عرض كل الأصناف (${fabrics.length} صنف، ${availableCount} متوفر)`}
-          className="relative p-4 sm:px-5 sm:py-5 text-right space-y-2 bg-[#FBF6EB] dark:bg-[#182730] hover:bg-[#F3E8D4] dark:hover:bg-[#1F313B] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#CC7233]"
+          className="relative p-4 rounded-2xl border border-[#DECDA6] dark:border-[#345E67] text-right space-y-2 bg-[#FFFCF5] dark:bg-[#244951] hover:bg-[#FBF3E2] dark:hover:bg-[#264B53] transition-colors cursor-pointer overflow-hidden shadow-[0_6px_18px_-14px_rgba(23,35,32,0.18)] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#E08A3C]"
         >
           {!filterLowOnly && statusFilter === 'all' && activeTab === 'fabrics' && (
-            <span aria-hidden="true" className="absolute top-0 inset-x-0 h-[2px] bg-[#CC7233]/75 dark:bg-[#E5944D]/75" />
+            <span aria-hidden="true" className="absolute top-0 inset-x-0 h-[2.5px] bg-[#E08A3C] dark:bg-[#F0A85E]" />
           )}
-          <div className="flex items-center justify-between gap-2 text-[11.5px] font-bold text-[#61584B] dark:text-[#9CB0BC]">
+          <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]">
             <span>عدد الأصناف</span>
-            <span className="w-8 h-8 rounded-xl bg-[#CC7233]/12 dark:bg-[#E5944D]/15 border border-[#CC7233]/15 dark:border-[#E5944D]/20 flex items-center justify-center shrink-0">
-              <Package className="w-4 h-4 text-[#CC7233] dark:text-[#E5944D]" />
+            <span className="w-8 h-8 rounded-xl bg-[#E08A3C]/12 dark:bg-[#F0A85E]/15 border border-[#E08A3C]/20 dark:border-[#F0A85E]/25 flex items-center justify-center shrink-0">
+              <Package className="w-4 h-4 text-[#A65C1B] dark:text-[#F0A85E]" />
             </span>
           </div>
-          <div className="text-2xl sm:text-[28px] font-black text-[#151B1F] dark:text-white tabular-nums leading-none tracking-tight">
+          <div className="text-xl sm:text-[26px] font-black ghorzah-kpi-num text-[#1E2B33] dark:text-[#F2F4F5] tabular-nums leading-[1.2] py-0.5 tracking-tight max-w-full overflow-hidden text-ellipsis">
             <AnimatedCounter value={fabrics.length} />
           </div>
-          <div className="text-[11px] text-[#6E6557] dark:text-[#8CA0AC] tabular-nums truncate">
+          <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0] tabular-nums">
             {availableCount} متوفر
           </div>
         </button>
 
-        <div className="relative p-4 sm:px-5 sm:py-5 text-right space-y-2 bg-[#FBF6EB] dark:bg-[#182730]">
-          <div className="flex items-center justify-between gap-2 text-[11.5px] font-bold text-[#61584B] dark:text-[#9CB0BC]">
-            <span>إجمالي الأمتار</span>
-            <span className="w-8 h-8 rounded-xl bg-[#1F8F5A]/12 dark:bg-[#4CD493]/15 border border-[#1F8F5A]/15 dark:border-[#4CD493]/20 flex items-center justify-center shrink-0">
-              <Layers className="w-4 h-4 text-[#1F8F5A] dark:text-[#4CD493]" />
+        <div className="group relative overflow-hidden min-w-0 p-3.5 sm:p-4 rounded-2xl border border-[#DECDA6] dark:border-[#345E67] text-right space-y-2 bg-[#FFFCF5] dark:bg-[#244951] shadow-[0_6px_18px_-14px_rgba(20,30,38,0.18)]">
+          <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-4 h-[1.5px] bg-gradient-to-l from-transparent via-[#E08A3C]/55 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+          <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]">
+            <span className="truncate">إجمالي الأمتار</span>
+            <span className="w-8 h-8 rounded-xl bg-[#264B53]/12 dark:bg-[#264B53]/25 border border-[#264B53]/20 dark:border-[#345E67]/35 flex items-center justify-center shrink-0">
+              <Layers className="w-4 h-4 text-[#264B53] dark:text-[#A9B7C0]" />
             </span>
           </div>
-          <div className="text-2xl sm:text-[28px] font-black text-[#151B1F] dark:text-white tabular-nums leading-none tracking-tight">
-            <AnimatedCounter value={totalMeters} decimals={1} />{' '}
-            <span className="text-xs font-bold text-[#61584B] dark:text-[#9CB0BC]">م</span>
+          <div className="flex flex-wrap items-baseline gap-1 text-xl sm:text-[26px] font-black ghorzah-kpi-num text-[#1E2B33] dark:text-[#F2F4F5] tabular-nums leading-[1.2] py-0.5 tracking-tight max-w-full overflow-hidden">
+            <AnimatedCounter value={totalMeters} decimals={1} />
+            <span className="text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]">م</span>
           </div>
-          <div className="text-[11px] text-[#6E6557] dark:text-[#8CA0AC] truncate">
+          <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0]">
             {nonMeterCount > 0 ? 'للأصناف بوحدة المتر فقط' : 'الرصيد المتاح'}
           </div>
         </div>
 
         <div
-          className="relative p-4 sm:px-5 sm:py-5 text-right space-y-2 bg-[#FBF6EB] dark:bg-[#182730]"
+          className="group relative overflow-hidden min-w-0 p-3.5 sm:p-4 rounded-2xl border border-[#DECDA6] dark:border-[#345E67] text-right space-y-2 bg-[#FFFCF5] dark:bg-[#244951] shadow-[0_6px_18px_-14px_rgba(20,30,38,0.18)]"
           title={
             totalRetailValue > 0
-              ? `قيمة الشراء المسجلة: ${totalEstimatedValue.toLocaleString('en-US')} ${currencySymbol} · قيمة البيع التقديرية: ${totalRetailValue.toLocaleString('en-US')} ${currencySymbol}${
+              ? `قيمة الشراء المسجلة: ${formatMoney(totalEstimatedValue, currencySymbol)} · قيمة البيع التقديرية: ${formatMoney(totalRetailValue, currencySymbol)}${
                   unpricedCostCount > 0 ? ` · ${unpricedCostCount} صنف بدون سعر شراء` : ''
                 }`
               : 'مجموع (الكمية × سعر الشراء) لكل صنف مسجل له سعر شراء'
           }
         >
-          <div className="flex items-center justify-between gap-2 text-[11.5px] font-bold text-[#61584B] dark:text-[#9CB0BC]">
-            <span>قيمة المخزون</span>
-            <span className="w-8 h-8 rounded-xl bg-[#154A52]/12 dark:bg-[#78D3DC]/15 border border-[#154A52]/15 dark:border-[#78D3DC]/20 flex items-center justify-center shrink-0">
-              <Tag className="w-4 h-4 text-[#154A52] dark:text-[#78D3DC]" />
+          <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-4 h-[1.5px] bg-gradient-to-l from-transparent via-[#E08A3C]/55 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+          <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]">
+            <span className="truncate">قيمة المخزون</span>
+            <span className="w-8 h-8 rounded-xl bg-[#1E2B33]/12 dark:bg-[#264B53]/25 border border-[#1E2B33]/15 dark:border-[#345E67]/35 flex items-center justify-center shrink-0">
+              <Tag className="w-4 h-4 text-[#1E2B33] dark:text-[#F0A85E]" />
             </span>
           </div>
-          <div className="text-2xl sm:text-[28px] font-black text-[#151B1F] dark:text-white tabular-nums leading-none tracking-tight truncate">
-            <AnimatedCounter value={totalEstimatedValue} />{' '}
-            <span className="text-xs font-bold text-[#61584B] dark:text-[#9CB0BC]">{currencySymbol}</span>
+          <div className="flex flex-wrap items-baseline gap-1 text-xl sm:text-[26px] font-black ghorzah-kpi-num text-[#1E2B33] dark:text-[#F2F4F5] tabular-nums leading-[1.2] py-0.5 tracking-tight max-w-full overflow-hidden">
+            <AnimatedCounter value={totalEstimatedValue} />
+            <span className="text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]">{currencySymbol}</span>
           </div>
-          <div className="text-[11px] text-[#6E6557] dark:text-[#8CA0AC] leading-snug tabular-nums">
+          <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0] leading-snug tabular-nums">
             {fabrics.length === 0
               ? 'لا توجد أصناف مسعّرة'
               : pricedByCostCount === 0
@@ -2074,55 +2143,55 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
               ? `تنبيهات النقص (${lowStockFabrics.length}) — التصفية مفعّلة، اضغط لإلغاء الفلتر`
               : `تنبيهات النقص (${lowStockFabrics.length}) — اضغط لعرض الأصناف الناقصة والمنخفضة فقط`
           }
-          className={`relative p-4 sm:px-5 sm:py-5 text-right space-y-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#CC7233] ${
+          className={`relative p-4 rounded-2xl border text-right space-y-2 transition-colors cursor-pointer overflow-hidden shadow-[0_6px_18px_-14px_rgba(23,35,32,0.18)] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#B87355] ${
             filterLowOnly
-              ? 'bg-[#F6E4C1] dark:bg-[#2B2B1F]'
-              : 'bg-[#FBF6EB] dark:bg-[#182730] hover:bg-[#F3E8D4] dark:hover:bg-[#1F313B]'
+              ? 'bg-[#F8E7D2] dark:bg-[#2B291C] border-[#B87355]/50'
+              : 'bg-[#FFFCF5] dark:bg-[#244951] border-[#DECDA6] dark:border-[#345E67] hover:bg-[#FBF3E2] dark:hover:bg-[#264B53]'
           }`}
         >
           {filterLowOnly && (
-            <span aria-hidden="true" className="absolute top-0 inset-x-0 h-[2px] bg-amber-500" />
+            <span aria-hidden="true" className="absolute top-0 inset-x-0 h-[2.5px] bg-[#E08A3C]" />
           )}
-          <div className="flex items-center justify-between gap-2 text-[11.5px] font-bold text-[#61584B] dark:text-[#9CB0BC]">
+          <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]">
             <span>تنبيهات النقص</span>
             <span
               className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 ${
                 outOfStockFabrics.length > 0
-                  ? 'bg-rose-500/12 border-rose-500/20 dark:bg-rose-500/18'
+                  ? 'bg-[#F7E7E1] border-[#DFB1A6] dark:bg-[#3A1A17]/60 dark:border-[#B94A58]/30'
                   : lowStockFabrics.length > 0
-                  ? 'bg-amber-500/15 border-amber-500/20 dark:bg-amber-500/18'
+                  ? 'bg-[#F8E7D2] border-[#E8C58E] dark:bg-[#2B291C] dark:border-[#E08A3C]/30'
                   : fabrics.length > 0
-                  ? 'bg-emerald-500/12 border-emerald-500/20 dark:bg-emerald-500/15'
-                  : 'bg-[#8C7E6A]/12 border-[#8C7E6A]/20 dark:bg-[#8CA0AC]/15'
+                  ? 'bg-[#E6ECEF]/70 border-[#9CD0B5] dark:bg-[#264B53] dark:border-[#345E67]/25'
+                  : 'bg-[#FBF3E2] border-[#D1BC8E] dark:bg-[#141E26] dark:border-[#345E67]'
               }`}
             >
               <AlertTriangle
                 className={`w-4 h-4 ${
                   outOfStockFabrics.length > 0
-                    ? 'text-rose-600 dark:text-rose-400'
+                    ? 'text-[#9B2F25] dark:text-[#E87E8B]'
                     : lowStockFabrics.length > 0
-                    ? 'text-amber-600 dark:text-amber-400'
+                    ? 'text-[#A65C1B] dark:text-[#F0A85E]'
                     : fabrics.length > 0
-                    ? 'text-emerald-600 dark:text-emerald-400'
-                    : 'text-[#8C7E6A] dark:text-[#8CA0AC]'
+                    ? 'text-[#264B53] dark:text-[#A9B7C0]'
+                    : 'text-[#6F6046] dark:text-[#A9B7C0]'
                 }`}
               />
             </span>
           </div>
           <div
-            className={`text-2xl sm:text-[28px] font-black tabular-nums leading-none tracking-tight ${
+            className={`text-2xl sm:text-[28px] font-black ghorzah-kpi-num tabular-nums leading-[1.2] py-0.5 tracking-tight ${
               outOfStockFabrics.length > 0
-                ? 'text-rose-600 dark:text-rose-400'
+                ? 'text-[#9B2F25] dark:text-[#E87E8B]'
                 : lowStockFabrics.length > 0
-                ? 'text-amber-700 dark:text-amber-400'
+                ? 'text-[#A65C1B] dark:text-[#F0A85E]'
                 : fabrics.length > 0
-                ? 'text-emerald-700 dark:text-emerald-400'
-                : 'text-[#8C7E6A] dark:text-[#8CA0AC]'
+                ? 'text-[#264B53] dark:text-[#A9B7C0]'
+                : 'text-[#6F6046] dark:text-[#A9B7C0]'
             }`}
           >
             <AnimatedCounter value={lowStockFabrics.length} />
           </div>
-          <div className="text-[11px] text-[#6E6557] dark:text-[#8CA0AC] tabular-nums truncate">
+          <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0] tabular-nums">
             {filterLowOnly
               ? 'معروض الآن · اضغط للإلغاء'
               : lowStockFabrics.length > 0
@@ -2162,10 +2231,10 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                   }}
                   aria-expanded={showAtelierFilters}
                   aria-controls="atelier-discovery-panel"
-                  className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer transition-colors min-h-[40px] whitespace-nowrap shrink-0 ${
+                    className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer transition-colors min-h-[44px] whitespace-nowrap shrink-0 ${
                     showAtelierFilters || categoryFilter !== 'all' || locationFilter !== 'all' || supplierFilter !== 'all'
-                      ? 'bg-[#154A52] dark:bg-[#85673B] text-white border-[#154A52] dark:border-[#C4A265]'
-                      : 'bg-[#FAF4E8] dark:bg-[#132128] text-[#171C20] dark:text-[#D0DBE2] border-[#CFC0A5] dark:border-[#304750] hover:border-[#8A6B3E]'
+                      ? 'bg-[#1E2B33] dark:bg-[#E08A3C]/25 text-white dark:text-[#F0A85E] border-[#1E2B33] dark:border-[#E08A3C]/60'
+                      : 'bg-[#FFFCF5] dark:bg-[#141E26] text-[#1E2B33] dark:text-[#F2F4F5] border-[#D1BC8E] dark:border-[#345E67] hover:border-[#E08A3C]'
                   }`}
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
@@ -2178,7 +2247,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                     onClick={() => setShowToolsMenu((v) => !v)}
                     aria-expanded={showToolsMenu}
                     aria-haspopup="menu"
-                    className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer transition-colors min-h-[40px] whitespace-nowrap shrink-0 bg-[#FAF4E8] dark:bg-[#132128] text-[#154A52] dark:text-[#78D3DC] border-[#CFC0A5] dark:border-[#304750] hover:border-[#8A6B3E] focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer transition-colors min-h-[44px] whitespace-nowrap shrink-0 bg-[#FFFCF5] dark:bg-[#141E26] text-[#1E2B33] dark:text-[#A9B7C0] border-[#D1BC8E] dark:border-[#345E67] hover:border-[#E08A3C] focus-visible:outline-2 focus-visible:outline-[#B87355]"
                   >
                     <MoreHorizontal className="w-4 h-4 shrink-0" />
                     <span className="hidden sm:inline">أدوات</span>
@@ -2192,7 +2261,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                       />
                       <div
                         role="menu"
-                        className="absolute left-0 mt-1.5 z-40 w-48 rounded-2xl border border-[#CFC0A5] dark:border-[#2F4652] bg-[#FBF6EB] dark:bg-[#182730] shadow-[0_14px_30px_-10px_rgba(0,0,0,0.28)] p-1.5 space-y-1 text-xs font-bold"
+                        className="absolute left-0 mt-1.5 z-40 w-48 rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#244951] shadow-[0_14px_30px_-10px_rgba(23,35,32,0.28)] p-1.5 space-y-1 text-xs font-bold"
                       >
                         <button
                           type="button"
@@ -2201,9 +2270,9 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                             setShowToolsMenu(false);
                             setIsAuditModalOpen(true);
                           }}
-                          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-right text-[#151B1F] dark:text-white hover:bg-[#ECE0C9] dark:hover:bg-[#223540] cursor-pointer"
+                          className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-right text-[#1E2B33] dark:text-white hover:bg-[#ECE0C9] dark:hover:bg-[#223540] cursor-pointer"
                         >
-                          <ClipboardCheck className="w-4 h-4 text-[#CC7233] dark:text-[#E5944D] shrink-0" />
+                          <ClipboardCheck className="w-4 h-4 text-[#E08A3C] dark:text-[#E08A3C] shrink-0" />
                           <span>جرد المخزون</span>
                         </button>
                         <button
@@ -2214,10 +2283,10 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                             setShowToolsMenu(false);
                             handleExportCsv();
                           }}
-                          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-right text-[#151B1F] dark:text-white hover:bg-[#ECE0C9] dark:hover:bg-[#223540] disabled:opacity-40 cursor-pointer"
+                          className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-right text-[#1E2B33] dark:text-white hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] disabled:opacity-40 cursor-pointer"
                         >
-                          <Download className="w-4 h-4 text-[#154A52] dark:text-[#78D3DC] shrink-0" />
-                          <span>تصدير CSV</span>
+                          <Download className="w-4 h-4 text-[#1E2B33] dark:text-[#A9B7C0] shrink-0" />
+                          <span>تصدير الجدول</span>
                         </button>
                         <button
                           type="button"
@@ -2227,9 +2296,9 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                             setShowToolsMenu(false);
                             setShelfLabelsTarget(filteredFabrics);
                           }}
-                          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-right text-[#151B1F] dark:text-white hover:bg-[#ECE0C9] dark:hover:bg-[#223540] disabled:opacity-40 cursor-pointer"
+                          className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-right text-[#1E2B33] dark:text-white hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] disabled:opacity-40 cursor-pointer"
                         >
-                          <Printer className="w-4 h-4 text-[#154A52] dark:text-[#78D3DC] shrink-0" />
+                          <Printer className="w-4 h-4 text-[#1E2B33] dark:text-[#A9B7C0] shrink-0" />
                           <span>ملصقات الأرفف</span>
                         </button>
                       </div>
@@ -2240,9 +2309,9 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
             </div>
           }
           bottomSlot={
-            <div className="pt-3 border-t border-[#DFD2BA] dark:border-[#263A44] space-y-3">
+            <div className="pt-3 border-t border-[#DECDA6] dark:border-[#345E67] space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                   {[
                     { id: 'all' as const, label: 'الكل', count: fabrics.length },
                     { id: 'available' as const, label: 'متوفر', count: availableCount },
@@ -2259,16 +2328,16 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                           setStatusFilter(st.id);
                           setFilterLowOnly(false);
                         }}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[38px] sm:min-h-[36px] border focus-visible:outline-2 focus-visible:outline-[#CC7233] ${
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[44px] border focus-visible:outline-2 focus-visible:outline-[#E08A3C] ${
                           isSel
-                            ? 'bg-[#154A52] text-white border-[#154A52] dark:border-[#52BFC9]/40'
-                            : 'bg-[#FAF4E8] dark:bg-[#132129] text-[#4A4338] dark:text-[#C5D4DD] border-[#DFD2BA] dark:border-[#293E48] hover:border-[#CC7233]/70'
+                            ? 'bg-[#1E2B33] text-white border-[#1E2B33] dark:border-[#345E67]/40'
+                            : 'bg-[#FFFCF5] dark:bg-[#141E26] text-[#4A4338] dark:text-[#C5D4DD] border-[#DECDA6] dark:border-[#345E67] hover:border-[#E08A3C]/70'
                         }`}
                       >
                         <span>{st.label}</span>
                         <span
-                          className={`text-[11px] tabular-nums ${
-                            isSel ? 'text-[#F0B173]' : 'text-[#7A7060] dark:text-[#899CA8]'
+                          className={`text-xs tabular-nums ${
+                            isSel ? 'text-[#F0A85E]' : 'text-[#6F6046] dark:text-[#899CA8]'
                           }`}
                         >
                           {st.count}
@@ -2283,7 +2352,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
                     aria-label="ترتيب الأقمشة"
-                    className="kh-input w-full sm:w-40 px-3 py-1.5 text-xs font-bold min-h-[38px]"
+                    className="kh-input w-full sm:w-40 px-3 py-1.5 text-xs font-bold min-h-[44px]"
                   >
                     <option value="quantity_desc">الأكثر كمية</option>
                     <option value="quantity_asc">الأقل كمية</option>
@@ -2297,7 +2366,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                       size="sm"
                       onClick={clearFabricFilters}
                       leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
-                      className="min-h-[38px] shrink-0"
+                      className="min-h-[44px] shrink-0"
                     >
                       مسح
                     </Button>
@@ -2309,10 +2378,10 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
               {showAtelierFilters && (
                 <div
                   id="atelier-discovery-panel"
-                  className="pt-3 border-t border-[#DFD2BA] dark:border-[#263A44] grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"
+                  className="pt-3 border-t border-[#DFD2BA] dark:border-[#345E67] grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"
                 >
                   <label className="space-y-1">
-                    <span className="font-bold text-[#61584B] dark:text-[#9CB0BC] block">النوع</span>
+                    <span className="font-bold text-[#61584B] dark:text-[#A9B7C0] block">النوع</span>
                     <Select
                       value={categoryFilter}
                       onChange={(e) => setCategoryFilter(e.target.value)}
@@ -2326,7 +2395,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                   </label>
 
                   <label className="space-y-1">
-                    <span className="font-bold text-[#61584B] dark:text-[#9CB0BC] block">الرف</span>
+                    <span className="font-bold text-[#61584B] dark:text-[#A9B7C0] block">الرف</span>
                     <Select
                       value={locationFilter}
                       onChange={(e) => setLocationFilter(e.target.value)}
@@ -2340,7 +2409,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                   </label>
 
                   <label className="space-y-1">
-                    <span className="font-bold text-[#61584B] dark:text-[#9CB0BC] block">المورد</span>
+                    <span className="font-bold text-[#61584B] dark:text-[#A9B7C0] block">المورد</span>
                     <Select
                       value={supplierFilter}
                       onChange={(e) => setSupplierFilter(e.target.value)}
@@ -2358,7 +2427,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
           }
         />
       ) : (
-        <div className="rounded-[20px] border border-[#CFC0A5] dark:border-[#2B414C] bg-[#F3EBD9] dark:bg-[#14222A] p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="rounded-[20px] border border-[#CFC0A5] dark:border-[#345E67] bg-[#F0E2C6] dark:bg-[#141E26] p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <SegmentedTabs<'fabrics' | 'movements'>
             size="sm"
             value={activeTab}
@@ -2393,8 +2462,8 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
           aria-live="polite"
           className={`relative overflow-hidden rounded-[18px] border px-4 py-3 flex flex-wrap items-center justify-between gap-2.5 text-xs shadow-[0_4px_16px_-12px_rgba(217,119,6,0.28)] ${
             lowStockFabrics.length === 0 && filterLowOnly
-              ? 'border-emerald-500/35 bg-gradient-to-l from-emerald-500/10 via-[#FBF6EB] to-[#F4ECDB] dark:from-emerald-500/14 dark:via-[#1B2B34] dark:to-[#16242C]'
-              : 'border-amber-500/40 bg-gradient-to-l from-amber-500/10 via-[#FBF6EB] to-[#F4ECDB] dark:from-amber-500/14 dark:via-[#1B2B34] dark:to-[#16242C]'
+              ? 'border-emerald-500/35 bg-gradient-to-l from-emerald-500/10 via-[#FBF6EB] to-[#F4ECDB] dark:from-emerald-500/14 dark:via-[#1B2B34] dark:to-[#244951]'
+              : 'border-amber-500/40 bg-gradient-to-l from-amber-500/10 via-[#FBF6EB] to-[#F4ECDB] dark:from-amber-500/14 dark:via-[#1B2B34] dark:to-[#244951]'
           }`}
         >
           <span
@@ -2408,7 +2477,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
           <button
             type="button"
             onClick={() => setFilterLowOnly((prev) => !prev)}
-            className={`inline-flex items-center gap-2 font-black cursor-pointer min-w-0 tabular-nums focus-visible:outline-2 focus-visible:outline-[#CC7233] rounded-lg ${
+            className={`inline-flex items-center gap-2 font-black cursor-pointer min-w-0 tabular-nums focus-visible:outline-2 focus-visible:outline-[#E08A3C] rounded-lg ${
               lowStockFabrics.length === 0 && filterLowOnly
                 ? 'text-emerald-800 dark:text-emerald-300'
                 : 'text-amber-800 dark:text-amber-300'
@@ -2434,10 +2503,10 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
             <button
               type="button"
               onClick={() => setFilterLowOnly((prev) => !prev)}
-              className={`min-h-[38px] sm:min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] sm:text-[11.5px] font-bold border cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#CC7233] ${
+              className={`min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#E08A3C] ${
                 filterLowOnly
                   ? 'bg-amber-600 text-white border-amber-600 hover:bg-amber-700'
-                  : 'bg-[#FAF4E8] dark:bg-[#132128] text-amber-900 dark:text-amber-300 border-[#CFC0A5] dark:border-amber-500/35 hover:border-amber-500'
+                  : 'bg-[#FAF4E8] dark:bg-[#141E26] text-amber-900 dark:text-amber-300 border-[#CFC0A5] dark:border-amber-500/35 hover:border-amber-500'
               }`}
             >
               {filterLowOnly && <X className="w-3.5 h-3.5 shrink-0" />}
@@ -2448,7 +2517,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsReorderPreviewOpen(true)}
-                  className="min-h-[38px] sm:min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] sm:text-[11.5px] font-bold border border-[#154A52]/30 dark:border-[#52BFC9]/35 bg-[#FAF4E8] dark:bg-[#132128] text-[#154A52] dark:text-[#78D3DC] hover:border-[#8A6B3E] cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+                  className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold border border-[#1E2B33]/30 dark:border-[#345E67]/35 bg-[#FFFCF5] dark:bg-[#141E26] text-[#1E2B33] dark:text-[#A9B7C0] hover:border-[#E08A3C] cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
                 >
                   <ClipboardCheck className="w-3.5 h-3.5 shrink-0" />
                   <span>معاينة إعادة الطلب</span>
@@ -2457,7 +2526,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                   type="button"
                   onClick={handleCopyReorderList}
                   title="نسخ قائمة النواقص جاهزة للواتساب"
-                  className="min-h-[38px] sm:min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] sm:text-[11.5px] font-bold border border-[#CFC0A5] dark:border-[#304750] bg-[#FAF4E8] dark:bg-[#132128] text-[#154A52] dark:text-[#78D3DC] hover:border-[#8A6B3E] cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+                  className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold border border-[#D1BC8E] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#141E26] text-[#1E2B33] dark:text-[#A9B7C0] hover:border-[#E08A3C] cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
                 >
                   {copiedReorderList ? (
                     <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -2478,10 +2547,10 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
           <section
             role="status"
             aria-live="polite"
-            className="rounded-[24px] overflow-hidden border border-[#CFC0A5] dark:border-[#2B414C] bg-[#FBF6EB] dark:bg-[#182730] shadow-[0_8px_28px_-16px_rgba(23,28,32,0.16)]"
+            className="rounded-[24px] overflow-hidden border border-[#CFC0A5] dark:border-[#345E67] bg-[#FBF6EB] dark:bg-[#244951] shadow-[0_8px_28px_-16px_rgba(23,28,32,0.16)]"
           >
             <div className="grid grid-cols-1 md:grid-cols-12 items-center">
-              <div className="md:col-span-5 relative h-52 md:h-full md:min-h-[280px] bg-gradient-to-br from-[#EDE3CF] to-[#E2D4BA] dark:from-[#122028] dark:to-[#0C161D] overflow-hidden">
+              <div className="md:col-span-5 relative h-52 md:h-full md:min-h-[280px] bg-gradient-to-br from-[#EDE3CF] to-[#E2D4BA] dark:from-[#122028] dark:to-[#141E26] overflow-hidden">
                 <img
                   src={fabricEmptyAtelierImg}
                   alt="طاولة تفصيل فاخرة مع قماش ثوب أبيض ومقص نحاسي"
@@ -2500,24 +2569,24 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                   className={`inline-flex items-center justify-center w-12 h-12 rounded-2xl border mx-auto md:mx-0 ${
                     filterLowOnly && lowStockFabrics.length === 0
                       ? 'bg-emerald-500/12 dark:bg-emerald-500/15 border-emerald-500/25 dark:border-emerald-500/30'
-                      : 'bg-[#CC7233]/12 dark:bg-[#E5944D]/15 border-[#CC7233]/25 dark:border-[#E5944D]/30'
+                      : 'bg-[#E08A3C]/12 dark:bg-[#E08A3C]/15 border-[#E08A3C]/25 dark:border-[#E08A3C]/30'
                   }`}
                 >
                   {filterLowOnly && lowStockFabrics.length === 0 ? (
                     <Check className="w-6 h-6 text-emerald-700 dark:text-emerald-300" />
                   ) : (
-                    <AtelierTextileCrest className="w-7 h-7 text-[#CC7233] dark:text-[#E5944D]" />
+                    <AtelierTextileCrest className="w-7 h-7 text-[#E08A3C] dark:text-[#E08A3C]" />
                   )}
                 </div>
                 <div className="space-y-1.5">
-                  <h2 className="text-lg sm:text-xl font-black text-[#151B1F] dark:text-white">
+                  <h2 className="text-lg sm:text-xl font-black text-[#1E2B33] dark:text-white">
                     {filterLowOnly && lowStockFabrics.length === 0
                       ? 'كل أرصدة الأقمشة مستقرة فوق حد التنبيه'
                       : hasActiveFabricFilters
                       ? 'لم يتم العثور على أقمشة تطابق البحث'
                       : 'خزانة الأقمشة جاهزة لأول طاقة قماش'}
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#61584B] dark:text-[#9CB0BC] leading-relaxed max-w-md mx-auto md:mx-0">
+                  <p className="text-xs sm:text-sm text-[#61584B] dark:text-[#A9B7C0] leading-relaxed max-w-md mx-auto md:mx-0">
                     {filterLowOnly && lowStockFabrics.length === 0
                       ? 'لا توجد أصناف ناقصة أو منخفضة حالياً. يمكنك إلغاء الفلتر لعرض كامل المخزون.'
                       : hasActiveFabricFilters
@@ -2588,21 +2657,21 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
 
       {/* 6. TAB 2: STOCK MOVEMENTS AUDIT LOG */}
       {activeTab === 'movements' && (
-        <div key="tab-movements" className="atelier-view-enter relative bg-[#F3EBD9] dark:bg-[#14222A] rounded-[22px] border border-[#CFC0A5] dark:border-[#2B414C] overflow-hidden shadow-[0_6px_24px_-14px_rgba(23,28,32,0.16)]">
+        <div key="tab-movements" className="atelier-view-enter relative bg-[#F0E2C6] dark:bg-[#141E26] rounded-[22px] border border-[#CFC0A5] dark:border-[#345E67] overflow-hidden shadow-[0_6px_24px_-14px_rgba(23,28,32,0.16)]">
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 inset-x-0 h-[2px] bg-gradient-to-l from-transparent via-[#CC7233]/55 to-transparent dark:via-[#E5944D]/55"
+            className="pointer-events-none absolute top-0 inset-x-0 h-[2px] bg-gradient-to-l from-transparent via-[#E08A3C]/55 to-transparent dark:via-[#E08A3C]/55"
           />
-          <div className="p-4 sm:p-6 border-b border-[#DFD2BA] dark:border-[#243943] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-l from-[#ECE0C9]/85 via-[#F5EDDC]/85 to-[#EFE4CE]/70 dark:from-[#1A2D37] dark:via-[#16262E] dark:to-[#132028]">
+          <div className="p-4 sm:p-6 border-b border-[#DFD2BA] dark:border-[#243943] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-l from-[#ECE0C9]/85 via-[#F5EDDC]/85 to-[#EFE4CE]/70 dark:from-[#1A2D37] dark:via-[#16262E] dark:to-[#1E2B33]">
             <div className="flex items-center gap-3">
-              <span className="w-10 h-10 rounded-xl bg-[#CC7233]/12 dark:bg-[#E5944D]/15 border border-[#CC7233]/25 dark:border-[#E5944D]/30 flex items-center justify-center shrink-0">
-                <History className="w-4.5 h-4.5 text-[#CC7233] dark:text-[#E5944D]" />
+              <span className="w-10 h-10 rounded-xl bg-[#E08A3C]/12 dark:bg-[#E08A3C]/15 border border-[#E08A3C]/25 dark:border-[#E08A3C]/30 flex items-center justify-center shrink-0">
+                <History className="w-4.5 h-4.5 text-[#E08A3C] dark:text-[#E08A3C]" />
               </span>
               <div>
-                <h3 className="text-sm sm:text-base font-black text-[#151B1F] dark:text-white">
+                <h3 className="text-sm sm:text-base font-black text-[#1E2B33] dark:text-white">
                   سجل حركة المخزون
                 </h3>
-                <p className="text-xs text-[#61584B] dark:text-[#9CB0BC] mt-0.5">
+                <p className="text-xs text-[#61584B] dark:text-[#A9B7C0] mt-0.5">
                   توثيق كامل لعمليات التوريد، الصرف، استهلاك الطلبات، والتسويات
                 </p>
               </div>
@@ -2614,14 +2683,14 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                 size="sm"
                 onClick={() => handleOpenMovement()}
                 leftIcon={<Plus className="w-3.5 h-3.5 stroke-[2.5]" />}
-                className="min-h-[38px]"
+                className="min-h-[44px]"
               >
                 <span>تسجيل حركة جديدة</span>
               </Button>
               <button
                 type="button"
                 onClick={reloadMovements}
-                className="w-9 h-9 text-[#5C5447] hover:text-[#151B1F] hover:bg-[#E7DAC3] dark:text-[#9CB0BC] dark:hover:text-white dark:hover:bg-[#22353E] rounded-xl transition-colors cursor-pointer flex items-center justify-center"
+                className="min-w-[44px] min-h-[44px] text-[#5C5447] hover:text-[#1E2B33] hover:bg-[#E7DAC3] dark:text-[#A9B7C0] dark:hover:text-white dark:hover:bg-[#22353E] rounded-xl transition-colors cursor-pointer flex items-center justify-center"
                 title="تحديث السجل"
                 aria-label="تحديث السجل"
               >
@@ -2642,7 +2711,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
               <button
                 type="button"
                 onClick={reloadMovements}
-                className="min-h-[36px] px-3 rounded-lg border border-rose-300 dark:border-rose-500/40 bg-white/80 dark:bg-[#1A2B34] hover:bg-rose-100 dark:hover:bg-rose-500/25 cursor-pointer transition-colors"
+                className="min-h-[44px] px-3.5 rounded-lg border border-rose-300 dark:border-rose-500/40 bg-white/80 dark:bg-[#1A2B34] hover:bg-rose-100 dark:hover:bg-rose-500/25 cursor-pointer transition-colors"
               >
                 إعادة المحاولة
               </button>
@@ -2661,13 +2730,13 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                 return (
                   <article
                     key={m.id}
-                    className="group rounded-2xl border border-[#DDD0B6] dark:border-[#283C47] bg-gradient-to-b from-[#FEFCF7] to-[#F7F0E2] dark:from-[#192831] dark:to-[#14222A] p-3.5 flex flex-col justify-between gap-2.5 shadow-[0_4px_14px_-10px_rgba(23,28,32,0.16)] hover:border-[#C5A059]/70 transition-colors"
+                    className="group rounded-2xl border border-[#DDD0B6] dark:border-[#283C47] bg-gradient-to-b from-[#FEFCF7] to-[#F7F0E2] dark:from-[#1E2B33] dark:to-[#141E26] p-3.5 flex flex-col justify-between gap-2.5 shadow-[0_4px_14px_-10px_rgba(23,28,32,0.16)] hover:border-[#C5A059]/70 transition-colors"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <div className="w-12 h-9 rounded-lg border border-[#D8C9AE] dark:border-[#2A404B] bg-[#EFE5D2]/85 dark:bg-[#101C23] flex items-center justify-center shrink-0 overflow-hidden">
                           <AtelierFabricBolt
-                            primaryColor={swatchHex || linkedFabric?.colorHex || '#E2D8C4'}
+                            primaryColor={swatchHex || linkedFabric?.colorHex || '#DECDA6'}
                             weave={
                               linkedFabric
                                 ? inferTextileWeave(linkedFabric.category, linkedFabric.composition, linkedFabric.season)
@@ -2683,23 +2752,23 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handleOpenDetails(linkedFabric)}
-                                className="font-black text-xs text-[#151B1F] dark:text-white hover:text-[#154A52] dark:hover:text-[#F0B173] cursor-pointer text-right truncate transition-colors"
+                                className="font-black text-xs text-[#1E2B33] dark:text-white hover:text-[#1E2B33] dark:hover:text-[#F0A85E] cursor-pointer text-right truncate transition-colors"
                               >
                                 {m.fabricName}
                               </button>
                             ) : (
-                              <span className="font-black text-xs text-[#151B1F] dark:text-white truncate">
+                              <span className="font-black text-xs text-[#1E2B33] dark:text-white truncate">
                                 {m.fabricName}
                               </span>
                             )}
                           </div>
-                        <div className="text-[11px] text-[#6E6557] dark:text-[#9CB0BC] mt-0.5 flex flex-wrap items-center gap-1.5">
-                          <span className="font-mono font-bold text-[#154A52] dark:text-[#78D3DC] tabular-nums">
+                        <div className="text-[11px] text-[#7A6B50] dark:text-[#A9B7C0] mt-0.5 flex flex-wrap items-center gap-1.5">
+                          <span className="font-mono font-bold text-[#1E2B33] dark:text-[#A9B7C0] tabular-nums">
                             {(m.date || '').split(' ')[0].split('T')[0].trim() || 'غير مؤرخ'}
                           </span>
                           {m.fabricColorName && <span>· {m.fabricColorName}</span>}
                           {m.orderNumber && (
-                            <span className="font-mono font-bold text-[#154A52] dark:text-[#78D3DC] tabular-nums">
+                            <span className="font-mono font-bold text-[#1E2B33] dark:text-[#A9B7C0] tabular-nums">
                               · طلب #{m.orderNumber}
                             </span>
                           )}
@@ -2715,14 +2784,14 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                             ? 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30'
                             : isOutbound
                             ? 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/30'
-                            : 'bg-[#154A52]/10 text-[#154A52] dark:text-[#78D3DC] border-[#154A52]/25 dark:border-[#52BFC9]/30'
+                            : 'bg-[#264B53]/10 text-[#1E2B33] dark:text-[#A9B7C0] border-[#264B53]/25 dark:border-[#345E67]/30'
                         }`}
                       >
                         {cfg.label}
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 text-xs pt-2 border-t border-[#E6DAC4] dark:border-[#243944] tabular-nums">
+                    <div className="flex items-center justify-between gap-2 text-xs pt-2 border-t border-[#DECDA6] dark:border-[#345E67] tabular-nums">
                       <span
                         dir="ltr"
                         className={`font-black ${
@@ -2730,7 +2799,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                             ? 'text-emerald-700 dark:text-emerald-400'
                             : isOutbound
                             ? 'text-rose-700 dark:text-rose-400'
-                            : 'text-[#154A52] dark:text-[#78D3DC]'
+                            : 'text-[#1E2B33] dark:text-[#A9B7C0]'
                         }`}
                       >
                         {isInbound ? '+' : isOutbound ? '-' : ''}
@@ -2739,7 +2808,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                       <span className="text-[11px] font-bold text-[#6E6557] dark:text-[#8CA0AC] flex items-center gap-1">
                         <span>{m.quantityBefore}</span>
                         <ArrowLeft className="w-3 h-3 opacity-60" />
-                        <span className="text-[#151B1F] dark:text-white">{m.quantityAfter}</span>
+                        <span className="text-[#1E2B33] dark:text-white">{m.quantityAfter}</span>
                       </span>
                     </div>
 
@@ -2755,7 +2824,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
             </div>
           ) : (
             <EmptyState
-              icon={<History className="w-7 h-7 text-[#CC7233] dark:text-[#E5944D]" />}
+              icon={<History className="w-7 h-7 text-[#E08A3C] dark:text-[#E08A3C]" />}
               title="لا توجد حركات مخزون مطابقة"
               description="سجل التوريد أو الصرف أو التعديل عند حركة الأقمشة ليظهر هنا تلقائياً."
               action={
@@ -2782,7 +2851,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                   </Button>
                 </div>
               }
-              className="border-0 rounded-none py-12 bg-[#FBF6EB]/70 dark:bg-[#182730]/60"
+              className="border-0 rounded-none py-12 bg-[#FBF6EB]/70 dark:bg-[#244951]/60"
             />
           )}
         </div>
@@ -2803,7 +2872,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
         bodyClassName="p-4 sm:p-6"
         footer={
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full">
-            <div className="text-[11px] text-stone-500 dark:text-[#93A1AA]">
+            <div className="text-[11px] text-stone-500 dark:text-[#A9B7C0]">
               الموثّق: <strong className="text-stone-800 dark:text-stone-200">{activeUserName}</strong>
             </div>
             <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -2843,7 +2912,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
             <label className="font-bold text-stone-800 dark:text-stone-200 text-xs flex flex-wrap items-center justify-between gap-1.5">
               <span>صنف القماش المراد تسجيل الحركة له <span className="text-rose-600 dark:text-rose-400">*</span></span>
               {selectedMovementFabric && (
-                <span className="text-[11px] font-normal text-stone-500 dark:text-[#93A1AA]">
+                <span className="text-[11px] font-normal text-stone-500 dark:text-[#A9B7C0]">
                   الرصيد المسجل: <strong className="font-black text-amber-800 dark:text-amber-300 tabular-nums">{selectedMovementFabric.quantity} {UNIT_LABELS[selectedMovementFabric.unit]}</strong>
                 </span>
               )}
@@ -2898,7 +2967,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
             )}
 
             {selectedMovementFabric && (
-              <div className="p-3 bg-[#F9F3E6] dark:bg-[#0F1B23] rounded-2xl border border-[#C9B99B] dark:border-[#304750] flex flex-wrap items-center justify-between gap-3 text-xs atelier-woven-label">
+              <div className="p-3 bg-[#F9F3E6] dark:bg-[#1E2B33] rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] flex flex-wrap items-center justify-between gap-3 text-xs atelier-woven-label">
                 <div className="flex items-center gap-3">
                   <AtelierFabricBolt
                     primaryColor={selectedMovementColor?.colorHex || selectedMovementFabric.colorHex || '#FAF9F6'}
@@ -2915,14 +2984,14 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                       {selectedMovementFabric.name}
                       {selectedMovementColor ? ` · ${selectedMovementColor.name}` : ''}
                     </div>
-                    <div className="text-[11px] text-stone-500 dark:text-[#93A1AA]">
+                    <div className="text-[11px] text-stone-500 dark:text-[#A9B7C0]">
                       {selectedMovementFabric.category || 'عام'} · {selectedMovementColor?.name || formatFabricColorBadgeText(selectedMovementFabric)}
                       {selectedMovementFabric.location ? ` · مكان الرف: ${selectedMovementFabric.location}` : ''}
                     </div>
                   </div>
                 </div>
                 <div className="text-left shrink-0 space-y-0.5">
-                  <div className="text-[11px] text-stone-500 dark:text-[#93A1AA]">
+                  <div className="text-[11px] text-stone-500 dark:text-[#A9B7C0]">
                     {selectedMovementColor && resolveFabricColorTrackingMode(selectedMovementFabric) === 'per_color'
                       ? `رصيد اللون (${selectedMovementColor.name}) / الإجمالي`
                       : 'الرصيد المتاح'}
@@ -2981,7 +3050,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                       </span>
                       {isSelected && <Check className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />}
                     </div>
-                    <span className="text-[10px] text-stone-500 dark:text-[#93A1AA] mt-1 leading-tight">{t.sub}</span>
+                    <span className="text-[10px] text-stone-500 dark:text-[#A9B7C0] mt-1 leading-tight">{t.sub}</span>
                   </OptionTile>
                 );
               })}
@@ -3014,14 +3083,14 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                 required
               />
               {selectedMovementFabric && (
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-stone-500 dark:text-[#93A1AA]">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-stone-500 dark:text-[#A9B7C0]">
                   {UNIT_LABELS[selectedMovementFabric.unit]}
                 </span>
               )}
             </div>
 
             <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-              <span className="text-[10px] font-bold text-stone-400 dark:text-[#93A1AA] ml-1">كميات سريعة:</span>
+              <span className="text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0] ml-1">كميات سريعة:</span>
               {[
                 { label: '+0.5 م', val: 0.5 },
                 { label: '+1 م', val: 1 },
@@ -3036,7 +3105,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                     const current = Number(movementQty) || 0;
                     setMovementQty(parseFloat((current + chip.val).toFixed(2)));
                   }}
-                  className="px-2.5 py-1 bg-stone-100 dark:bg-[#22353E] hover:bg-stone-200 dark:hover:bg-[#283E48] text-stone-700 dark:text-stone-200 border border-stone-200/80 dark:border-[#3E5358] rounded-lg text-[11px] font-bold cursor-pointer transition-colors"
+                  className="min-h-[44px] px-3 py-1.5 bg-stone-100 dark:bg-[#22353E] hover:bg-stone-200 dark:hover:bg-[#283E48] text-stone-700 dark:text-stone-200 border border-stone-200/80 dark:border-[#3E5358] rounded-xl text-xs font-bold cursor-pointer transition-colors"
                 >
                   {chip.label}
                 </button>
@@ -3045,7 +3114,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                 <button
                   type="button"
                   onClick={() => setMovementQty('')}
-                  className="px-2 py-1 bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-100 dark:hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 rounded-lg text-[11px] font-bold cursor-pointer mr-auto"
+                  className="min-h-[44px] px-3 py-1.5 bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-100 dark:hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 rounded-xl text-xs font-bold cursor-pointer mr-auto"
                 >
                   تفريغ
                 </button>
@@ -3069,13 +3138,13 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                           setMovementReason('إعادة توريد لتغطية حد التنبيه');
                         }
                       }}
-                      className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border border-amber-500/45 bg-amber-500/10 hover:bg-amber-500/15 text-amber-900 dark:text-amber-200 text-xs font-bold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+                      className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border border-amber-500/45 bg-amber-500/10 hover:bg-amber-500/15 text-amber-900 dark:text-amber-200 text-xs font-bold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
                     >
                       <span className="inline-flex items-center gap-1.5">
                         <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                         <span>كمية إعادة الطلب المقترحة (حد التنبيه {selectedMovementFabric.minAlertThreshold} {UNIT_SHORT_LABELS[selectedMovementFabric.unit]}):</span>
                       </span>
-                      <span className="tabular-nums font-black text-[#154A52] dark:text-[#78D3DC] shrink-0">
+                      <span className="tabular-nums font-black text-[#1E2B33] dark:text-[#A9B7C0] shrink-0">
                         +{suggestion.suggestedAddQty} {UNIT_SHORT_LABELS[selectedMovementFabric.unit]}
                       </span>
                     </button>
@@ -3127,7 +3196,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="font-bold">رصيد اللون ({selectedMovementColor.name}) بعد الحركة:</span>
                     <div className="font-mono flex items-center gap-1.5 font-black text-sm tabular-nums">
-                      <span className="text-stone-500 dark:text-[#93A1AA]">{curColorQty}</span>
+                      <span className="text-stone-500 dark:text-[#A9B7C0]">{curColorQty}</span>
                       <ArrowLeft className="w-3.5 h-3.5 text-stone-400" />
                       <span className={projectedColor < 0 ? 'text-rose-700 dark:text-rose-300 font-black' : 'text-emerald-700 dark:text-emerald-300 font-black'}>
                         {parseFloat(projectedColor.toFixed(2))} {UNIT_LABELS[selectedMovementFabric.unit]}
@@ -3139,7 +3208,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="font-bold">إجمالي القماش بعد تأكيد الحركة:</span>
                   <div className="font-mono flex items-center gap-1.5 font-black text-sm tabular-nums">
-                    <span className="text-stone-500 dark:text-[#93A1AA]">{selectedMovementFabric.quantity}</span>
+                    <span className="text-stone-500 dark:text-[#A9B7C0]">{selectedMovementFabric.quantity}</span>
                     <ArrowLeft className="w-3.5 h-3.5 text-stone-400" />
                     <span className={projected < 0 ? 'text-rose-700 dark:text-rose-300 font-black' : 'text-emerald-700 dark:text-emerald-300 font-black'}>
                       {parseFloat(projected.toFixed(2))} {UNIT_LABELS[selectedMovementFabric.unit]}
@@ -3170,7 +3239,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
               required
             />
             <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-              <span className="text-[10px] font-bold text-stone-400 dark:text-[#93A1AA]">اقتراحات:</span>
+              <span className="text-[10px] font-bold text-stone-400 dark:text-[#A9B7C0]">اقتراحات:</span>
               {[
                 'توريد طاقة جديدة من المورد',
                 'صرف قماش للقص',
@@ -3203,7 +3272,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
             />
             {knownSupplierNames.length > 0 && (
               <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-                <span className="text-[10px] font-bold text-stone-400 dark:text-[#93A1AA]">المورد:</span>
+                <span className="text-[10px] font-bold text-stone-400 dark:text-[#A9B7C0]">المورد:</span>
                 {(selectedMovementFabric?.supplierName
                   ? [
                       selectedMovementFabric.supplierName,
@@ -3222,7 +3291,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                           prev.includes(tag) ? prev : prev.trim() ? `${prev.trim()} — ${tag}` : tag
                         );
                       }}
-                      className="px-2 py-0.5 bg-[#154A52]/8 dark:bg-[#52BFC9]/12 hover:bg-[#154A52]/15 text-[#154A52] dark:text-[#78D3DC] rounded-lg text-[10px] font-bold cursor-pointer"
+                      className="px-2 py-0.5 bg-[#264B53]/10 dark:bg-[#264B53]/12 hover:bg-[#264B53]/15 text-[#1E2B33] dark:text-[#A9B7C0] rounded-lg text-[10px] font-bold cursor-pointer"
                     >
                       {supName}
                     </button>
@@ -3291,7 +3360,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
           )}
 
           {/* Compact Live Summary Header */}
-          <div className="rounded-2xl border border-[#C9B99B] dark:border-[#304750] bg-[#FAF7F0] dark:bg-[#0F1B23] p-3.5 flex items-center justify-between gap-3">
+          <div className="rounded-2xl border border-[#DECDA6] dark:border-[#345E67] bg-[#FBF3E2] dark:bg-[#141E26] p-3.5 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <AtelierFabricBolt
                 primaryColor={formColorHex || '#E2E8F0'}
@@ -3325,7 +3394,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                 </span>
               </div>
               {formUnit === 'meter' && Number(formQuantity) >= 3.5 && (
-                <div className="text-[11px] font-bold text-[#154A52] dark:text-[#78D3DC]">
+                <div className="text-[11px] font-bold text-[#1E2B33] dark:text-[#A9B7C0]">
                   ~{Math.floor(Number(formQuantity) / 3.5)} ثوب
                 </div>
               )}
@@ -3340,10 +3409,10 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                 const totalVal = Math.round(q * unitVal * 100) / 100;
                 const marginPct = hasCost && hasSell && sell > 0 ? Math.round(((sell - cost) / sell) * 100) : null;
                 return (
-                  <div className="text-[10.5px] font-bold text-[#61584B] dark:text-[#9CB0BC] flex flex-wrap justify-end gap-x-1.5">
+                  <div className="text-[10.5px] font-bold text-[#61584B] dark:text-[#A9B7C0] flex flex-wrap justify-end gap-x-1.5">
                     {q > 0 && (
                       <span>
-                        {hasCost ? 'القيمة' : 'قيمة البيع'}: {totalVal.toLocaleString('en-US')} {currencySymbol}
+                        {hasCost ? 'القيمة' : 'قيمة البيع'}: {formatMoney(totalVal, currencySymbol)}
                       </span>
                     )}
                     {marginPct !== null && (
@@ -3358,7 +3427,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
           </div>
 
           {/* Group 1: Essentials & Stock (Always visible, cleanly grouped) */}
-          <SectionCard padding="md" className="bg-[#F9F3E6] dark:bg-[#0F1B23] space-y-4">
+          <SectionCard padding="md" className="bg-[#F9F3E6] dark:bg-[#1E2B33] space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
               <div className="sm:col-span-7 space-y-1.5">
                 <label className="block font-black text-xs text-stone-800 dark:text-stone-200">
@@ -3432,7 +3501,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                       className="kh-input w-full pl-14 pr-3 py-2.5 font-black text-xl text-center tabular-nums min-h-[50px]"
                       required
                     />
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-stone-500 dark:text-[#93A1AA] pointer-events-none">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-stone-500 dark:text-[#A9B7C0] pointer-events-none">
                       {UNIT_SHORT_LABELS[formUnit]}
                     </span>
                   </div>
@@ -3493,7 +3562,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                       setIsAddFormDirty(true);
                       setFormQuantity((prev) => roundQty((Number(prev) || 0) + preset));
                     }}
-                    className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[#C9B99B] dark:border-[#364F59] bg-[#ECE2CE] dark:bg-[#192830] hover:border-[#8A6B3E] text-stone-800 dark:text-stone-200 font-black text-xs tabular-nums cursor-pointer transition-colors"
+                    className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[#D1BC8E] dark:border-[#345E67] bg-[#ECE2CE] dark:bg-[#192830] hover:border-[#8A6B3E] text-stone-800 dark:text-stone-200 font-black text-xs tabular-nums cursor-pointer transition-colors"
                   >
                     +{preset}
                   </button>
@@ -3504,7 +3573,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                     setFormQuantity(0);
                     setIsAddFormDirty(true);
                   }}
-                  className="min-h-[40px] px-3 py-1.5 rounded-xl border border-stone-200 dark:border-[#364F59] text-stone-500 dark:text-[#93A1AA] hover:text-rose-600 text-xs font-bold cursor-pointer mr-auto"
+                  className="min-h-[40px] px-3 py-1.5 rounded-xl border border-stone-200 dark:border-[#345E67] text-stone-500 dark:text-[#A9B7C0] hover:text-rose-600 text-xs font-bold cursor-pointer mr-auto"
                 >
                   تصفير
                 </button>
@@ -3513,7 +3582,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
           </SectionCard>
 
           {/* Group 2: Colors (Clean Segmented Control + Streamlined Picker) */}
-          <SectionCard padding="md" className="bg-[#F9F3E6] dark:bg-[#0F1B23] space-y-3.5">
+          <SectionCard padding="md" className="bg-[#F9F3E6] dark:bg-[#1E2B33] space-y-3.5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div className="flex items-center gap-2">
                 <Palette className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0" />
@@ -3522,7 +3591,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                 </h4>
               </div>
 
-              <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#ECE2CE] dark:bg-[#132128] border border-[#C9B99B] dark:border-[#2C424B]">
+              <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#ECE2CE] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#2C424B]">
                 {[
                   { id: 'none' as FabricColorTrackingMode, label: 'لون واحد' },
                   { id: 'total_only' as FabricColorTrackingMode, label: 'عدة ألوان' },
@@ -3536,7 +3605,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                       onClick={() => handleSwitchColorTrackingMode(m.id)}
                       className={`min-h-[38px] px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-black transition-colors cursor-pointer whitespace-nowrap ${
                         active
-                          ? 'bg-[#154A52] dark:bg-[#85673B] text-white shadow-2xs'
+                          ? 'bg-[#1E2B33] dark:bg-[#E08A3C] text-white dark:text-[#141E26] shadow-2xs'
                           : 'text-stone-600 dark:text-[#A6B6C0] hover:text-stone-900 dark:hover:text-white'
                       }`}
                     >
@@ -3579,7 +3648,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                 </div>
 
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-[11px] font-bold text-stone-500 dark:text-[#93A1AA]">
+                  <span className="text-[11px] font-bold text-stone-500 dark:text-[#A9B7C0]">
                     ألوان سريعة:
                   </span>
                   {COMMON_COLORS.map((c) => {
@@ -3597,7 +3666,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                         }}
                         className={`w-8 h-8 rounded-full border transition-transform cursor-pointer flex items-center justify-center ${
                           isSelected
-                            ? 'ring-2 ring-[#CC7233] ring-offset-2 ring-offset-[#FAFAF8] dark:ring-offset-[#0F1B23] border-stone-600 scale-110'
+                            ? 'ring-2 ring-[#E08A3C] ring-offset-2 ring-offset-[#FAFAF8] dark:ring-offset-[#1E2B33] border-stone-600 scale-110'
                             : 'border-stone-300 dark:border-[#3E5358] hover:scale-105'
                         }`}
                         style={{ backgroundColor: c.hex }}
@@ -3628,13 +3697,13 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                   >
                     <div className="grid grid-cols-3 gap-2 text-center">
                       <div>
-                        <span className="text-[11px] font-bold text-stone-500 dark:text-[#93A1AA] block">إجمالي القماش</span>
+                        <span className="text-[11px] font-bold text-stone-500 dark:text-[#A9B7C0] block">إجمالي القماش</span>
                         <strong className="text-sm font-black text-stone-900 dark:text-white tabular-nums">
                           {formAllocationPreview.totalQuantity} {UNIT_SHORT_LABELS[formUnit]}
                         </strong>
                       </div>
                       <div>
-                        <span className="text-[11px] font-bold text-stone-500 dark:text-[#93A1AA] block">مجموع الألوان</span>
+                        <span className="text-[11px] font-bold text-stone-500 dark:text-[#A9B7C0] block">مجموع الألوان</span>
                         <strong
                           className={`text-sm font-black tabular-nums ${
                             formAllocationPreview.exceedsTotal
@@ -3646,7 +3715,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                         </strong>
                       </div>
                       <div>
-                        <span className="text-[11px] font-bold text-stone-500 dark:text-[#93A1AA] block">
+                        <span className="text-[11px] font-bold text-stone-500 dark:text-[#A9B7C0] block">
                           {formAllocationPreview.unallocatedQuantity < 0 ? 'تجاوز غير مسموح' : 'غير موزع'}
                         </span>
                         <strong
@@ -3739,7 +3808,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                                   <span className="text-amber-700 dark:text-amber-400">مخفي عن الطلبات</span>
                                 )}
                                 {isLockedByOrders && (
-                                  <span className="inline-flex items-center gap-0.5 text-stone-500 dark:text-[#93A1AA]">
+                                  <span className="inline-flex items-center gap-0.5 text-stone-500 dark:text-[#A9B7C0]">
                                     <Lock className="w-2.5 h-2.5" />
                                     مرتبط بـ {linkedOrders.length} طلب
                                   </span>
@@ -3871,7 +3940,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                   </div>
 
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-[11px] font-bold text-stone-400 dark:text-[#93A1AA] ml-1">اختيار سريع:</span>
+                    <span className="text-[11px] font-bold text-stone-400 dark:text-[#A9B7C0] ml-1">اختيار سريع:</span>
                     {COMMON_COLORS.map((c) => (
                       <button
                         key={c.hex}
@@ -3900,7 +3969,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
           </SectionCard>
 
           {/* Group 3: Collapsible Pricing, Storage & Supplier */}
-          <SectionCard padding="none" className="bg-[#F9F3E6] dark:bg-[#0F1B23] overflow-hidden">
+          <SectionCard padding="none" className="bg-[#F9F3E6] dark:bg-[#1E2B33] overflow-hidden">
             <button
               type="button"
               onClick={() => setShowPricingAndStorage((v) => !v)}
@@ -3908,12 +3977,12 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
               className="w-full min-h-[52px] px-4 py-3 flex items-center justify-between gap-2 text-right cursor-pointer hover:bg-stone-100/60 dark:hover:bg-[#15242D] transition-colors"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <Tag className="w-4 h-4 text-[#154A52] dark:text-[#78D3DC] shrink-0" />
+                <Tag className="w-4 h-4 text-[#1E2B33] dark:text-[#A9B7C0] shrink-0" />
                 <div className="min-w-0">
                   <span className="font-black text-xs sm:text-sm text-stone-900 dark:text-white block">
                     التسعير والتخزين والمورد (اختياري)
                   </span>
-                  <span className="text-[11px] text-stone-500 dark:text-[#93A1AA] truncate block">
+                  <span className="text-[11px] text-stone-500 dark:text-[#A9B7C0] truncate block">
                     {formPurchasePrice || formSellingPrice || formLocation || formSupplierName
                       ? [
                           formPurchasePrice ? `شراء ${formPurchasePrice}` : '',
@@ -3953,7 +4022,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                         placeholder="اختياري"
                         className="kh-input w-full px-3 py-2.5 font-bold min-h-[46px]"
                       />
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-stone-400 dark:text-[#93A1AA]">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-stone-400 dark:text-[#A9B7C0]">
                         {currencySymbol}
                       </span>
                     </div>
@@ -3975,7 +4044,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                         placeholder="اختياري"
                         className="kh-input w-full px-3 py-2.5 font-bold min-h-[46px]"
                       />
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-stone-400 dark:text-[#93A1AA]">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-stone-400 dark:text-[#A9B7C0]">
                         {currencySymbol}
                       </span>
                     </div>
@@ -4033,7 +4102,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
           </SectionCard>
 
           {/* Group 4: Collapsible Textile Specs & Notes */}
-          <SectionCard padding="none" className="bg-[#F9F3E6] dark:bg-[#0F1B23] overflow-hidden">
+          <SectionCard padding="none" className="bg-[#F9F3E6] dark:bg-[#1E2B33] overflow-hidden">
             <button
               type="button"
               onClick={() => setShowTextileSpecs((v) => !v)}
@@ -4041,12 +4110,12 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
               className="w-full min-h-[52px] px-4 py-3 flex items-center justify-between gap-2 text-right cursor-pointer hover:bg-stone-100/60 dark:hover:bg-[#15242D] transition-colors"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <SlidersHorizontal className="w-4 h-4 text-[#CC7233] dark:text-[#F0B173] shrink-0" />
+                <SlidersHorizontal className="w-4 h-4 text-[#E08A3C] dark:text-[#F0A85E] shrink-0" />
                 <div className="min-w-0">
                   <span className="font-black text-xs sm:text-sm text-stone-900 dark:text-white block">
                     مواصفات النسيج والملاحظات (اختياري)
                   </span>
-                  <span className="text-[11px] text-stone-500 dark:text-[#93A1AA] truncate block">
+                  <span className="text-[11px] text-stone-500 dark:text-[#A9B7C0] truncate block">
                     {formSeason || formOriginCountry || formSkuCode || formFabricWidthCm || formComposition || formNotes
                       ? [
                           formSeason ? FABRIC_SEASON_LABELS[formSeason] : '',
@@ -4212,7 +4281,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
               </div>
             )}
 
-            <div className="p-3.5 bg-[#F9F3E6] dark:bg-[#0F1B23] rounded-2xl border border-[#C9B99B] dark:border-[#304750] flex flex-wrap items-center justify-between gap-3 atelier-woven-label">
+            <div className="p-3.5 bg-[#F9F3E6] dark:bg-[#1E2B33] rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] flex flex-wrap items-center justify-between gap-3 atelier-woven-label">
               <div className="flex items-center gap-3 min-w-0">
                 <AtelierFabricBolt
                   primaryColor={inventoryTarget.colorHex || '#E2E8F0'}
@@ -4225,7 +4294,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                   className="w-16 h-12 shrink-0"
                 />
                 <div className="min-w-0">
-                  <span className="text-stone-500 dark:text-[#93A1AA] text-xs block">الرصيد المسجل بالنظام حالياً:</span>
+                  <span className="text-stone-500 dark:text-[#A9B7C0] text-xs block">الرصيد المسجل بالنظام حالياً:</span>
                   <div className="text-[11px] text-stone-400 dark:text-[#7D8797] mt-0.5 break-words">
                     {formatFabricColorBadgeText(inventoryTarget)} {inventoryTarget.location ? `· رف: ${inventoryTarget.location}` : ''}
                   </div>
@@ -4313,7 +4382,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                   !hasDiff
                     ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/35'
                     : diff > 0
-                      ? 'bg-[#154A52]/10 dark:bg-[#1E616B]/30 text-[#154A52] dark:text-[#78D3DC] border-[#154A52]/25 dark:border-[#52BFC9]/35'
+                      ? 'bg-[#1E2B33]/10 dark:bg-[#264B53]/30 text-[#1E2B33] dark:text-[#A9B7C0] border-[#1E2B33]/25 dark:border-[#345E67]/35'
                       : 'bg-rose-50 dark:bg-rose-500/15 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-500/35'
                 }`}>
                   <span>فارق الجرد:</span>
@@ -4468,12 +4537,12 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
               </span>
               {totalReorderCost > 0 && (
                 <span className="font-black">
-                  التكلفة التقديرية: ~{totalReorderCost.toLocaleString('en-US')} {currencySymbol}
+                  التكلفة التقديرية: ~{formatMoney(totalReorderCost, currencySymbol)}
                 </span>
               )}
             </div>
 
-            <div className="divide-y divide-[#DFD2BA] dark:divide-[#263A44] rounded-2xl border border-[#CFC0A5] dark:border-[#2B414C] overflow-hidden bg-[#FBF6EB] dark:bg-[#182730]">
+            <div className="divide-y divide-[#DECDA6] dark:divide-[#345E67] rounded-2xl border border-[#DECDA6] dark:border-[#345E67] overflow-hidden bg-[#FFFCF5] dark:bg-[#244951]">
               {lowStockFabrics.map((fab) => {
                 const suggestion = getFabricReorderSuggestion(fab);
                 const unitShort = UNIT_SHORT_LABELS[fab.unit];
@@ -4485,7 +4554,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-black text-sm text-[#151B1F] dark:text-white truncate">
+                        <span className="font-black text-sm text-[#1E2B33] dark:text-white truncate">
                           {fab.name}
                         </span>
                         <span
@@ -4498,7 +4567,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                           {isOut ? 'نفد' : 'منخفض'}
                         </span>
                       </div>
-                      <div className="text-[11px] text-[#61584B] dark:text-[#9CB0BC] tabular-nums flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      <div className="text-[11px] text-[#7A6B50] dark:text-[#A9B7C0] tabular-nums flex flex-wrap items-center gap-x-2 gap-y-0.5">
                         <span>
                           المتبقي: <strong>{fab.quantity} {unitShort}</strong>
                         </span>
@@ -4515,12 +4584,12 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
 
                     <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 tabular-nums">
                       <div className="text-right sm:text-left">
-                        <div className="font-black text-[#154A52] dark:text-[#78D3DC]">
+                        <div className="font-black text-[#1E2B33] dark:text-[#A9B7C0]">
                           مقترح: +{suggestion.suggestedAddQty} {unitShort}
                         </div>
                         {suggestion.estimatedCost !== null && (
-                          <div className="text-[10.5px] text-[#6E6557] dark:text-[#8CA0AC]">
-                            ~{suggestion.estimatedCost.toLocaleString('en-US')} {currencySymbol}
+                          <div className="text-[10.5px] text-[#7A6B50] dark:text-[#A9B7C0]">
+                            ~{formatMoney(suggestion.estimatedCost, currencySymbol)}
                           </div>
                         )}
                       </div>
@@ -4574,9 +4643,9 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
         {liveActionMenuFabric && (
           <div className="space-y-2.5">
             {/* Quick +1 / -1 Stock Adjust Row */}
-            <div className="p-3 rounded-xl border border-[#C9B99B] dark:border-[#304750] bg-[#ECE2CE]/70 dark:bg-[#0F1B23] flex items-center justify-between gap-3">
+            <div className="p-3 rounded-xl border border-[#DECDA6] dark:border-[#345E67] bg-[#FBF3E2] dark:bg-[#141E26] flex items-center justify-between gap-3">
               <div>
-                <div className="text-[11px] font-bold text-stone-500 dark:text-[#93A1AA]">
+                <div className="text-[11px] font-bold text-stone-500 dark:text-[#A9B7C0]">
                   تعديل سريع للرصيد
                 </div>
                 <div className="text-sm font-black text-stone-950 dark:text-white tabular-nums">
@@ -4614,10 +4683,10 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                   setActionMenuFabric(null);
                   handleOpenDetails(target);
                 }}
-                className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-[#C9B99B] dark:border-[#304750] bg-[#F9F3E6] dark:bg-[#192830] hover:border-[#8A6B3E] flex items-center justify-between gap-2 text-xs font-bold text-stone-900 dark:text-white cursor-pointer transition-colors"
+                className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-[#DECDA6] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#244951] hover:border-[#E08A3C] flex items-center justify-between gap-2 text-xs font-bold text-[#1E2B33] dark:text-white cursor-pointer transition-colors"
               >
                 <span className="inline-flex items-center gap-2.5">
-                  <Eye className="w-4 h-4 text-[#154A52] dark:text-[#78D3DC]" />
+                  <Eye className="w-4 h-4 text-[#1E2B33] dark:text-[#A9B7C0]" />
                   <span>عرض التفاصيل الكاملة وحاسبة القص</span>
                 </span>
                 <ChevronLeft className="w-4 h-4 text-stone-400" />
@@ -4630,10 +4699,10 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                   setActionMenuFabric(null);
                   handleOpenMovement(target.id);
                 }}
-                className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-[#C9B99B] dark:border-[#304750] bg-[#F9F3E6] dark:bg-[#192830] hover:border-[#8A6B3E] flex items-center justify-between gap-2 text-xs font-bold text-stone-900 dark:text-white cursor-pointer transition-colors"
+                className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-[#DECDA6] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#244951] hover:border-[#E08A3C] flex items-center justify-between gap-2 text-xs font-bold text-[#1E2B33] dark:text-white cursor-pointer transition-colors"
               >
                 <span className="inline-flex items-center gap-2.5">
-                  <History className="w-4 h-4 text-[#CC7233] dark:text-[#E5944D]" />
+                  <History className="w-4 h-4 text-[#E08A3C] dark:text-[#F0A85E]" />
                   <span>تسجيل حركة مخزون (توريد / صرف / تالف)</span>
                 </span>
                 <ChevronLeft className="w-4 h-4 text-stone-400" />
@@ -4646,10 +4715,10 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                   setActionMenuFabric(null);
                   handleOpenManualCheck(target);
                 }}
-                className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-[#C9B99B] dark:border-[#304750] bg-[#F9F3E6] dark:bg-[#192830] hover:border-[#8A6B3E] flex items-center justify-between gap-2 text-xs font-bold text-stone-900 dark:text-white cursor-pointer transition-colors"
+                className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-[#DECDA6] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#244951] hover:border-[#E08A3C] flex items-center justify-between gap-2 text-xs font-bold text-[#1E2B33] dark:text-white cursor-pointer transition-colors"
               >
                 <span className="inline-flex items-center gap-2.5">
-                  <ClipboardCheck className="w-4 h-4 text-[#1F8F5A] dark:text-[#4CD493]" />
+                  <ClipboardCheck className="w-4 h-4 text-[#264B53] dark:text-[#A9B7C0]" />
                   <span>جرد ومطابقة الرصيد</span>
                 </span>
                 <ChevronLeft className="w-4 h-4 text-stone-400" />
@@ -4662,7 +4731,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                   setActionMenuFabric(null);
                   handleOpenEdit(target);
                 }}
-                className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-[#C9B99B] dark:border-[#304750] bg-[#F9F3E6] dark:bg-[#192830] hover:border-[#8A6B3E] flex items-center justify-between gap-2 text-xs font-bold text-stone-900 dark:text-white cursor-pointer transition-colors"
+                className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-[#DECDA6] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#244951] hover:border-[#E08A3C] flex items-center justify-between gap-2 text-xs font-bold text-[#1E2B33] dark:text-white cursor-pointer transition-colors"
               >
                 <span className="inline-flex items-center gap-2.5">
                   <Edit3 className="w-4 h-4 text-stone-600 dark:text-stone-300" />
@@ -4678,11 +4747,11 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                   setActionMenuFabric(null);
                   handleDownloadBoltTag(target);
                 }}
-                className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-[#C9B99B] dark:border-[#304750] bg-[#F9F3E6] dark:bg-[#192830] hover:border-[#8A6B3E] flex items-center justify-between gap-2 text-xs font-bold text-stone-900 dark:text-white cursor-pointer transition-colors"
+                className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-[#DECDA6] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#244951] hover:border-[#E08A3C] flex items-center justify-between gap-2 text-xs font-bold text-[#1E2B33] dark:text-white cursor-pointer transition-colors"
               >
                 <span className="inline-flex items-center gap-2.5">
-                  <Download className="w-4 h-4 text-[#154A52] dark:text-[#78D3DC]" />
-                  <span>تنزيل بطاقة الطاقة للطباعة (SVG)</span>
+                  <Download className="w-4 h-4 text-[#1E2B33] dark:text-[#A9B7C0]" />
+                  <span>تنزيل بطاقة الطاقة للطباعة</span>
                 </span>
                 <ChevronLeft className="w-4 h-4 text-stone-400" />
               </button>

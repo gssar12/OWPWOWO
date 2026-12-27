@@ -63,6 +63,13 @@ import {
   updateWorkshopReturnStatus,
 } from '../utils/workshopOperationsStorage';
 import {
+  GarmentMiniGlyph,
+  InvoiceStatusStamp,
+  ReturnsHangerSVG,
+  SupplierArchEmblem,
+} from './ui/GhurzahAestheticArt';
+import { FabricWeaveTextureOverlay } from '../utils/fabricTextureAssets';
+import {
   Button,
   EmptyState,
   FilterToolbar,
@@ -76,11 +83,10 @@ import {
 import { toast } from './ui/ToastNotification';
 import { ConfirmDialogModal } from './ui/ConfirmDialogModal';
 import { GhorzahEmblem } from './AppLogo';
-import { Atelier3DShears } from './ui/AtelierCraftVectors';
-import fabricVaultHeroImg from '../assets/images/fabric_vault_hero_1797713274244.jpg';
-import ordersTailoringHeroImg from '../assets/images/orders_tailoring_hero_v2_1798130217626.jpg';
-import atelierHeroBgImg from '../assets/images/atelier_hero_bg_v2_1798130219068.jpg';
-import accountingLedgerHeroImg from '../assets/images/accounting_ledger_hero_v2_1798130218132.jpg';
+import fabricVaultHeroImg from '../assets/images/ghurza_fabric_vault_4k_1798299654348.jpg';
+import ordersTailoringHeroImg from '../assets/images/ghurza_orders_craft_4k_1798299654514.jpg';
+import atelierHeroBgImg from '../assets/images/ghurza_petrol_atelier_hero_1798299651870.jpg';
+import accountingLedgerHeroImg from '../assets/images/ghurza_ledger_reports_4k_1798299660395.jpg';
 
 function useCurrencySymbol(): string {
   const [, setVersion] = useState(0);
@@ -463,8 +469,8 @@ export const SuppliersPurchasesSection: React.FC<SuppliersPurchasesSectionProps>
                 setPoError('');
                 setIsPurchaseModalOpen(true);
               }}
-              leftIcon={<ShoppingBag className="w-4 h-4 text-[#F5C794]" />}
-              className="flex-1 sm:flex-initial min-h-[44px] bg-[#0D2A33]/80! hover:bg-[#153E4A]/95! text-white! border-[#F0B173]/30! backdrop-blur-sm"
+              leftIcon={<ShoppingBag className="w-4 h-4 text-[#F0A85E]" />}
+              className="flex-1 sm:flex-initial min-h-[44px] bg-[#1E2B33]/95! hover:bg-[#264B53]! text-[#F5ECD7]! border-[#F0A85E]/50!"
             >
               أمر شراء
             </Button>
@@ -478,14 +484,14 @@ export const SuppliersPurchasesSection: React.FC<SuppliersPurchasesSectionProps>
         searchPlaceholder={subTab === 'suppliers' ? 'ابحث باسم المورد أو الجوال أو القماش...' : 'ابحث باسم المورد أو القماش...'}
         rightSlot={
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-xl p-1 bg-[#DDD0B8] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750]">
+            <div className="inline-flex rounded-xl p-1 bg-[#F0E2C6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67]">
               <button
                 type="button"
                 onClick={() => setSubTab('suppliers')}
-                className={`px-3.5 py-2 min-h-[44px] sm:min-h-[38px] rounded-lg text-xs font-bold cursor-pointer transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-[#CC7233] ${
+                className={`px-3.5 py-2 min-h-[44px] rounded-lg text-xs font-bold cursor-pointer transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-[#E08A3C] ${
                   subTab === 'suppliers'
-                    ? 'bg-[#154A52] text-white shadow-xs'
-                    : 'text-[#4F565B] dark:text-[#C5D1D9] hover:text-[#171C20] dark:hover:text-white'
+                    ? 'bg-[#1E2B33] text-[#F5ECD7] shadow-xs'
+                    : 'text-[#6F6046] dark:text-[#A9B7C0] hover:text-[#1E2B33] dark:hover:text-[#F2F4F5]'
                 }`}
               >
                 الموردون
@@ -493,10 +499,10 @@ export const SuppliersPurchasesSection: React.FC<SuppliersPurchasesSectionProps>
               <button
                 type="button"
                 onClick={() => setSubTab('purchases')}
-                className={`px-3.5 py-2 min-h-[44px] sm:min-h-[38px] rounded-lg text-xs font-bold cursor-pointer transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-[#CC7233] ${
+                className={`px-3.5 py-2 min-h-[44px] rounded-lg text-xs font-bold cursor-pointer transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-[#E08A3C] ${
                   subTab === 'purchases'
-                    ? 'bg-[#154A52] text-white shadow-xs'
-                    : 'text-[#4F565B] dark:text-[#C5D1D9] hover:text-[#171C20] dark:hover:text-white'
+                    ? 'bg-[#1E2B33] text-[#F5ECD7] shadow-xs'
+                    : 'text-[#6F6046] dark:text-[#A9B7C0] hover:text-[#1E2B33] dark:hover:text-[#F2F4F5]'
                 }`}
               >
                 أوامر الشراء
@@ -507,7 +513,7 @@ export const SuppliersPurchasesSection: React.FC<SuppliersPurchasesSectionProps>
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as 'all' | PurchaseOrderStatus)}
                 aria-label="تصفية حالة أمر الشراء"
-                className="min-h-[40px] text-xs font-bold"
+                className="min-h-[44px] text-xs font-bold"
               >
                 <option value="all">كل الحالات</option>
                 <option value="pending">قيد الانتظار</option>
@@ -539,28 +545,31 @@ export const SuppliersPurchasesSection: React.FC<SuppliersPurchasesSectionProps>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
             {mergedSuppliers.map((sup) => (
               <SectionCard key={sup.key} padding="md" className="flex flex-col justify-between gap-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="font-black text-[#171C20] dark:text-white text-sm truncate">{sup.name}</div>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-[11px] text-stone-600 dark:text-[#B3C2CB]">
-                      {sup.phone ? (
-                        <a
-                          href={`tel:${sup.phone.replace(/\s+/g, '')}`}
-                          dir="ltr"
-                          className="inline-flex items-center gap-1 font-mono font-bold text-[#154A52] dark:text-[#78D3DC] hover:underline"
-                        >
-                          <Phone className="w-3 h-3 shrink-0" />
-                          <span>{sup.phone}</span>
-                        </a>
-                      ) : (
-                        <span className="text-stone-400 dark:text-[#7F93A0]">بدون جوال</span>
-                      )}
-                      {sup.city && (
-                        <span className="inline-flex items-center gap-1">
-                          <MapPin className="w-3 h-3 shrink-0" />
-                          <span>{sup.city}</span>
-                        </span>
-                      )}
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <SupplierArchEmblem />
+                    <div className="min-w-0 pt-0.5">
+                      <div className="font-black text-[#1E2B33] dark:text-[#F2F4F5] text-sm leading-snug line-clamp-2">{sup.name}</div>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1 text-xs text-[#6F6046] dark:text-[#A9B7C0]">
+                        {sup.phone ? (
+                          <a
+                            href={`tel:${sup.phone.replace(/\s+/g, '')}`}
+                            dir="ltr"
+                            className="inline-flex items-center gap-1 font-mono font-bold text-[#264B53] dark:text-[#A9B7C0] hover:underline"
+                          >
+                            <Phone className="w-3 h-3 shrink-0" />
+                            <span>{sup.phone}</span>
+                          </a>
+                        ) : (
+                          <span className="text-[#6F6046] dark:text-[#8CA8A1]">بدون جوال</span>
+                        )}
+                        {sup.city && (
+                          <span className="inline-flex items-center gap-1">
+                            <MapPin className="w-3 h-3 shrink-0" />
+                            <span>{sup.city}</span>
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
                   <div className="shrink-0 tabular-nums">
@@ -569,45 +578,46 @@ export const SuppliersPurchasesSection: React.FC<SuppliersPurchasesSectionProps>
                         مستحق {formatMoney(sup.pendingAmount, currency)}
                       </StatusBadge>
                     ) : (
-                      <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">لا مستحقات</span>
+                      <span className="text-xs font-bold text-[#264B53] dark:text-[#A9B7C0]">لا مستحقات</span>
                     )}
                   </div>
                 </div>
 
                 {sup.notes && (
-                  <div className="text-[11px] text-stone-500 dark:text-[#93A1AA] truncate">
+                  <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0] leading-snug line-clamp-2">
                     {sup.notes}
                   </div>
                 )}
 
-                <div className="rounded-xl bg-[#ECE2CE]/65 dark:bg-[#0F1B23] border border-[#D4C5A6]/70 dark:border-[#304750] p-2.5 text-xs space-y-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] text-stone-500 dark:text-[#93A1AA]">الأقمشة المرتبطة</span>
-                    <span className="font-mono text-[11px] text-stone-600 dark:text-[#B3C2CB] tabular-nums">
+                <div className="relative overflow-hidden rounded-xl bg-[#FBF3E2] dark:bg-[#141E26] border border-[#DECDA6] dark:border-[#345E67] p-2.5 text-xs space-y-1">
+                  <FabricWeaveTextureOverlay kind="twill" opacity={0.18} />
+                  <div className="relative z-10 flex items-center justify-between gap-2">
+                    <span className="text-xs text-[#6F6046] dark:text-[#A9B7C0]">الأقمشة المرتبطة</span>
+                    <span className="font-mono text-xs text-[#6F6046] dark:text-[#A9B7C0] tabular-nums">
                       آخر شراء: {sup.lastPurchaseDate || 'لا يوجد'}
                     </span>
                   </div>
                   {sup.linkedFabricNames.length > 0 ? (
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="font-bold text-[#171C20] dark:text-[#E5EEF3] truncate">
+                    <div className="relative z-10 flex items-center justify-between gap-2">
+                      <div className="font-bold text-[#1E2B33] dark:text-[#F2F4F5] leading-snug">
                         {sup.linkedFabricNames.slice(0, 2).join(' · ')}
                         {sup.linkedFabricNames.length > 2 ? ` (+${sup.linkedFabricNames.length - 2})` : ''}
                       </div>
-                      <div className="text-[11px] text-stone-500 dark:text-[#93A1AA] tabular-nums shrink-0">
+                      <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0] tabular-nums shrink-0">
                         {sup.totalMeters > 0 ? `${sup.totalMeters} م` : `${sup.fabricsCount} صنف`}
                         {sup.lowCount > 0 && (
-                          <span className="text-rose-600 dark:text-rose-400 font-bold ms-1.5">
+                          <span className="text-[#B94A58] dark:text-[#E87E8B] font-bold ms-1.5">
                             ({sup.lowCount} نواقص)
                           </span>
                         )}
                       </div>
                     </div>
                   ) : (
-                    <div className="text-[11px] text-stone-400 dark:text-[#7F93A0]">غير مرتبط بأقمشة بعد</div>
+                    <div className="relative z-10 text-xs text-[#6F6046] dark:text-[#8CA8A1]">غير مرتبط بأقمشة بعد</div>
                   )}
                 </div>
 
-                <div className="flex items-center justify-between gap-1.5 pt-1 border-t border-[#E2D6BE]/80 dark:border-[#263B45]">
+                <div className="flex items-center justify-between gap-1.5 pt-1 border-t border-dashed border-[#DECDA6] dark:border-[#345E67]">
                   <Button
                     type="button"
                     variant="primary"
@@ -672,8 +682,8 @@ export const SuppliersPurchasesSection: React.FC<SuppliersPurchasesSectionProps>
               <SectionCard key={po.id} padding="md" className="flex flex-col justify-between gap-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="font-black text-[#171C20] dark:text-white text-sm truncate">{po.fabricName}</div>
-                    <div className="text-xs font-bold text-stone-600 dark:text-[#B3C2CB] mt-0.5 truncate">
+                    <div className="font-black text-[#1E2B33] dark:text-[#F2F4F5] text-sm leading-snug line-clamp-2">{po.fabricName}</div>
+                    <div className="text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0] mt-0.5 leading-snug">
                       المورد: {po.supplierName}
                     </div>
                   </div>
@@ -681,25 +691,25 @@ export const SuppliersPurchasesSection: React.FC<SuppliersPurchasesSectionProps>
                 </div>
 
                 {po.notes && (
-                  <div className="text-[11px] text-stone-500 dark:text-[#93A1AA] truncate">{po.notes}</div>
+                  <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0] leading-snug line-clamp-2">{po.notes}</div>
                 )}
 
-                <div className="grid grid-cols-3 gap-2 rounded-xl bg-[#ECE2CE]/65 dark:bg-[#0F1B23] border border-[#D4C5A6]/70 dark:border-[#304750] p-2.5 text-center text-xs tabular-nums">
+                <div className="grid grid-cols-3 gap-2 rounded-xl bg-[#FBF3E2] dark:bg-[#141E26] border border-[#DECDA6] dark:border-[#345E67] p-2.5 text-center text-xs tabular-nums">
                   <div>
-                    <div className="text-[10px] text-stone-500 dark:text-[#93A1AA]">الكمية</div>
-                    <div className="font-bold text-stone-800 dark:text-[#D0DBE2]">{po.quantity} {po.unit}</div>
+                    <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0]">الكمية</div>
+                    <div className="font-bold text-[#1E2B33] dark:text-[#F2F4F5]">{po.quantity} {po.unit}</div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-stone-500 dark:text-[#93A1AA]">الإجمالي</div>
-                    <div className="font-black text-[#154A52] dark:text-[#78D3DC]">{formatMoney(po.totalCost, currency)}</div>
+                    <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0]">الإجمالي</div>
+                    <div className="font-black text-[#264B53] dark:text-[#A9B7C0]">{formatMoney(po.totalCost, currency)}</div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-stone-500 dark:text-[#93A1AA]">التاريخ</div>
-                    <div className="font-mono text-[11px] text-stone-600 dark:text-[#93A1AA]">{po.purchaseDate}</div>
+                    <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0]">التاريخ</div>
+                    <div className="font-mono text-xs text-[#6F6046] dark:text-[#A9B7C0]">{po.purchaseDate}</div>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#E2D6BE]/80 dark:border-[#263B45]">
+                <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#DECDA6]/80 dark:border-[#345E67]">
                   <Select
                     value={po.status}
                     onChange={(e) => {
@@ -708,7 +718,7 @@ export const SuppliersPurchasesSection: React.FC<SuppliersPurchasesSectionProps>
                       toast.success('تم تحديث حالة أمر الشراء');
                     }}
                     aria-label="تغيير حالة أمر الشراء"
-                    className="min-h-[36px] text-xs font-bold flex-1"
+                    className="min-h-[44px] text-xs font-bold flex-1"
                   >
                     <option value="pending">قيد الانتظار</option>
                     <option value="received">تم الاستلام</option>
@@ -763,7 +773,7 @@ export const SuppliersPurchasesSection: React.FC<SuppliersPurchasesSectionProps>
                 if (supError) setSupError('');
               }}
               placeholder="مثال: مؤسسة الأقمشة الحديثة"
-              className="kh-input w-full min-h-[44px] text-sm focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+              className="kh-input w-full min-h-[44px] text-sm focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
             />
           </div>
 
@@ -775,14 +785,14 @@ export const SuppliersPurchasesSection: React.FC<SuppliersPurchasesSectionProps>
               value={supPhone}
               onChange={(e) => setSupPhone(e.target.value)}
               placeholder="05XXXXXXXX"
-              className="kh-input w-full min-h-[44px] text-sm focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+              className="kh-input w-full min-h-[44px] text-sm focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
             />
           </div>
 
           <button
             type="button"
             onClick={() => setShowSupOptional((v) => !v)}
-            className="w-full flex items-center justify-between px-3.5 py-2.5 min-h-[40px] rounded-xl border border-dashed border-[#C9B99B] dark:border-[#364F59] text-xs font-bold text-stone-700 dark:text-[#D0DBE2] hover:bg-[#ECE2CE]/60 dark:hover:bg-[#233742]/60 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+            className="w-full flex items-center justify-between px-3.5 py-2.5 min-h-[40px] rounded-xl border border-dashed border-[#D1BC8E] dark:border-[#345E67] text-xs font-bold text-stone-700 dark:text-[#F2F4F5] hover:bg-[#ECE2CE]/60 dark:hover:bg-[#233742]/60 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
           >
             <span>المدينة والملاحظات (اختياري)</span>
             {showSupOptional ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -876,7 +886,7 @@ export const SuppliersPurchasesSection: React.FC<SuppliersPurchasesSectionProps>
                   if (poError) setPoError('');
                 }}
                 placeholder="اختر أو اكتب اسم المورد"
-                className="kh-input w-full min-h-[44px] text-sm focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+                className="kh-input w-full min-h-[44px] text-sm focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
               />
             </div>
             <div>
@@ -890,7 +900,7 @@ export const SuppliersPurchasesSection: React.FC<SuppliersPurchasesSectionProps>
                   if (poError) setPoError('');
                 }}
                 placeholder="اختر من المخزون أو اكتب الصنف"
-                className="kh-input w-full min-h-[44px] text-sm focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+                className="kh-input w-full min-h-[44px] text-sm focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
               />
             </div>
           </div>
@@ -907,7 +917,7 @@ export const SuppliersPurchasesSection: React.FC<SuppliersPurchasesSectionProps>
                   if (poError) setPoError('');
                 }}
                 placeholder="0"
-                className="kh-input w-full min-h-[44px] text-sm font-bold tabular-nums focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+                className="kh-input w-full min-h-[44px] text-sm font-bold tabular-nums focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
               />
             </div>
             <div>
@@ -930,15 +940,15 @@ export const SuppliersPurchasesSection: React.FC<SuppliersPurchasesSectionProps>
                   if (poError) setPoError('');
                 }}
                 placeholder="0"
-                className="kh-input w-full min-h-[44px] text-sm font-bold tabular-nums focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+                className="kh-input w-full min-h-[44px] text-sm font-bold tabular-nums focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
               />
             </div>
           </div>
 
           {estimatedPoTotal > 0 && (
-            <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#EDE3CE]/80 dark:bg-[#0F1B23] border border-[#D4C5A6] dark:border-[#304750] text-xs">
-              <span className="font-bold text-stone-600 dark:text-[#B3C2CB]">الإجمالي التقديري</span>
-              <strong className="text-base font-black tabular-nums text-[#154A52] dark:text-[#78D3DC]">
+            <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#FBF3E2] dark:bg-[#141E26] border border-[#DECDA6] dark:border-[#345E67] text-xs">
+              <span className="font-bold text-[#7A6B50] dark:text-[#A9B7C0]">الإجمالي التقديري</span>
+              <strong className="text-base font-black tabular-nums text-[#264B53] dark:text-[#A9B7C0]">
                 {formatMoney(estimatedPoTotal, currency)}
               </strong>
             </div>
@@ -947,7 +957,7 @@ export const SuppliersPurchasesSection: React.FC<SuppliersPurchasesSectionProps>
           <button
             type="button"
             onClick={() => setShowPoOptional((v) => !v)}
-            className="w-full flex items-center justify-between px-3.5 py-2.5 min-h-[40px] rounded-xl border border-dashed border-[#C9B99B] dark:border-[#364F59] text-xs font-bold text-stone-700 dark:text-[#D0DBE2] hover:bg-[#ECE2CE]/60 dark:hover:bg-[#233742]/60 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+            className="w-full flex items-center justify-between px-3.5 py-2.5 min-h-[40px] rounded-xl border border-dashed border-[#D1BC8E] dark:border-[#345E67] text-xs font-bold text-[#1E2B33] dark:text-[#DFD5BE] hover:bg-[#F0E2C6]/60 dark:hover:bg-[#264B53]/60 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
           >
             <span>التاريخ والحالة والملاحظات (اختياري)</span>
             {showPoOptional ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -1222,7 +1232,7 @@ export const ReturnsSection: React.FC<ReturnsSectionProps> = ({
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as 'all' | ReturnRecordStatus)}
             aria-label="تصفية حالة الإرجاع"
-            className="min-h-[42px] text-xs font-bold"
+            className="min-h-[44px] text-xs font-bold"
           >
             <option value="all">كل الحالات</option>
             <option value="pending">قيد المراجعة</option>
@@ -1234,7 +1244,7 @@ export const ReturnsSection: React.FC<ReturnsSectionProps> = ({
 
       {filteredReturns.length === 0 ? (
         <EmptyState
-          icon={<RotateCcw className="w-7 h-7" />}
+          icon={<ReturnsHangerSVG className="w-[116px] h-[106px]" />}
           title="لا توجد مرتجعات مسجلة"
           description="عند الحاجة لاسترداد مبلغ أو استبدال أو مرتجع قماش، سجّله هنا ليظهر سببه وحالته وأثره المالي بوضوح."
           action={
@@ -1259,23 +1269,23 @@ export const ReturnsSection: React.FC<ReturnsSectionProps> = ({
               <SectionCard key={rec.id} padding="md" className="flex flex-col justify-between gap-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="font-black text-[#171C20] dark:text-white text-sm truncate">{rec.clientName}</div>
+                    <div className="font-black text-[#1E2B33] dark:text-[#F2F4F5] text-sm leading-snug line-clamp-2">{rec.clientName}</div>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5">
                       <StatusBadge tone="sky" size="xs">{RETURN_TYPE_LABELS[rec.type]}</StatusBadge>
                       <StatusBadge tone={meta.tone} size="xs">{meta.label}</StatusBadge>
                     </div>
                   </div>
-                  <span className="font-mono text-[11px] tabular-nums text-stone-600 dark:text-[#93A1AA] shrink-0">
+                  <span className="font-mono text-xs tabular-nums text-[#6F6046] dark:text-[#A9B7C0] shrink-0">
                     {rec.date}
                   </span>
                 </div>
 
-                <div className="rounded-xl bg-[#ECE2CE]/65 dark:bg-[#0F1B23] border border-[#D4C5A6]/70 dark:border-[#304750] p-2.5 text-xs space-y-1">
-                  <div className="font-bold text-[#3D474F] dark:text-[#DDE6EC] line-clamp-2" title={rec.reason}>
+                <div className="rounded-xl bg-[#FBF3E2] dark:bg-[#141E26] border border-[#DECDA6] dark:border-[#345E67] p-2.5 text-xs space-y-1">
+                  <div className="font-bold text-[#1E2B33] dark:text-[#F2F4F5] line-clamp-2" title={rec.reason}>
                     {rec.reason}
                   </div>
                   {(rec.orderNumber || rec.fabricName) && (
-                    <div className="text-[11px] text-stone-500 dark:text-[#93A1AA] tabular-nums">
+                    <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0] tabular-nums">
                       {rec.orderNumber ? `#${rec.orderNumber}` : ''}
                       {rec.orderNumber && rec.fabricName ? ' · ' : ''}
                       {rec.fabricName || ''}
@@ -1284,17 +1294,17 @@ export const ReturnsSection: React.FC<ReturnsSectionProps> = ({
                 </div>
 
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="text-stone-500 dark:text-[#93A1AA]">الأثر المالي:</span>
+                  <span className="text-[#6F6046] dark:text-[#A9B7C0]">الأثر المالي:</span>
                   <strong className={`font-black tabular-nums ${
                     rec.amount > 0
-                      ? 'text-rose-700 dark:text-rose-400'
-                      : 'text-stone-600 dark:text-[#B3C2CB]'
+                      ? 'text-[#B94A58] dark:text-[#E87E8B]'
+                      : 'text-[#6F6046] dark:text-[#A9B7C0]'
                   }`}>
                     {rec.amount > 0 ? `-${impactText}` : impactText}
                   </strong>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#E2D6BE]/80 dark:border-[#263B45]">
+                <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#DECDA6]/80 dark:border-[#345E67]">
                   <Select
                     value={rec.status}
                     onChange={(e) => {
@@ -1302,7 +1312,7 @@ export const ReturnsSection: React.FC<ReturnsSectionProps> = ({
                       toast.success('تم تحديث حالة الإرجاع');
                     }}
                     aria-label="تحديث حالة الإرجاع"
-                    className="min-h-[36px] text-xs font-bold flex-1"
+                    className="min-h-[44px] text-xs font-bold flex-1"
                   >
                     <option value="pending">قيد المراجعة</option>
                     <option value="completed">مكتمل</option>
@@ -1327,7 +1337,7 @@ export const ReturnsSection: React.FC<ReturnsSectionProps> = ({
 
       {cancelledOrScrappedOrders.length > 0 && (
         <SectionCard padding="md" className="space-y-3">
-          <h3 className="font-black text-[#171C20] dark:text-white text-sm">
+          <h3 className="font-black text-[#1E2B33] dark:text-[#F2F4F5] text-sm">
             طلبات ملغاة أو بها هالك قماش
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -1336,21 +1346,21 @@ export const ReturnsSection: React.FC<ReturnsSectionProps> = ({
               return (
                 <div
                   key={ord.id}
-                  className="rounded-xl border border-[#E1D4BC] dark:border-[#263B45] bg-[#FAF5EA] dark:bg-[#0F1B23] p-3 flex items-center justify-between gap-2.5"
+                  className="rounded-xl border border-[#DECDA6] dark:border-[#345E67] bg-[#FBF3E2] dark:bg-[#141E26] p-3 flex items-center justify-between gap-2.5"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold text-xs text-[#171C20] dark:text-white tabular-nums">
+                      <span className="font-mono font-bold text-xs text-[#1E2B33] dark:text-[#F2F4F5] tabular-nums">
                         #{ord.orderNumber}
                       </span>
                       <StatusBadge tone="rose" size="xs">
                         {ord.status === 'cancelled' ? 'ملغي' : 'هالك قماش'}
                       </StatusBadge>
                     </div>
-                    <div className="font-bold text-xs text-[#171C20] dark:text-white truncate mt-1">
+                    <div className="font-bold text-xs text-[#1E2B33] dark:text-[#F2F4F5] truncate mt-1">
                       {ord.clientName}
                     </div>
-                    <div className="text-[11px] tabular-nums text-stone-600 dark:text-[#B3C2CB]">
+                    <div className="text-[11px] tabular-nums text-[#7A6B50] dark:text-[#A9B7C0]">
                       المدفوع: {formatMoney(fin.totalPaid, currency)}
                     </div>
                   </div>
@@ -1404,7 +1414,7 @@ export const ReturnsSection: React.FC<ReturnsSectionProps> = ({
                 if (formError) setFormError('');
               }}
               placeholder="اكتب اسم العميل أو اربط بطلب من التفاصيل الإضافية"
-              className="kh-input w-full min-h-[44px] text-sm focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+              className="kh-input w-full min-h-[44px] text-sm focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
             />
           </div>
 
@@ -1429,7 +1439,7 @@ export const ReturnsSection: React.FC<ReturnsSectionProps> = ({
                   if (formError) setFormError('');
                 }}
                 placeholder="0"
-                className="kh-input w-full min-h-[44px] text-sm font-bold tabular-nums focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+                className="kh-input w-full min-h-[44px] text-sm font-bold tabular-nums focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
               />
             </div>
           </div>
@@ -1444,14 +1454,14 @@ export const ReturnsSection: React.FC<ReturnsSectionProps> = ({
                 if (formError) setFormError('');
               }}
               placeholder="مثال: تغيير القماش / إلغاء قبل القص"
-              className="kh-input w-full min-h-[44px] text-sm focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+              className="kh-input w-full min-h-[44px] text-sm focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
             />
           </div>
 
           <button
             type="button"
             onClick={() => setShowOptional((v) => !v)}
-            className="w-full flex items-center justify-between px-3.5 py-2.5 min-h-[42px] rounded-xl border border-dashed border-[#C9B99B] dark:border-[#364F59] text-xs font-bold text-stone-700 dark:text-[#D0DBE2] hover:bg-[#ECE2CE]/60 dark:hover:bg-[#233742]/60 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+            className="w-full flex items-center justify-between px-3.5 py-2.5 min-h-[42px] rounded-xl border border-dashed border-[#D1BC8E] dark:border-[#345E67] text-xs font-bold text-stone-700 dark:text-[#F2F4F5] hover:bg-[#ECE2CE]/60 dark:hover:bg-[#233742]/60 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
           >
             <span>تفاصيل إضافية (اختياري)</span>
             {showOptional ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -1623,11 +1633,12 @@ export const ActivityLogSection: React.FC<ActivityLogSectionProps> = ({
 
     for (const m of getWorkshopThobeMovements(workshopId)) {
       const label = THOBE_MOVEMENT_TYPE_CONFIG[m.type]?.label || m.type;
+      const unitAr = m.unit === 'meter' ? 'متر' : m.unit === 'yard' ? 'ياردة' : m.unit === 'roll' ? 'لفة' : m.unit === 'piece' ? 'قطعة' : m.unit;
       items.push({
         id: `mov-${m.id}`,
         category: 'inventory',
         title: `حركة مخزون (${label}): ${m.fabricName}`,
-        details: `${m.quantity} ${m.unit} · ${m.reason}`,
+        details: `${m.quantity} ${unitAr} · ${m.reason}`,
         actor: m.performedBy || 'المخزون',
         timestamp: m.date,
       });
@@ -1679,7 +1690,7 @@ export const ActivityLogSection: React.FC<ActivityLogSectionProps> = ({
               type="button"
               variant="outline"
               size="sm"
-              className="min-h-[40px] bg-[#0D2A33]/80! hover:bg-[#153E4A]/95! text-white! border-[#F0B173]/30! backdrop-blur-sm"
+              className="min-h-[40px] bg-[#1E2B33]/95! hover:bg-[#264B53]! text-[#F5ECD7]! border-[#F0A85E]/45!"
               onClick={() => setShowClearLogConfirm(true)}
             >
               مسح السجل المحلي
@@ -1690,7 +1701,7 @@ export const ActivityLogSection: React.FC<ActivityLogSectionProps> = ({
 
       {/* Single Simple Filter Row */}
       <SectionCard padding="sm" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#171C20] dark:text-white">
+        <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#1E2B33] dark:text-white">
           <span>عرض الأحداث</span>
           <StatusBadge tone="neutral" size="xs" className="tabular-nums">
             {timeline.length}
@@ -1728,27 +1739,64 @@ export const ActivityLogSection: React.FC<ActivityLogSectionProps> = ({
           }
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+        <div className="relative pr-6 sm:pr-8 space-y-3.5 before:content-[''] before:absolute before:top-3 before:bottom-3 before:right-2.5 sm:before:right-3.5 before:border-r-2 before:border-dashed before:border-[#E08A3C]/60 dark:before:border-[#F0A85E]/35">
           {timeline.slice(0, 120).map((item) => {
             const meta = ACTIVITY_CATEGORY_META[item.category] || ACTIVITY_CATEGORY_META.system;
+            const EventIcon =
+              item.category === 'order'
+                ? ShoppingBag
+                : item.category === 'client'
+                ? Users
+                : item.category === 'inventory'
+                ? Package
+                : item.category === 'expense'
+                ? Wallet
+                : item.category === 'return'
+                ? RotateCcw
+                : item.category === 'purchase'
+                ? Truck
+                : item.category === 'tailor'
+                ? Scissors
+                : item.category === 'invoice'
+                ? FileText
+                : History;
+            const nodeToneClass =
+              meta.tone === 'emerald'
+                ? 'bg-[#1E2B33] text-[#F0A85E] border-[#E08A3C]/75'
+                : meta.tone === 'amber'
+                ? 'bg-[#E08A3C] text-[#1E2B33] border-[#FBF3E2]'
+                : meta.tone === 'rose'
+                ? 'bg-[#B94A58] text-white border-[#DFB1A6]'
+                : meta.tone === 'sky'
+                ? 'bg-[#264B53] text-[#F0A85E] border-[#A9B7C0]/70'
+                : 'bg-[#1E2B33] text-[#F5ECD7] border-[#CFC5AE]/50';
             return (
-              <SectionCard key={item.id} padding="md" className="flex flex-col justify-between gap-2.5">
-                <div className="flex items-start justify-between gap-2">
-                  <StatusBadge tone={meta.tone} size="xs">{meta.label}</StatusBadge>
-                  <span className="font-mono text-[11px] text-[#52585D] dark:text-[#A6B6C0] tabular-nums shrink-0">
-                    {item.timestamp ? formatDateTimeAr(item.timestamp) : 'غير محدد'}
-                  </span>
-                </div>
-                <div>
-                  <div className="font-black text-sm text-[#171C20] dark:text-white">{item.title}</div>
-                  <div className="text-xs text-[#52585D] dark:text-[#A6B6C0] line-clamp-2 mt-0.5" title={item.details}>
-                    {item.details}
+              <div key={item.id} className="relative">
+                <span
+                  aria-hidden="true"
+                  className={`absolute -right-[23px] sm:-right-[29px] top-4 w-6 h-6 sm:w-7 sm:h-7 rounded-full border-2 shadow-sm flex items-center justify-center z-10 ${nodeToneClass}`}
+                >
+                  <EventIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                </span>
+                <SectionCard padding="md" className="flex flex-col justify-between gap-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <StatusBadge tone={meta.tone} size="xs">{meta.label}</StatusBadge>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FBF3E2] dark:bg-[#141E26] border border-[#DECDA6] dark:border-[#345E67] font-mono text-[11px] font-bold text-[#7A6B50] dark:text-[#DFD5BE] tabular-nums shrink-0">
+                      <Clock className="w-3 h-3 text-[#A65C1B] dark:text-[#F0A85E]" />
+                      {item.timestamp ? formatDateTimeAr(item.timestamp) : 'غير محدد'}
+                    </span>
                   </div>
-                </div>
-                <div className="text-[11px] font-bold text-[#171C20] dark:text-[#D0DBE2] pt-2 border-t border-[#C9B99B]/60 dark:border-[#304750]">
-                  بواسطة: {item.actor}
-                </div>
-              </SectionCard>
+                  <div>
+                    <div className="font-black text-sm text-[#1E2B33] dark:text-[#F2F4F5] leading-snug">{item.title}</div>
+                    <div className="text-xs text-[#7A6B50] dark:text-[#A9B7C0] line-clamp-2 mt-1 leading-relaxed" title={item.details}>
+                      {item.details}
+                    </div>
+                  </div>
+                  <div className="text-[11px] font-bold text-[#1E2B33] dark:text-[#DFD5BE] pt-2 border-t border-dashed border-[#DECDA6] dark:border-[#345E67] flex items-center justify-between gap-2">
+                    <span>بواسطة: {item.actor}</span>
+                  </div>
+                </SectionCard>
+              </div>
             );
           })}
         </div>
@@ -1856,7 +1904,7 @@ export const SalesInvoicesSection: React.FC<SalesInvoicesSectionProps> = ({
             value={paymentFilter}
             onChange={(e) => setPaymentFilter(e.target.value as 'all' | 'paid' | 'partial' | 'unpaid')}
             aria-label="تصفية حالة السداد"
-            className="min-h-[42px] text-xs font-bold"
+            className="min-h-[44px] text-xs font-bold"
           >
             <option value="all">كل الحالات</option>
             <option value="paid">مسددة</option>
@@ -1877,50 +1925,56 @@ export const SalesInvoicesSection: React.FC<SalesInvoicesSectionProps> = ({
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
           {invoiceRows.map(({ order, fin }) => {
-            const statusTone = fin.isFullyPaid ? 'emerald' : fin.totalPaid > 0 ? 'amber' : 'rose';
-            const statusLabel = fin.isFullyPaid ? 'مسددة' : fin.totalPaid > 0 ? 'جزئية' : 'غير مسددة';
+            const stampStatus =
+              order.status === 'cancelled'
+                ? 'cancelled'
+                : fin.isFullyPaid
+                  ? 'paid'
+                  : fin.totalPaid > 0
+                    ? 'partial'
+                    : 'unpaid';
             const dateText = (order.createdAt || order.receivedDate || '').slice(0, 10) || '—';
             return (
               <SectionCard key={order.id} padding="md" className="flex flex-col justify-between gap-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="font-black text-sm text-[#171C20] dark:text-white truncate">{order.clientName}</div>
-                    <div className="text-[11px] font-mono text-stone-500 dark:text-[#93A1AA] tabular-nums text-right mt-0.5" dir="ltr">
+                    <div className="font-black text-sm text-[#1E2B33] dark:text-[#F2F4F5] leading-snug line-clamp-2">{order.clientName}</div>
+                    <div className="text-xs font-mono text-[#6F6046] dark:text-[#A9B7C0] tabular-nums text-right mt-0.5" dir="ltr">
                       #{order.orderNumber}
                     </div>
                   </div>
-                  <StatusBadge tone={statusTone} size="xs">{statusLabel}</StatusBadge>
+                  <InvoiceStatusStamp status={stampStatus} />
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 rounded-xl bg-[#ECE2CE]/65 dark:bg-[#0F1B23] border border-[#D4C5A6]/70 dark:border-[#304750] p-2.5 text-center text-xs tabular-nums">
+                <div className="grid grid-cols-3 gap-2 rounded-xl bg-[#FBF3E2] dark:bg-[#141E26] border border-[#DECDA6] dark:border-[#345E67] p-2.5 text-center text-xs tabular-nums">
                   <div>
-                    <div className="text-[10px] text-stone-500 dark:text-[#93A1AA]">التاريخ</div>
-                    <div className="font-mono text-[11px] text-stone-700 dark:text-[#B3C2CB]">{dateText}</div>
+                    <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0]">التاريخ</div>
+                    <div className="font-mono text-xs text-[#1E2B33] dark:text-[#DFD5BE]">{dateText}</div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-stone-500 dark:text-[#93A1AA]">الإجمالي</div>
-                    <div className="font-black text-[#171C20] dark:text-white">{formatMoney(fin.totalPrice, currency)}</div>
+                    <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0]">الإجمالي</div>
+                    <div className="font-black text-[#1E2B33] dark:text-[#F2F4F5]">{formatMoney(fin.totalPrice, currency)}</div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-stone-500 dark:text-[#93A1AA]">المتبقي</div>
+                    <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0]">المتبقي</div>
                     <div className={`font-black ${
                       fin.remainingPrice > 0
-                        ? 'text-amber-700 dark:text-amber-400'
-                        : 'text-emerald-700 dark:text-emerald-400'
+                        ? 'text-[#8E4F37] dark:text-[#E09F84]'
+                        : 'text-[#264B53] dark:text-[#A9B7C0]'
                     }`}>
                       {fin.remainingPrice > 0 ? formatMoney(fin.remainingPrice, currency) : '—'}
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-1 border-t border-[#E2D6BE]/80 dark:border-[#263B45]">
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-dashed border-[#E08A3C]/45 dark:border-[#F0A85E]/35">
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     onClick={() => setPreviewInvoiceOrder(order)}
                     leftIcon={<Eye className="w-3.5 h-3.5" />}
-                    className="min-h-[38px]"
+                    className="min-h-[44px]"
                   >
                     معاينة
                   </Button>
@@ -1931,7 +1985,7 @@ export const SalesInvoicesSection: React.FC<SalesInvoicesSectionProps> = ({
                       size="sm"
                       onClick={() => handleRecordPaymentClick(order)}
                       leftIcon={<CreditCard className="w-3.5 h-3.5" />}
-                      className="min-h-[38px]"
+                      className="min-h-[44px]"
                     >
                       تسجيل دفعة
                     </Button>
@@ -1950,7 +2004,7 @@ export const SalesInvoicesSection: React.FC<SalesInvoicesSectionProps> = ({
         size="lg"
         title={previewInvoiceOrder ? `معاينة الفاتورة #${previewInvoiceOrder.orderNumber}` : 'معاينة الفاتورة'}
         subtitle="معاينة فقط بهوية غرزة"
-        icon={<FileText className="w-5 h-5 text-amber-400" />}
+        icon={<FileText className="w-5 h-5 text-[#F0A85E]" />}
         headerTone="navy"
         bodyClassName="p-4 sm:p-6"
         footer={
@@ -1984,7 +2038,7 @@ export const SalesInvoicesSection: React.FC<SalesInvoicesSectionProps> = ({
                     تسجيل دفعة
                   </Button>
                 )}
-                <Button type="button" variant="ghost" size="md" onClick={() => setPreviewInvoiceOrder(null)}>
+                <Button type="button" variant="outline" size="md" onClick={() => setPreviewInvoiceOrder(null)}>
                   إغلاق
                 </Button>
               </div>
@@ -1993,30 +2047,30 @@ export const SalesInvoicesSection: React.FC<SalesInvoicesSectionProps> = ({
         }
       >
         {previewInvoiceOrder && previewFin && (
-          <div className="rounded-2xl bg-[#FBF6EB] text-[#171C20] border border-[#C9B99B] overflow-hidden shadow-sm">
+          <div className="rounded-2xl bg-[#FFFCF5] text-[#1E2B33] border border-[#DECDA6] overflow-hidden shadow-sm">
             {/* Invoice Top Band */}
-            <div className="bg-[#0F1B23] text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#CC7233]">
+            <div className="bg-[#1E2B33] text-[#F5ECD7] px-5 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#E08A3C]/35">
               <div className="flex items-center gap-3 min-w-0">
                 <GhorzahEmblem className="w-11 h-11 shrink-0" isDark={true} />
                 <div className="min-w-0">
                   <div className="text-lg font-black tracking-tight truncate">{shop?.name || 'مشغل غرزة'}</div>
                   {shop?.tagline && (
-                    <div className="text-[11px] text-[#E8D9BE] truncate">{shop.tagline}</div>
+                    <div className="text-[11px] text-[#DECDA6] truncate">{shop.tagline}</div>
                   )}
-                  <div className="text-[11px] text-[#D0DBE2] flex flex-wrap items-center gap-x-2.5 gap-y-0.5 mt-0.5">
+                  <div className="text-[11px] text-[#E6ECEF] space-y-0.5 mt-0.5">
                     {(shop?.city || shop?.address) && (
-                      <span>{[shop?.city, shop?.address].filter(Boolean).join(' — ')}</span>
+                      <div>{[shop?.city, shop?.address].filter(Boolean).join(' — ')}</div>
                     )}
                     {shop?.phone && (
-                      <span className="font-mono" dir="ltr">
+                      <div className="font-mono font-semibold" dir="ltr">
                         {shop.phone}
-                      </span>
+                      </div>
                     )}
                   </div>
                 </div>
               </div>
               <div className="text-left shrink-0">
-                <div className="text-[11px] text-[#F0B173] font-bold">فاتورة مبيعات (معاينة)</div>
+                <div className="text-[11px] text-[#F0A85E] font-bold">فاتورة مبيعات (معاينة)</div>
                 <div className="text-base font-black font-mono tabular-nums" dir="ltr">
                   #{previewInvoiceOrder.orderNumber}
                 </div>
@@ -2025,44 +2079,46 @@ export const SalesInvoicesSection: React.FC<SalesInvoicesSectionProps> = ({
 
             {/* Client & Date */}
             <div className="p-5 space-y-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-[#F3EBD9]/80 rounded-xl p-3.5 border border-[#DDD0B8]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-[#FBF3E2] rounded-xl p-3.5 border border-[#DECDA6]">
                 <div>
-                  <span className="text-[#5D666D] block">العميل</span>
-                  <strong className="text-sm font-black text-[#171C20] mt-0.5 block">
+                  <span className="text-[#7A6B50] block">العميل</span>
+                  <strong className="text-sm font-black text-[#1E2B33] mt-0.5 block">
                     {previewInvoiceOrder.clientName}
                   </strong>
                   {previewInvoiceOrder.clientPhone && (
-                    <span className="font-mono text-[#4F565B]" dir="ltr">
+                    <span className="font-mono text-[#1E2B33]" dir="ltr">
                       {previewInvoiceOrder.clientPhone}
                     </span>
                   )}
                 </div>
                 <div className="sm:text-left">
-                  <span className="text-[#5D666D] block">التاريخ</span>
-                  <strong className="text-sm font-black font-mono tabular-nums text-[#171C20] mt-0.5 block">
-                    {(previewInvoiceOrder.createdAt || previewInvoiceOrder.receivedDate || '').slice(0, 10) || '—'}
+                  <span className="text-[#7A6B50] block">التاريخ</span>
+                  <strong className="text-sm font-black font-mono tabular-nums text-[#1E2B33] mt-0.5 block">
+                    {(previewInvoiceOrder.createdAt || previewInvoiceOrder.receivedDate || '').slice(0, 10)
+                      ? <bdi dir="ltr">{(previewInvoiceOrder.createdAt || previewInvoiceOrder.receivedDate || '').slice(0, 10)}</bdi>
+                      : '—'}
                   </strong>
                   {previewInvoiceOrder.deliveryDate && (
-                    <span className="text-[#4F565B] block mt-0.5">
-                      موعد التسليم: <span className="font-mono tabular-nums">{previewInvoiceOrder.deliveryDate.slice(0, 10)}</span>
+                    <span className="text-[#1E2B33] block mt-0.5">
+                      موعد التسليم: <span className="font-mono tabular-nums"><bdi dir="ltr">{previewInvoiceOrder.deliveryDate.slice(0, 10)}</bdi></span>
                     </span>
                   )}
                 </div>
               </div>
 
               {/* Order Summary Line */}
-              <div className="rounded-xl border border-[#DDD0B8] overflow-hidden">
-                <div className="bg-[#154A52] text-white text-xs font-bold px-4 py-2.5 flex items-center justify-between">
+              <div className="rounded-xl border border-[#DECDA6] overflow-hidden">
+                <div className="bg-[#264B53] text-[#F5ECD7] text-xs font-bold px-4 py-2.5 flex items-center justify-between">
                   <span>البيان</span>
                   <span>المبلغ</span>
                 </div>
-                <div className="px-4 py-3.5 bg-white/80 flex items-center justify-between gap-3 text-sm">
+                <div className="px-4 py-3.5 bg-[#FFFCF5] flex items-center justify-between gap-3 text-sm">
                   <div>
-                    <div className="font-black text-[#171C20]">
+                    <div className="font-black text-[#1E2B33]">
                       طلب تفصيل #{previewInvoiceOrder.orderNumber}
                     </div>
                     {previewInvoiceOrder.fabricType && (
-                      <div className="text-xs text-[#5D666D] mt-0.5">
+                      <div className="text-xs text-[#7A6B50] mt-0.5">
                         القماش: {previewInvoiceOrder.fabricType}
                       </div>
                     )}
@@ -2074,20 +2130,20 @@ export const SalesInvoicesSection: React.FC<SalesInvoicesSectionProps> = ({
               </div>
 
               {/* Totals */}
-              <div className="flex flex-col gap-2 text-sm bg-[#F3EBD9]/70 rounded-xl p-4 border border-[#DDD0B8]">
+              <div className="flex flex-col gap-2 text-sm bg-[#FBF3E2] rounded-xl p-4 border border-[#DECDA6]">
                 <div className="flex items-center justify-between">
-                  <span className="text-[#4F565B] font-bold">الإجمالي</span>
+                  <span className="text-[#7A6B50] font-bold">الإجمالي</span>
                   <strong className="font-black text-base tabular-nums">{formatMoney(previewFin.totalPrice, currency)}</strong>
                 </div>
-                <div className="flex items-center justify-between text-emerald-800">
+                <div className="flex items-center justify-between text-[#264B53]">
                   <span className="font-bold">المدفوع</span>
                   <strong className="font-black tabular-nums">{formatMoney(previewFin.totalPaid, currency)}</strong>
                 </div>
-                <div className="border-t border-[#D4C5A6] pt-2 flex items-center justify-between">
-                  <span className="font-black text-[#171C20]">المتبقي</span>
+                <div className="border-t border-[#D1BC8E] pt-2 flex items-center justify-between">
+                  <span className="font-black text-[#1E2B33]">المتبقي</span>
                   <strong
                     className={`text-lg font-black tabular-nums ${
-                      previewFin.remainingPrice > 0 ? 'text-[#B55E24]' : 'text-emerald-700'
+                      previewFin.remainingPrice > 0 ? 'text-[#8E4F37]' : 'text-[#264B53]'
                     }`}
                   >
                     {previewFin.remainingPrice > 0 ? formatMoney(previewFin.remainingPrice, currency) : 'مسددة بالكامل'}
@@ -2256,7 +2312,7 @@ export const TailorDeliveriesSection: React.FC<TailorDeliveriesSectionProps> = (
   return (
     <div className="space-y-5 pb-10">
       <PageHeader
-        icon={<Atelier3DShears className="w-7 h-7" />}
+        icon={<Scissors className="w-5 h-5" />}
         tone="amber"
         title="تسليمات الخياطين"
         subtitle="اعرف سريعاً من عنده كل طلب ومتى موعد تسليمه"
@@ -2276,15 +2332,15 @@ export const TailorDeliveriesSection: React.FC<TailorDeliveriesSectionProps> = (
                 onClick={() => setSelectedTailor((prev) => (prev?.toLowerCase() === tc.name.toLowerCase() ? null : tc.name))}
                 className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
                   isSelected
-                    ? 'bg-[#154A52] text-white border-[#E5944D]'
-                    : 'bg-[#F3EBD9] dark:bg-[#1B2B34] text-[#171C20] dark:text-white border-[#C9B99B] dark:border-[#304750] hover:border-[#CC7233]'
+                    ? 'bg-[#1E2B33] text-[#F5ECD7] border-[#E08A3C]'
+                    : 'bg-[#FFFCF5] dark:bg-[#244951] text-[#1E2B33] dark:text-[#F2F4F5] border-[#DECDA6] dark:border-[#345E67] hover:border-[#E08A3C]'
                 }`}
               >
-                <Scissors className="w-3.5 h-3.5 text-[#CC7233] dark:text-[#F0B173] shrink-0" />
+                <Scissors className="w-3.5 h-3.5 text-[#E08A3C] dark:text-[#F0A85E] shrink-0" />
                 <span>{tc.name}</span>
                 <span className="tabular-nums opacity-80">({tc.activeCount})</span>
                 {tc.overdueCount > 0 && (
-                  <span className="text-rose-600 dark:text-rose-400 font-black tabular-nums">
+                  <span className="text-[#B94A58] dark:text-[#E87E8B] font-black tabular-nums">
                     · {tc.overdueCount} متأخر
                   </span>
                 )}
@@ -2333,7 +2389,7 @@ export const TailorDeliveriesSection: React.FC<TailorDeliveriesSectionProps> = (
 
       {filteredOrders.length === 0 ? (
         <EmptyState
-          icon={<Atelier3DShears className="w-8 h-8" />}
+          icon={<Scissors className="w-6 h-6 text-[#A65C1B] dark:text-[#F0A85E]" />}
           backdropImage={ordersTailoringHeroImg}
           backdropAlt="متابعة تسليم الطلبات للخياطين ومراحل الإنجاز"
           title="لا توجد طلبات مطابقة"
@@ -2353,55 +2409,67 @@ export const TailorDeliveriesSection: React.FC<TailorDeliveriesSectionProps> = (
             return (
               <SectionCard key={ord.id} padding="md" className="flex flex-col justify-between gap-3">
                 <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="font-black text-[#171C20] dark:text-white text-sm truncate">
-                      #{ord.orderNumber} — {ord.clientName}
-                    </div>
-                    <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                      <StatusBadge tone={late ? 'rose' : ord.status === 'delivered' || ord.status === 'ready' ? 'emerald' : 'sky'} size="xs">
-                        {statusLabel}
-                      </StatusBadge>
-                      {late && <StatusBadge tone="rose" size="xs">متأخر</StatusBadge>}
-                      {handoffLabel && (
-                        <StatusBadge tone={assign?.isReceivedFromTailor ? 'emerald' : 'amber'} size="xs">
-                          {handoffLabel}
+                  <div className="min-w-0 flex items-start gap-2.5">
+                    <span className="w-8 h-8 rounded-xl bg-[#FBF3E2] dark:bg-[#141E26] border border-[#DECDA6] dark:border-[#345E67] text-[#1E2B33] dark:text-[#F0A85E] flex items-center justify-center shrink-0 mt-0.5">
+                      <GarmentMiniGlyph order={ord} size={19} />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="font-black text-[#1E2B33] dark:text-[#F2F4F5] text-sm leading-snug line-clamp-2">
+                        #{ord.orderNumber} — {ord.clientName}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                        <StatusBadge tone={late ? 'rose' : ord.status === 'delivered' || ord.status === 'ready' ? 'emerald' : 'sky'} size="xs">
+                          {statusLabel}
                         </StatusBadge>
-                      )}
+                        {late && <StatusBadge tone="rose" size="xs">متأخر</StatusBadge>}
+                        {handoffLabel && (
+                          <StatusBadge tone={assign?.isReceivedFromTailor ? 'emerald' : 'amber'} size="xs">
+                            {handoffLabel}
+                          </StatusBadge>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
 
                 {assign?.notes && (
-                  <div className="text-[11px] text-stone-500 dark:text-[#93A1AA] truncate">
+                  <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0] leading-snug line-clamp-2">
                     {assign.notes}
                   </div>
                 )}
 
-                <div className="grid grid-cols-3 gap-2 rounded-xl bg-[#ECE2CE]/65 dark:bg-[#0F1B23] border border-[#D4C5A6]/70 dark:border-[#304750] p-2.5 text-center text-xs tabular-nums">
-                  <div>
-                    <div className="text-[10px] text-stone-500 dark:text-[#93A1AA]">الخياط</div>
-                    <div className="font-bold text-[#171C20] dark:text-white truncate">{assign?.tailorName || 'غير مسند'}</div>
+                <div className="grid grid-cols-3 gap-2 rounded-xl bg-[#FBF3E2] dark:bg-[#141E26] border border-[#DECDA6] dark:border-[#345E67] p-2.5 text-center text-xs tabular-nums">
+                  <div className="flex flex-col items-center justify-center gap-0.5">
+                    <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0]">الخياط</div>
+                    <div className="inline-flex items-center justify-center gap-1 max-w-full">
+                      {assign?.tailorName && (
+                        <span className="w-5 h-5 rounded-full border border-[#E08A3C]/75 bg-[#FFFCF5] dark:bg-[#244951] text-[#1E2B33] dark:text-[#F0A85E] text-xs font-black flex items-center justify-center shrink-0">
+                          {assign.tailorName.trim().charAt(0)}
+                        </span>
+                      )}
+                      <span className="font-bold text-[#1E2B33] dark:text-[#F2F4F5] truncate">{assign?.tailorName || 'غير مسند'}</span>
+                    </div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-stone-500 dark:text-[#93A1AA]">التسليم</div>
-                    <div className={`font-mono font-bold text-[11px] ${late ? 'text-rose-700 dark:text-rose-400' : 'text-[#171C20] dark:text-white'}`}>
+                    <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0]">التسليم</div>
+                    <div className={`font-mono font-bold text-xs ${late ? 'text-[#B94A58] dark:text-[#E87E8B]' : 'text-[#1E2B33] dark:text-[#F2F4F5]'}`}>
                       {ord.deliveryDate ? ord.deliveryDate.slice(0, 10) : 'غير محدد'}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-stone-500 dark:text-[#93A1AA]">الأجر</div>
-                    <div className="font-bold text-stone-700 dark:text-[#B3C2CB]">
+                    <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0]">الأجر</div>
+                    <div className="font-bold text-[#1E2B33] dark:text-[#DFD5BE]">
                       {assign?.pieceCost ? formatMoney(assign.pieceCost, currency) : '—'}
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-1.5 pt-1 border-t border-[#E2D6BE]/80 dark:border-[#263B45]">
+                <div className="flex items-center justify-between gap-1.5 pt-1 border-t border-[#DECDA6]/80 dark:border-[#345E67]">
                   <Select
                     value={ord.status}
                     onChange={(e) => onUpdateOrderStatus(ord.id, e.target.value as OrderStatus)}
                     aria-label="تحديث حالة الطلب"
-                    className="min-h-[36px] text-xs font-bold flex-1"
+                    className="min-h-[44px] text-xs font-bold flex-1"
                   >
                     <option value="received">مستلم</option>
                     <option value="cutting">قص</option>
@@ -2468,7 +2536,7 @@ export const TailorDeliveriesSection: React.FC<TailorDeliveriesSectionProps> = (
                 if (assignError) setAssignError('');
               }}
               placeholder="اكتب اسم الخياط أو اختر من الطاقم"
-              className="kh-input w-full min-h-[44px] text-sm focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+              className="kh-input w-full min-h-[44px] text-sm focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
             />
             {staffTailors.length > 0 && (
               <datalist id="ghorzah-tailors-list">

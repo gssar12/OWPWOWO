@@ -60,7 +60,7 @@ const AiPortalOverlayMarkup: React.FC = () => (
             cx="60"
             cy="60"
             r="54"
-            stroke="rgba(240, 204, 152, 0.5)"
+            stroke="rgba(240,204,152,0.5)"
             strokeWidth="1.25"
             strokeDasharray="4 6"
           />
@@ -89,7 +89,7 @@ const AiPortalOverlayMarkup: React.FC = () => (
         <div className="text-base sm:text-lg font-black text-[#FFF7EA] tracking-normal drop-shadow-sm">
           مساعد غُرزة الذكي
         </div>
-        <div className="text-[11px] font-bold text-[#F0B173]">
+        <div className="text-[11px] font-bold text-[#F0A85E]">
           دار التفصيل الرقمية
         </div>
       </div>
@@ -104,7 +104,7 @@ const AiPortalOverlayMarkup: React.FC = () => (
  * - انتقال كشاف استوديو التصميم الفاخر (Studio Spotlight Reveal)
  * - موجة الكسوف الذهبية لتبديل الوضع النهاري / الليلي (Solar/Obsidian Eclipse Wave)
  */
-export const AtelierTransitionStage: React.FC<{
+const AtelierTransitionStageComponent: React.FC<{
   activeTab: AppTab;
   navDirection: 'forward' | 'backward' | 'none';
   workshopType?: WorkshopType;
@@ -161,7 +161,7 @@ export const AtelierTransitionStage: React.FC<{
       playAtelierSound('atelierReveal');
     }
 
-    const duration = compactMobile ? 250 : variant === 'studio_spotlight' ? 680 : 540;
+    const duration = compactMobile ? 200 : variant === 'studio_spotlight' ? 520 : 400;
     const timer = window.setTimeout(() => {
       setSectionFx((current) => (current?.key === key ? null : current));
     }, duration);
@@ -180,7 +180,7 @@ export const AtelierTransitionStage: React.FC<{
         if (morphTimer) window.clearTimeout(morphTimer);
         morphTimer = window.setTimeout(() => {
           document.documentElement.classList.remove('atelier-theme-morphing');
-        }, 360);
+        }, 260);
       }
 
       if (isCompactMobileViewport()) return;
@@ -207,7 +207,7 @@ export const AtelierTransitionStage: React.FC<{
       if (timer) window.clearTimeout(timer);
       timer = window.setTimeout(() => {
         setEclipseFx((current) => (current?.key === key ? null : current));
-      }, 560);
+      }, 460);
     };
 
     window.addEventListener(THEME_ECLIPSE_EVENT, onThemeEclipse);
@@ -258,12 +258,12 @@ export const AtelierTransitionStage: React.FC<{
           <div className="atelier-studio-beam absolute inset-0" />
           <div className="atelier-studio-grid absolute inset-0" />
           <div className="atelier-studio-crest absolute inset-0 flex items-center justify-center">
-            <div className="px-6 py-3 rounded-2xl bg-[#09151C]/92 border border-[#F0B173]/65 shadow-2xl flex items-center gap-3">
-              <span className="w-2 h-2 rotate-45 bg-[#F0B173]" />
+            <div className="px-6 py-3 rounded-2xl bg-[#09151C]/92 border border-[#F0A85E]/65 shadow-2xl flex items-center gap-3">
+              <span className="w-2 h-2 rotate-45 bg-[#F0A85E]" />
               <span className="text-sm sm:text-base font-black text-[#FFF7EA]">
                 {sectionFx.label}
               </span>
-              <span className="w-2 h-2 rotate-45 bg-[#F0B173]" />
+              <span className="w-2 h-2 rotate-45 bg-[#F0A85E]" />
             </div>
           </div>
         </div>
@@ -310,3 +310,5 @@ export const AtelierTransitionStage: React.FC<{
     </>
   );
 };
+
+export const AtelierTransitionStage = React.memo(AtelierTransitionStageComponent);

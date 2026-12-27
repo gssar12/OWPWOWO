@@ -46,17 +46,17 @@ export const CollapsibleOptionGroup: React.FC<CollapsibleOptionGroupProps> = ({
 
   return (
     <section
-      className={`rounded-2xl border border-[#CFDCE4] dark:border-[#304750] bg-white dark:bg-[#1B2B34] shadow-2xs overflow-hidden transition-colors ${className}`}
+      className={`rounded-2xl border border-[#CFDCE4] dark:border-[#345E67] bg-white dark:bg-[#1B2B34] shadow-2xs overflow-hidden transition-colors ${className}`}
     >
       <button
         type="button"
         onClick={handleToggle}
         aria-expanded={open}
-        className="w-full min-h-[52px] px-3.5 sm:px-4 py-2.5 flex items-center justify-between gap-2.5 text-right bg-[#F9FBFD] dark:bg-[#14222A] hover:bg-[#EDF2F6] dark:hover:bg-[#1E313B] active:scale-[0.995] transition-colors cursor-pointer select-none"
+        className="w-full min-h-[52px] px-3.5 sm:px-4 py-2.5 flex items-center justify-between gap-2.5 text-right bg-[#F9FBFD] dark:bg-[#141E26] hover:bg-[#EDF2F6] dark:hover:bg-[#1E313B] active:scale-[0.995] transition-colors cursor-pointer select-none"
       >
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
           {icon && (
-            <span className="w-8 h-8 rounded-xl bg-white dark:bg-[#1B2B34] border border-[#CFDCE4] dark:border-[#304750] text-[#B87542] dark:text-[#E5944D] flex items-center justify-center shrink-0 shadow-2xs">
+            <span className="w-8 h-8 rounded-xl bg-white dark:bg-[#1B2B34] border border-[#CFDCE4] dark:border-[#345E67] text-[#B87542] dark:text-[#E08A3C] flex items-center justify-center shrink-0 shadow-2xs">
               {icon}
             </span>
           )}
@@ -72,7 +72,7 @@ export const CollapsibleOptionGroup: React.FC<CollapsibleOptionGroupProps> = ({
                     style={{ backgroundColor: colorSwatchHex }}
                   />
                 )}
-                <span className="text-[11px] font-bold text-[#525E68] dark:text-[#A6B6C0] truncate">
+                <span className="text-[11px] font-bold text-[#7A6B50] dark:text-[#A6B6C0] truncate">
                   {selectedSummary}
                 </span>
               </div>
@@ -83,8 +83,8 @@ export const CollapsibleOptionGroup: React.FC<CollapsibleOptionGroupProps> = ({
         <div className="flex items-center gap-2 shrink-0">
           {headerRightSlot}
           <span
-            className={`w-7 h-7 rounded-lg border border-[#CFDCE4] dark:border-[#304750] bg-white dark:bg-[#1B2B34] text-[#525E68] dark:text-[#D0DBE2] flex items-center justify-center transition-transform duration-200 ${
-              open ? 'rotate-180 text-[#B87542] dark:text-[#E5944D] border-[#CC7233]/40' : ''
+            className={`w-7 h-7 rounded-lg border border-[#CFDCE4] dark:border-[#345E67] bg-white dark:bg-[#1B2B34] text-[#7A6B50] dark:text-[#F2F4F5] flex items-center justify-center transition-transform duration-200 ${
+              open ? 'rotate-180 text-[#B87542] dark:text-[#E08A3C] border-[#E08A3C]/40' : ''
             }`}
           >
             <ChevronDown className="w-4 h-4" />
@@ -93,7 +93,7 @@ export const CollapsibleOptionGroup: React.FC<CollapsibleOptionGroupProps> = ({
       </button>
 
       {open && (
-        <div className="p-3.5 sm:p-4 border-t border-[#CFDCE4]/80 dark:border-[#304750]/80 space-y-3 bg-white dark:bg-[#1B2B34]">
+        <div className="p-3.5 sm:p-4 border-t border-[#CFDCE4]/80 dark:border-[#345E67]/80 space-y-3 bg-white dark:bg-[#1B2B34]">
           {children}
         </div>
       )}

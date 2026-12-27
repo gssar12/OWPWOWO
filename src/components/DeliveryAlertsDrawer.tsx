@@ -6,14 +6,15 @@ import {
   Calendar,
   CheckCircle2,
   MessageCircle,
-  DollarSign,
+  Wallet,
   Eye,
 } from 'lucide-react';
 import { Order, TailorShop } from '../types';
-import { getCurrencySymbol } from '../utils/currency';
+import { formatCount } from '../utils/currency';
 import { calculateOrderFinancials } from '../utils/orderFinancials';
 import { ORDER_STATUS_CONFIG } from '../data/mockData';
-import { Button, DrawerShell, EmptyState, SegmentedTabs, StatusBadge } from './ui/DesignSystem';
+import { Button, DrawerShell, EmptyState, MoneyDisplay, SegmentedTabs, StatusBadge } from './ui/DesignSystem';
+import { GarmentMiniGlyph, resolveOrderGarmentKind } from './ui/GhurzahAestheticArt';
 
 interface DeliveryAlertsDrawerProps {
   isOpen: boolean;
@@ -37,7 +38,6 @@ export const DeliveryAlertsDrawer: React.FC<DeliveryAlertsDrawerProps> = ({
   shop,
 }) => {
   const [filter, setFilter] = useState<AlertFilter>('all');
-  const currency = useMemo(() => getCurrencySymbol(), [isOpen]);
 
   // Today and tomorrow dates in local YYYY-MM-DD (matching Dashboard & isOrderOverdue)
   const { todayStr, tomorrowStr } = useMemo(() => {
@@ -121,9 +121,9 @@ export const DeliveryAlertsDrawer: React.FC<DeliveryAlertsDrawerProps> = ({
       onClose={onClose}
       title="تنبيهات مواعيد التسليم والبروفات"
       subtitle="متابعة دقيقة للطلبات الحرجة والمستحقة لضمان دقة مواعيد المشغل"
-      icon={<Bell className="w-5 h-5 text-[#E5944D]" />}
+      icon={<Bell className="w-5 h-5 text-[#E08A3C]" />}
       subHeader={
-        <div className="p-3 bg-[#ECE2CE] dark:bg-[#0C161D] border-b border-[#C9B99B] dark:border-[#304750] shrink-0">
+        <div className="p-3 bg-[#F0E2C6] dark:bg-[#141E26] border-b border-[#D1BC8E] dark:border-[#345E67] shrink-0">
           <SegmentedTabs
             size="md"
             value={filter}
@@ -133,17 +133,17 @@ export const DeliveryAlertsDrawer: React.FC<DeliveryAlertsDrawerProps> = ({
         </div>
       }
       footer={
-        <div className="flex items-center justify-between gap-2 text-xs text-[#4F565B] dark:text-[#A6B6C0]">
+        <div className="flex items-center justify-between gap-2 text-xs text-[#6F6046] dark:text-[#A6B6C0]">
           <span className="tabular-nums font-bold">
-            المعروض: {displayedList.length} طلب
+            المعروض: {formatCount(displayedList.length)} طلب
           </span>
-          <Button type="button" variant="outline" size="sm" onClick={onClose} className="min-h-[40px] sm:min-h-[36px]">
+          <Button type="button" variant="outline" size="sm" onClick={onClose} className="min-h-[44px]">
             إغلاق
           </Button>
         </div>
       }
     >
-      <div className="p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-3 bg-[#E6DBC7]/75 dark:bg-[#121E26]/70 min-h-full">
+      <div className="p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-3 bg-[#FBF3E2] dark:bg-[#141E26] min-h-full">
         {displayedList.length > 0 ? (
           <div key={filter} className="space-y-3">
             {displayedList.map((ord, idx) => {
@@ -161,21 +161,21 @@ export const DeliveryAlertsDrawer: React.FC<DeliveryAlertsDrawerProps> = ({
                 <div
                   key={ord.id}
                   style={{ animationDelay: `${Math.min(idx * 35, 210)}ms` }}
-                  className={`alert-card-stagger p-3.5 rounded-2xl border transition-colors motion-reduce:transition-none space-y-2.5 shadow-2xs ${
+                  className={`p-3.5 rounded-2xl border transition-colors motion-reduce:transition-none space-y-2.5 shadow-2xs ${
                     isOverdue
-                      ? 'bg-rose-50/90 dark:bg-rose-500/12 border-rose-300 dark:border-rose-500/40'
+                      ? 'bg-[#FFFCF5] dark:bg-[#244951] border-[#DECDA6] dark:border-[#345E67] border-r-[3px] border-r-[#B94A58] dark:border-r-[#E87E8B]'
                       : isToday
-                      ? 'bg-amber-50/90 dark:bg-amber-500/12 border-amber-300 dark:border-amber-500/40'
-                      : 'bg-[#F9F3E6] dark:bg-[#1B2B34] border-[#C9B99B] dark:border-[#304750] hover:border-[#CC7233]/70 dark:hover:border-[#E5944D]/65'
+                      ? 'bg-[#FFFCF5] dark:bg-[#244951] border-[#DECDA6] dark:border-[#345E67] border-r-[3px] border-r-[#B87355] dark:border-r-[#E08A3C]'
+                      : 'bg-[#FFFCF5] dark:bg-[#244951] border-[#DECDA6] dark:border-[#345E67] hover:border-[#E08A3C] dark:hover:border-[#F0A85E]/70'
                   }`}
                 >
                   {/* Top Bar: Order # + Date Badge */}
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2 min-w-0">
-                      <bdi dir="ltr" className="px-2 py-0.5 rounded-lg bg-[#154A52] dark:bg-[#0C161D] text-[#F0B173] border border-[#E5944D]/35 font-mono text-xs font-black shrink-0 tabular-nums">
+                      <bdi dir="ltr" className="px-2 py-0.5 rounded-lg bg-[#1E2B33] dark:bg-[#141E26] text-[#F0A85E] border border-[#E08A3C]/50 font-mono text-xs font-black shrink-0 tabular-nums">
                         #{ord.orderNumber}
                       </bdi>
-                      <span className="text-xs font-bold text-[#171C20] dark:text-[#D0DBE2] break-words">
+                      <span className="text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] break-words">
                         {ord.garmentType}
                       </span>
                       {ord.isUrgent && (
@@ -187,7 +187,7 @@ export const DeliveryAlertsDrawer: React.FC<DeliveryAlertsDrawerProps> = ({
 
                     <div className="text-left shrink-0">
                       {isOverdue && (
-                        <StatusBadge tone="rose" size="xs" icon={<AlertTriangle className="w-3 h-3" />}>
+                        <StatusBadge tone="rose" size="xs" icon={<Clock className="w-3 h-3" />}>
                           متأخر عن الموعد
                         </StatusBadge>
                       )}
@@ -205,42 +205,46 @@ export const DeliveryAlertsDrawer: React.FC<DeliveryAlertsDrawerProps> = ({
                   </div>
 
                   {/* Client Details & Stage */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#4F565B] dark:text-[#D0DBE2]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#1E2B33] dark:text-[#E5D7BC]">
                     <div className="flex flex-wrap items-center gap-2 min-w-0">
-                      <strong className="text-[#171C20] dark:text-white font-bold break-words">
+                      <span className="w-6 h-6 rounded-lg bg-[#FBF3E2] dark:bg-[#141E26] border border-[#DECDA6] dark:border-[#345E67] inline-flex items-center justify-center shrink-0">
+                        <GarmentMiniGlyph kind={resolveOrderGarmentKind(ord)} className="w-4 h-4" />
+                      </span>
+                      <strong className="text-[#1E2B33] dark:text-[#F2F4F5] font-bold break-words">
                         {ord.clientName}
                       </strong>
-                      <span className="font-mono text-[11px] text-[#666B6E] dark:text-[#A6B6C0] tabular-nums" dir="ltr">
+                      <span className="font-mono text-xs text-[#6F6046] dark:text-[#B9AD95] tabular-nums" dir="ltr">
                         {ord.clientPhone}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-1.5 text-[11px] shrink-0 text-[#4F565B] dark:text-[#A6B6C0]">
+                    <div className="flex items-center gap-1.5 text-xs shrink-0 text-[#6F6046] dark:text-[#B9AD95]">
                       <span>المرحلة:</span>
-                      <strong className="font-bold text-[#171C20] dark:text-white">
+                      <strong className="font-bold text-[#1E2B33] dark:text-[#F2F4F5]">
                         {statusLabel}
                       </strong>
                     </div>
                   </div>
 
                   {/* Financial & Delivery Date Strip */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] pt-2 border-t border-[#DACDB5] dark:border-[#304750]">
-                    <div className="flex items-center gap-1 text-[#4F565B] dark:text-[#A6B6C0]">
-                      <Calendar className="w-3.5 h-3.5 text-[#666B6E] dark:text-[#A6B6C0]" />
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-2 border-t border-[#DECDA6] dark:border-[#345E67]">
+                    <div className="flex items-center gap-1 text-[#6F6046] dark:text-[#B9AD95]">
+                      <Calendar className="w-3.5 h-3.5 text-[#6F6046] dark:text-[#B9AD95]" />
                       <span>
                         موعد التسليم:{' '}
-                        <strong className="text-[#171C20] dark:text-white tabular-nums">
+                        <strong className="text-[#1E2B33] dark:text-[#F2F4F5] tabular-nums">
                           {ord.deliveryDate ? <bdi dir="ltr">{ord.deliveryDate}</bdi> : 'غير محدد'}
                         </strong>
                       </span>
                     </div>
 
                     {fin.remainingPrice > 0 ? (
-                      <span className="font-black text-rose-700 dark:text-rose-400 tabular-nums">
-                        متبقي: {fin.remainingPrice} {currency}
+                      <span className="font-black text-[#B94A58] dark:text-[#E87E8B] tabular-nums inline-flex items-baseline gap-1">
+                        <span>متبقي:</span>
+                        <MoneyDisplay amount={fin.remainingPrice} />
                       </span>
                     ) : (
-                      <span className="font-bold text-emerald-700 dark:text-emerald-400">
+                      <span className="font-bold text-[#264B53] dark:text-[#A9B7C0]">
                         مدفوع بالكامل
                       </span>
                     )}
@@ -258,8 +262,8 @@ export const DeliveryAlertsDrawer: React.FC<DeliveryAlertsDrawerProps> = ({
                             onClose();
                             onOpenWhatsApp(ord);
                           }}
-                          leftIcon={<MessageCircle className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />}
-                          className="!border-emerald-600/35 dark:!border-emerald-400/35 !text-emerald-800 dark:!text-emerald-300"
+                          leftIcon={<MessageCircle className="w-3.5 h-3.5 text-[#264B53] dark:text-[#A9B7C0]" />}
+                          className="!border-[#264B53]/40 dark:!border-[#A9B7C0]/35 !text-[#264B53] dark:!text-[#A9B7C0]"
                         >
                           واتساب
                         </Button>
@@ -274,8 +278,8 @@ export const DeliveryAlertsDrawer: React.FC<DeliveryAlertsDrawerProps> = ({
                             onClose();
                             onOpenQuickPos(ord);
                           }}
-                          leftIcon={<DollarSign className="w-3.5 h-3.5 text-[#B55E24] dark:text-[#F0B173]" />}
-                          className="!border-[#CC7233]/40 dark:!border-[#E5944D]/40 !text-[#9E4F1B] dark:!text-[#F0B173]"
+                          leftIcon={<Wallet className="w-3.5 h-3.5 text-[#A65C1B] dark:text-[#F0A85E]" />}
+                          className="!border-[#E08A3C]/60 dark:!border-[#F0A85E]/45 !text-[#A65C1B] dark:!text-[#F0A85E]"
                         >
                           سداد
                         </Button>
@@ -290,7 +294,7 @@ export const DeliveryAlertsDrawer: React.FC<DeliveryAlertsDrawerProps> = ({
                         onClose();
                         onOpenOrderDetail(ord);
                       }}
-                      leftIcon={<Eye className="w-3.5 h-3.5 text-[#F0B173]" />}
+                      leftIcon={<Eye className="w-3.5 h-3.5 text-[#F0A85E]" />}
                       className="w-full xs:w-auto sm:w-auto"
                     >
                       التفاصيل
@@ -303,7 +307,7 @@ export const DeliveryAlertsDrawer: React.FC<DeliveryAlertsDrawerProps> = ({
         ) : (
           <div className="alert-card-stagger">
             <EmptyState
-              icon={<CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />}
+              icon={<CheckCircle2 className="w-6 h-6 text-[#264B53] dark:text-[#A9B7C0]" />}
               title="لا توجد طلبات متأخرة أو حرجة في هذا التصنيف"
               description="جميع مواعيد التسليم تسير وفق الجدول المحدد للمشغل بشكل ممتاز."
             />

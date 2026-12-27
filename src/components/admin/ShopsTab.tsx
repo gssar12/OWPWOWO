@@ -483,7 +483,7 @@ export const ShopsTab: React.FC<ShopsTabProps> = ({
                 tone === 'emerald'
                   ? 'bg-emerald-500/12 border-emerald-500/30 text-emerald-300'
                   : tone === 'amber'
-                  ? 'bg-[#E5944D]/12 border-[#E5944D]/35 text-[#F2B366]'
+                  ? 'bg-[#E08A3C]/12 border-[#E08A3C]/35 text-[#F2B366]'
                   : tone === 'rose'
                   ? 'bg-rose-500/12 border-rose-500/30 text-rose-300'
                   : tone === 'sky'
@@ -497,7 +497,7 @@ export const ShopsTab: React.FC<ShopsTabProps> = ({
                   className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 transition-colors cursor-pointer ${
                     isSelected
                       ? 'bg-amber-500/10 border-amber-500/50'
-                      : 'bg-[#0F1B23] border-[#334448] hover:border-amber-500/40 hover:bg-[#14232D]'
+                      : 'bg-[#1E2B33] border-[#334448] hover:border-amber-500/40 hover:bg-[#14232D]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">

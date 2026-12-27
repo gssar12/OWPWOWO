@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ClipboardList } from 'lucide-react';
+import { ClipboardList, Scissors, Shirt, Layers, Palette, Sparkles, CircleDot } from 'lucide-react';
 import {
   PantsDesignDetails,
   ShirtDesignDetails,
@@ -164,46 +164,62 @@ export const GarmentDesignSummary: React.FC<GarmentDesignSummaryProps> = React.m
 
   return (
     <div
-      className={`rounded-2xl border border-[#CFDCE4] dark:border-[#304750] bg-[#F9FBFD] dark:bg-[#14222A] p-3 sm:p-3.5 text-right ${className}`}
+      className={`rounded-2xl border border-[#CFDCE4] dark:border-[#345E67] bg-[#F9FBFD] dark:bg-[#141E26] p-3 sm:p-3.5 text-right ${className}`}
     >
-      <div className="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-[#CFDCE4]/80 dark:border-[#304750]/80">
+      <div className="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-[#CFDCE4]/80 dark:border-[#345E67]/80">
         <div className="flex items-center gap-1.5 text-xs font-black text-[#111820] dark:text-white">
-          <ClipboardList className="w-3.5 h-3.5 text-[#B87542] dark:text-[#E5944D] shrink-0" />
+          <ClipboardList className="w-3.5 h-3.5 text-[#B87542] dark:text-[#E08A3C] shrink-0" />
           <span>{title}</span>
         </div>
-        <span className="text-[10px] font-bold text-[#5F6B75] dark:text-[#93A1AA]">
+        <span className="text-[10px] font-bold text-[#5F6B75] dark:text-[#A9B7C0]">
           مواصفات التنفيذ
         </span>
       </div>
 
       <div className={`grid ${compact ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2'} gap-2`}>
-        {rows.map((row, idx) => (
-          <div
-            key={`${row.label}-${idx}`}
-            className={`rounded-xl border px-2.5 py-2 ${
-              row.fullWidth ? 'col-span-full' : ''
-            } ${
-              row.highlight
-                ? 'border-[#CC7233]/40 bg-[#CC7233]/8 dark:border-[#E5944D]/40 dark:bg-[#E5944D]/10'
-                : 'border-[#CFDCE4]/80 dark:border-[#304750] bg-white dark:bg-[#1B2B34]'
-            }`}
-          >
-            <div className="text-[10px] font-bold text-[#5F6B75] dark:text-[#93A1AA] truncate">
-              {row.label}
+        {rows.map((row, idx) => {
+          const lbl = row.label;
+          const RowIcon =
+            lbl.includes('اللون') || lbl.includes('لون')
+              ? Palette
+              : lbl.includes('القماش')
+              ? Sparkles
+              : lbl.includes('الجيب') || lbl.includes('الجيوب') || lbl.includes('الثنيات') || lbl.includes('الكمر') || lbl.includes('الخصر')
+              ? Layers
+              : lbl.includes('الأزرار') || lbl.includes('الكبك') || lbl.includes('الإغلاق') || lbl.includes('الحزام')
+              ? CircleDot
+              : lbl.includes('الكم') || lbl.includes('الأكمام') || lbl.includes('الأسورة') || lbl.includes('الردة') || lbl.includes('فتحة') || lbl.includes('نهاية') || lbl.includes('تشطيب') || lbl.includes('خط')
+              ? Scissors
+              : Shirt;
+          return (
+            <div
+              key={`${row.label}-${idx}`}
+              className={`rounded-xl border px-2.5 py-2 ${
+                row.fullWidth ? 'col-span-full' : ''
+              } ${
+                row.highlight
+                  ? 'border-[#E08A3C]/50 bg-[#E08A3C]/10 dark:border-[#F0A85E]/40 dark:bg-[#F0A85E]/10'
+                  : 'border-[#DECDA6]/90 dark:border-[#345E67] bg-white dark:bg-[#1B2B34]'
+              }`}
+            >
+              <div className="flex items-center gap-1 text-[10px] font-bold text-[#5F6B75] dark:text-[#A6BAC4] truncate">
+                <RowIcon className="w-3 h-3 text-[#A07424] dark:text-[#F0A85E] shrink-0" />
+                <span className="truncate">{row.label}</span>
+              </div>
+              <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
+                {row.colorHex && (
+                  <span
+                    className="w-3 h-3 rounded-full border border-stone-400/60 dark:border-stone-500/70 shrink-0"
+                    style={{ backgroundColor: row.colorHex }}
+                  />
+                )}
+                <span className="text-[11px] sm:text-xs font-black text-[#111820] dark:text-white leading-snug break-words">
+                  {row.value}
+                </span>
+              </div>
             </div>
-            <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
-              {row.colorHex && (
-                <span
-                  className="w-3 h-3 rounded-full border border-stone-400/60 dark:border-stone-500/70 shrink-0"
-                  style={{ backgroundColor: row.colorHex }}
-                />
-              )}
-              <span className="text-[11px] sm:text-xs font-black text-[#111820] dark:text-white leading-snug break-words">
-                {row.value}
-              </span>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

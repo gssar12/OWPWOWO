@@ -130,8 +130,8 @@ export const ShopProfileModal: React.FC<ShopProfileModalProps> = ({
                 className="w-full sm:w-auto"
               >
                 {isShopFeatureEnabled(shop, 'dataExport')
-                  ? 'النسخ الاحتياطي واستعادة البيانات (JSON)'
-                  : 'استعادة البيانات من نسخة احتياطية (JSON)'}
+                  ? 'النسخ الاحتياطي واستعادة البيانات'
+                  : 'استعادة البيانات من نسخة احتياطية'}
               </Button>
             )}
           </div>
@@ -164,11 +164,11 @@ export const ShopProfileModal: React.FC<ShopProfileModalProps> = ({
 
       <form onSubmit={handleSubmit} id="profile-form" noValidate className="space-y-4">
         {/* بطاقة استعراض وتحميل شعار «غرزة» المستقل بالوضعين النهاري والليلي */}
-        <div className="p-4 rounded-2xl bg-[#F3EBD9] dark:bg-[#1B2B34] border border-[#C9B99B] dark:border-[#304750] shadow-xs space-y-3">
+        <div className="p-4 rounded-2xl bg-[#F0E2C6] dark:bg-[#244951] border border-[#D1BC8E] dark:border-[#345E67] shadow-xs space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-xs font-black text-[#171C20] dark:text-white">شعار نظام «غرزة» المعتمد</h3>
-              <p className="text-[11px] text-[#666B6E] dark:text-[#93A1AA]">معاينة الشعار بالوضعين النهاري والليلي</p>
+              <h3 className="text-xs font-black text-[#1E2B33] dark:text-white">شعار نظام «غرزة» المعتمد</h3>
+              <p className="text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">معاينة الشعار بالوضعين النهاري والليلي</p>
             </div>
             <Button
               type="button"
@@ -178,7 +178,7 @@ export const ShopProfileModal: React.FC<ShopProfileModalProps> = ({
               className="bg-amber-100 hover:bg-amber-200 text-amber-950 border-amber-300 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 dark:text-amber-300 dark:border-amber-500/40"
               onClick={() => {
                 const svgContent = `<svg viewBox="0 0 120 120" width="512" height="512" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect x="6" y="6" width="108" height="108" rx="28" fill="#F3EBD9" stroke="#D97706" stroke-width="3"/>
+  <rect x="6" y="6" width="108" height="108" rx="28" fill="#F0E2C6" stroke="#D97706" stroke-width="3"/>
   <g transform="translate(12, 12) scale(3)">
     <path d="M 6.22 18.08 A 10 10 0 0 1 6.39 13.24" stroke="#D97706" stroke-width="2.7" stroke-linecap="round"/>
     <path d="M 7.43 10.85 A 10 10 0 0 1 10.85 7.43" stroke="#D97706" stroke-width="2.7" stroke-linecap="round"/>
@@ -198,33 +198,33 @@ export const ShopProfileModal: React.FC<ShopProfileModalProps> = ({
                 a.click();
                 document.body.removeChild(a);
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
-                toast.success('تم تحميل شعار غرزة (SVG)');
+                toast.success('تم تحميل شعار غرزة');
               }}
             >
-              تحميل الشعار (SVG)
+              تحميل الشعار
             </Button>
           </div>
 
           <div className="grid grid-cols-1 xs:grid-cols-2 gap-3">
-            <div className="p-3 rounded-2xl bg-[#ECE2CE] light-preview-swatch border border-[#C9B99B] flex flex-col items-center justify-center gap-2 shadow-2xs">
+            <div className="p-3 rounded-2xl bg-[#ECE2CE] light-preview-swatch border border-[#D1BC8E] flex flex-col items-center justify-center gap-2 shadow-2xs">
               <GhorzahEmblem className="w-16 h-16 shadow-sm" isDark={false} />
               <div className="flex flex-col items-center">
-                <span className="text-base font-black text-[#171C20] select-none tracking-tight">غرزة</span>
-                <span className="text-[11px] font-bold text-[#4F565B] mt-0.5">الوضع النهاري (بيجي هادئ)</span>
+                <span className="text-base font-black text-[#1E2B33] select-none tracking-tight">غرزة</span>
+                <span className="text-[11px] font-bold text-[#7A6B50] mt-0.5">الوضع النهاري (بيجي هادئ)</span>
               </div>
             </div>
 
-            <div className="p-3 rounded-2xl bg-[#131F26] border border-[#304750] flex flex-col items-center justify-center gap-2 shadow-2xs">
+            <div className="p-3 rounded-2xl bg-[#131F26] border border-[#345E67] flex flex-col items-center justify-center gap-2 shadow-2xs">
               <GhorzahEmblem className="w-16 h-16 shadow-md" isDark={true} />
               <div className="flex flex-col items-center">
                 <span className="text-base font-black text-white select-none tracking-tight">غرزة</span>
-                <span className="text-[11px] font-bold text-[#C0AA96] mt-0.5">الوضع الليلي (Dark)</span>
+                <span className="text-[11px] font-bold text-[#C0AA96] mt-0.5">الوضع الليلي (زمردي داكن)</span>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="p-4 sm:p-5 rounded-2xl bg-[#F3EBD9] dark:bg-[#1B2B34] border border-[#C9B99B] dark:border-[#304750] shadow-xs space-y-4">
+        <div className="p-4 sm:p-5 rounded-2xl bg-[#F0E2C6] dark:bg-[#244951] border border-[#D1BC8E] dark:border-[#345E67] shadow-xs space-y-4">
         <div>
           <label className="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1.5">
             اسم المشغل / المحل <span className="text-rose-600">*</span>

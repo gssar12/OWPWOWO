@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, Monitor, Scissors, Shirt } from 'lucide-react';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { Button, PageHeader, SegmentedTabs, StatusBadge } from './ui/DesignSystem';
+import { AtelierBrandLoaderSVG } from './ui/GhurzahAestheticArt';
 import { DEFAULT_THOBE_DESIGN } from '../utils/thobeGeometry';
 import { DEFAULT_YALAK_DESIGN } from '../utils/yalakGeometry';
 import { DEFAULT_SHIRT_DESIGN } from '../data/shirtOptions';
@@ -24,9 +25,11 @@ import type {
   WorkshopType,
   YalakDesignDetails,
 } from '../types';
-import ordersTailoringHeroImg from '../assets/images/orders_tailoring_hero_v2_1798130217626.jpg';
-import yalakVestHeroImg from '../assets/images/yalak_vest_hero_v2_1798130219029.jpg';
-import luxuryAtelierEditorialImg from '../assets/images/luxury_atelier_editorial_1796031003403.jpg';
+import coutureThobeImg from '../assets/images/ghurza_couture_thobe_4k_1798300837344.jpg';
+import coutureYalakImg from '../assets/images/ghurza_couture_yalak_4k_1798300835426.jpg';
+import coutureSuitImg from '../assets/images/ghurza_couture_suit_4k_1798300838006.jpg';
+import coutureShirtImg from '../assets/images/ghurza_couture_shirt_4k_1798300841273.jpg';
+import couturePantsImg from '../assets/images/ghurza_couture_pants_4k_1798300839868.jpg';
 
 const LazyThobeVisualCustomizer = lazyWithRetry(() =>
   import('./ThobeVisualCustomizer').then((m) => ({ default: m.ThobeVisualCustomizer }))
@@ -152,10 +155,17 @@ const CustomizerWorkspaceTabComponent: React.FC<CustomizerWorkspaceTabProps> = (
       <PageHeader
         backdropImage={
           customizerGarment === 'yalak'
-            ? yalakVestHeroImg
+            ? coutureYalakImg
             : customizerGarment === 'suit'
-            ? luxuryAtelierEditorialImg
-            : ordersTailoringHeroImg
+            ? coutureSuitImg
+            : customizerGarment === 'shirt'
+            ? coutureShirtImg
+            : customizerGarment === 'pants'
+            ? couturePantsImg
+            : coutureThobeImg
+        }
+        backdropPositionClass={
+          customizerGarment === 'thobe' ? 'object-left' : 'object-[22%_35%]'
         }
         backdropAlt="المخصص البصري لتصميم الأزياء في غرزة"
         icon={
@@ -225,7 +235,7 @@ const CustomizerWorkspaceTabComponent: React.FC<CustomizerWorkspaceTabProps> = (
                 variant="outline"
                 size="md"
                 onClick={onOpenCustomerDisplay}
-                leftIcon={<Monitor className="w-4 h-4 text-[#CC7233]" />}
+                leftIcon={<Monitor className="w-4 h-4 text-[#E08A3C]" />}
                 title="فتح أو مزامنة شاشة العميل الثانية"
               >
                 شاشة العميل
@@ -284,10 +294,10 @@ const CustomizerWorkspaceTabComponent: React.FC<CustomizerWorkspaceTabProps> = (
 
       <React.Suspense
         fallback={
-          <div className="w-full min-h-[280px] bg-[#F3EBD9] dark:bg-[#1B2B34] rounded-2xl border border-[#C9B99B] dark:border-[#364F59] p-8 flex items-center justify-center text-center">
-            <div className="space-y-2">
-              <div className="w-8 h-8 rounded-full border-2 border-[#CC7233] border-t-transparent animate-spin mx-auto" />
-              <span className="text-xs font-bold text-[#525E68] dark:text-[#D0DBE2] block">
+          <div className="w-full min-h-[280px] bg-[#F0E2C6] dark:bg-[#1B2B34] rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] p-8 flex items-center justify-center text-center">
+            <div className="space-y-2.5">
+              <AtelierBrandLoaderSVG variant="shears" className="w-16 h-16 mx-auto" />
+              <span className="text-xs font-bold text-[#7A6B50] dark:text-[#F2F4F5] block">
                 جاري تحميل المخصص البصري...
               </span>
             </div>

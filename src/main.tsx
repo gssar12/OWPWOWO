@@ -51,7 +51,7 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, { hasError: bo
             <div className="w-14 h-14 mx-auto rounded-2xl bg-[#B87542]/15 border border-[#B87542]/35 flex items-center justify-center text-2xl">
               ⚙️
             </div>
-            <h1 className="text-lg font-black text-[#171C20]">حدث تعارض مؤقت أثناء تحميل النظام</h1>
+            <h1 className="text-lg font-black text-[#1E2B33]">حدث تعارض مؤقت أثناء تحميل النظام</h1>
             <p className="text-xs text-[#4F565B] leading-relaxed">
               قد يكون السبب ملفاً مخزناً قديماً في المتصفح. اضغط الزر أدناه لتنظيف الكاش وإعادة تشغيل النظام فوراً.
             </p>
@@ -61,7 +61,7 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, { hasError: bo
             <button
               type="button"
               onClick={() => forceAppUpdate()}
-              className="w-full py-3 px-4 rounded-xl bg-[#143C42] hover:bg-[#224A4F] text-white border border-[#B87542]/45 font-black text-xs shadow-md cursor-pointer transition-all"
+              className="w-full py-3 px-4 rounded-xl bg-[#1E2B33] hover:bg-[#264B53] text-white border border-[#E08A3C]/45 font-black text-xs shadow-md cursor-pointer transition-all"
             >
               تنظيف الكاش وإعادة التشغيل الآن
             </button>

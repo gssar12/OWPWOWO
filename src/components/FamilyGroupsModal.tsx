@@ -30,6 +30,7 @@ import {
 import { getCurrencySymbol } from '../utils/currency';
 import { calculateOrderFinancials } from '../utils/orderFinancials';
 import { Button, ModalShell, StatusBadge } from './ui/DesignSystem';
+import { FamilyThreeThobesSVG } from './ui/GhurzahAestheticArt';
 import { playAtelierSound } from '../utils/atelierAudio';
 import { toast } from './ui/ToastNotification';
 
@@ -252,6 +253,7 @@ export const FamilyGroupsModal: React.FC<FamilyGroupsModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       size="xl"
+      zIndexClass="z-[130]"
       title={
         viewMode === 'form'
           ? editingId
@@ -280,7 +282,7 @@ export const FamilyGroupsModal: React.FC<FamilyGroupsModalProps> = ({
               >
                 عودة للمجموعات
               </Button>
-            ) : (
+            ) : groups.length > 0 ? (
               <Button
                 variant="primary"
                 size="sm"
@@ -289,7 +291,7 @@ export const FamilyGroupsModal: React.FC<FamilyGroupsModalProps> = ({
               >
                 مجموعة جديدة
               </Button>
-            )}
+            ) : null}
           </div>
           <Button variant="secondary" size="sm" onClick={onClose}>
             إغلاق
@@ -301,14 +303,14 @@ export const FamilyGroupsModal: React.FC<FamilyGroupsModalProps> = ({
       {viewMode === 'list' && (
         <div className="space-y-3">
           {groups.length === 0 ? (
-            <div className="py-12 px-6 text-center rounded-2xl border border-dashed border-[#C9B99B] dark:border-[#364F59] bg-[#F9F3E6]/60 dark:bg-[#0C161D]/45 space-y-3">
-              <div className="w-12 h-12 rounded-2xl mx-auto bg-amber-500/12 border border-amber-500/30 text-amber-700 dark:text-amber-300 flex items-center justify-center">
-                <Users className="w-6 h-6" />
+            <div className="py-10 px-6 text-center rounded-2xl border border-dashed border-[#E08A3C]/60 dark:border-[#E08A3C]/40 bg-[#FBF3E2]/85 dark:bg-[#141E26]/60 space-y-3.5">
+              <div className="w-[144px] h-[112px] mx-auto rounded-t-[72px] rounded-b-2xl bg-gradient-to-b from-[#FFFFFF] to-[#F5ECDB] dark:from-[#12262D] dark:to-[#0C1A20] border border-[#E08A3C]/35 shadow-sm flex items-center justify-center">
+                <FamilyThreeThobesSVG className="w-[124px] h-[94px]" />
               </div>
-              <h4 className="text-sm font-black text-[#171C20] dark:text-white">
+              <h4 className="text-sm sm:text-base font-black text-[#1E2B33] dark:text-white">
                 لا توجد مجموعات عائلية أو مناسبات بعد
               </h4>
-              <p className="text-xs text-[#525E68] dark:text-[#A6B6C0] max-w-sm mx-auto leading-relaxed">
+              <p className="text-xs text-[#7A6B50] dark:text-[#B0C4CD] max-w-sm mx-auto leading-relaxed">
                 اربط طلبات الأب والأبناء أو العريس وإخوته تحت مجموعة واحدة لإصدار فاتورة موحدة ومتابعة الجاهزية الجماعية.
               </p>
               <Button
@@ -316,6 +318,7 @@ export const FamilyGroupsModal: React.FC<FamilyGroupsModalProps> = ({
                 size="sm"
                 onClick={openCreateForm}
                 leftIcon={<Plus className="w-3.5 h-3.5" />}
+                className="min-h-[44px] px-5"
               >
                 إنشاء أول مجموعة الآن
               </Button>
@@ -327,7 +330,7 @@ export const FamilyGroupsModal: React.FC<FamilyGroupsModalProps> = ({
                 return (
                   <div
                     key={group.id}
-                    className="p-4 rounded-2xl bg-[#F9F3E6] dark:bg-[#122029] border border-[#C9B99B] dark:border-[#304750] space-y-3 hover:border-[#CC7233]/60 transition-colors"
+                    className="p-4 rounded-2xl bg-[#F9F3E6] dark:bg-[#122029] border border-[#D1BC8E] dark:border-[#345E67] space-y-3 hover:border-[#E08A3C]/60 transition-colors"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div className="min-w-0">
@@ -335,11 +338,11 @@ export const FamilyGroupsModal: React.FC<FamilyGroupsModalProps> = ({
                           <StatusBadge tone="amber" size="xs">
                             {FAMILY_OCCASION_LABELS[group.occasion]}
                           </StatusBadge>
-                          <h4 className="text-sm font-black text-[#171C20] dark:text-white truncate">
+                          <h4 className="text-sm font-black text-[#1E2B33] dark:text-white truncate">
                             {group.name}
                           </h4>
                         </div>
-                        <p className="text-xs font-semibold text-[#525E68] dark:text-[#A6B6C0] mt-1">
+                        <p className="text-xs font-semibold text-[#7A6B50] dark:text-[#A6B6C0] mt-1">
                           المسؤول: {group.leadClientName}
                           {group.targetDeliveryDate ? ` · التسليم: ${group.targetDeliveryDate}` : ''}
                         </p>
@@ -360,7 +363,7 @@ export const FamilyGroupsModal: React.FC<FamilyGroupsModalProps> = ({
                           variant="outline"
                           size="sm"
                           onClick={() => void handleExportGroupPng(group)}
-                          leftIcon={<ImageIcon className="w-3.5 h-3.5 text-[#CC7233]" />}
+                          leftIcon={<ImageIcon className="w-3.5 h-3.5 text-[#E08A3C]" />}
                           title="تصدير الفاتورة الموحدة PNG"
                         >
                           فاتورة PNG
@@ -385,7 +388,7 @@ export const FamilyGroupsModal: React.FC<FamilyGroupsModalProps> = ({
 
                     {/* Progress & Combined Financial Strip */}
                     <div className="space-y-2">
-                      <div className="flex items-center justify-between text-[11px] font-bold text-[#4F565B] dark:text-[#CBD8E0]">
+                      <div className="flex items-center justify-between text-[11px] font-bold text-[#7A6B50] dark:text-[#CBD8E0]">
                         <span>
                           الجاهزية: {s.readyOrDeliveredCount} من {s.ordersCount} ({s.progressPercent}%)
                         </span>
@@ -398,7 +401,7 @@ export const FamilyGroupsModal: React.FC<FamilyGroupsModalProps> = ({
                       </div>
                       <div className="h-2 rounded-full bg-[#DDD0B8] dark:bg-[#0B151B] overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-gradient-to-l from-[#154A52] to-[#CC7233] transition-all duration-300"
+                          className="h-full rounded-full bg-gradient-to-l from-[#1B5363] to-[#E08A3C] transition-all duration-300"
                           style={{ width: `${s.progressPercent}%` }}
                         />
                       </div>
@@ -416,7 +419,7 @@ export const FamilyGroupsModal: React.FC<FamilyGroupsModalProps> = ({
         <form onSubmit={handleSaveGroup} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-[#4F565B] dark:text-[#CBD8E0] mb-1">
+              <label className="block text-xs font-bold text-[#7A6B50] dark:text-[#CBD8E0] mb-1">
                 اسم المجموعة / العائلة *
               </label>
               <input
@@ -425,18 +428,18 @@ export const FamilyGroupsModal: React.FC<FamilyGroupsModalProps> = ({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="مثلاً: زواج آل راشد أو عيد عائلة أبو فهد"
-                className="w-full h-10 px-3 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-xs font-bold text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                className="w-full h-10 px-3 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs font-bold text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#4F565B] dark:text-[#CBD8E0] mb-1">
+              <label className="block text-xs font-bold text-[#7A6B50] dark:text-[#CBD8E0] mb-1">
                 نوع المناسبة
               </label>
               <select
                 value={occasion}
                 onChange={(e) => setOccasion(e.target.value as FamilyGroupOccasion)}
-                className="w-full h-10 px-3 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-xs font-bold text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                className="w-full h-10 px-3 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs font-bold text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
               >
                 {Object.entries(FAMILY_OCCASION_LABELS).map(([k, lbl]) => (
                   <option key={k} value={k}>
@@ -447,7 +450,7 @@ export const FamilyGroupsModal: React.FC<FamilyGroupsModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#4F565B] dark:text-[#CBD8E0] mb-1">
+              <label className="block text-xs font-bold text-[#7A6B50] dark:text-[#CBD8E0] mb-1">
                 مسؤول المجموعة / ولي الأمر *
               </label>
               <input
@@ -456,12 +459,12 @@ export const FamilyGroupsModal: React.FC<FamilyGroupsModalProps> = ({
                 value={leadClientName}
                 onChange={(e) => setLeadClientName(e.target.value)}
                 placeholder="اسم الشخص المسؤول عن السداد والاستلام"
-                className="w-full h-10 px-3 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-xs font-bold text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                className="w-full h-10 px-3 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs font-bold text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#4F565B] dark:text-[#CBD8E0] mb-1">
+              <label className="block text-xs font-bold text-[#7A6B50] dark:text-[#CBD8E0] mb-1">
                 رقم الجوال
               </label>
               <input
@@ -469,24 +472,24 @@ export const FamilyGroupsModal: React.FC<FamilyGroupsModalProps> = ({
                 value={leadClientPhone}
                 onChange={(e) => setLeadClientPhone(e.target.value)}
                 placeholder="05XXXXXXXX"
-                className="w-full h-10 px-3 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-xs font-bold text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                className="w-full h-10 px-3 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs font-bold text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#4F565B] dark:text-[#CBD8E0] mb-1">
+              <label className="block text-xs font-bold text-[#7A6B50] dark:text-[#CBD8E0] mb-1">
                 موعد التسليم المستهدف
               </label>
               <input
                 type="date"
                 value={targetDeliveryDate}
                 onChange={(e) => setTargetDeliveryDate(e.target.value)}
-                className="w-full h-10 px-3 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-xs font-bold text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                className="w-full h-10 px-3 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs font-bold text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#4F565B] dark:text-[#CBD8E0] mb-1">
+              <label className="block text-xs font-bold text-[#7A6B50] dark:text-[#CBD8E0] mb-1">
                 خصم المجموعة ({currency}) — اختياري
               </label>
               <input
@@ -495,7 +498,7 @@ export const FamilyGroupsModal: React.FC<FamilyGroupsModalProps> = ({
                 value={discountAmount}
                 onChange={(e) => setDiscountAmount(e.target.value)}
                 placeholder="0"
-                className="w-full h-10 px-3 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-xs font-bold text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                className="w-full h-10 px-3 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs font-bold text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
               />
             </div>
           </div>
@@ -503,18 +506,18 @@ export const FamilyGroupsModal: React.FC<FamilyGroupsModalProps> = ({
           {/* Multi-select orders picker */}
           <div className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <label className="text-xs font-black text-[#171C20] dark:text-white flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-[#CC7233]" />
+              <label className="text-xs font-black text-[#1E2B33] dark:text-white flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-[#E08A3C]" />
                 اختر الطلبات المرتبطة ({selectedOrderIds.length} محدد)
               </label>
               <div className="relative w-full sm:w-56">
-                <Search className="w-3.5 h-3.5 text-[#666B6E] absolute right-2.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-[#7A6B50] absolute right-2.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={orderSearch}
                   onChange={(e) => setOrderSearch(e.target.value)}
                   placeholder="بحث برقم الطلب أو العميل..."
-                  className="w-full h-8 pr-8 pl-2.5 rounded-lg bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-[11px] font-semibold text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                  className="w-full h-8 pr-8 pl-2.5 rounded-lg bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-[11px] font-semibold text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
                 />
               </div>
             </div>
@@ -530,23 +533,23 @@ export const FamilyGroupsModal: React.FC<FamilyGroupsModalProps> = ({
                     onClick={() => toggleOrderSelection(order.id)}
                     className={`p-2.5 rounded-xl border text-right transition-all cursor-pointer flex items-center justify-between gap-2 ${
                       isSelected
-                        ? 'bg-[#154A52]/12 dark:bg-[#154A52]/30 border-[#154A52] dark:border-[#E5944D]'
-                        : 'bg-[#F9F3E6] dark:bg-[#122029] border-[#C9B99B] dark:border-[#304750] hover:border-[#CC7233]'
+                        ? 'bg-[#1B5363]/12 dark:bg-[#1B5363]/30 border-[#1B5363] dark:border-[#E08A3C]'
+                        : 'bg-[#F9F3E6] dark:bg-[#122029] border-[#D1BC8E] dark:border-[#345E67] hover:border-[#E08A3C]'
                     }`}
                   >
                     <div className="min-w-0">
-                      <div className="text-xs font-black text-[#171C20] dark:text-white truncate">
+                      <div className="text-xs font-black text-[#1E2B33] dark:text-white truncate">
                         #{order.orderNumber} · {order.clientName}
                       </div>
-                      <div className="text-[11px] font-semibold text-[#525E68] dark:text-[#A6B6C0] truncate">
+                      <div className="text-[11px] font-semibold text-[#7A6B50] dark:text-[#A6B6C0] truncate">
                         {order.garmentType} · {fin.totalPrice} {currency}
                       </div>
                     </div>
                     <span
                       className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 border ${
                         isSelected
-                          ? 'bg-[#154A52] border-[#154A52] text-white'
-                          : 'border-[#C9B99B] dark:border-[#364F59]'
+                          ? 'bg-[#1B5363] border-[#1B5363] text-white'
+                          : 'border-[#D1BC8E] dark:border-[#345E67]'
                       }`}
                     >
                       {isSelected && <Check className="w-3.5 h-3.5" />}
@@ -557,7 +560,7 @@ export const FamilyGroupsModal: React.FC<FamilyGroupsModalProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#C9B99B] dark:border-[#304750]">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#D1BC8E] dark:border-[#345E67]">
             <Button type="button" variant="outline" size="sm" onClick={() => setViewMode('list')}>
               إلغاء
             </Button>
@@ -575,32 +578,32 @@ export const FamilyGroupsModal: React.FC<FamilyGroupsModalProps> = ({
           <div className="space-y-4">
             {/* Financial & Progress Overview */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div className="p-3 rounded-2xl bg-[#F9F3E6] dark:bg-[#122029] border border-[#C9B99B] dark:border-[#304750]">
-                <span className="block text-[11px] font-bold text-[#666B6E] dark:text-[#93A1AA]">
+              <div className="p-3 rounded-2xl bg-[#F9F3E6] dark:bg-[#122029] border border-[#D1BC8E] dark:border-[#345E67]">
+                <span className="block text-[11px] font-bold text-[#7A6B50] dark:text-[#A9B7C0]">
                   عدد الطلبات
                 </span>
-                <span className="text-lg font-black text-[#171C20] dark:text-white tabular-nums">
+                <span className="text-lg font-black text-[#1E2B33] dark:text-white tabular-nums">
                   {s.ordersCount}
                 </span>
               </div>
-              <div className="p-3 rounded-2xl bg-[#F9F3E6] dark:bg-[#122029] border border-[#C9B99B] dark:border-[#304750]">
-                <span className="block text-[11px] font-bold text-[#666B6E] dark:text-[#93A1AA]">
+              <div className="p-3 rounded-2xl bg-[#F9F3E6] dark:bg-[#122029] border border-[#D1BC8E] dark:border-[#345E67]">
+                <span className="block text-[11px] font-bold text-[#7A6B50] dark:text-[#A9B7C0]">
                   الصافي الإجمالي
                 </span>
-                <span className="text-lg font-black text-[#171C20] dark:text-white tabular-nums">
+                <span className="text-lg font-black text-[#1E2B33] dark:text-white tabular-nums">
                   {s.netTotal.toLocaleString('en-US')} {currency}
                 </span>
               </div>
-              <div className="p-3 rounded-2xl bg-[#F9F3E6] dark:bg-[#122029] border border-[#C9B99B] dark:border-[#304750]">
-                <span className="block text-[11px] font-bold text-[#666B6E] dark:text-[#93A1AA]">
+              <div className="p-3 rounded-2xl bg-[#F9F3E6] dark:bg-[#122029] border border-[#D1BC8E] dark:border-[#345E67]">
+                <span className="block text-[11px] font-bold text-[#7A6B50] dark:text-[#A9B7C0]">
                   إجمالي المدفوع
                 </span>
                 <span className="text-lg font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
                   {s.totalPaid.toLocaleString('en-US')} {currency}
                 </span>
               </div>
-              <div className="p-3 rounded-2xl bg-[#F9F3E6] dark:bg-[#122029] border border-[#C9B99B] dark:border-[#304750]">
-                <span className="block text-[11px] font-bold text-[#666B6E] dark:text-[#93A1AA]">
+              <div className="p-3 rounded-2xl bg-[#F9F3E6] dark:bg-[#122029] border border-[#D1BC8E] dark:border-[#345E67]">
+                <span className="block text-[11px] font-bold text-[#7A6B50] dark:text-[#A9B7C0]">
                   المتبقي
                 </span>
                 <span className="text-lg font-black text-rose-600 dark:text-rose-400 tabular-nums">
@@ -610,7 +613,7 @@ export const FamilyGroupsModal: React.FC<FamilyGroupsModalProps> = ({
             </div>
 
             {/* Action Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-[#F9F3E6]/80 dark:bg-[#0F1C24] border border-[#C9B99B] dark:border-[#304750]">
+            <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-[#F9F3E6]/80 dark:bg-[#0F1C24] border border-[#D1BC8E] dark:border-[#345E67]">
               <div className="flex items-center gap-2 flex-wrap">
                 <Button
                   variant="primary"
@@ -664,11 +667,11 @@ export const FamilyGroupsModal: React.FC<FamilyGroupsModalProps> = ({
                 return (
                   <div
                     key={order.id}
-                    className="p-3 rounded-xl bg-[#F9F3E6] dark:bg-[#122029] border border-[#C9B99B] dark:border-[#304750] flex flex-wrap items-center justify-between gap-2"
+                    className="p-3 rounded-xl bg-[#F9F3E6] dark:bg-[#122029] border border-[#D1BC8E] dark:border-[#345E67] flex flex-wrap items-center justify-between gap-2"
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs font-black text-[#171C20] dark:text-white">
+                        <span className="text-xs font-black text-[#1E2B33] dark:text-white">
                           #{order.orderNumber} · {order.clientName}
                         </span>
                         <StatusBadge
@@ -682,7 +685,7 @@ export const FamilyGroupsModal: React.FC<FamilyGroupsModalProps> = ({
                           {ORDER_STATUS_CONFIG[order.status]?.label || order.status}
                         </StatusBadge>
                       </div>
-                      <p className="text-[11px] font-semibold text-[#525E68] dark:text-[#A6B6C0] flex items-center gap-2 mt-0.5">
+                      <p className="text-[11px] font-semibold text-[#7A6B50] dark:text-[#A6B6C0] flex items-center gap-2 mt-0.5">
                         <span>{order.garmentType}</span>
                         {order.deliveryDate && (
                           <span className="inline-flex items-center gap-1">
@@ -694,7 +697,7 @@ export const FamilyGroupsModal: React.FC<FamilyGroupsModalProps> = ({
                     </div>
 
                     <div className="flex items-center gap-2.5 shrink-0">
-                      <span className="text-xs font-black tabular-nums text-[#171C20] dark:text-white">
+                      <span className="text-xs font-black tabular-nums text-[#1E2B33] dark:text-white">
                         {fin.totalPrice.toLocaleString('en-US')} {currency}
                       </span>
                       {onViewOrder && (

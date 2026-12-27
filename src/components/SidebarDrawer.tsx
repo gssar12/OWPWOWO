@@ -37,12 +37,11 @@ import {
 import { AppTab, TailorShop, User } from '../types';
 import { GhorzahEmblem, GhorzahAiMark } from './AppLogo';
 import {
-  Atelier3DShears,
-  AtelierButtonOrnaments,
   AtelierCornerCrests,
   AtelierOrnamentalDivider,
   AtelierTapeRulerTrim,
 } from './ui/AtelierCraftVectors';
+import { ClientCollarMonogramAccent } from './ui/GhurzahAestheticArt';
 import { PWAInstallButton } from './PWAInstallControl';
 import { forceAppUpdate } from '../utils/usePWAInstall';
 import { isShopFeatureEnabled } from '../utils/featureFlags';
@@ -52,6 +51,7 @@ import { playAtelierSound } from '../utils/atelierAudio';
 import { dispatchAtelierBurst } from '../utils/transitionLogic';
 import { GhurzahAlertBadge } from './ui/DesignSystem';
 import { toast } from './ui/ToastNotification';
+import atelierHeroBgImg from '../assets/images/ghurza_petrol_atelier_hero_1798299651870.jpg';
 
 export interface SidebarDrawerProps {
   isOpen: boolean;
@@ -105,7 +105,7 @@ interface DrawerNavGroup {
   items: DrawerNavItem[];
 }
 
-export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
+const SidebarDrawerComponent: React.FC<SidebarDrawerProps> = ({
   isOpen,
   onClose,
   activeTab,
@@ -140,10 +140,11 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
 }) => {
   const [shouldRender, setShouldRender] = useState(isOpen);
   const [isVisible, setIsVisible] = useState(false);
-  const [dragOffsetX, setDragOffsetX] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
 
   const panelRef = useRef<HTMLElement | null>(null);
+  const backdropRef = useRef<HTMLDivElement | null>(null);
+  const dragOffsetXRef = useRef(0);
+  const dragRafRef = useRef<number | null>(null);
   const touchStartRef = useRef<{
     x: number;
     y: number;
@@ -151,32 +152,42 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
     mode: 'pending' | 'horizontal' | 'vertical';
   } | null>(null);
 
+  const clearInlineDragStyles = useCallback(() => {
+    if (dragRafRef.current !== null) {
+      cancelAnimationFrame(dragRafRef.current);
+      dragRafRef.current = null;
+    }
+    dragOffsetXRef.current = 0;
+    if (panelRef.current) {
+      panelRef.current.style.transition = '';
+      panelRef.current.style.transform = '';
+    }
+    if (backdropRef.current) {
+      backdropRef.current.style.transition = '';
+      backdropRef.current.style.opacity = '';
+    }
+  }, []);
+
   // Smooth mount / unmount lifecycle for entrance and exit transitions
   useEffect(() => {
     if (isOpen) {
       setShouldRender(true);
-      setDragOffsetX(0);
-      setIsDragging(false);
-      let raf2 = 0;
+      clearInlineDragStyles();
       const raf1 = requestAnimationFrame(() => {
-        raf2 = requestAnimationFrame(() => {
-          setIsVisible(true);
-        });
+        setIsVisible(true);
       });
       return () => {
         cancelAnimationFrame(raf1);
-        if (raf2) cancelAnimationFrame(raf2);
       };
     }
 
     setIsVisible(false);
-    setDragOffsetX(0);
-    setIsDragging(false);
+    clearInlineDragStyles();
     const timer = window.setTimeout(() => {
       setShouldRender(false);
-    }, 270);
+    }, 220);
     return () => window.clearTimeout(timer);
-  }, [isOpen]);
+  }, [isOpen, clearInlineDragStyles]);
 
   // Body scroll lock while drawer is open
   useEffect(() => {
@@ -229,7 +240,8 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
       }
       if (dx > 12 && dx > Math.abs(dy) * 1.2) {
         start.mode = 'horizontal';
-        setIsDragging(true);
+        if (panelRef.current) panelRef.current.style.transition = 'none';
+        if (backdropRef.current) backdropRef.current.style.transition = 'none';
       } else if (dx < -14) {
         start.mode = 'vertical';
         return;
@@ -237,30 +249,41 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
     }
 
     if (start.mode === 'horizontal') {
-      setDragOffsetX(Math.max(0, dx));
+      const nextOffset = Math.max(0, dx);
+      dragOffsetXRef.current = nextOffset;
+      if (dragRafRef.current === null) {
+        dragRafRef.current = requestAnimationFrame(() => {
+          dragRafRef.current = null;
+          const offset = dragOffsetXRef.current;
+          if (panelRef.current) {
+            panelRef.current.style.transform = offset > 0 ? `translate3d(${offset}px, 0, 0)` : '';
+          }
+          if (backdropRef.current) {
+            const width = panelRef.current?.offsetWidth || 340;
+            const progress = Math.min(1, offset / width);
+            backdropRef.current.style.opacity = String(Math.max(0.15, 1 - progress * 0.85));
+          }
+        });
+      }
     }
   }, []);
 
   const handleTouchEnd = useCallback(() => {
     const start = touchStartRef.current;
     touchStartRef.current = null;
+    const finalOffset = dragOffsetXRef.current;
+    clearInlineDragStyles();
     if (!start || start.mode !== 'horizontal') {
-      setIsDragging(false);
-      setDragOffsetX(0);
       return;
     }
 
     const elapsed = Math.max(1, Date.now() - start.time);
-    const velocity = dragOffsetX / elapsed;
-    setIsDragging(false);
+    const velocity = finalOffset / elapsed;
 
-    if (dragOffsetX > 85 || (dragOffsetX > 36 && velocity > 0.35)) {
-      setDragOffsetX(0);
+    if (finalOffset > 85 || (finalOffset > 36 && velocity > 0.35)) {
       onClose();
-    } else {
-      setDragOffsetX(0);
     }
-  }, [dragOffsetX, onClose]);
+  }, [clearInlineDragStyles, onClose]);
 
   const [expandedGroup, setExpandedGroup] = useState<'tailoring' | 'management' | null>(() => {
     if (
@@ -616,25 +639,29 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
           }
         }}
         aria-current={isActive ? 'page' : undefined}
-        className={`group/btn relative overflow-hidden w-full flex items-center justify-between gap-2.5 px-3 rounded-xl text-right transition-[background-color,border-color,color,transform,opacity,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#CC7233] ${
+        className={`group/btn relative overflow-hidden w-full flex items-center justify-between gap-2.5 px-3 rounded-xl text-right transition-[background-color,border-color,color,transform,opacity,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C] ${
           staggerIndex !== undefined
             ? isVisible
               ? 'opacity-100 translate-x-0'
               : 'opacity-0 translate-x-3'
             : ''
         } ${
-          compact ? 'min-h-[42px] py-1.5' : 'min-h-[46px] py-2'
+          compact ? 'min-h-[44px] py-1.5' : 'min-h-[46px] py-2'
         } ${
           isActive
-            ? 'bg-gradient-to-l from-[#175146] to-[#0E362E] text-white border border-[#E8C986]/58 atelier-btn-highlight'
-            : 'bg-transparent hover:bg-[#FFFFFF] dark:hover:bg-[#17282D] text-[#121817] dark:text-[#DCE8EC] border border-transparent hover:border-[#E3D9C6] dark:hover:border-[#2A4249]'
+            ? 'bg-gradient-to-l from-[#264B53] to-[#1E2B33] text-[#FFFCF5] border border-[#E08A3C]/70 atelier-btn-highlight'
+            : 'bg-transparent hover:bg-[#FFFCF5] dark:hover:bg-[#264B53] text-[#1E2B33] dark:text-[#A9B7C0] border border-transparent hover:border-[#DECDA6] dark:hover:border-[#345E67]'
         }`}
       >
-        {isActive && <AtelierButtonOrnaments variant="primary" size="sm" />}
-        {!isActive && (
+        {isActive ? (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 inset-x-4 h-[1px] bg-gradient-to-l from-transparent via-[#C5963E]/55 dark:via-[#E8C986]/45 to-transparent opacity-0 group-hover/btn:opacity-100 transition-opacity duration-200"
+            className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-l-full bg-gradient-to-b from-[#F0A85E] via-[#E08A3C] to-[#F0A85E] shadow-[0_0_8px_rgba(240,168,94,0.55)]"
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 inset-x-4 h-[1px] bg-gradient-to-l from-transparent via-[#E08A3C]/60 dark:via-[#F0A85E]/50 to-transparent opacity-0 group-hover/btn:opacity-100 transition-opacity duration-200"
           />
         )}
 
@@ -642,8 +669,8 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
           <span
             className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-[background-color,border-color,transform] duration-200 ${
               isActive
-                ? 'bg-[#E8C986]/20 text-[#F4DC9F] border border-[#E8C986]/50 shadow-[inset_0_1px_0_rgba(255,250,235,0.28)]'
-                : 'bg-[#FFFFFF] dark:bg-[#142327] text-[#123E35] dark:text-[#E8C986] border border-[#E3D9C6] dark:border-[#273E44] shadow-[0_1px_2px_rgba(12,42,36,0.05)] group-hover/btn:border-[#C5963E]/50 dark:group-hover/btn:border-[#E8C986]/45'
+                ? 'bg-[#F0A85E]/20 text-[#F0A85E] border border-[#E08A3C]/65 shadow-[inset_0_1px_0_rgba(255,250,235,0.28)]'
+                : 'bg-[#FFFCF5] dark:bg-[#244951] text-[#1E2B33] dark:text-[#F0A85E] border border-[#DECDA6] dark:border-[#345E67] shadow-[0_1px_2px_rgba(30,43,51,0.05)] group-hover/btn:border-[#E08A3C]/70 dark:group-hover/btn:border-[#F0A85E]/55'
             }`}
           >
             <IconComp className="w-4 h-4 transition-transform duration-200 group-hover/btn:scale-110" />
@@ -652,8 +679,8 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
           <span
             className={`text-[13px] truncate ${
               isActive
-                ? 'font-black text-white'
-                : 'font-bold text-[#171C20] dark:text-[#EAF0F4]'
+                ? 'font-black text-[#FFFCF5]'
+                : 'font-bold text-[#1E2B33] dark:text-[#F2F4F5]'
             }`}
           >
             {item.label}
@@ -676,8 +703,8 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
           <ChevronLeft
             className={`w-3.5 h-3.5 transition-transform duration-150 ${
               isActive
-                ? 'text-[#FCE7B2]'
-                : 'text-[#8C7B5E] dark:text-[#8DA2AE] opacity-70 group-hover/btn:opacity-100 group-hover/btn:-translate-x-0.5'
+                ? 'text-[#F0A85E]'
+                : 'text-[#6F6046] dark:text-[#A9B7C0] opacity-75 group-hover/btn:opacity-100 group-hover/btn:-translate-x-0.5'
             }`}
           />
         </span>
@@ -697,9 +724,10 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
     >
       {/* Dimmed Backdrop */}
       <div
+        ref={backdropRef}
         onClick={isOpen ? onClose : undefined}
         aria-hidden="true"
-        className={`fixed inset-0 bg-[#071117]/72 dark:bg-[#071117]/84 md:bg-[#071117]/64 md:dark:bg-[#071117]/78 md:backdrop-blur-[3px] transition-opacity duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+        className={`fixed inset-0 bg-[#141E26]/72 dark:bg-[#141E26]/84 md:bg-[#141E26]/64 md:dark:bg-[#141E26]/78 md:backdrop-blur-[3px] transition-opacity duration-[190ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
           isVisible ? 'opacity-100' : 'opacity-0'
         }`}
       />
@@ -713,43 +741,48 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
         onTouchEnd={handleTouchEnd}
         onTouchCancel={handleTouchEnd}
         onClick={(e) => e.stopPropagation()}
-        style={
-          dragOffsetX > 0
-            ? { transform: `translate3d(${dragOffsetX}px, 0, 0)` }
-            : undefined
-        }
-        className={`relative z-10 h-[100dvh] max-h-[100dvh] w-[86vw] max-w-[336px] sm:w-[356px] sm:max-w-[372px] bg-[#FAF7F1] dark:bg-[#0D191C] text-[#121817] dark:text-white border-l border-[#DDD1BC] dark:border-[#273E44] atelier-modal-elevation flex flex-col overflow-hidden will-change-transform ${
-          isDragging
-            ? 'transition-none'
-            : 'transition-transform duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none'
-        } ${isVisible ? 'translate-x-0' : 'translate-x-full'}`}
+        className={`relative z-10 h-[100dvh] max-h-[100dvh] w-[86vw] max-w-[336px] sm:w-[356px] sm:max-w-[372px] bg-[#FBF3E2] dark:bg-[#1E2B33] text-[#1E2B33] dark:text-[#F2F4F5] border-l border-[#D1BC8E] dark:border-[#345E67] atelier-modal-elevation flex flex-col overflow-hidden transition-transform duration-[215ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          isVisible ? 'translate-x-0' : 'translate-x-full'
+        }`}
       >
-        {/* Top Imperial Maison Header */}
-        <div className="relative overflow-hidden shrink-0 px-4 py-4 pt-[max(1rem,env(safe-area-inset-top))] bg-gradient-to-l from-[#0C2A24] via-[#123A32] to-[#17433A] text-white border-b border-[#E8C986]/38 flex items-center justify-between gap-2.5">
+        {/* Top Imperial Maison Header with 4K Atelier Backdrop */}
+        <div className="relative overflow-hidden shrink-0 px-4 py-4.5 pt-[max(1.1rem,env(safe-area-inset-top))] bg-gradient-to-l from-[#141E26] via-[#1E2B33] to-[#244951] text-[#F2F4F5] border-b border-[#E08A3C]/45 flex items-center justify-between gap-2.5">
+          <img
+            src={atelierHeroBgImg}
+            alt=""
+            aria-hidden="true"
+            loading="eager"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="pointer-events-none absolute inset-0 w-full h-full object-cover object-left opacity-45 contrast-[1.06]"
+          />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-l from-transparent via-[#F4DC9F]/80 to-transparent"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#141E26]/92 via-[#1E2B33]/78 to-[#244951]/55"
           />
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 atelier-silk-grid opacity-38" />
-          <AtelierCornerCrests tone="gold" className="inset-1.5 opacity-60" />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-l from-transparent via-[#F0A85E]/90 to-transparent"
+          />
+          <AtelierCornerCrests tone="gold" className="inset-1.5 opacity-65" />
 
           <div className="relative z-10 flex items-center gap-3 min-w-0 flex-1">
             <GhorzahEmblem
-              className="w-10 h-10 rounded-xl shrink-0 ring-1 ring-[#E8C986]/45"
+              className="w-10 h-10 rounded-xl shrink-0 ring-1 ring-[#E08A3C]/60"
               isDark={true}
             />
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
-                <span className="text-base font-black text-white tracking-tight leading-none">
+              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                <span className="text-base font-black text-[#FFFCF5] tracking-tight leading-none shrink-0">
                   غُـرزة
                 </span>
-                <span className="text-[#E8C986]/55 text-xs" aria-hidden="true">◆</span>
-                <span className="text-xs font-extrabold text-[#F3D79B] truncate">
-                  {shopDisplayName}
+                <span className="text-[#F0A85E]/85 text-xs shrink-0" aria-hidden="true">◆</span>
+                <span className="text-xs text-[#A9B7C0] font-semibold">
+                  دار التفصيل السحابية
                 </span>
               </div>
-              <p className="text-[11px] text-[#D4E4DF]/82 mt-1 truncate">
-                دار التفصيل والإدارة السحابية
+              <p className="text-xs font-extrabold text-[#F0A85E] leading-snug line-clamp-2 mt-1">
+                {shopDisplayName}
               </p>
             </div>
           </div>
@@ -760,7 +793,7 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
             onClick={onClose}
             aria-label="إغلاق القائمة"
             title="إغلاق القائمة"
-            className="group/close relative z-10 min-w-[42px] min-h-[42px] rounded-xl bg-white/8 hover:bg-white/15 text-[#E5EFF4] hover:text-white border border-[#E8C986]/28 flex items-center justify-center transition-colors cursor-pointer shrink-0 active:scale-95"
+            className="group/close relative z-10 min-w-[44px] min-h-[44px] rounded-xl bg-white/10 hover:bg-white/18 text-[#F2F4F5] hover:text-white border border-[#E08A3C]/35 flex items-center justify-center transition-colors cursor-pointer shrink-0 active:scale-95"
           >
             <X className="w-4.5 h-4.5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/close:rotate-90" />
           </button>
@@ -769,7 +802,7 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
 
         {/* Luxury Action Zone (Primary CTA + Compact 3-Tool Strip) */}
         {!isSuspended && (onOpenNewOrder || quickTools.length > 0) && (
-          <div className="shrink-0 px-4 pt-3.5 pb-2.5 space-y-2.5 border-b border-[#E3D9C6] dark:border-[#22373D] bg-[#FFFFFF]/80 dark:bg-[#122024]/85">
+          <div className="shrink-0 px-4 pt-3.5 pb-2.5 space-y-2.5 border-b border-[#DECDA6] dark:border-[#345E67] bg-[#FFFCF5]/90 dark:bg-[#244951]/85">
             {onOpenNewOrder && (
               <button
                 type="button"
@@ -787,7 +820,7 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
                 className="group/btn relative overflow-hidden w-full min-h-[46px] px-5 py-2.5 btn-new-order text-white text-xs sm:text-[13px] font-black flex items-center justify-between gap-2 cursor-pointer active:scale-[0.985]"
               >
                 <span className="relative z-[2] flex items-center gap-2 min-w-0">
-                  <Atelier3DShears variant="steel" className="w-5 h-5 shrink-0 transition-transform duration-150 group-hover/btn:scale-110 group-hover/btn:-rotate-6" />
+                  <Scissors className="w-4 h-4 text-[#FFF4D2] shrink-0 transition-transform duration-150 group-hover/btn:scale-110 group-hover/btn:-rotate-6" />
                   <span className="truncate">طلب تفصيل جديد</span>
                 </span>
                 <span className="relative z-[2] text-sm font-black text-[#FFF4D2] shrink-0">+</span>
@@ -816,14 +849,14 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
                         playAtelierSound(tool.accent === 'gold' ? 'threadSnap' : 'softTap');
                         tool.onClick();
                       }}
-                      className={`group/btn atelier-btn-parchment relative overflow-hidden min-h-[42px] px-2 py-1.5 rounded-xl flex items-center justify-center gap-1.5 text-[11px] font-extrabold transition-all duration-150 cursor-pointer active:scale-[0.97] ${
+                      className={`group/btn atelier-btn-parchment relative overflow-hidden min-w-0 min-h-[44px] px-1.5 sm:px-2 py-1.5 rounded-xl flex items-center justify-center gap-1 text-xs font-extrabold transition-all duration-150 cursor-pointer active:scale-[0.97] ${
                         tool.accent === 'gold'
-                          ? 'bg-gradient-to-b from-[#FFFDF7] to-[#F7EEDB] hover:from-[#FFFFFF] hover:to-[#F2E5C9] text-[#7A5114] border border-[#DEC087] dark:from-[#213339] dark:to-[#18282D] dark:hover:from-[#273D44] dark:hover:to-[#1E3137] dark:text-[#F3D79B] dark:border-[#E8C986]/42'
-                          : 'bg-gradient-to-b from-[#FFFFFF] to-[#F6F1E7] hover:from-[#FFFFFF] hover:to-[#EFE8DA] text-[#121817] border border-[#E3D9C6] dark:from-[#17282D] dark:to-[#122024] dark:hover:from-[#1E3339] dark:hover:to-[#17292E] dark:text-[#DCE8EC] dark:border-[#2B434A]'
+                          ? 'bg-gradient-to-b from-[#FFFCF5] to-[#F5DCBB]/55 hover:from-[#FFFFFF] hover:to-[#F5DCBB]/85 text-[#A65C1B] border border-[#E08A3C]/65 dark:from-[#264B53] dark:to-[#244951] dark:hover:from-[#264B53] dark:hover:to-[#264B53] dark:text-[#F0A85E] dark:border-[#E08A3C]/55'
+                          : 'bg-gradient-to-b from-[#FFFCF5] to-[#F0E2C6]/75 hover:from-[#FFFFFF] hover:to-[#F0E2C6] text-[#1E2B33] border border-[#DECDA6] dark:from-[#264B53] dark:to-[#244951] dark:hover:from-[#264B53] dark:hover:to-[#264B53] dark:text-[#F2F4F5] dark:border-[#345E67]'
                       }`}
                     >
-                      <ToolIcon className="w-3.5 h-3.5 shrink-0 text-[#123E35] dark:text-[#E8C986]" />
-                      <span className="truncate">{tool.label}</span>
+                      <ToolIcon className="w-3.5 h-3.5 shrink-0 text-[#1E2B33] dark:text-[#F0A85E]" />
+                      <span className="truncate min-w-0">{tool.label}</span>
                     </button>
                   );
                 })}
@@ -838,12 +871,12 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
           className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain px-3.5 py-3.5 space-y-4"
         >
           {isSuspended ? (
-            <div className="p-4 rounded-2xl bg-[#D83E53]/10 dark:bg-[#D83E53]/18 border border-[#D83E53]/35 space-y-2 text-right">
-              <div className="flex items-center gap-2 text-[#BD2B3F] dark:text-[#EE687B] font-black text-xs">
+            <div className="p-4 rounded-2xl bg-[#F7E7E1] dark:bg-[#B94A58]/18 border border-[#B94A58]/35 space-y-2 text-right">
+              <div className="flex items-center gap-2 text-[#B94A58] dark:text-[#E87E8B] font-black text-xs">
                 <ShieldAlert className="w-4 h-4 shrink-0" />
                 <span>حساب المشغل متوقف</span>
               </div>
-              <p className="text-[11px] text-[#BD2B3F]/90 dark:text-[#F594A1] leading-relaxed">
+              <p className="text-xs text-[#9E3C32] dark:text-[#F3D2CA] leading-relaxed">
                 الوصول إلى أقسام المشغل مقيد مؤقتاً. يمكنك مراجعة بيانات الحساب أدناه أو التواصل مع الإدارة.
               </p>
             </div>
@@ -851,8 +884,8 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
             <>
               {/* 1. Core Primary Routes (Always Visible, Crisp 1-Line Luxury Rows) */}
               <div className="space-y-1">
-                <div className="px-2 pb-1 text-[11px] font-black text-[#7C5A2B] dark:text-[#ECC882]/90 flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rotate-45 bg-[#B8863B] dark:bg-[#ECC882] shrink-0" aria-hidden="true" />
+                <div className="px-2 pb-1 text-xs font-black text-[#A65C1B] dark:text-[#F0A85E]/90 flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rotate-45 bg-[#E08A3C] dark:bg-[#F0A85E] shrink-0" aria-hidden="true" />
                   <span>التنقل الأساسي</span>
                 </div>
                 <div className="space-y-1">
@@ -865,18 +898,20 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
               {/* 2. Collapsible Secondary Groups */}
               <div className="space-y-2">
                 {/* Group A: Tailoring & Operations */}
-                <div className="atelier-luxe-frame rounded-2xl border border-[#E3D9C6] dark:border-[#24393F] bg-[#FFFFFF] dark:bg-[#132226] overflow-hidden">
+                <div className="border-t border-[#DECDA6]/75 dark:border-[#345E67]/75 pt-1.5">
                   <button
                     type="button"
                     onClick={() =>
                       setExpandedGroup((prev) => (prev === 'tailoring' ? null : 'tailoring'))
                     }
                     aria-expanded={expandedGroup === 'tailoring'}
-                    className="w-full min-h-[44px] px-3.5 py-2 flex items-center justify-between gap-2 text-right cursor-pointer hover:bg-[#FAF7F1] dark:hover:bg-[#192C31] transition-colors"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl flex items-center justify-between gap-2 text-right cursor-pointer hover:bg-[#FFFCF5] dark:hover:bg-[#264B53] transition-colors"
                   >
-                    <span className="flex items-center gap-2 min-w-0">
-                      <Atelier3DShears className="w-5 h-5 shrink-0" />
-                      <span className="text-xs font-black text-[#121817] dark:text-white truncate">
+                    <span className="flex items-center gap-3 min-w-0">
+                      <span className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-[#FFFCF5] dark:bg-[#244951] text-[#1E2B33] dark:text-[#F0A85E] border border-[#DECDA6] dark:border-[#345E67]">
+                        <Scissors className="w-4 h-4 shrink-0" />
+                      </span>
+                      <span className="text-[13px] font-bold text-[#1E2B33] dark:text-[#F2F4F5] truncate">
                         التفصيل والتشغيل
                       </span>
                     </span>
@@ -884,8 +919,8 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
                       {tailoringAlertTotal > 0 && expandedGroup !== 'tailoring' && (
                         <GhurzahAlertBadge count={tailoringAlertTotal} tone="amber" />
                       )}
-                  <ChevronDown
-                        className={`w-4 h-4 text-[#7C6B50] dark:text-[#9CB2B9] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      <ChevronDown
+                        className={`w-4 h-4 text-[#6F6046] dark:text-[#A9B7C0] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                           expandedGroup === 'tailoring' ? 'rotate-180' : ''
                         }`}
                       />
@@ -900,7 +935,7 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <div className="px-2 pb-2 pt-1 space-y-0.5 border-t border-[#EFE8DA] dark:border-[#22373D]">
+                      <div className="pr-3 pb-1.5 pt-1 space-y-0.5 border-r border-[#DECDA6]/70 dark:border-[#345E67]/70 mr-6">
                         {tailoringItems.map((item) => renderNavRow(item, true))}
                       </div>
                     </div>
@@ -908,18 +943,20 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
                 </div>
 
                 {/* Group B: Reports, Alerts & Settings */}
-                <div className="atelier-luxe-frame rounded-2xl border border-[#E3D9C6] dark:border-[#24393F] bg-[#FFFFFF] dark:bg-[#132226] overflow-hidden">
+                <div className="border-t border-[#DECDA6]/75 dark:border-[#345E67]/75 pt-1.5">
                   <button
                     type="button"
                     onClick={() =>
                       setExpandedGroup((prev) => (prev === 'management' ? null : 'management'))
                     }
                     aria-expanded={expandedGroup === 'management'}
-                    className="w-full min-h-[44px] px-3.5 py-2 flex items-center justify-between gap-2 text-right cursor-pointer hover:bg-[#FAF7F1] dark:hover:bg-[#192C31] transition-colors"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl flex items-center justify-between gap-2 text-right cursor-pointer hover:bg-[#FFFCF5] dark:hover:bg-[#264B53] transition-colors"
                   >
-                    <span className="flex items-center gap-2 min-w-0">
-                      <Settings className="w-4 h-4 text-[#123E35] dark:text-[#E8C986] shrink-0" />
-                      <span className="text-xs font-black text-[#121817] dark:text-white truncate">
+                    <span className="flex items-center gap-3 min-w-0">
+                      <span className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-[#FFFCF5] dark:bg-[#244951] text-[#1E2B33] dark:text-[#F0A85E] border border-[#DECDA6] dark:border-[#345E67]">
+                        <Settings className="w-4 h-4 shrink-0" />
+                      </span>
+                      <span className="text-[13px] font-bold text-[#1E2B33] dark:text-[#F2F4F5] truncate">
                         التقارير والإدارة
                       </span>
                     </span>
@@ -928,7 +965,7 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
                         <GhurzahAlertBadge count={managementAlertTotal} tone="rose" />
                       )}
                       <ChevronDown
-                        className={`w-4 h-4 text-[#7C6B50] dark:text-[#9CB2B9] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        className={`w-4 h-4 text-[#6F6046] dark:text-[#A9B7C0] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                           expandedGroup === 'management' ? 'rotate-180' : ''
                         }`}
                       />
@@ -943,10 +980,10 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <div className="px-2 pb-2 pt-1 space-y-1 border-t border-[#EFE8DA] dark:border-[#22373D]">
+                      <div className="px-2 pb-2 pt-1 space-y-1 border-t border-[#DECDA6] dark:border-[#345E67]">
                         {managementItems.map((item) => renderNavRow(item, true))}
 
-                        <div className="pt-1.5 mt-1 border-t border-[#EFE8DA] dark:border-[#22373D] space-y-1.5">
+                        <div className="pt-1.5 mt-1 border-t border-[#DECDA6] dark:border-[#345E67] space-y-1.5">
                           <PWAInstallButton variant="menu" onActionComplete={onClose} />
                           <button
                             type="button"
@@ -957,10 +994,10 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
                                 forceAppUpdate();
                               }, 300);
                             }}
-                            className="w-full min-h-[40px] flex items-center gap-2.5 px-3 py-1.5 text-xs text-[#177247] dark:text-[#5BE0A1] bg-[#1F8F5A]/10 dark:bg-[#4CD493]/12 hover:bg-[#1F8F5A]/18 dark:hover:bg-[#4CD493]/20 border border-[#1F8F5A]/30 dark:border-[#4CD493]/35 rounded-xl text-right font-bold transition-colors cursor-pointer"
+                            className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 text-xs text-[#1E2B33] dark:text-[#A9B7C0] bg-[#E6ECEF]/55 dark:bg-[#264B53]/35 hover:bg-[#E6ECEF]/80 dark:hover:bg-[#264B53]/55 border border-[#264B53]/30 dark:border-[#345E67]/35 rounded-xl text-right font-bold transition-colors cursor-pointer"
                           >
                             <RotateCw className="w-3.5 h-3.5 shrink-0" />
-                            <span className="truncate">تحديث النظام لآخر إصدار</span>
+                            <span>تحديث النظام لآخر إصدار</span>
                           </button>
                         </div>
                       </div>
@@ -973,20 +1010,21 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
         </nav>
 
         {/* Pinned Roman Atelier Account & Theme Footer */}
-        <div className="shrink-0 px-4 py-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] bg-[#FFFFFF] dark:bg-[#122024] border-t border-[#E3D9C6] dark:border-[#273E44] shadow-[0_-4px_14px_-6px_rgba(12,42,36,0.06)] space-y-2.5">
+        <div className="shrink-0 px-4 py-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] bg-[#FFFCF5] dark:bg-[#244951] border-t border-[#DECDA6] dark:border-[#345E67] shadow-[0_-4px_14px_-6px_rgba(30,43,51,0.06)] space-y-2.5">
           <div className="flex items-center justify-between gap-2.5 min-w-0">
             <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              <div className="atelier-medallion w-10 h-10 rounded-xl bg-gradient-to-b from-[#1A584B] to-[#0E362E] text-[#F3D79B] border border-[#E8C986]/50 flex items-center justify-center shrink-0">
-                <UserIcon className="w-4.5 h-4.5" />
+              <div className="relative atelier-medallion w-10 h-10 rounded-xl bg-gradient-to-b from-[#264B53] to-[#1E2B33] text-[#F0A85E] border border-[#E08A3C]/65 flex flex-col items-center justify-center shrink-0">
+                <ClientCollarMonogramAccent className="w-4 h-1.5 text-[#F0A85E]/85 -mb-0.5" />
+                <UserIcon className="w-4 h-4" />
               </div>
               <div className="min-w-0 flex-1 text-right">
-                <div className="text-xs font-black text-[#121817] dark:text-white truncate">
+                <div className="text-xs font-black text-[#1E2B33] dark:text-[#F2F4F5] leading-snug line-clamp-2">
                   {currentUser ? currentUser.name : 'زائر النظام'}
                 </div>
-                <div className="text-[11px] text-[#5A564D] dark:text-[#C8D8DE] truncate mt-0.5">
-                  <span>{shopDisplayName}</span>
-                  <span aria-hidden="true"> · </span>
-                  <span className="text-[#946620] dark:text-[#F3D79B] font-bold">{roleLabel}</span>
+                <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0] leading-snug mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                  <span className="truncate max-w-[140px]">{shopDisplayName}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="text-[#A65C1B] dark:text-[#F0A85E] font-bold whitespace-nowrap">{roleLabel}</span>
                 </div>
               </div>
             </div>
@@ -996,7 +1034,7 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
               onClick={onToggleTheme}
               title={isDarkMode ? 'التبديل إلى الوضع النهاري' : 'التبديل إلى الوضع الليلي'}
               aria-label={isDarkMode ? 'التبديل إلى الوضع النهاري' : 'التبديل إلى الوضع الليلي'}
-              className="group/theme atelier-btn-parchment min-w-[42px] min-h-[42px] rounded-xl bg-gradient-to-b from-[#FAF7F1] to-[#EFE8DA] dark:from-[#1B2F35] dark:to-[#132327] border border-[#DDD1BC] dark:border-[#2B434A] flex items-center justify-center text-[#123E35] dark:text-[#E8C986] transition-colors cursor-pointer shrink-0 active:scale-95"
+              className="group/theme atelier-btn-parchment min-w-[44px] min-h-[44px] rounded-xl bg-gradient-to-b from-[#FFFCF5] to-[#F0E2C6] dark:from-[#264B53] dark:to-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] flex items-center justify-center text-[#1E2B33] dark:text-[#F0A85E] transition-colors cursor-pointer shrink-0 active:scale-95"
             >
               {isDarkMode ? (
                 <Sun className="w-4.5 h-4.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/theme:rotate-45" />
@@ -1007,24 +1045,25 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
           </div>
 
           {currentUser ? (
-            <button
-              type="button"
-              id="sidebar-btn-logout"
-              onClick={() => triggerAction(onLogout)}
-              className="w-full min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold text-[#BD2B3F] dark:text-[#F2798A] bg-[#D83E53]/10 dark:bg-[#D83E53]/16 hover:bg-[#D83E53]/18 border border-[#D83E53]/35 flex items-center justify-center gap-2 transition-colors cursor-pointer active:scale-[0.985]"
-            >
-              <LogOut className="w-4 h-4 shrink-0" />
-              <span>تسجيل الخروج</span>
-            </button>
+            <div className="flex justify-end pt-0.5">
+              <button
+                type="button"
+                id="sidebar-btn-logout"
+                onClick={() => triggerAction(onLogout)}
+                className="min-h-[42px] px-3.5 py-1.5 rounded-xl text-xs font-bold text-[#9E3C32] dark:text-[#E09F84] bg-transparent hover:bg-[#F7E7E1] dark:hover:bg-[#B94A58]/15 border border-[#DECDA6] dark:border-[#345E67] hover:border-[#B94A58]/45 inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer active:scale-[0.985]"
+              >
+                <LogOut className="w-3.5 h-3.5 shrink-0" />
+                <span>تسجيل الخروج</span>
+              </button>
+            </div>
           ) : (
             <button
               type="button"
               id="sidebar-btn-login"
               onClick={() => triggerAction(onOpenLogin)}
-              className="group/btn relative overflow-hidden w-full min-h-[44px] px-3 py-2 rounded-xl text-xs font-black text-white bg-gradient-to-b from-[#175146] to-[#0E362E] hover:from-[#1D6053] hover:to-[#124238] border border-[#E8C986]/55 atelier-btn-highlight flex items-center justify-center gap-2 transition-colors cursor-pointer active:scale-[0.985]"
+              className="group/btn relative overflow-hidden w-full min-h-[44px] px-3 py-2 rounded-xl text-xs font-black text-[#FFFCF5] bg-gradient-to-b from-[#264B53] to-[#1E2B33] hover:from-[#264B53] hover:to-[#1E2B33] border border-[#E08A3C]/65 atelier-btn-highlight flex items-center justify-center gap-2 transition-colors cursor-pointer active:scale-[0.985]"
             >
-              <AtelierButtonOrnaments variant="primary" size="sm" />
-              <LogIn className="relative z-[1] w-4 h-4 text-[#F3D79B] shrink-0" />
+              <LogIn className="relative z-[1] w-4 h-4 text-[#F0A85E] shrink-0" />
               <span className="relative z-[1]">تسجيل الدخول لحساب المشغل</span>
             </button>
           )}
@@ -1034,3 +1073,5 @@ export const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
     document.body
   );
 };
+
+export const SidebarDrawer = React.memo(SidebarDrawerComponent);

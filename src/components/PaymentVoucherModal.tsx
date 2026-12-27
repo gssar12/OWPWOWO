@@ -45,21 +45,21 @@ const VOUCHER_THEME_CONFIG: Record<
   atelier: {
     label: 'كحلي وبرونزي',
     paperBg: 'bg-white',
-    topRule: 'border-t-4 border-[#0F1B23]',
+    topRule: 'border-t-4 border-[#1E2B33]',
     subRule: 'border-b border-[#B87542]/45',
     subtleSurface: 'bg-[#F8FAFC]',
-    bannerBg: 'bg-[#0F1B23]',
+    bannerBg: 'bg-[#1E2B33]',
     bannerText: 'text-white',
     accentText: 'text-[#8B5128]',
     accentBorder: 'border-[#D4DEE5]',
-    progressBar: 'bg-[#154A52]',
+    progressBar: 'bg-[#1B5363]',
   },
   parchment: {
     label: 'تراثي دافئ',
-    paperBg: 'bg-[#FBF9F5]',
+    paperBg: 'bg-[#FBF3E2]',
     topRule: 'border-t-4 border-[#4A2E1B]',
     subRule: 'border-b border-[#B87542]/50',
-    subtleSurface: 'bg-[#F5F0E6]',
+    subtleSurface: 'bg-[#FBF3E2]',
     bannerBg: 'bg-[#3E2723]',
     bannerText: 'text-[#FDF8F0]',
     accentText: 'text-[#78350F]',
@@ -362,9 +362,9 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
       bodyClassName="p-0 bg-[#E6DBC7] dark:bg-[#0B141B] print:bg-white"
     >
       {/* Interactive Theme Bar (Never Printed) */}
-      <div className="no-print sm:sticky sm:top-0 z-20 px-3 sm:px-6 py-2 bg-[#F3EBD9] dark:bg-[#0F1B23] border-b border-[#C9B99B] dark:border-[#304750] flex flex-wrap items-center justify-between gap-2">
+      <div className="no-print sm:sticky sm:top-0 z-20 px-3 sm:px-6 py-2 bg-[#F0E2C6] dark:bg-[#141E26] border-b border-[#D1BC8E] dark:border-[#345E67] flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 shrink-0">
-          <span className="hidden md:inline text-xs font-bold text-[#4F565B] dark:text-[#D0DBE2]">
+          <span className="hidden md:inline text-xs font-bold text-[#7A6B50] dark:text-[#F2F4F5]">
             معاينة وطباعة سند القبض المالي الرسمي
           </span>
           {order.status !== 'cancelled' && financials.remainingPrice > 0 && (
@@ -377,7 +377,7 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
                 copiedReminder ? (
                   <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 ) : (
-                  <Copy className="w-3.5 h-3.5 text-[#9E4F1B] dark:text-[#F0B173]" />
+                  <Copy className="w-3.5 h-3.5 text-[#A65C1B] dark:text-[#F0A85E]" />
                 )
               }
               title="نسخ تذكير لطيف بالمتبقي للحافظة فقط"
@@ -388,10 +388,10 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
           )}
         </div>
         <div
-          className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#DDD0B8] dark:bg-[#1B2B34] border border-[#C9B99B] dark:border-[#304750] shrink-0 overflow-x-auto no-scrollbar max-w-full"
+          className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#DDD0B8] dark:bg-[#244951] border border-[#D1BC8E] dark:border-[#345E67] shrink-0 overflow-x-auto no-scrollbar max-w-full"
           aria-label="نمط ورق السند"
         >
-          <Palette className="w-3.5 h-3.5 text-[#666B6E] dark:text-[#93A1AA] mr-1.5 shrink-0" />
+          <Palette className="w-3.5 h-3.5 text-[#7A6B50] dark:text-[#A9B7C0] mr-1.5 shrink-0" />
           {(Object.keys(VOUCHER_THEME_CONFIG) as VoucherPaperTheme[]).map((themeKey) => (
             <button
               key={themeKey}
@@ -399,8 +399,8 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
               onClick={() => handleSelectTheme(themeKey)}
               className={`px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[36px] sm:min-h-0 ${
                 paperTheme === themeKey
-                  ? 'bg-[#F9F3E6] dark:bg-[#0F1B23] text-[#171C20] dark:text-white shadow-2xs'
-                  : 'text-[#4F565B] dark:text-[#93A1AA] hover:text-[#171C20] dark:hover:text-white'
+                  ? 'bg-[#FFFCF5] dark:bg-[#141E26] text-[#1E2B33] dark:text-white shadow-2xs'
+                  : 'text-[#7A6B50] dark:text-[#A9B7C0] hover:text-[#1E2B33] dark:hover:text-white'
               }`}
             >
               {VOUCHER_THEME_CONFIG[themeKey].label}
@@ -597,9 +597,14 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
                       financials.remainingPrice > 0 ? 'text-rose-700' : 'text-emerald-700'
                     }`}
                   >
-                    {financials.remainingPrice > 0
-                      ? `${formatMoneyNum(financials.remainingPrice)} ${currency}`
-                      : 'مسدد بالكامل ✓'}
+                    {financials.remainingPrice > 0 ? (
+                      `${formatMoneyNum(financials.remainingPrice)} ${currency}`
+                    ) : (
+                      <span className="inline-flex items-center gap-1">
+                        <span>مسدد بالكامل</span>
+                        <Check className="w-3.5 h-3.5 shrink-0" />
+                      </span>
+                    )}
                   </strong>
                 </div>
               </div>

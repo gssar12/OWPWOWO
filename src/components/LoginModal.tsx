@@ -45,14 +45,14 @@ import {
   WorkshopBootstrapStatus
 } from '../utils/authStorage';
 import { generateSecureId, lockPortalGate } from '../utils/cryptoSecurity';
-import { ROLE_LABELS, setOfflineVerifiedAdminSession } from '../utils/rbacSecurity';
+import { ROLE_LABELS } from '../utils/rbacSecurity';
 import { setAdminAuthenticated } from '../utils/adminStorage';
 import { applyDisplaySettings, getWorkshopPreferences } from '../utils/themeStorage';
 import { GhorzahEmblem } from './AppLogo';
 import { PWAInstallButton } from './PWAInstallControl';
 import { LoginVisualPanel } from './LoginVisualPanel';
 import { LoginIntroCurtain } from './LoginIntroCurtain';
-import luxuryAtelierEditorialImg from '../assets/images/luxury_atelier_editorial_1796031003403.jpg';
+import luxuryAtelierEditorialImg from '../assets/images/ghurza_editorial_login_4k_1798299659856.jpg';
 import { normalizeNumericDigits, setOfflineAdminGateUnlocked } from '../utils/offlineAuth';
 import {
   generateRecoveryCodes,
@@ -309,50 +309,38 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     setOfflineAdminGateUnlocked(false);
     lockPortalGate();
 
-    if (isTempBypassHost) {
-      setAdminLockoutSec(0);
-      setIsCheckingAdminBootstrap(false);
-      setBiometricDeviceMismatchHint(false);
-      setUnauthorizedDomainHost(null);
-      setCopiedDomainHost(false);
-      setCloudCheckFailed(false);
-      setLocalOnlyUnsynced(false);
-      setNeedsAdminSetup(false);
-      setShowAdminSetupForm(false);
-    } else {
-      const adminLock = getLockoutStatus('offline_admin_unified');
-      if (adminLock.isLocked) {
-        setAdminLockoutSec(adminLock.remainingSeconds);
-        setAdminLockoutTotalSec(Math.max(60, adminLock.remainingSeconds));
-      }
-
-      setIsCheckingAdminBootstrap(true);
-      setBiometricDeviceMismatchHint(false);
-      setUnauthorizedDomainHost(null);
-      setCopiedDomainHost(false);
-
-      isPlatformBiometricAvailable().then((avail) => {
-        setPlatformBiometricReady(avail || isWebAuthnSupported());
-        setBootEnableBiometric(avail);
-      });
-
-      fetchAdminBootstrapStatus()
-        .then((st) => {
-          setBackendAvailable(st.backendAvailable);
-          setNeedsAdminSetup(st.needsSetup);
-          setShowAdminSetupForm(st.needsSetup);
-          setCloudCheckFailed(Boolean(st.cloudCheckFailed));
-          setLocalOnlyUnsynced(Boolean(st.localOnlyUnsynced));
-          setHasLocalAdminVault(Boolean(st.hasLocalAdminVault));
-          setCloudBootstrapInitialized(Boolean(st.cloudBootstrapInitialized));
-          setAdminPinRequired(st.pinRequired);
-          setAdminBiometricConfigured(st.biometricConfigured);
-          setAdminAuthMethod(st.biometricConfigured ? 'biometric' : 'password');
-        })
-        .finally(() => {
-          setIsCheckingAdminBootstrap(false);
-        });
+    const adminLock = getLockoutStatus('offline_admin_unified');
+    if (adminLock.isLocked) {
+      setAdminLockoutSec(adminLock.remainingSeconds);
+      setAdminLockoutTotalSec(Math.max(60, adminLock.remainingSeconds));
     }
+
+    setIsCheckingAdminBootstrap(true);
+    setBiometricDeviceMismatchHint(false);
+    setUnauthorizedDomainHost(null);
+    setCopiedDomainHost(false);
+
+    isPlatformBiometricAvailable().then((avail) => {
+      setPlatformBiometricReady(avail || isWebAuthnSupported());
+      setBootEnableBiometric(avail);
+    });
+
+    fetchAdminBootstrapStatus()
+      .then((st) => {
+        setBackendAvailable(st.backendAvailable);
+        setNeedsAdminSetup(st.needsSetup);
+        setShowAdminSetupForm(st.needsSetup);
+        setCloudCheckFailed(isTempBypassHost ? false : Boolean(st.cloudCheckFailed));
+        setLocalOnlyUnsynced(isTempBypassHost ? false : Boolean(st.localOnlyUnsynced));
+        setHasLocalAdminVault(Boolean(st.hasLocalAdminVault));
+        setCloudBootstrapInitialized(isTempBypassHost ? false : Boolean(st.cloudBootstrapInitialized));
+        setAdminPinRequired(st.pinRequired);
+        setAdminBiometricConfigured(st.biometricConfigured);
+        setAdminAuthMethod(st.biometricConfigured ? 'biometric' : 'password');
+      })
+      .finally(() => {
+        setIsCheckingAdminBootstrap(false);
+      });
 
     fetchWorkshopBootstrapStatus().then((wksSt) => {
       if (wksSt.demoWorkshop) {
@@ -567,51 +555,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     }
   };
 
-  const enterWorkshopDirectlyOnTempHost = async () => {
-    setErrorMsg('');
-    setAdminErrorMsg('');
-    try {
-      setIsSubmittingAuth(true);
-      const res = await loginDemoWorkshopOnServer();
-      const targetUser: User = res.user || {
-        id: 'user-demo-owner',
-        name: 'أبو خالد — مشغل الوسام الملكي',
-        email: 'alwessam@ghorzah.sa',
-        role: 'owner',
-        phone: '0501234567',
-        avatar: '',
-        shopId: 'shop-demo-1',
-        shopName: 'مشغل الوسام الملكي للخياطة الرجالية'
-      };
-      setCurrentUser(targetUser);
-      onLoginSuccess(targetUser);
-      onClose();
-    } finally {
-      setIsSubmittingAuth(false);
-    }
-  };
-
-  const enterAdminDirectlyOnTempHost = () => {
-    setErrorMsg('');
-    setAdminErrorMsg('');
-    setUnauthorizedDomainHost(null);
-    setOfflineAdminGateUnlocked(true);
-    setOfflineVerifiedAdminSession({
-      role: 'SUPER_ADMIN',
-      adminId: 'admin-super-primary'
-    });
-    setAdminAuthenticated(true, 'SUPER_ADMIN');
-    onClose();
-    onOpenAdmin?.();
-  };
-
   // Workshop authentication
   const handleWorkshopLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isTempBypassHost) {
-      await enterWorkshopDirectlyOnTempHost();
-      return;
-    }
     setErrorMsg('');
     const cleanId = normalizeNumericDigits(identifier).trim();
     const cleanPass = password.trim();
@@ -815,7 +761,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
   const handleLinkGoogleForAdminSync = async () => {
     if (isTempBypassHost) {
-      enterAdminDirectlyOnTempHost();
       return;
     }
     setAdminErrorMsg('');
@@ -835,19 +780,15 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     }
   };
 
-  // First-Run Admin Setup (Strictly Cloud-Locked via Authorized Google Admin + Firestore)
+  // First-Run Admin Setup (Strictly Cloud-Locked via Authorized Google Admin + Firestore on standard hosts)
   const handleClaimAdminSetup = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isTempBypassHost) {
-      enterAdminDirectlyOnTempHost();
-      return;
-    }
     setAdminErrorMsg('');
     setAdminSuccessMsg('');
     const cleanPass = bootMasterPass.trim();
     const cleanPin = bootSecurityPin ? normalizeNumericDigits(bootSecurityPin).trim() : '';
 
-    if (!isOnline) {
+    if (!isOnline && !isTempBypassHost) {
       setAdminErrorMsg('يتطلب تعيين كلمة مرور الإدارة لأول مرة اتصالاً بالإنترنت لتثبيتها سحابياً على جميع الأجهزة.');
       return;
     }
@@ -863,18 +804,20 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     try {
       setIsSubmittingAuth(true);
 
-      // Strictly require Authorized Google Admin verification BEFORE creating first-time credentials.
-      // Never allow silent local-only fallback, so no second device can ever re-run first-time setup.
-      const cloudSync = await ensureCloudVaultSyncedOnThisDevice();
-      if (!cloudSync.ok) {
-        setAdminErrorMsg(cloudSync.error || 'يرجى تأكيد حساب جوجل المعتمد للإدارة لتثبيت كلمة المرور على جميع الأجهزة.');
-        return;
-      }
-      if (cloudSync.alreadyInitializedRemotely) {
-        setAdminSuccessMsg(
-          'الإدارة مفعّلة مسبقاً وتمت مزامنة بياناتك على هذا الجهاز الآن. سجّل الدخول باستخدام البصمة أو كلمة المرور.'
-        );
-        return;
+      if (!isTempBypassHost) {
+        // Strictly require Authorized Google Admin verification BEFORE creating first-time credentials.
+        // Never allow silent local-only fallback, so no second device can ever re-run first-time setup.
+        const cloudSync = await ensureCloudVaultSyncedOnThisDevice();
+        if (!cloudSync.ok) {
+          setAdminErrorMsg(cloudSync.error || 'يرجى تأكيد حساب جوجل المعتمد للإدارة لتثبيت كلمة المرور على جميع الأجهزة.');
+          return;
+        }
+        if (cloudSync.alreadyInitializedRemotely) {
+          setAdminSuccessMsg(
+            'الإدارة مفعّلة مسبقاً وتمت مزامنة بياناتك على هذا الجهاز الآن. سجّل الدخول باستخدام البصمة أو كلمة المرور.'
+          );
+          return;
+        }
       }
 
       let enrolledPasskey: BiometricRegistrationResult | undefined;
@@ -972,16 +915,12 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
   // Primary Biometric Sign-In (Fingerprint / Face ID / Windows Hello)
   const handleAdminBiometricLogin = async () => {
-    if (isTempBypassHost) {
-      enterAdminDirectlyOnTempHost();
-      return;
-    }
     setAdminErrorMsg('');
     setAdminSuccessMsg('');
     setBiometricDeviceMismatchHint(false);
     try {
       setIsSubmittingAuth(true);
-      if (isOnline && !hasLocalAdminVault && (cloudBootstrapInitialized || !backendAvailable)) {
+      if (!isTempBypassHost && isOnline && !hasLocalAdminVault && (cloudBootstrapInitialized || !backendAvailable)) {
         const cloudSync = await ensureCloudVaultSyncedOnThisDevice();
         if (!cloudSync.ok) {
           setAdminErrorMsg(cloudSync.error || 'تعذر مزامنة بيانات الإدارة على هذا الجهاز.');
@@ -990,7 +929,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       }
 
       let res = await loginAdminBiometricOnServer();
-      if (res.needsCloudSync && isOnline) {
+      if (!isTempBypassHost && res.needsCloudSync && isOnline) {
         const cloudSync = await ensureCloudVaultSyncedOnThisDevice();
         if (!cloudSync.ok) {
           setAdminErrorMsg(cloudSync.error || res.error || 'يرجى مزامنة هذا الجهاز بحساب جوجل أولاً.');
@@ -1038,10 +977,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   // Recovery Code Sign-In
   const handleAdminRecoveryLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isTempBypassHost) {
-      enterAdminDirectlyOnTempHost();
-      return;
-    }
     setAdminErrorMsg('');
     setAdminSuccessMsg('');
     const cleanCode = recoveryCodeInput.trim();
@@ -1051,7 +986,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     }
     try {
       setIsSubmittingAuth(true);
-      if (isOnline && !hasLocalAdminVault && (cloudBootstrapInitialized || !backendAvailable)) {
+      if (!isTempBypassHost && isOnline && !hasLocalAdminVault && (cloudBootstrapInitialized || !backendAvailable)) {
         const cloudSync = await ensureCloudVaultSyncedOnThisDevice();
         if (!cloudSync.ok) {
           setAdminErrorMsg(cloudSync.error || 'تعذر مزامنة بيانات الإدارة على هذا الجهاز.');
@@ -1060,7 +995,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       }
 
       let res = await loginAdminRecoveryOnServer(cleanCode);
-      if (res.needsCloudSync && isOnline) {
+      if (!isTempBypassHost && res.needsCloudSync && isOnline) {
         const cloudSync = await ensureCloudVaultSyncedOnThisDevice();
         if (!cloudSync.ok) {
           setAdminErrorMsg(cloudSync.error || res.error || 'يرجى مزامنة هذا الجهاز بحساب جوجل أولاً.');
@@ -1097,10 +1032,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   // Direct Admin Sign-In
   const handleAdminLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isTempBypassHost) {
-      enterAdminDirectlyOnTempHost();
-      return;
-    }
     setAdminErrorMsg('');
     setAdminSuccessMsg('');
 
@@ -1125,7 +1056,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
     try {
       setIsSubmittingAuth(true);
-      if (isOnline && !hasLocalAdminVault && (cloudBootstrapInitialized || !backendAvailable)) {
+      if (!isTempBypassHost && isOnline && !hasLocalAdminVault && (cloudBootstrapInitialized || !backendAvailable)) {
         const cloudSync = await ensureCloudVaultSyncedOnThisDevice();
         if (!cloudSync.ok) {
           setAdminErrorMsg(cloudSync.error || 'تعذر مزامنة بيانات الإدارة على هذا الجهاز.');
@@ -1138,7 +1069,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         password: cleanPass,
         pin: adminPinRequired ? adminPinInput.trim() : undefined
       });
-      if (res.needsCloudSync && isOnline) {
+      if (!isTempBypassHost && res.needsCloudSync && isOnline) {
         const cloudSync = await ensureCloudVaultSyncedOnThisDevice();
         if (!cloudSync.ok) {
           setAdminErrorMsg(cloudSync.error || res.error || 'يرجى ربط حساب جوجل للمزامنة على هذا الجهاز.');
@@ -1268,7 +1199,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
           className="absolute -top-32 right-[-6%] w-[520px] h-[520px] rounded-full opacity-55 login-ambient-drift"
           style={{
             background:
-              'radial-gradient(circle, rgba(198, 162, 118, 0.16) 0%, transparent 68%)',
+              'radial-gradient(circle, rgba(198,162,118,0.16) 0%, transparent 68%)',
           }}
         />
         <div
@@ -1276,7 +1207,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
           style={{
             animationDelay: '-12s',
             background:
-              'radial-gradient(circle, rgba(21, 74, 82, 0.42) 0%, transparent 70%)',
+              'radial-gradient(circle, rgba(30,43,51,0.42) 0%, transparent 70%)',
           }}
         />
         <div
@@ -1284,7 +1215,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
           style={{
             transform: `translate3d(${pointerOffset.x * 46}px, ${pointerOffset.y * 34}px, 0)`,
             background:
-              'radial-gradient(560px circle at 50% 48%, rgba(223, 194, 160, 0.08), transparent 72%)',
+              'radial-gradient(560px circle at 50% 48%, rgba(223,194,160,0.08), transparent 72%)',
           }}
         />
       </div>
@@ -1292,14 +1223,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       {/* المنصة المركزية المعمارية الموحدة (ملء الشاشة على الجوال ومركز معماري على الكمبيوتر) */}
       <div className="relative z-10 min-h-[100dvh] w-full flex items-stretch sm:items-center justify-center p-0 sm:p-6 lg:p-8 xl:p-10">
         <div
-          className={`relative w-full min-h-[100dvh] sm:min-h-0 sm:max-w-[560px] lg:max-w-[1160px] rounded-none sm:rounded-[30px] overflow-hidden border-0 sm:border sm:border-[#DFC2A0]/28 bg-[#07171C] lg:bg-[#FAF7F2] shadow-none sm:shadow-[0_38px_96px_-24px_rgba(2,10,13,0.92),0_0_0_1px_rgba(223,194,160,0.08)] flex flex-col lg:grid lg:grid-cols-12 lg:items-stretch transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          className={`relative w-full min-h-[100dvh] sm:min-h-0 sm:max-w-[560px] lg:max-w-[1160px] rounded-none sm:rounded-[30px] overflow-hidden border-0 sm:border sm:border-[#DFC2A0]/28 bg-[#07171C] lg:bg-[#FAF7F2] lg:dark:bg-[#141E26] shadow-none sm:shadow-[0_38px_96px_-24px_rgba(2,10,13,0.92),0_0_0_1px_rgba(223,194,160,0.08)] flex flex-col lg:grid lg:grid-cols-12 lg:items-stretch transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
             isRevealed ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-2 scale-[0.985]'
           }`}
         >
           {/* ================================================================= */}
           {/* الجناح الأيمن: تجربة الجوال الأصلية + ملاذ الدخول العاجي المنحوت   */}
           {/* ================================================================= */}
-          <div className="lg:col-span-5 relative flex-1 flex flex-col justify-between bg-[#07171C] lg:bg-[#FAF7F2] lg:login-linen-texture overflow-hidden">
+          <div className="lg:col-span-5 relative flex-1 flex flex-col justify-between bg-[#07171C] lg:bg-[#FAF7F2] lg:dark:bg-[#141E26] lg:login-linen-texture overflow-hidden">
             {/* خط تاج ذهبي نحاسي أعلى جناح الدخول على الكمبيوتر */}
             <div
               className="hidden lg:block h-[3px] w-full bg-gradient-to-l from-[#B68B59] via-[#E5CCA8] to-[#B68B59] shrink-0"
@@ -1315,7 +1246,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 src={luxuryAtelierEditorialImg}
                 alt="دار غرزة للتفصيل"
                 referrerPolicy="no-referrer"
-                className="absolute inset-0 w-full h-full object-cover object-center opacity-50 login-ken-burns"
+                className="absolute inset-0 w-full h-full object-cover object-[50%_22%] opacity-62 contrast-[1.04] login-ken-burns"
               />
 
               {/* تدرج سينمائي بترولي عميق لضمان تباين فائق للنصوص والشعار */}
@@ -1324,7 +1255,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 aria-hidden="true"
                 style={{
                   background:
-                    'linear-gradient(180deg, rgba(7,23,28,0.72) 0%, rgba(8,27,33,0.48) 46%, rgba(7,23,28,0.92) 100%)',
+                    'linear-gradient(180deg, rgba(20,30,38,0.68) 0%, rgba(30,43,51,0.44) 46%, rgba(20,30,38,0.94) 100%)',
                 }}
               />
 
@@ -1334,7 +1265,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 aria-hidden="true"
                 style={{
                   background:
-                    'radial-gradient(240px circle at 50% 48%, rgba(223, 194, 160, 0.22), transparent 72%)',
+                    'radial-gradient(240px circle at 50% 48%, rgba(223,194,160,0.22), transparent 72%)',
                 }}
               />
 
@@ -1386,7 +1317,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-2xl bg-[#07171C]/55 hover:bg-[#0E2C33]/80 active:scale-95 backdrop-blur-md text-[#FAF7F1] border border-[#DFC2A0]/28 transition-all cursor-pointer shrink-0"
+                    className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-2xl bg-[#07171C]/55 hover:bg-[#0E2C33]/80 active:scale-95 backdrop-blur-md text-[#FBF3E2] border border-[#DFC2A0]/28 transition-all cursor-pointer shrink-0"
                     title="إغلاق (Esc)"
                     aria-label="إغلاق نافذة تسجيل الدخول"
                   >
@@ -1408,7 +1339,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       cy="44"
                       r="40"
                       fill="none"
-                      stroke="rgba(223, 194, 160, 0.24)"
+                      stroke="rgba(223,194,160,0.24)"
                       strokeWidth="1"
                     />
                     <circle
@@ -1416,7 +1347,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       cy="44"
                       r="34"
                       fill="none"
-                      stroke="rgba(223, 194, 160, 0.52)"
+                      stroke="rgba(223,194,160,0.52)"
                       strokeWidth="1"
                       strokeDasharray="2.5 5"
                       className="login-stitch-orbit"
@@ -1430,7 +1361,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   </div>
                 </div>
 
-                <div className="text-[26px] sm:text-[32px] font-extrabold tracking-tight text-[#FAF7F1] leading-none brand-ghorzah-title brand-ghorzah-title--on-dark drop-shadow-[0_4px_16px_rgba(0,0,0,0.45)]">
+                <div className="text-[26px] sm:text-[32px] font-extrabold tracking-tight text-[#FBF3E2] leading-none brand-ghorzah-title brand-ghorzah-title--on-dark drop-shadow-[0_4px_16px_rgba(0,0,0,0.45)]">
                   غُـرزة
                 </div>
 
@@ -1455,7 +1386,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
             {/* الورقة العاجية الصاعدة المنحوتة (Bottom Sheet أصيل على الجوال)  */}
             {/* =============================================================== */}
             <div
-              className={`relative z-10 flex-1 flex flex-col justify-between -mt-7 sm:-mt-8 lg:mt-0 rounded-t-[28px] sm:rounded-t-[32px] lg:rounded-none bg-[#FAF7F2] login-linen-texture border-t border-[#DFC2A0]/65 lg:border-t-0 shadow-[0_-22px_48px_-14px_rgba(2,10,13,0.78)] lg:shadow-none px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8 sm:pt-5 sm:pb-7 lg:px-9 lg:py-8 ${
+              className={`relative z-10 flex-1 flex flex-col justify-between -mt-7 sm:-mt-8 lg:mt-0 rounded-t-[28px] sm:rounded-t-[32px] lg:rounded-none bg-[#FAF7F2] dark:bg-[#141E26] login-linen-texture border-t border-[#DFC2A0]/65 dark:border-[#345E67] lg:border-t-0 shadow-[0_-22px_48px_-14px_rgba(2,10,13,0.78)] lg:shadow-none px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8 sm:pt-5 sm:pb-7 lg:px-9 lg:py-8 ${
                 isRevealed ? 'login-mobile-sheet-rise lg:animate-none' : 'opacity-0'
               }`}
             >
@@ -1464,14 +1395,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 className="lg:hidden flex items-center justify-center gap-2 mb-2.5 sm:mb-4"
                 aria-hidden="true"
               >
-                <span className="w-7 h-[3px] rounded-full bg-[#DDD0BA]" />
-                <span className="w-1.5 h-1.5 rotate-45 bg-[#B68B59]" />
-                <span className="w-7 h-[3px] rounded-full bg-[#DDD0BA]" />
+                <span className="w-7 h-[3px] rounded-full bg-[#DDD0BA] dark:bg-[#345E67]" />
+                <span className="w-1.5 h-1.5 rotate-45 bg-[#B68B59] dark:bg-[#E08A3C]" />
+                <span className="w-7 h-[3px] rounded-full bg-[#DDD0BA] dark:bg-[#345E67]" />
               </div>
 
               {/* الترويسة العلوية على الكمبيوتر */}
               <header
-                className={`hidden lg:flex items-center justify-between gap-3 pb-5 border-b border-[#E8DFCE] ${
+                className={`hidden lg:flex items-center justify-between gap-3 pb-5 border-b border-[#E8DFCE] dark:border-[#345E67] ${
                   isRevealed ? 'login-stagger-1' : 'opacity-0'
                 }`}
               >
@@ -1479,13 +1410,13 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   <GhorzahEmblem className="w-10 h-10 shrink-0" isDark={false} />
                   <div className="min-w-0 text-right">
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className="text-[21px] font-extrabold tracking-tight leading-none text-[#0E2C33] brand-ghorzah-title shrink-0 whitespace-nowrap">
+                      <span className="text-[21px] font-extrabold tracking-tight leading-none text-[#0E2C33] dark:text-[#F2F4F5] brand-ghorzah-title shrink-0 whitespace-nowrap">
                         غُـرزة
                       </span>
-                      <span className="text-[#C6A276] shrink-0" aria-hidden="true">
+                      <span className="text-[#C6A276] dark:text-[#E08A3C] shrink-0" aria-hidden="true">
                         ·
                       </span>
-                      <span className="text-xs font-medium text-[#5B6569] truncate">
+                      <span className="text-xs font-medium text-[#5B6569] dark:text-[#A9B7C0] truncate">
                         إدارة مشاغل الخياطة
                       </span>
                     </div>
@@ -1496,7 +1427,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="min-h-[38px] min-w-[38px] flex items-center justify-center text-[#5B6569] hover:text-[#0E2C33] rounded-xl hover:bg-[#EDE4D4] transition-colors cursor-pointer shrink-0"
+                    className="min-h-[38px] min-w-[38px] flex items-center justify-center text-[#5B6569] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] rounded-xl hover:bg-[#EDE4D4] dark:hover:bg-[#264B53] transition-colors cursor-pointer shrink-0"
                     title="إغلاق (Esc)"
                     aria-label="إغلاق نافذة تسجيل الدخول"
                   >
@@ -1514,12 +1445,12 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   }`}
                 >
                   <div className="hidden lg:flex items-center gap-2 mb-2.5" aria-hidden="true">
-                    <span className="w-7 h-[1.5px] bg-[#C6A276]" />
-                    <span className="w-1.5 h-1.5 rotate-45 bg-[#B68B59]" />
+                    <span className="w-7 h-[1.5px] bg-[#C6A276] dark:bg-[#E08A3C]" />
+                    <span className="w-1.5 h-1.5 rotate-45 bg-[#B68B59] dark:bg-[#F0A85E]" />
                   </div>
                   <h1
                     id="ghorzah-login-title"
-                    className="text-[22px] sm:text-[26px] font-extrabold text-[#0E2C33] tracking-tight leading-tight text-balance"
+                    className="text-[22px] sm:text-[26px] font-extrabold text-[#0E2C33] dark:text-[#F2F4F5] tracking-tight leading-tight text-balance"
                   >
                     {!isAdminMode
                       ? 'مرحباً بعودتك'
@@ -1527,7 +1458,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                         ? 'إعداد كلمة مرور الإدارة'
                         : 'بوابة إدارة المنصة'}
                   </h1>
-                  <p className="text-[12.5px] sm:text-[13px] text-[#5B6569] font-normal mt-1 leading-relaxed">
+                  <p className="text-[12.5px] sm:text-[13px] text-[#5B6569] dark:text-[#A9B7C0] font-normal mt-1 leading-relaxed">
                     {!isAdminMode
                       ? 'أدخل بيانات حسابك للوصول إلى لوحة المشغل والطلبات'
                       : isAdminSetupVisible
@@ -1540,13 +1471,13 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 <div
                   role="tablist"
                   aria-label="نوع بوابة الدخول"
-                  className={`relative mb-5 p-1.5 lg:p-1 rounded-2xl bg-[#EFE7D8] border border-[#E0D4BE] grid grid-cols-2 gap-0 text-[13px] lg:text-xs ${
+                  className={`relative mb-5 p-1.5 lg:p-1 rounded-2xl bg-[#EFE7D8] dark:bg-[#141E26] border border-[#E0D4BE] dark:border-[#345E67] grid grid-cols-2 gap-0 text-[13px] lg:text-xs ${
                     isRevealed ? 'login-stagger-3' : 'opacity-0'
                   }`}
                 >
                   <div
                     aria-hidden="true"
-                    className="absolute top-1.5 bottom-1.5 right-1.5 w-[calc(50%-6px)] lg:top-1 lg:bottom-1 lg:right-1 lg:w-[calc(50%-4px)] rounded-xl bg-[#0E2C33] shadow-[0_8px_18px_-6px_rgba(14,44,51,0.55)] border border-[#C6A276]/40 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none"
+                    className="absolute top-1.5 bottom-1.5 right-1.5 w-[calc(50%-6px)] lg:top-1 lg:bottom-1 lg:right-1 lg:w-[calc(50%-4px)] rounded-xl bg-[#0E2C33] dark:bg-[#264B53] shadow-[0_8px_18px_-6px_rgba(14,44,51,0.55)] border border-[#C6A276]/40 dark:border-[#F0A85E]/50 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none"
                     style={{
                       transform: isAdminMode ? 'translate3d(-100%, 0, 0)' : 'translate3d(0, 0, 0)',
                     }}
@@ -1557,22 +1488,18 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     role="tab"
                     aria-selected={!isAdminMode}
                     onClick={() => {
-                      if (isTempBypassHost) {
-                        void enterWorkshopDirectlyOnTempHost();
-                        return;
-                      }
                       setIsAdminMode(false);
                       setErrorMsg('');
                       setAdminErrorMsg('');
                       setCapsLockOn(false);
                     }}
                     className={`relative z-10 min-h-[46px] lg:min-h-[40px] px-3 font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap rounded-xl active:scale-[0.99] ${
-                      !isAdminMode ? 'text-[#FAF7F1]' : 'text-[#596366] hover:text-[#0E2C33]'
+                      !isAdminMode ? 'text-[#FBF3E2]' : 'text-[#596366] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5]'
                     }`}
                   >
                     <Scissors
                       className={`w-4 h-4 lg:w-3.5 lg:h-3.5 shrink-0 transition-colors ${
-                        !isAdminMode ? 'text-[#DFC2A0]' : 'text-[#878074]'
+                        !isAdminMode ? 'text-[#DFC2A0]' : 'text-[#878074] dark:text-[#A9B7C0]'
                       }`}
                     />
                     <span>دخول المشغل</span>
@@ -1583,10 +1510,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     role="tab"
                     aria-selected={isAdminMode}
                     onClick={() => {
-                      if (isTempBypassHost) {
-                        enterAdminDirectlyOnTempHost();
-                        return;
-                      }
                       setIsAdminMode(true);
                       setShowAdminSetupForm(needsAdminSetup);
                       setErrorMsg('');
@@ -1595,12 +1518,12 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       setCapsLockOn(false);
                     }}
                     className={`relative z-10 min-h-[46px] lg:min-h-[40px] px-3 font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap rounded-xl active:scale-[0.99] ${
-                      isAdminMode ? 'text-[#FAF7F1]' : 'text-[#596366] hover:text-[#0E2C33]'
+                      isAdminMode ? 'text-[#FBF3E2]' : 'text-[#596366] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5]'
                     }`}
                   >
                     <ShieldCheck
                       className={`w-4 h-4 lg:w-3.5 lg:h-3.5 shrink-0 transition-colors ${
-                        isAdminMode ? 'text-[#DFC2A0]' : 'text-[#878074]'
+                        isAdminMode ? 'text-[#DFC2A0]' : 'text-[#878074] dark:text-[#A9B7C0]'
                       }`}
                     />
                     <span>إدارة المنصة</span>
@@ -1608,8 +1531,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 </div>
 
                 {!isOnline && (
-                  <div className="mb-4 px-3.5 py-2.5 bg-[#F2EBE0] border border-[#DFD2BC] text-[#4E5659] text-xs font-medium rounded-xl flex items-center gap-2 atelier-fade-slide">
-                    <WifiOff className="w-4 h-4 text-[#B68B59] shrink-0" />
+                  <div className="mb-4 px-3.5 py-2.5 bg-[#F2EBE0] dark:bg-[#244951] border border-[#DFD2BC] dark:border-[#345E67] text-[#4E5659] dark:text-[#A9B7C0] text-xs font-medium rounded-xl flex items-center gap-2 atelier-fade-slide">
+                    <WifiOff className="w-4 h-4 text-[#B68B59] dark:text-[#F0A85E] shrink-0" />
                     <span>وضع عدم الاتصال — يمكنك الدخول بالحسابات المعتمدة على هذا الجهاز</span>
                   </div>
                 )}
@@ -1628,9 +1551,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       {errorMsg && (
                         <div
                           role="alert"
-                          className="p-3.5 lg:p-3 bg-[#FDF3F4] border border-[#F1CDD1] text-[#8E2A37] text-xs font-medium rounded-2xl lg:rounded-xl flex items-center gap-2.5 atelier-fade-slide"
+                          className="p-3.5 lg:p-3 bg-[#FDF3F4] dark:bg-[#3A1B1A]/80 border border-[#F1CDD1] dark:border-[#8C453E] text-[#8E2A37] dark:text-[#F7E7E1] text-xs font-medium rounded-2xl lg:rounded-xl flex items-center gap-2.5 atelier-fade-slide"
                         >
-                          <AlertCircle className="w-4 h-4 text-[#C24554] shrink-0" />
+                          <AlertCircle className="w-4 h-4 text-[#C24554] dark:text-[#E87E8B] shrink-0" />
                           <span>{errorMsg}</span>
                         </div>
                       )}
@@ -1638,17 +1561,17 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       {lockoutSec > 0 && (
                         <div
                           role="status"
-                          className="p-3.5 lg:p-3 bg-[#FDF3F4] border border-[#F1CDD1] text-[#8E2A37] text-xs font-medium rounded-2xl lg:rounded-xl space-y-2 atelier-fade-slide"
+                          className="p-3.5 lg:p-3 bg-[#FDF3F4] dark:bg-[#3A1B1A]/80 border border-[#F1CDD1] dark:border-[#8C453E] text-[#8E2A37] dark:text-[#F7E7E1] text-xs font-medium rounded-2xl lg:rounded-xl space-y-2 atelier-fade-slide"
                         >
                           <div className="flex items-center justify-center gap-2">
-                            <Clock className="w-4 h-4 text-[#C24554] shrink-0" />
+                            <Clock className="w-4 h-4 text-[#C24554] dark:text-[#E87E8B] shrink-0" />
                             <span className="tabular-nums">
                               تم تعليق المحاولات مؤقتاً: متبقي {lockoutSec} ثانية
                             </span>
                           </div>
-                          <div className="h-1 w-full rounded-full bg-[#F7D7DC] overflow-hidden">
+                          <div className="h-1 w-full rounded-full bg-[#F7D7DC] dark:bg-[#622B29] overflow-hidden">
                             <div
-                              className="h-full bg-[#C24554] transition-[width] duration-1000 linear"
+                              className="h-full bg-[#C24554] dark:bg-[#E87E8B] transition-[width] duration-1000 linear"
                               style={{ width: `${lockoutPct}%` }}
                             />
                           </div>
@@ -1658,7 +1581,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       <div className="space-y-1.5 text-right">
                         <label
                           htmlFor="workshop-identifier-input"
-                          className="block text-xs font-bold text-[#0E2C33]"
+                          className="block text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5]"
                         >
                           اسم المستخدم أو رقم الجوال
                         </label>
@@ -1683,9 +1606,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                               setErrorMsg('');
                             }}
                             placeholder="اسم المستخدم أو رقم الجوال المسجل"
-                            className="w-full min-h-[54px] lg:min-h-[52px] pr-14 lg:pr-13 pl-12 lg:pl-10 py-3 text-[16px] sm:text-sm bg-white border border-[#DFD4C0] rounded-2xl text-[#0E2C33] placeholder:text-[#8E9699] hover:border-[#C6B69C] focus:outline-none focus:border-[#B68B59] focus:ring-4 focus:ring-[#C6A276]/18 font-medium transition-all duration-150 text-right shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
+                            className="w-full min-h-[54px] lg:min-h-[52px] pr-14 lg:pr-13 pl-12 lg:pl-10 py-3 text-[16px] sm:text-sm bg-white dark:bg-[#141E26] border border-[#DFD4C0] dark:border-[#345E67] rounded-2xl text-[#0E2C33] dark:text-[#F2F4F5] placeholder:text-[#8E9699] dark:placeholder:text-[#7E968F] hover:border-[#C6B69C] dark:hover:border-[#246A57] focus:outline-none focus:border-[#B68B59] dark:focus:border-[#E08A3C] focus:ring-4 focus:ring-[#C6A276]/18 font-medium transition-all duration-150 text-right shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
                           />
-                          <span className="w-9 h-9 lg:w-8 lg:h-8 rounded-xl bg-[#F4EEE3] text-[#7D7466] group-focus-within:bg-[#0E2C33] group-focus-within:text-[#DFC2A0] transition-colors duration-150 flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                          <span className="w-9 h-9 lg:w-8 lg:h-8 rounded-xl bg-[#F4EEE3] dark:bg-[#264B53] text-[#7D7466] dark:text-[#A9B7C0] group-focus-within:bg-[#0E2C33] group-focus-within:text-[#DFC2A0] dark:group-focus-within:bg-[#E08A3C] dark:group-focus-within:text-[#141E26] transition-colors duration-150 flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
                             <UserIcon className="w-4 h-4" />
                           </span>
                           {identifier && !isSubmittingAuth && (
@@ -1696,7 +1619,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                                 setErrorMsg('');
                                 identifierInputRef.current?.focus();
                               }}
-                              className="absolute left-1.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] lg:min-w-[34px] lg:min-h-[34px] flex items-center justify-center text-[#81888A] hover:text-[#0E2C33] rounded-xl transition-colors cursor-pointer"
+                              className="absolute left-1.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] lg:min-w-[34px] lg:min-h-[34px] flex items-center justify-center text-[#81888A] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] rounded-xl transition-colors cursor-pointer"
                               aria-label="مسح المدخل"
                             >
                               <X className="w-4 h-4 lg:w-3.5 lg:h-3.5" />
@@ -1708,7 +1631,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       <div className="space-y-1.5 text-right">
                         <label
                           htmlFor="workshop-password-input"
-                          className="block text-xs font-bold text-[#0E2C33]"
+                          className="block text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5]"
                         >
                           كلمة المرور
                         </label>
@@ -1729,15 +1652,15 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                               setErrorMsg('');
                             }}
                             placeholder="أدخل كلمة المرور"
-                            className="w-full min-h-[54px] lg:min-h-[52px] pr-14 lg:pr-13 pl-13 lg:pl-12 py-3 text-[16px] sm:text-sm bg-white border border-[#DFD4C0] rounded-2xl text-[#0E2C33] placeholder:text-[#8E9699] hover:border-[#C6B69C] focus:outline-none focus:border-[#B68B59] focus:ring-4 focus:ring-[#C6A276]/18 font-medium transition-all duration-150 text-right shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
+                            className="w-full min-h-[54px] lg:min-h-[52px] pr-14 lg:pr-13 pl-13 lg:pl-12 py-3 text-[16px] sm:text-sm bg-white dark:bg-[#141E26] border border-[#DFD4C0] dark:border-[#345E67] rounded-2xl text-[#0E2C33] dark:text-[#F2F4F5] placeholder:text-[#8E9699] dark:placeholder:text-[#7E968F] hover:border-[#C6B69C] dark:hover:border-[#246A57] focus:outline-none focus:border-[#B68B59] dark:focus:border-[#E08A3C] focus:ring-4 focus:ring-[#C6A276]/18 font-medium transition-all duration-150 text-right shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
                           />
-                          <span className="w-9 h-9 lg:w-8 lg:h-8 rounded-xl bg-[#F4EEE3] text-[#7D7466] group-focus-within:bg-[#0E2C33] group-focus-within:text-[#DFC2A0] transition-colors duration-150 flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                          <span className="w-9 h-9 lg:w-8 lg:h-8 rounded-xl bg-[#F4EEE3] dark:bg-[#264B53] text-[#7D7466] dark:text-[#A9B7C0] group-focus-within:bg-[#0E2C33] group-focus-within:text-[#DFC2A0] dark:group-focus-within:bg-[#E08A3C] dark:group-focus-within:text-[#141E26] transition-colors duration-150 flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
                             <Lock className="w-4 h-4" />
                           </span>
                           <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute left-1.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] lg:min-w-[36px] lg:min-h-[36px] flex items-center justify-center text-[#777E80] hover:text-[#0E2C33] hover:bg-[#F3EFE7] rounded-xl transition-colors cursor-pointer"
+                            className="absolute left-1.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] lg:min-w-[36px] lg:min-h-[36px] flex items-center justify-center text-[#777E80] hover:text-[#0E2C33] hover:bg-[#F3EFE7] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] dark:hover:bg-[#264B53] rounded-xl transition-colors cursor-pointer"
                             title={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
                             aria-label={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
                           >
@@ -1750,27 +1673,27 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                         </div>
 
                         {capsLockOn && (
-                          <p className="text-[11px] font-medium text-[#8C6134] flex items-center gap-1.5 pt-0.5 atelier-fade-slide">
-                            <ArrowUpCircle className="w-3.5 h-3.5 text-[#B68B59] shrink-0" />
+                          <p className="text-[11px] font-medium text-[#8C6134] dark:text-[#F0A85E] flex items-center gap-1.5 pt-0.5 atelier-fade-slide">
+                            <ArrowUpCircle className="w-3.5 h-3.5 text-[#B68B59] dark:text-[#F0A85E] shrink-0" />
                             <span>تنبيه: مفتاح الأحرف الكبيرة (Caps Lock) مفعّل</span>
                           </p>
                         )}
                       </div>
 
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <label className="min-h-[44px] lg:min-h-[36px] flex items-center gap-2.5 cursor-pointer select-none text-[#5B6569] hover:text-[#0E2C33] font-medium">
+                        <label className="min-h-[44px] lg:min-h-[36px] flex items-center gap-2.5 cursor-pointer select-none text-[#5B6569] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] font-medium">
                           <input
                             type="checkbox"
                             checked={rememberMe}
                             onChange={(e) => handleToggleRememberMe(e.target.checked)}
-                            className="w-[18px] h-[18px] lg:w-4 lg:h-4 rounded border-[#CFC6B6] text-[#0E2C33] focus:ring-[#B68B59] cursor-pointer"
+                            className="w-[18px] h-[18px] lg:w-4 lg:h-4 rounded border-[#CFC6B6] dark:border-[#345E67] text-[#0E2C33] accent-[#E08A3C] focus:ring-[#B68B59] cursor-pointer"
                           />
                           <span>الإبقاء على الجلسة نشطة</span>
                         </label>
                         <button
                           type="button"
                           onClick={() => setShowForgotHelp(true)}
-                          className="min-h-[44px] lg:min-h-[36px] px-1.5 text-[#634D30] hover:text-[#0E2C33] transition-colors cursor-pointer font-semibold"
+                          className="min-h-[44px] lg:min-h-[36px] px-1.5 text-[#634D30] hover:text-[#0E2C33] dark:text-[#F0A85E] dark:hover:text-[#F2F4F5] transition-colors cursor-pointer font-semibold"
                         >
                           نسيت كلمة المرور؟
                         </button>
@@ -1779,7 +1702,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       <button
                         type="submit"
                         disabled={lockoutSec > 0 || isSubmittingAuth}
-                        className="group/btn group relative overflow-hidden w-full min-h-[56px] lg:min-h-[54px] px-6 py-3.5 rounded-2xl bg-gradient-to-l from-[#123840] via-[#174853] to-[#0E2D35] hover:from-[#16444E] hover:via-[#1C5562] hover:to-[#123740] hover:-translate-y-px text-[#FAF7F1] border border-[#E5C484]/74 text-[15px] lg:text-sm font-extrabold shadow-[0_16px_30px_-12px_rgba(14,44,51,0.55),inset_0_1px_0_rgba(255,248,226,0.28)] transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed active:scale-[0.985] atelier-gold-sheen"
+                        className="group/btn group relative overflow-hidden w-full min-h-[56px] lg:min-h-[54px] px-6 py-3.5 rounded-2xl bg-gradient-to-l from-[#123840] via-[#174853] to-[#0E2D35] hover:from-[#16444E] hover:via-[#1C5562] hover:to-[#123740] hover:-translate-y-px text-[#FBF3E2] border border-[#E5C484]/74 text-[15px] lg:text-sm font-extrabold shadow-[0_16px_30px_-12px_rgba(14,44,51,0.55),inset_0_1px_0_rgba(255,248,226,0.28)] transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed active:scale-[0.985] atelier-gold-sheen"
                       >
                         <AtelierButtonOrnaments variant="primary" size="lg" rounded2xl />
                         {isSubmittingAuth ? (
@@ -1798,8 +1721,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
                     {/* شريط الدخول السريع الموحد (المشغل التجريبي + اختبار الضغط) */}
                     {(hasDemoShortcut || hasStressShortcut) && (
-                      <div className="pt-4 border-t border-[#E8DFCE] space-y-2.5">
-                        <div className="text-[11px] font-semibold text-[#6A7377] text-right">
+                      <div className="pt-4 border-t border-[#E8DFCE] dark:border-[#345E67] space-y-2.5">
+                        <div className="text-[11px] font-semibold text-[#6A7377] dark:text-[#A9B7C0] text-right">
                           معاينة فورية بدون تسجيل
                         </div>
                         <div
@@ -1812,17 +1735,17 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                               type="button"
                               onClick={handleInstantDemoLogin}
                               disabled={isSubmittingAuth}
-                              className="group min-h-[54px] lg:min-h-[46px] px-3.5 py-2.5 rounded-2xl lg:rounded-xl bg-white hover:bg-[#F5EFE5] border border-[#DFD4C0] hover:border-[#C6A276] text-right transition-all duration-150 flex items-center justify-between gap-2 cursor-pointer disabled:opacity-60 active:scale-[0.98]"
+                              className="group min-h-[54px] lg:min-h-[46px] px-3.5 py-2.5 rounded-2xl lg:rounded-xl bg-white hover:bg-[#F5EFE5] dark:bg-[#244951] dark:hover:bg-[#264B53] border border-[#DFD4C0] hover:border-[#C6A276] dark:border-[#345E67] dark:hover:border-[#E08A3C] text-right transition-all duration-150 flex items-center justify-between gap-2 cursor-pointer disabled:opacity-60 active:scale-[0.98]"
                             >
                               <div className="min-w-0">
-                                <div className="text-xs font-bold text-[#0E2C33] truncate">
+                                <div className="text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5] truncate">
                                   دخول تجريبي
                                 </div>
-                                <div className="text-[10.5px] text-[#6A7377] truncate mt-0.5">
+                                <div className="text-[10.5px] text-[#6A7377] dark:text-[#A9B7C0] truncate mt-0.5">
                                   {demoWorkshopInfo.name}
                                 </div>
                               </div>
-                              <ArrowLeft className="w-3.5 h-3.5 text-[#9A7142] shrink-0 transition-transform duration-150 group-hover:-translate-x-0.5" />
+                              <ArrowLeft className="w-3.5 h-3.5 text-[#9A7142] dark:text-[#F0A85E] shrink-0 transition-transform duration-150 group-hover:-translate-x-0.5" />
                             </button>
                           )}
 
@@ -1831,17 +1754,17 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                               type="button"
                               onClick={handleInstantStressLogin}
                               disabled={isSubmittingAuth}
-                              className="group min-h-[54px] lg:min-h-[46px] px-3.5 py-2.5 rounded-2xl lg:rounded-xl bg-white hover:bg-[#F5EFE5] border border-[#DFD4C0] hover:border-[#C6A276] text-right transition-all duration-150 flex items-center justify-between gap-2 cursor-pointer disabled:opacity-60 active:scale-[0.98]"
+                              className="group min-h-[54px] lg:min-h-[46px] px-3.5 py-2.5 rounded-2xl lg:rounded-xl bg-white hover:bg-[#F5EFE5] dark:bg-[#244951] dark:hover:bg-[#264B53] border border-[#DFD4C0] hover:border-[#C6A276] dark:border-[#345E67] dark:hover:border-[#E08A3C] text-right transition-all duration-150 flex items-center justify-between gap-2 cursor-pointer disabled:opacity-60 active:scale-[0.98]"
                             >
                               <div className="min-w-0">
-                                <div className="text-xs font-bold text-[#0E2C33] truncate">
+                                <div className="text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5] truncate">
                                   اختبار الضغط
                                 </div>
-                                <div className="text-[10.5px] text-[#6A7377] truncate tabular-nums mt-0.5">
+                                <div className="text-[10.5px] text-[#6A7377] dark:text-[#A9B7C0] truncate tabular-nums mt-0.5">
                                   350+ طلب تجريبي
                                 </div>
                               </div>
-                              <Gauge className="w-4 h-4 lg:w-3.5 lg:h-3.5 text-[#9A7142] shrink-0" />
+                              <Gauge className="w-4 h-4 lg:w-3.5 lg:h-3.5 text-[#9A7142] dark:text-[#F0A85E] shrink-0" />
                             </button>
                           )}
                         </div>
@@ -1857,26 +1780,26 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                                     setShowDemoClaimForm(true);
                                     setErrorMsg('');
                                   }}
-                                  className="min-h-[36px] text-[11px] font-semibold text-[#8C6134] hover:text-[#0E2C33] transition-colors cursor-pointer"
+                                  className="min-h-[36px] text-[11px] font-semibold text-[#8C6134] hover:text-[#0E2C33] dark:text-[#F0A85E] dark:hover:text-[#F2F4F5] transition-colors cursor-pointer"
                                 >
                                   تعيين كلمة مرور خاصة للتجربة (اختياري)
                                 </button>
                               ) : (
                                 <form
                                   onSubmit={handleClaimDemoPassword}
-                                  className="pt-2.5 border-t border-[#E8DFCE] space-y-2.5 atelier-fade-slide"
+                                  className="pt-2.5 border-t border-[#E8DFCE] dark:border-[#345E67] space-y-2.5 atelier-fade-slide"
                                 >
                                   <div className="flex items-center justify-between gap-2">
                                     <label
                                       htmlFor="demo-claim-password"
-                                      className="text-[11px] font-semibold text-[#0E2C33]"
+                                      className="text-[11px] font-semibold text-[#0E2C33] dark:text-[#F2F4F5]"
                                     >
                                       كلمة مرور المشغل التجريبي (4 خانات فأكثر)
                                     </label>
                                     <button
                                       type="button"
                                       onClick={generateEasyDemoCode}
-                                      className="inline-flex items-center gap-1 min-h-[32px] text-[11px] font-semibold text-[#8C6134] hover:text-[#0E2C33] cursor-pointer whitespace-nowrap"
+                                      className="inline-flex items-center gap-1 min-h-[32px] text-[11px] font-semibold text-[#8C6134] hover:text-[#0E2C33] dark:text-[#F0A85E] dark:hover:text-[#F2F4F5] cursor-pointer whitespace-nowrap"
                                     >
                                       <Wand2 className="w-3 h-3" />
                                       <span>توليد رمز سهل</span>
@@ -1898,18 +1821,18 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                                         setErrorMsg('');
                                       }}
                                       placeholder="أدخل كلمة مرور (4 خانات فأكثر)"
-                                      className="w-full min-h-[46px] pr-3.5 pl-20 py-2 text-[16px] sm:text-xs bg-white border border-[#DFD4C0] rounded-xl text-[#0E2C33] focus:outline-none focus:border-[#B68B59] focus:ring-4 focus:ring-[#C6A276]/18 font-mono text-right"
+                                      className="w-full min-h-[46px] pr-3.5 pl-20 py-2 text-[16px] sm:text-xs bg-white dark:bg-[#141E26] border border-[#DFD4C0] dark:border-[#345E67] rounded-xl text-[#0E2C33] dark:text-[#F2F4F5] focus:outline-none focus:border-[#B68B59] dark:focus:border-[#E08A3C] focus:ring-4 focus:ring-[#C6A276]/18 font-mono text-right"
                                     />
                                     <div className="absolute left-1.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5">
                                       {demoClaimPass && (
                                         <button
                                           type="button"
                                           onClick={handleCopyDemoPassword}
-                                          className="min-w-[36px] min-h-[36px] flex items-center justify-center text-[#5B6569] hover:text-[#0E2C33] rounded-lg cursor-pointer"
+                                          className="min-w-[36px] min-h-[36px] flex items-center justify-center text-[#5B6569] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] rounded-lg cursor-pointer"
                                           aria-label="نسخ كلمة المرور"
                                         >
                                           {copiedDemoPass ? (
-                                            <Check className="w-3.5 h-3.5 text-[#1F8F5A]" />
+                                            <Check className="w-3.5 h-3.5 text-[#264B53] dark:text-[#A9B7C0]" />
                                           ) : (
                                             <Copy className="w-3.5 h-3.5" />
                                           )}
@@ -1918,7 +1841,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                                       <button
                                         type="button"
                                         onClick={() => setShowDemoClaimPass(!showDemoClaimPass)}
-                                        className="min-w-[36px] min-h-[36px] flex items-center justify-center text-[#5B6569] hover:text-[#8C6134] rounded-lg cursor-pointer"
+                                        className="min-w-[36px] min-h-[36px] flex items-center justify-center text-[#5B6569] hover:text-[#8C6134] dark:text-[#A9B7C0] dark:hover:text-[#F0A85E] rounded-lg cursor-pointer"
                                         aria-label={showDemoClaimPass ? 'إخفاء' : 'إظهار'}
                                       >
                                         {showDemoClaimPass ? (
@@ -1933,7 +1856,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                                     <button
                                       type="submit"
                                       disabled={isSubmittingAuth}
-                                      className="flex-1 min-h-[44px] px-4 py-2 rounded-xl bg-[#0E2C33] hover:bg-[#133A43] text-[#FAF7F1] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60 active:scale-[0.985]"
+                                      className="flex-1 min-h-[44px] px-4 py-2 rounded-xl bg-[#0E2C33] hover:bg-[#133A43] dark:bg-[#264B53] dark:hover:bg-[#1E6E5B] text-[#FBF3E2] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60 active:scale-[0.985]"
                                     >
                                       حفظ الكلمة والدخول
                                     </button>
@@ -1943,7 +1866,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                                         setShowDemoClaimForm(false);
                                         setDemoClaimPass('');
                                       }}
-                                      className="min-h-[44px] px-4 py-2 rounded-xl bg-white border border-[#DFD4C0] text-xs font-medium text-[#5B6569] hover:text-[#0E2C33] cursor-pointer"
+                                      className="min-h-[44px] px-4 py-2 rounded-xl bg-white dark:bg-[#244951] border border-[#DFD4C0] dark:border-[#345E67] text-xs font-medium text-[#5B6569] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] cursor-pointer"
                                     >
                                       إلغاء
                                     </button>
@@ -1962,8 +1885,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
                 {isAdminMode && isCheckingAdminBootstrap && (
                   <div className="py-10 flex flex-col items-center justify-center gap-3 text-center">
-                    <Loader2 className="w-6 h-6 animate-spin text-[#8C6134]" />
-                    <p className="text-xs font-semibold text-[#5B6569]">جاري التحقق من حالة الأمان السحابية...</p>
+                    <Loader2 className="w-6 h-6 animate-spin text-[#8C6134] dark:text-[#F0A85E]" />
+                    <p className="text-xs font-semibold text-[#5B6569] dark:text-[#A9B7C0]">جاري التحقق من حالة الأمان السحابية...</p>
                   </div>
                 )}
 
@@ -1977,25 +1900,25 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       isRevealed ? 'login-stagger-4' : 'opacity-0'
                     }`}
                   >
-                    <div className="p-4 rounded-2xl bg-[#F1FAF5] border border-[#BDE5CF] space-y-2">
-                      <div className="flex items-center gap-2 text-[#1D5C3F] font-extrabold text-sm">
-                        <CheckCircle2 className="w-5 h-5 text-[#1F8F5A] shrink-0" />
+                    <div className="p-4 rounded-2xl bg-[#F1FAF5] dark:bg-[#264B53] border border-[#BDE5CF] dark:border-[#1F6A57] space-y-2">
+                      <div className="flex items-center gap-2 text-[#1D5C3F] dark:text-[#A9B7C0] font-extrabold text-sm">
+                        <CheckCircle2 className="w-5 h-5 text-[#264B53] dark:text-[#A9B7C0] shrink-0" />
                         <span>{adminSuccessMsg || 'تم تفعيل أمان الإدارة بنجاح!'}</span>
                       </div>
-                      <p className="text-xs text-[#2B6B4D] leading-relaxed">
+                      <p className="text-xs text-[#2B6B4D] dark:text-[#E6ECEF] leading-relaxed">
                         احتفظ بأكواد الاسترداد التالية في مكان آمن. يُستخدم كل رمز لمرة واحدة فقط إذا غيّرت الجهاز أو تعذر استخدام البصمة أو كلمة المرور:
                       </p>
                     </div>
 
-                    <div className="p-4 rounded-2xl bg-white border border-[#DFD4C0] space-y-3 shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]">
+                    <div className="p-4 rounded-2xl bg-white dark:bg-[#244951] border border-[#DFD4C0] dark:border-[#345E67] space-y-3 shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-extrabold text-[#0E2C33]">أكواد الاسترداد الاحتياطية (4 أكواد)</span>
+                        <span className="text-xs font-extrabold text-[#0E2C33] dark:text-[#F2F4F5]">أكواد الاسترداد الاحتياطية (4 أكواد)</span>
                         <button
                           type="button"
                           onClick={handleCopySetupRecoveryCodes}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F4EEE3] hover:bg-[#EAE0CE] text-[#0E2C33] text-xs font-bold cursor-pointer transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F4EEE3] hover:bg-[#EAE0CE] dark:bg-[#264B53] dark:hover:bg-[#264B53] text-[#0E2C33] dark:text-[#F2F4F5] text-xs font-bold cursor-pointer transition-colors"
                         >
-                          {copiedRecoveryCodes ? <Check className="w-3.5 h-3.5 text-[#1F8F5A]" /> : <Copy className="w-3.5 h-3.5 text-[#8C6134]" />}
+                          {copiedRecoveryCodes ? <Check className="w-3.5 h-3.5 text-[#264B53] dark:text-[#A9B7C0]" /> : <Copy className="w-3.5 h-3.5 text-[#8C6134] dark:text-[#F0A85E]" />}
                           <span>{copiedRecoveryCodes ? 'تم النسخ' : 'نسخ الأكواد'}</span>
                         </button>
                       </div>
@@ -2003,7 +1926,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                         {setupRecoveryCodes.map((code) => (
                           <div
                             key={code}
-                            className="px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#DFD4C0] text-center font-mono text-xs font-bold text-[#0E2C33] tracking-wider select-all"
+                            className="px-3 py-2 rounded-xl bg-[#FAF7F2] dark:bg-[#141E26] border border-[#DFD4C0] dark:border-[#345E67] text-center font-mono text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5] tracking-wider select-all"
                           >
                             {code}
                           </div>
@@ -2014,7 +1937,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     <button
                       type="button"
                       onClick={handleCompleteSetupAndEnter}
-                      className="group w-full min-h-[56px] lg:min-h-[54px] px-6 py-3.5 rounded-2xl bg-gradient-to-l from-[#0E2C33] via-[#123942] to-[#0B2329] hover:from-[#123740] hover:via-[#174650] hover:to-[#0E2D35] text-[#FAF7F1] border border-[#C6A276]/55 text-[15px] lg:text-sm font-extrabold shadow-[0_16px_30px_-12px_rgba(14,44,51,0.6)] transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer atelier-gold-sheen"
+                      className="group w-full min-h-[56px] lg:min-h-[54px] px-6 py-3.5 rounded-2xl bg-gradient-to-l from-[#0E2C33] via-[#123942] to-[#0B2329] hover:from-[#123740] hover:via-[#1E2B33] hover:to-[#0E2D35] text-[#FBF3E2] border border-[#C6A276]/55 text-[15px] lg:text-sm font-extrabold shadow-[0_16px_30px_-12px_rgba(14,44,51,0.6)] transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer atelier-gold-sheen"
                     >
                       <span>حفظت الأكواد — دخول للوحة الإدارة</span>
                       <ArrowLeft className="w-4 h-4 text-[#DFC2A0] transition-transform duration-150 group-hover:-translate-x-1" />
@@ -2026,22 +1949,21 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   <form
                     key="tab-admin-setup"
                     onSubmit={handleClaimAdminSetup}
-                    noValidate={isTempBypassHost}
                     className={`space-y-4 text-right atelier-fade-slide ${
                       isRevealed ? 'login-stagger-4' : 'opacity-0'
                     }`}
                   >
-                    {isOnline && (
+                    {isOnline && !isTempBypassHost && (
                       <div
                         className={`p-3 rounded-2xl border text-[11px] leading-relaxed space-y-2 ${
                           isAdminGoogleUser(firebaseUser)
-                            ? 'bg-[#F1FAF5] border-[#BDE5CF] text-[#1D5C3F]'
-                            : 'bg-[#F4EEE3] border-[#DFD4C0] text-[#4B4439]'
+                            ? 'bg-[#F1FAF5] border-[#BDE5CF] text-[#1D5C3F] dark:bg-[#264B53] dark:border-[#1F6A57] dark:text-[#E6ECEF]'
+                            : 'bg-[#F4EEE3] border-[#DFD4C0] text-[#4B4439] dark:bg-[#244951] dark:border-[#345E67] dark:text-[#A9B7C0]'
                         }`}
                       >
                         {isAdminGoogleUser(firebaseUser) ? (
                           <div className="flex items-center gap-2">
-                            <CheckCircle2 className="w-4 h-4 text-[#1F8F5A] shrink-0" />
+                            <CheckCircle2 className="w-4 h-4 text-[#264B53] dark:text-[#A9B7C0] shrink-0" />
                             <span>
                               حساب الإدارة (<span className="font-bold">{firebaseUser?.email}</span>) مرتبط — سيتم تثبيت التفعيل سحابياً لمرة واحدة وسيظهر تلقائياً في جميع أجهزتك.
                             </span>
@@ -2049,19 +1971,19 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                         ) : (
                           <>
                             <div>
-                              <span className="font-bold text-[#0E2C33]">التفعيل الدائم عبر كل الأجهزة: </span>
+                              <span className="font-bold text-[#0E2C33] dark:text-[#F2F4F5]">التفعيل الدائم عبر كل الأجهزة: </span>
                               سيُطلب تأكيد حساب جوجل الخاص بالإدارة عند الحفظ لتثبيت البصمة وكلمة المرور تلقائياً على جميع أجهزتك وروابط الاستضافة.
                             </div>
                             <button
                               type="button"
                               disabled={isSyncingCloudVault || isSubmittingAuth}
                               onClick={handleLinkGoogleForAdminSync}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#FAF7F2] border border-[#C6A276]/50 text-[#0E2C33] font-bold text-[11px] cursor-pointer transition-colors"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#FAF7F2] dark:bg-[#141E26] dark:hover:bg-[#264B53] border border-[#C6A276]/50 dark:border-[#E08A3C]/50 text-[#0E2C33] dark:text-[#F2F4F5] font-bold text-[11px] cursor-pointer transition-colors"
                             >
                               {isSyncingCloudVault ? (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#8C6134]" />
+                                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#8C6134] dark:text-[#F0A85E]" />
                               ) : (
-                                <ShieldCheck className="w-3.5 h-3.5 text-[#1F8F5A]" />
+                                <ShieldCheck className="w-3.5 h-3.5 text-[#264B53] dark:text-[#A9B7C0]" />
                               )}
                               <span>ربط حساب جوجل أو مزامنة جهاز مفعّل مسبقاً</span>
                             </button>
@@ -2073,28 +1995,28 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     {adminErrorMsg && (
                       <div
                         role="alert"
-                        className="p-3.5 lg:p-3 bg-[#FDF3F4] border border-[#F1CDD1] text-[#8E2A37] text-xs font-medium rounded-2xl lg:rounded-xl space-y-2 atelier-fade-slide"
+                        className="p-3.5 lg:p-3 bg-[#FDF3F4] dark:bg-[#3A1B1A]/80 border border-[#F1CDD1] dark:border-[#8C453E] text-[#8E2A37] dark:text-[#F7E7E1] text-xs font-medium rounded-2xl lg:rounded-xl space-y-2 atelier-fade-slide"
                       >
                         <div className="flex items-center gap-2.5">
-                          <AlertCircle className="w-4 h-4 text-[#C24554] shrink-0" />
+                          <AlertCircle className="w-4 h-4 text-[#C24554] dark:text-[#E87E8B] shrink-0" />
                           <span>{adminErrorMsg}</span>
                         </div>
                         {unauthorizedDomainHost && !isTempBypassHost && (
-                          <div className="pt-2 border-t border-[#F1CDD1]/80 space-y-2 text-[11px] text-[#6E1F2A]">
+                          <div className="pt-2 border-t border-[#F1CDD1]/80 dark:border-[#8C453E]/60 space-y-2 text-[11px] text-[#6E1F2A] dark:text-[#F7E7E1]">
                             <p className="leading-relaxed">
                               لحماية التعيين الأولي عبر جميع الأجهزة، أضف هذا النطاق في{' '}
                               <span className="font-bold">Firebase Console &gt; Authentication &gt; Settings &gt; Authorized domains</span>:
                             </p>
-                            <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white border border-[#EBC0C6]">
-                              <span dir="ltr" className="font-mono text-[11px] font-bold text-[#0E2C33] truncate">
+                            <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#141E26] border border-[#EBC0C6] dark:border-[#8C453E]">
+                              <span dir="ltr" className="font-mono text-[11px] font-bold text-[#0E2C33] dark:text-[#F2F4F5] truncate">
                                 {unauthorizedDomainHost}
                               </span>
                               <button
                                 type="button"
                                 onClick={handleCopyUnauthorizedDomain}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F4EEE3] hover:bg-[#E7DCC9] text-[#0E2C33] font-bold text-[11px] shrink-0 cursor-pointer transition-colors"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F4EEE3] hover:bg-[#E7DCC9] dark:bg-[#264B53] dark:hover:bg-[#264B53] text-[#0E2C33] dark:text-[#F2F4F5] font-bold text-[11px] shrink-0 cursor-pointer transition-colors"
                               >
-                                {copiedDomainHost ? <Check className="w-3.5 h-3.5 text-[#1F8F5A]" /> : <Copy className="w-3.5 h-3.5 text-[#8C6134]" />}
+                                {copiedDomainHost ? <Check className="w-3.5 h-3.5 text-[#264B53] dark:text-[#A9B7C0]" /> : <Copy className="w-3.5 h-3.5 text-[#8C6134] dark:text-[#F0A85E]" />}
                                 <span>{copiedDomainHost ? 'تم النسخ' : 'نسخ النطاق'}</span>
                               </button>
                             </div>
@@ -2104,19 +2026,19 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     )}
 
                     {isWebAuthnSupported() && (
-                      <label className="flex items-start gap-3 p-3.5 rounded-2xl bg-white border border-[#DFD4C0] hover:border-[#B68B59] transition-colors cursor-pointer shadow-[0_2px_8px_-2px_rgba(14,44,51,0.05)]">
+                      <label className="flex items-start gap-3 p-3.5 rounded-2xl bg-white dark:bg-[#244951] border border-[#DFD4C0] dark:border-[#345E67] hover:border-[#B68B59] dark:hover:border-[#E08A3C] transition-colors cursor-pointer shadow-[0_2px_8px_-2px_rgba(14,44,51,0.05)]">
                         <input
                           type="checkbox"
                           checked={bootEnableBiometric}
                           onChange={(e) => setBootEnableBiometric(e.target.checked)}
-                          className="mt-1 w-4 h-4 accent-[#0E2C33] rounded cursor-pointer shrink-0"
+                          className="mt-1 w-4 h-4 accent-[#0E2C33] dark:accent-[#E08A3C] rounded cursor-pointer shrink-0"
                         />
                         <div className="min-w-0 flex-1 space-y-0.5">
-                          <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#0E2C33]">
-                            <Fingerprint className="w-4 h-4 text-[#8C6134] shrink-0" />
+                          <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#0E2C33] dark:text-[#F2F4F5]">
+                            <Fingerprint className="w-4 h-4 text-[#8C6134] dark:text-[#F0A85E] shrink-0" />
                             <span>تفعيل بصمة الجهاز كدخول أساسي (Face ID / بصمة الإصبع)</span>
                           </div>
-                          <p className="text-[11px] text-[#5B6569] leading-relaxed">
+                          <p className="text-[11px] text-[#5B6569] dark:text-[#A9B7C0] leading-relaxed">
                             {platformBiometricReady
                               ? 'سيُطلب منك لمس البصمة أو تأكيد Face ID مباشرة عند الحفظ، وتصبح وسيلتك الأساسية في كل دخول.'
                               : 'يمكنك تفعيل البصمة الآن أو لاحقاً من إعدادات الأمان داخل لوحة الإدارة.'}
@@ -2129,14 +2051,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       <div className="flex items-center justify-between gap-2">
                         <label
                           htmlFor="boot-master-pass-input"
-                          className="block text-xs font-bold text-[#0E2C33]"
+                          className="block text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5]"
                         >
                           كلمة المرور الاحتياطية للإدارة (4 خانات فأكثر)
                         </label>
                         <button
                           type="button"
                           onClick={generateEasyAdminCode}
-                          className="inline-flex items-center gap-1 min-h-[36px] text-xs font-semibold text-[#8C6134] hover:text-[#0E2C33] transition-colors cursor-pointer whitespace-nowrap"
+                          className="inline-flex items-center gap-1 min-h-[36px] text-xs font-semibold text-[#8C6134] hover:text-[#0E2C33] dark:text-[#F0A85E] dark:hover:text-[#F2F4F5] transition-colors cursor-pointer whitespace-nowrap"
                         >
                           <Wand2 className="w-3.5 h-3.5" />
                           <span>توليد رمز آمن</span>
@@ -2159,9 +2081,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                             setAdminErrorMsg('');
                           }}
                           placeholder="تُستخدم عند تعذر البصمة أو على جهاز جديد"
-                          className="w-full min-h-[54px] lg:min-h-[52px] pr-14 lg:pr-13 pl-24 py-3 text-[16px] sm:text-sm bg-white border border-[#DFD4C0] rounded-2xl text-[#0E2C33] placeholder:text-[#8E9699] focus:outline-none focus:border-[#B68B59] focus:ring-4 focus:ring-[#C6A276]/18 font-mono transition-all duration-150 text-right shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
+                          className="w-full min-h-[54px] lg:min-h-[52px] pr-14 lg:pr-13 pl-24 py-3 text-[16px] sm:text-sm bg-white dark:bg-[#141E26] border border-[#DFD4C0] dark:border-[#345E67] rounded-2xl text-[#0E2C33] dark:text-[#F2F4F5] placeholder:text-[#8E9699] dark:placeholder:text-[#7E968F] focus:outline-none focus:border-[#B68B59] dark:focus:border-[#E08A3C] focus:ring-4 focus:ring-[#C6A276]/18 font-mono transition-all duration-150 text-right shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
                         />
-                        <span className="w-9 h-9 lg:w-8 lg:h-8 rounded-xl bg-[#F4EEE3] text-[#7D7466] group-focus-within:bg-[#0E2C33] group-focus-within:text-[#DFC2A0] transition-colors duration-150 flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                        <span className="w-9 h-9 lg:w-8 lg:h-8 rounded-xl bg-[#F4EEE3] dark:bg-[#264B53] text-[#7D7466] dark:text-[#A9B7C0] group-focus-within:bg-[#0E2C33] group-focus-within:text-[#DFC2A0] dark:group-focus-within:bg-[#E08A3C] dark:group-focus-within:text-[#141E26] transition-colors duration-150 flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
                           <KeyRound className="w-4 h-4" />
                         </span>
                         <div className="absolute left-1.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5">
@@ -2169,12 +2091,12 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                             <button
                               type="button"
                               onClick={handleCopyBootPassword}
-                              className="min-w-[40px] min-h-[40px] lg:min-w-[32px] lg:min-h-[32px] flex items-center justify-center text-[#5B6569] hover:text-[#0E2C33] rounded-xl cursor-pointer"
+                              className="min-w-[40px] min-h-[40px] lg:min-w-[32px] lg:min-h-[32px] flex items-center justify-center text-[#5B6569] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] rounded-xl cursor-pointer"
                               title="نسخ كلمة المرور"
                               aria-label="نسخ كلمة المرور"
                             >
                               {copiedGeneratedPass ? (
-                                <Check className="w-4 h-4 text-[#1F8F5A]" />
+                                <Check className="w-4 h-4 text-[#264B53] dark:text-[#A9B7C0]" />
                               ) : (
                                 <Copy className="w-4 h-4" />
                               )}
@@ -2183,7 +2105,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           <button
                             type="button"
                             onClick={() => setShowBootMasterPass(!showBootMasterPass)}
-                            className="min-w-[40px] min-h-[40px] lg:min-w-[32px] lg:min-h-[32px] flex items-center justify-center text-[#5B6569] hover:text-[#8C6134] rounded-xl cursor-pointer"
+                            className="min-w-[40px] min-h-[40px] lg:min-w-[32px] lg:min-h-[32px] flex items-center justify-center text-[#5B6569] hover:text-[#8C6134] dark:text-[#A9B7C0] dark:hover:text-[#F0A85E] rounded-xl cursor-pointer"
                             aria-label={showBootMasterPass ? 'إخفاء' : 'إظهار'}
                           >
                             {showBootMasterPass ? (
@@ -2196,19 +2118,19 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       </div>
 
                       <div className="space-y-1 pt-0.5">
-                        <div className="h-1.5 w-full rounded-full bg-[#E8DFCE] overflow-hidden">
+                        <div className="h-1.5 w-full rounded-full bg-[#E8DFCE] dark:bg-[#264B53] overflow-hidden">
                           <div
                             className={`h-full transition-all duration-200 ${
                               bootPassLen >= 8
-                                ? 'bg-[#1F8F5A]'
+                                ? 'bg-[#264B53] dark:bg-[#264B53]'
                                 : bootPassLen >= 4
-                                  ? 'bg-[#B68B59]'
-                                  : 'bg-[#D83E53]'
+                                  ? 'bg-[#B68B59] dark:bg-[#E08A3C]'
+                                  : 'bg-[#B94A58]'
                             }`}
                             style={{ width: `${bootStrengthRatio}%` }}
                           />
                         </div>
-                        <div className="flex items-center justify-between text-[11px] text-[#5B6569] tabular-nums">
+                        <div className="flex items-center justify-between text-[11px] text-[#5B6569] dark:text-[#A9B7C0] tabular-nums">
                           <span>
                             {bootPassLen === 0
                               ? 'أدخل 4 خانات على الأقل'
@@ -2227,14 +2149,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       <div className="flex items-center justify-between">
                         <label
                           htmlFor="boot-security-pin-input"
-                          className="block text-xs font-bold text-[#0E2C33]"
+                          className="block text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5]"
                         >
                           رمز PIN الإضافي (اختياري — 4 إلى 8 أرقام)
                         </label>
                         <button
                           type="button"
                           onClick={() => setShowBootPin(!showBootPin)}
-                          className="text-[11px] text-[#8C6134] hover:text-[#0E2C33] font-semibold flex items-center gap-1 cursor-pointer"
+                          className="text-[11px] text-[#8C6134] hover:text-[#0E2C33] dark:text-[#F0A85E] dark:hover:text-[#F2F4F5] font-semibold flex items-center gap-1 cursor-pointer"
                         >
                           {showBootPin ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                           <span>{showBootPin ? 'إخفاء' : 'إظهار'}</span>
@@ -2255,14 +2177,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           if (adminErrorMsg) setAdminErrorMsg('');
                         }}
                         placeholder="اتركه فارغاً للدخول بدون PIN، أو أدخل 4–8 أرقام"
-                        className="w-full min-h-[48px] px-4 py-2.5 text-[15px] sm:text-sm bg-white border border-[#DFD4C0] rounded-2xl text-[#0E2C33] text-center font-mono tracking-[0.25em] placeholder:tracking-normal placeholder:font-sans placeholder:text-xs focus:outline-none focus:border-[#B68B59] focus:ring-4 focus:ring-[#C6A276]/18 tabular-nums shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
+                        className="w-full min-h-[48px] px-4 py-2.5 text-[15px] sm:text-sm bg-white dark:bg-[#141E26] border border-[#DFD4C0] dark:border-[#345E67] rounded-2xl text-[#0E2C33] dark:text-[#F2F4F5] text-center font-mono tracking-[0.25em] placeholder:tracking-normal placeholder:font-sans placeholder:text-xs placeholder:text-[#8E9699] dark:placeholder:text-[#7E968F] focus:outline-none focus:border-[#B68B59] dark:focus:border-[#E08A3C] focus:ring-4 focus:ring-[#C6A276]/18 tabular-nums shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
                       />
                     </div>
 
                     <button
                       type="submit"
                       disabled={isSubmittingAuth}
-                      className="group w-full min-h-[56px] lg:min-h-[54px] px-6 py-3.5 rounded-2xl bg-gradient-to-l from-[#0E2C33] via-[#123942] to-[#0B2329] hover:from-[#123740] hover:via-[#174650] hover:to-[#0E2D35] hover:-translate-y-px text-[#FAF7F1] border border-[#C6A276]/55 text-[15px] lg:text-sm font-extrabold shadow-[0_16px_30px_-12px_rgba(14,44,51,0.6)] transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-55 active:scale-[0.985] atelier-gold-sheen"
+                      className="group w-full min-h-[56px] lg:min-h-[54px] px-6 py-3.5 rounded-2xl bg-gradient-to-l from-[#0E2C33] via-[#123942] to-[#0B2329] hover:from-[#123740] hover:via-[#1E2B33] hover:to-[#0E2D35] hover:-translate-y-px text-[#FBF3E2] border border-[#C6A276]/55 text-[15px] lg:text-sm font-extrabold shadow-[0_16px_30px_-12px_rgba(14,44,51,0.6)] transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-55 active:scale-[0.985] atelier-gold-sheen"
                     >
                       {isSubmittingAuth ? (
                         <>
@@ -2278,14 +2200,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       )}
                     </button>
 
-                    <div className="pt-2.5 border-t border-[#E8DFCE] flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="pt-2.5 border-t border-[#E8DFCE] dark:border-[#345E67] flex flex-wrap items-center justify-between gap-2 text-xs">
                       <button
                         type="button"
                         onClick={() => {
                           setShowAdminSetupForm(false);
                           setAdminErrorMsg('');
                         }}
-                        className="min-h-[44px] lg:min-h-[36px] text-[#8C6134] hover:text-[#0E2C33] font-semibold transition-colors cursor-pointer"
+                        className="min-h-[44px] lg:min-h-[36px] text-[#8C6134] hover:text-[#0E2C33] dark:text-[#F0A85E] dark:hover:text-[#F2F4F5] font-semibold transition-colors cursor-pointer"
                       >
                         لدي بيانات دخول بالفعل
                       </button>
@@ -2296,7 +2218,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           setShowAdminSetupForm(false);
                           setErrorMsg('');
                         }}
-                        className="min-h-[44px] lg:min-h-[36px] text-[#5B6569] hover:text-[#0E2C33] font-medium transition-colors cursor-pointer inline-flex items-center gap-1"
+                        className="min-h-[44px] lg:min-h-[36px] text-[#5B6569] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] font-medium transition-colors cursor-pointer inline-flex items-center gap-1"
                       >
                         <ArrowRight className="w-3.5 h-3.5" />
                         <span>العودة لدخول المشغل</span>
@@ -2318,17 +2240,17 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     {adminLockoutSec > 0 && (
                       <div
                         role="status"
-                        className="p-3.5 lg:p-3 bg-[#FDF3F4] border border-[#F1CDD1] text-[#8E2A37] text-xs font-medium rounded-2xl lg:rounded-xl space-y-2 atelier-fade-slide"
+                        className="p-3.5 lg:p-3 bg-[#FDF3F4] dark:bg-[#3A1B1A]/80 border border-[#F1CDD1] dark:border-[#8C453E] text-[#8E2A37] dark:text-[#F7E7E1] text-xs font-medium rounded-2xl lg:rounded-xl space-y-2 atelier-fade-slide"
                       >
                         <div className="flex items-center justify-center gap-2">
-                          <Clock className="w-4 h-4 text-[#C24554] shrink-0" />
+                          <Clock className="w-4 h-4 text-[#C24554] dark:text-[#E87E8B] shrink-0" />
                           <span className="tabular-nums">
                             تم تعليق الدخول مؤقتاً: متبقي {adminLockoutSec} ثانية
                           </span>
                         </div>
-                        <div className="h-1 w-full rounded-full bg-[#F7D7DC] overflow-hidden">
+                        <div className="h-1 w-full rounded-full bg-[#F7D7DC] dark:bg-[#622B29] overflow-hidden">
                           <div
-                            className="h-full bg-[#C24554] transition-[width] duration-1000 linear"
+                            className="h-full bg-[#C24554] dark:bg-[#E87E8B] transition-[width] duration-1000 linear"
                             style={{ width: `${adminLockoutPct}%` }}
                           />
                         </div>
@@ -2338,9 +2260,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     {adminSuccessMsg && (
                       <div
                         role="status"
-                        className="p-3.5 lg:p-3 bg-[#F1FAF5] border border-[#BDE5CF] text-[#1D5C3F] text-xs font-medium rounded-2xl lg:rounded-xl flex items-center gap-2.5 atelier-fade-slide"
+                        className="p-3.5 lg:p-3 bg-[#F1FAF5] dark:bg-[#264B53] border border-[#BDE5CF] dark:border-[#1F6A57] text-[#1D5C3F] dark:text-[#E6ECEF] text-xs font-medium rounded-2xl lg:rounded-xl flex items-center gap-2.5 atelier-fade-slide"
                       >
-                        <CheckCircle2 className="w-4 h-4 text-[#1F8F5A] shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-[#264B53] dark:text-[#A9B7C0] shrink-0" />
                         <span>{adminSuccessMsg}</span>
                       </div>
                     )}
@@ -2348,10 +2270,10 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     {adminErrorMsg && (
                       <div
                         role="alert"
-                        className="p-3.5 lg:p-3 bg-[#FDF3F4] border border-[#F1CDD1] text-[#8E2A37] text-xs font-medium rounded-2xl lg:rounded-xl space-y-2 atelier-fade-slide"
+                        className="p-3.5 lg:p-3 bg-[#FDF3F4] dark:bg-[#3A1B1A]/80 border border-[#F1CDD1] dark:border-[#8C453E] text-[#8E2A37] dark:text-[#F7E7E1] text-xs font-medium rounded-2xl lg:rounded-xl space-y-2 atelier-fade-slide"
                       >
                         <div className="flex items-center gap-2.5">
-                          <AlertCircle className="w-4 h-4 text-[#C24554] shrink-0" />
+                          <AlertCircle className="w-4 h-4 text-[#C24554] dark:text-[#E87E8B] shrink-0" />
                           <span>{adminErrorMsg}</span>
                         </div>
                         {biometricDeviceMismatchHint && (
@@ -2363,9 +2285,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                                 setAdminErrorMsg('');
                                 setBiometricDeviceMismatchHint(false);
                               }}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#FAF7F2] border border-[#C6A276]/60 text-[#0E2C33] font-bold text-[11px] cursor-pointer transition-colors"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#FAF7F2] dark:bg-[#244951] dark:hover:bg-[#264B53] border border-[#C6A276]/60 dark:border-[#E08A3C]/60 text-[#0E2C33] dark:text-[#F2F4F5] font-bold text-[11px] cursor-pointer transition-colors"
                             >
-                              <KeyRound className="w-3.5 h-3.5 text-[#8C6134]" />
+                              <KeyRound className="w-3.5 h-3.5 text-[#8C6134] dark:text-[#F0A85E]" />
                               <span>الدخول بكلمة المرور الاحتياطية الآن</span>
                             </button>
                             <button
@@ -2375,9 +2297,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                                 setAdminErrorMsg('');
                                 setBiometricDeviceMismatchHint(false);
                               }}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#FAF7F2] border border-[#DFD4C0] text-[#5B6569] font-semibold text-[11px] cursor-pointer transition-colors"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#FAF7F2] dark:bg-[#244951] dark:hover:bg-[#264B53] border border-[#DFD4C0] dark:border-[#345E67] text-[#5B6569] dark:text-[#A9B7C0] font-semibold text-[11px] cursor-pointer transition-colors"
                             >
-                              <LifeBuoy className="w-3.5 h-3.5 text-[#8C6134]" />
+                              <LifeBuoy className="w-3.5 h-3.5 text-[#8C6134] dark:text-[#F0A85E]" />
                               <span>استخدام رمز استرداد</span>
                             </button>
                           </div>
@@ -2386,11 +2308,11 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     )}
 
                     {cloudCheckFailed && !hasLocalAdminVault && !isTempBypassHost && (
-                      <div className="p-4 rounded-2xl bg-[#FDF7EC] border border-[#E7CFA1] text-[#5C431C] text-xs leading-relaxed space-y-3 atelier-fade-slide">
+                      <div className="p-4 rounded-2xl bg-[#FDF7EC] dark:bg-[#2F2614]/80 border border-[#E7CFA1] dark:border-[#A65C1B] text-[#5C431C] dark:text-[#F2F4F5] text-xs leading-relaxed space-y-3 atelier-fade-slide">
                         <div className="flex items-start gap-2.5">
-                          <ShieldAlert className="w-4 h-4 text-[#9E7438] shrink-0 mt-0.5" />
+                          <ShieldAlert className="w-4 h-4 text-[#9E7438] dark:text-[#F0A85E] shrink-0 mt-0.5" />
                           <div className="space-y-1">
-                            <div className="font-extrabold text-[#0E2C33]">
+                            <div className="font-extrabold text-[#0E2C33] dark:text-[#F2F4F5]">
                               تعذر التحقق من حالة الأمان السحابية
                             </div>
                             <p className="text-[11px] leading-relaxed">
@@ -2402,7 +2324,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           type="button"
                           onClick={refreshAdminBootstrapStatus}
                           disabled={isCheckingAdminBootstrap}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0E2C33] hover:bg-[#133A43] text-[#FAF7F1] font-bold text-[11px] cursor-pointer transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0E2C33] hover:bg-[#133A43] dark:bg-[#264B53] dark:hover:bg-[#1E6E5B] text-[#FBF3E2] font-bold text-[11px] cursor-pointer transition-colors"
                         >
                           <ShieldCheck className="w-3.5 h-3.5 text-[#DFC2A0]" />
                           <span>إعادة التحقق من السحابة الآن</span>
@@ -2411,11 +2333,11 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     )}
 
                     {localOnlyUnsynced && hasLocalAdminVault && !isTempBypassHost && (
-                      <div className="p-3.5 rounded-2xl bg-[#FDF7EC] border border-[#E7CFA1] text-[#5C431C] text-[11px] leading-relaxed flex flex-col gap-2 atelier-fade-slide">
+                      <div className="p-3.5 rounded-2xl bg-[#FDF7EC] dark:bg-[#2F2614]/80 border border-[#E7CFA1] dark:border-[#A65C1B] text-[#5C431C] dark:text-[#F2F4F5] text-[11px] leading-relaxed flex flex-col gap-2 atelier-fade-slide">
                         <div className="flex items-start gap-2">
-                          <ShieldAlert className="w-4 h-4 text-[#9E7438] shrink-0 mt-0.5" />
+                          <ShieldAlert className="w-4 h-4 text-[#9E7438] dark:text-[#F0A85E] shrink-0 mt-0.5" />
                           <span>
-                            <span className="font-extrabold text-[#0E2C33]">تنبيه أمان مهم: </span>
+                            <span className="font-extrabold text-[#0E2C33] dark:text-[#F2F4F5]">تنبيه أمان مهم: </span>
                             كلمة مرور الإدارة محفوظة على هذا الجهاز فقط ولم تُثبّت في السحابة بعد. اضغط للتثبيت السحابي الآن لقفل التعيين الأولي على باقي الأجهزة نهائياً.
                           </span>
                         </div>
@@ -2425,7 +2347,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                               type="button"
                               disabled={isSyncingCloudVault || isSubmittingAuth}
                               onClick={handleLinkGoogleForAdminSync}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0E2C33] hover:bg-[#133A43] text-[#FAF7F1] font-bold text-[11px] cursor-pointer transition-colors"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0E2C33] hover:bg-[#133A43] dark:bg-[#264B53] dark:hover:bg-[#1E6E5B] text-[#FBF3E2] font-bold text-[11px] cursor-pointer transition-colors"
                             >
                               {isSyncingCloudVault ? (
                                 <Loader2 className="w-3.5 h-3.5 animate-spin text-[#DFC2A0]" />
@@ -2440,9 +2362,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     )}
 
                     {!hasLocalAdminVault && !cloudCheckFailed && !isTempBypassHost && (cloudBootstrapInitialized || !backendAvailable) && (
-                      <div className="p-3 rounded-2xl bg-[#F4EEE3] border border-[#DFD4C0] text-[#4B4439] text-[11px] leading-relaxed flex flex-col gap-2">
+                      <div className="p-3 rounded-2xl bg-[#F4EEE3] dark:bg-[#244951] border border-[#DFD4C0] dark:border-[#345E67] text-[#4B4439] dark:text-[#A9B7C0] text-[11px] leading-relaxed flex flex-col gap-2">
                         <div>
-                          <span className="font-bold text-[#0E2C33]">
+                          <span className="font-bold text-[#0E2C33] dark:text-[#F2F4F5]">
                             {cloudBootstrapInitialized ? 'الإدارة مفعّلة ومحمية سحابياً: ' : 'مزامنة جهاز جديد: '}
                           </span>
                           التعيين الأولي مغلق نهائياً عبر جميع الأجهزة. سجّل الدخول بحساب جوجل المعتمد للإدارة لمزامنة هذا الجهاز ثم أدخل كلمة المرور.
@@ -2453,12 +2375,12 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                               type="button"
                               disabled={isSyncingCloudVault || isSubmittingAuth}
                               onClick={handleLinkGoogleForAdminSync}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#FAF7F2] border border-[#C6A276]/55 text-[#0E2C33] font-bold text-[11px] cursor-pointer transition-colors"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#FAF7F2] dark:bg-[#141E26] dark:hover:bg-[#264B53] border border-[#C6A276]/55 dark:border-[#E08A3C]/55 text-[#0E2C33] dark:text-[#F2F4F5] font-bold text-[11px] cursor-pointer transition-colors"
                             >
                               {isSyncingCloudVault ? (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#8C6134]" />
+                                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#8C6134] dark:text-[#F0A85E]" />
                               ) : (
-                                <ShieldCheck className="w-3.5 h-3.5 text-[#1F8F5A]" />
+                                <ShieldCheck className="w-3.5 h-3.5 text-[#264B53] dark:text-[#A9B7C0]" />
                               )}
                               <span>تأكيد حساب الإدارة ومزامنة هذا الجهاز الآن</span>
                             </button>
@@ -2468,21 +2390,21 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     )}
 
                     {unauthorizedDomainHost && !isAdminSetupVisible && !isTempBypassHost && (
-                      <div className="p-3.5 rounded-2xl bg-[#FDF3F4] border border-[#F1CDD1] text-[#6E1F2A] text-[11px] space-y-2 atelier-fade-slide">
+                      <div className="p-3.5 rounded-2xl bg-[#FDF3F4] dark:bg-[#3A1B1A]/80 border border-[#F1CDD1] dark:border-[#8C453E] text-[#6E1F2A] dark:text-[#F7E7E1] text-[11px] space-y-2 atelier-fade-slide">
                         <p className="leading-relaxed">
                           لتفعيل التحقق السحابي على هذا الرابط، أضف النطاق التالي في{' '}
                           <span className="font-bold">Firebase Console &gt; Authentication &gt; Settings &gt; Authorized domains</span>:
                         </p>
-                        <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white border border-[#EBC0C6]">
-                          <span dir="ltr" className="font-mono text-[11px] font-bold text-[#0E2C33] truncate">
+                        <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#141E26] border border-[#EBC0C6] dark:border-[#8C453E]">
+                          <span dir="ltr" className="font-mono text-[11px] font-bold text-[#0E2C33] dark:text-[#F2F4F5] truncate">
                             {unauthorizedDomainHost}
                           </span>
                           <button
                             type="button"
                             onClick={handleCopyUnauthorizedDomain}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F4EEE3] hover:bg-[#E7DCC9] text-[#0E2C33] font-bold text-[11px] shrink-0 cursor-pointer transition-colors"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F4EEE3] hover:bg-[#E7DCC9] dark:bg-[#264B53] dark:hover:bg-[#264B53] text-[#0E2C33] dark:text-[#F2F4F5] font-bold text-[11px] shrink-0 cursor-pointer transition-colors"
                           >
-                            {copiedDomainHost ? <Check className="w-3.5 h-3.5 text-[#1F8F5A]" /> : <Copy className="w-3.5 h-3.5 text-[#8C6134]" />}
+                            {copiedDomainHost ? <Check className="w-3.5 h-3.5 text-[#264B53] dark:text-[#A9B7C0]" /> : <Copy className="w-3.5 h-3.5 text-[#8C6134] dark:text-[#F0A85E]" />}
                             <span>{copiedDomainHost ? 'تم النسخ' : 'نسخ النطاق'}</span>
                           </button>
                         </div>
@@ -2492,15 +2414,15 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     {/* أ) الدخول الأساسي بالبصمة */}
                     {adminAuthMethod === 'biometric' && (
                       <div className="space-y-4">
-                        <div className="p-5 rounded-2xl bg-white border border-[#DFD4C0] text-center space-y-3 shadow-[0_6px_20px_-8px_rgba(14,44,51,0.12)]">
-                          <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-[#0E2C33] to-[#174650] text-[#DFC2A0] flex items-center justify-center shadow-lg border border-[#C6A276]/45">
+                        <div className="p-5 rounded-2xl bg-white dark:bg-[#244951] border border-[#DFD4C0] dark:border-[#345E67] text-center space-y-3 shadow-[0_6px_20px_-8px_rgba(14,44,51,0.12)]">
+                          <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-[#0E2C33] to-[#1E2B33] text-[#DFC2A0] flex items-center justify-center shadow-lg border border-[#C6A276]/45">
                             <Fingerprint className="w-8 h-8" />
                           </div>
                           <div className="space-y-1">
-                            <h3 className="text-sm font-extrabold text-[#0E2C33]">
+                            <h3 className="text-sm font-extrabold text-[#0E2C33] dark:text-[#F2F4F5]">
                               الدخول بالبصمة الموثقة
                             </h3>
-                            <p className="text-xs text-[#5B6569] leading-relaxed">
+                            <p className="text-xs text-[#5B6569] dark:text-[#A9B7C0] leading-relaxed">
                               افتح لوحة إدارة المنصة مباشرة عبر بصمة الإصبع أو Face ID دون الحاجة لإدخال كلمة المرور.
                             </p>
                           </div>
@@ -2509,7 +2431,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                             type="button"
                             disabled={adminLockoutSec > 0 || isSubmittingAuth}
                             onClick={handleAdminBiometricLogin}
-                            className="group w-full min-h-[56px] lg:min-h-[54px] px-6 py-3.5 rounded-2xl bg-gradient-to-l from-[#0E2C33] via-[#123942] to-[#0B2329] hover:from-[#123740] hover:via-[#174650] hover:to-[#0E2D35] hover:-translate-y-px text-[#FAF7F1] border border-[#C6A276]/55 text-[15px] lg:text-sm font-extrabold shadow-[0_16px_30px_-12px_rgba(14,44,51,0.6)] transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed active:scale-[0.985] atelier-gold-sheen"
+                            className="group w-full min-h-[56px] lg:min-h-[54px] px-6 py-3.5 rounded-2xl bg-gradient-to-l from-[#0E2C33] via-[#123942] to-[#0B2329] hover:from-[#123740] hover:via-[#1E2B33] hover:to-[#0E2D35] hover:-translate-y-px text-[#FBF3E2] border border-[#C6A276]/55 text-[15px] lg:text-sm font-extrabold shadow-[0_16px_30px_-12px_rgba(14,44,51,0.6)] transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed active:scale-[0.985] atelier-gold-sheen"
                           >
                             {isSubmittingAuth ? (
                               <>
@@ -2533,9 +2455,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                               setAdminAuthMethod('password');
                               setAdminErrorMsg('');
                             }}
-                            className="min-h-[38px] text-[#0E2C33] hover:text-[#8C6134] font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                            className="min-h-[38px] text-[#0E2C33] hover:text-[#8C6134] dark:text-[#F2F4F5] dark:hover:text-[#F0A85E] font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5"
                           >
-                            <KeyRound className="w-3.5 h-3.5 text-[#8C6134]" />
+                            <KeyRound className="w-3.5 h-3.5 text-[#8C6134] dark:text-[#F0A85E]" />
                             <span>الدخول بكلمة المرور{adminPinRequired ? ' + PIN' : ''}</span>
                           </button>
                           <button
@@ -2544,9 +2466,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                               setAdminAuthMethod('recovery');
                               setAdminErrorMsg('');
                             }}
-                            className="min-h-[38px] text-[#5B6569] hover:text-[#0E2C33] font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                            className="min-h-[38px] text-[#5B6569] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5"
                           >
-                            <LifeBuoy className="w-3.5 h-3.5 text-[#8C6134]" />
+                            <LifeBuoy className="w-3.5 h-3.5 text-[#8C6134] dark:text-[#F0A85E]" />
                             <span>استخدام رمز استرداد</span>
                           </button>
                         </div>
@@ -2555,11 +2477,11 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
                     {/* ب) الدخول بكلمة المرور (+ PIN إن كان مفعلاً) */}
                     {adminAuthMethod === 'password' && (
-                      <form onSubmit={handleAdminLogin} noValidate={isTempBypassHost} className="space-y-4 lg:space-y-3.5">
+                      <form onSubmit={handleAdminLogin} className="space-y-4 lg:space-y-3.5">
                         <div className="space-y-1.5">
                           <label
                             htmlFor="admin-username-input"
-                            className="block text-xs font-bold text-[#0E2C33]"
+                            className="block text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5]"
                           >
                             اسم المستخدم الإداري
                           </label>
@@ -2584,9 +2506,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                                 setAdminErrorMsg('');
                               }}
                               placeholder="أدخل اسم المستخدم الإداري (مثل superadmin)"
-                              className="w-full min-h-[54px] lg:min-h-[52px] pr-14 lg:pr-13 pl-4 py-3 text-[16px] sm:text-sm bg-white border border-[#DFD4C0] rounded-2xl text-[#0E2C33] placeholder:text-[#8E9699] hover:border-[#C6B69C] focus:outline-none focus:border-[#B68B59] focus:ring-4 focus:ring-[#C6A276]/18 font-medium transition-all duration-150 text-right shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
+                              className="w-full min-h-[54px] lg:min-h-[52px] pr-14 lg:pr-13 pl-4 py-3 text-[16px] sm:text-sm bg-white dark:bg-[#141E26] border border-[#DFD4C0] dark:border-[#345E67] rounded-2xl text-[#0E2C33] dark:text-[#F2F4F5] placeholder:text-[#8E9699] dark:placeholder:text-[#7E968F] hover:border-[#C6B69C] dark:hover:border-[#246A57] focus:outline-none focus:border-[#B68B59] dark:focus:border-[#E08A3C] focus:ring-4 focus:ring-[#C6A276]/18 font-medium transition-all duration-150 text-right shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
                             />
-                            <span className="w-9 h-9 lg:w-8 lg:h-8 rounded-xl bg-[#F4EEE3] text-[#7D7466] group-focus-within:bg-[#0E2C33] group-focus-within:text-[#DFC2A0] transition-colors duration-150 flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                            <span className="w-9 h-9 lg:w-8 lg:h-8 rounded-xl bg-[#F4EEE3] dark:bg-[#264B53] text-[#7D7466] dark:text-[#A9B7C0] group-focus-within:bg-[#0E2C33] group-focus-within:text-[#DFC2A0] dark:group-focus-within:bg-[#E08A3C] dark:group-focus-within:text-[#141E26] transition-colors duration-150 flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
                               <UserIcon className="w-4 h-4" />
                             </span>
                           </div>
@@ -2595,7 +2517,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                         <div className="space-y-1.5">
                           <label
                             htmlFor="admin-password-input"
-                            className="block text-xs font-bold text-[#0E2C33]"
+                            className="block text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5]"
                           >
                             كلمة المرور
                           </label>
@@ -2627,15 +2549,15 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                                 setAdminErrorMsg('');
                               }}
                               placeholder="أدخل كلمة مرور الإدارة"
-                              className="w-full min-h-[54px] lg:min-h-[52px] pr-14 lg:pr-13 pl-13 lg:pl-12 py-3 text-[16px] sm:text-sm bg-white border border-[#DFD4C0] rounded-2xl text-[#0E2C33] placeholder:text-[#8E9699] hover:border-[#C6B69C] focus:outline-none focus:border-[#B68B59] focus:ring-4 focus:ring-[#C6A276]/18 font-medium transition-all duration-150 text-right shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
+                              className="w-full min-h-[54px] lg:min-h-[52px] pr-14 lg:pr-13 pl-13 lg:pl-12 py-3 text-[16px] sm:text-sm bg-white dark:bg-[#141E26] border border-[#DFD4C0] dark:border-[#345E67] rounded-2xl text-[#0E2C33] dark:text-[#F2F4F5] placeholder:text-[#8E9699] dark:placeholder:text-[#7E968F] hover:border-[#C6B69C] dark:hover:border-[#246A57] focus:outline-none focus:border-[#B68B59] dark:focus:border-[#E08A3C] focus:ring-4 focus:ring-[#C6A276]/18 font-medium transition-all duration-150 text-right shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
                             />
-                            <span className="w-9 h-9 lg:w-8 lg:h-8 rounded-xl bg-[#F4EEE3] text-[#7D7466] group-focus-within:bg-[#0E2C33] group-focus-within:text-[#DFC2A0] transition-colors duration-150 flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                            <span className="w-9 h-9 lg:w-8 lg:h-8 rounded-xl bg-[#F4EEE3] dark:bg-[#264B53] text-[#7D7466] dark:text-[#A9B7C0] group-focus-within:bg-[#0E2C33] group-focus-within:text-[#DFC2A0] dark:group-focus-within:bg-[#E08A3C] dark:group-focus-within:text-[#141E26] transition-colors duration-150 flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
                               <KeyRound className="w-4 h-4" />
                             </span>
                             <button
                               type="button"
                               onClick={() => setShowAdminPassword(!showAdminPassword)}
-                              className="absolute left-1.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] lg:min-w-[36px] lg:min-h-[36px] flex items-center justify-center text-[#777E80] hover:text-[#0E2C33] hover:bg-[#F3EFE7] rounded-xl transition-colors cursor-pointer"
+                              className="absolute left-1.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] lg:min-w-[36px] lg:min-h-[36px] flex items-center justify-center text-[#777E80] hover:text-[#0E2C33] hover:bg-[#F3EFE7] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] dark:hover:bg-[#264B53] rounded-xl transition-colors cursor-pointer"
                               title={showAdminPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
                               aria-label={showAdminPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
                             >
@@ -2648,8 +2570,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           </div>
 
                           {capsLockOn && (
-                            <p className="text-[11px] font-medium text-[#8C6134] flex items-center gap-1.5 pt-0.5 atelier-fade-slide">
-                              <ArrowUpCircle className="w-3.5 h-3.5 text-[#B68B59] shrink-0" />
+                            <p className="text-[11px] font-medium text-[#8C6134] dark:text-[#F0A85E] flex items-center gap-1.5 pt-0.5 atelier-fade-slide">
+                              <ArrowUpCircle className="w-3.5 h-3.5 text-[#B68B59] dark:text-[#F0A85E] shrink-0" />
                               <span>تنبيه: مفتاح الأحرف الكبيرة (Caps Lock) مفعّل</span>
                             </p>
                           )}
@@ -2661,14 +2583,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                             <div className="flex items-center justify-between">
                               <label
                                 htmlFor="admin-pin-input"
-                                className="block text-xs font-bold text-[#0E2C33]"
+                                className="block text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5]"
                               >
                                 رمز PIN الإضافي
                               </label>
                               <button
                                 type="button"
                                 onClick={() => setShowAdminPin(!showAdminPin)}
-                                className="min-h-[36px] text-xs text-[#8C6134] hover:text-[#0E2C33] font-semibold flex items-center gap-1 cursor-pointer"
+                                className="min-h-[36px] text-xs text-[#8C6134] hover:text-[#0E2C33] dark:text-[#F0A85E] dark:hover:text-[#F2F4F5] font-semibold flex items-center gap-1 cursor-pointer"
                               >
                                 {showAdminPin ? (
                                   <EyeOff className="w-3.5 h-3.5" />
@@ -2695,7 +2617,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                                 if (adminErrorMsg) setAdminErrorMsg('');
                               }}
                               placeholder="4–8 أرقام"
-                              className="w-full min-h-[54px] lg:min-h-[50px] px-4 py-3 text-[16px] sm:text-sm bg-white border border-[#DFD4C0] rounded-2xl text-[#0E2C33] text-center font-mono tracking-[0.35em] focus:outline-none focus:border-[#B68B59] focus:ring-4 focus:ring-[#C6A276]/18 tabular-nums shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
+                              className="w-full min-h-[54px] lg:min-h-[50px] px-4 py-3 text-[16px] sm:text-sm bg-white dark:bg-[#141E26] border border-[#DFD4C0] dark:border-[#345E67] rounded-2xl text-[#0E2C33] dark:text-[#F2F4F5] text-center font-mono tracking-[0.35em] focus:outline-none focus:border-[#B68B59] dark:focus:border-[#E08A3C] focus:ring-4 focus:ring-[#C6A276]/18 tabular-nums shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
                             />
                           </div>
                         )}
@@ -2703,7 +2625,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                         <button
                           type="submit"
                           disabled={adminLockoutSec > 0 || isSubmittingAuth}
-                          className="group w-full min-h-[56px] lg:min-h-[54px] px-6 py-3.5 rounded-2xl bg-gradient-to-l from-[#0E2C33] via-[#123942] to-[#0B2329] hover:from-[#123740] hover:via-[#174650] hover:to-[#0E2D35] hover:-translate-y-px text-[#FAF7F1] border border-[#C6A276]/55 text-[15px] lg:text-sm font-extrabold shadow-[0_16px_30px_-12px_rgba(14,44,51,0.6)] transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed active:scale-[0.985] atelier-gold-sheen"
+                          className="group w-full min-h-[56px] lg:min-h-[54px] px-6 py-3.5 rounded-2xl bg-gradient-to-l from-[#0E2C33] via-[#123942] to-[#0B2329] hover:from-[#123740] hover:via-[#1E2B33] hover:to-[#0E2D35] hover:-translate-y-px text-[#FBF3E2] border border-[#C6A276]/55 text-[15px] lg:text-sm font-extrabold shadow-[0_16px_30px_-12px_rgba(14,44,51,0.6)] transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed active:scale-[0.985] atelier-gold-sheen"
                         >
                           {isSubmittingAuth ? (
                             <>
@@ -2726,9 +2648,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                                 setAdminAuthMethod('biometric');
                                 setAdminErrorMsg('');
                               }}
-                              className="min-h-[38px] text-[#0E2C33] hover:text-[#8C6134] font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                              className="min-h-[38px] text-[#0E2C33] hover:text-[#8C6134] dark:text-[#F2F4F5] dark:hover:text-[#F0A85E] font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5"
                             >
-                              <Fingerprint className="w-4 h-4 text-[#8C6134]" />
+                              <Fingerprint className="w-4 h-4 text-[#8C6134] dark:text-[#F0A85E]" />
                               <span>العودة للدخول بالبصمة</span>
                             </button>
                           ) : (
@@ -2740,9 +2662,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                               setAdminAuthMethod('recovery');
                               setAdminErrorMsg('');
                             }}
-                            className="min-h-[38px] text-[#5B6569] hover:text-[#0E2C33] font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                            className="min-h-[38px] text-[#5B6569] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5"
                           >
-                            <LifeBuoy className="w-3.5 h-3.5 text-[#8C6134]" />
+                            <LifeBuoy className="w-3.5 h-3.5 text-[#8C6134] dark:text-[#F0A85E]" />
                             <span>استخدام رمز استرداد</span>
                           </button>
                         </div>
@@ -2751,18 +2673,18 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
                     {/* ج) الدخول برمز الاسترداد الاحتياطي */}
                     {adminAuthMethod === 'recovery' && (
-                      <form onSubmit={handleAdminRecoveryLogin} noValidate={isTempBypassHost} className="space-y-4">
-                        <div className="p-3.5 rounded-2xl bg-[#F4EEE3] border border-[#DFD4C0] text-xs text-[#4B4439] leading-relaxed flex items-start gap-2.5">
-                          <ShieldAlert className="w-4 h-4 text-[#8C6134] shrink-0 mt-0.5" />
+                      <form onSubmit={handleAdminRecoveryLogin} className="space-y-4">
+                        <div className="p-3.5 rounded-2xl bg-[#F4EEE3] dark:bg-[#244951] border border-[#DFD4C0] dark:border-[#345E67] text-xs text-[#4B4439] dark:text-[#A9B7C0] leading-relaxed flex items-start gap-2.5">
+                          <ShieldAlert className="w-4 h-4 text-[#8C6134] dark:text-[#F0A85E] shrink-0 mt-0.5" />
                           <span>
-                            أدخل أحد أكواد الاسترداد المحفوظة (مثل <span className="font-mono font-bold text-[#0E2C33]">GHRZ-XXXX-XXXX</span>). بعد الدخول يمكنك تسجيل بصمة هذا الجهاز من إعدادات الأمان.
+                            أدخل أحد أكواد الاسترداد المحفوظة (مثل <span className="font-mono font-bold text-[#0E2C33] dark:text-[#F2F4F5]">GHRZ-XXXX-XXXX</span>). بعد الدخول يمكنك تسجيل بصمة هذا الجهاز من إعدادات الأمان.
                           </span>
                         </div>
 
                         <div className="space-y-1.5">
                           <label
                             htmlFor="admin-recovery-code-input"
-                            className="block text-xs font-bold text-[#0E2C33]"
+                            className="block text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5]"
                           >
                             رمز الاسترداد الاحتياطي (لمرة واحدة)
                           </label>
@@ -2779,14 +2701,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                             }}
                             placeholder="GHRZ-XXXX-XXXX"
                             dir="ltr"
-                            className="w-full min-h-[54px] px-4 py-3 text-[16px] sm:text-sm bg-white border border-[#DFD4C0] rounded-2xl text-[#0E2C33] text-center font-mono tracking-widest focus:outline-none focus:border-[#B68B59] focus:ring-4 focus:ring-[#C6A276]/18 shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
+                            className="w-full min-h-[54px] px-4 py-3 text-[16px] sm:text-sm bg-white dark:bg-[#141E26] border border-[#DFD4C0] dark:border-[#345E67] rounded-2xl text-[#0E2C33] dark:text-[#F2F4F5] text-center font-mono tracking-widest focus:outline-none focus:border-[#B68B59] dark:focus:border-[#E08A3C] focus:ring-4 focus:ring-[#C6A276]/18 shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
                           />
                         </div>
 
                         <button
                           type="submit"
                           disabled={adminLockoutSec > 0 || isSubmittingAuth}
-                          className="group w-full min-h-[56px] lg:min-h-[54px] px-6 py-3.5 rounded-2xl bg-gradient-to-l from-[#0E2C33] via-[#123942] to-[#0B2329] hover:from-[#123740] hover:via-[#174650] hover:to-[#0E2D35] text-[#FAF7F1] border border-[#C6A276]/55 text-[15px] lg:text-sm font-extrabold shadow-[0_16px_30px_-12px_rgba(14,44,51,0.6)] transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-55 active:scale-[0.985] atelier-gold-sheen"
+                          className="group w-full min-h-[56px] lg:min-h-[54px] px-6 py-3.5 rounded-2xl bg-gradient-to-l from-[#0E2C33] via-[#123942] to-[#0B2329] hover:from-[#123740] hover:via-[#1E2B33] hover:to-[#0E2D35] text-[#FBF3E2] border border-[#C6A276]/55 text-[15px] lg:text-sm font-extrabold shadow-[0_16px_30px_-12px_rgba(14,44,51,0.6)] transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-55 active:scale-[0.985] atelier-gold-sheen"
                         >
                           {isSubmittingAuth ? (
                             <>
@@ -2810,9 +2732,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                                 setAdminAuthMethod('biometric');
                                 setAdminErrorMsg('');
                               }}
-                              className="min-h-[38px] text-[#0E2C33] hover:text-[#8C6134] font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                              className="min-h-[38px] text-[#0E2C33] hover:text-[#8C6134] dark:text-[#F2F4F5] dark:hover:text-[#F0A85E] font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5"
                             >
-                              <Fingerprint className="w-4 h-4 text-[#8C6134]" />
+                              <Fingerprint className="w-4 h-4 text-[#8C6134] dark:text-[#F0A85E]" />
                               <span>الدخول بالبصمة</span>
                             </button>
                           )}
@@ -2822,9 +2744,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                               setAdminAuthMethod('password');
                               setAdminErrorMsg('');
                             }}
-                            className="min-h-[38px] text-[#5B6569] hover:text-[#0E2C33] font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                            className="min-h-[38px] text-[#5B6569] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5"
                           >
-                            <KeyRound className="w-3.5 h-3.5 text-[#8C6134]" />
+                            <KeyRound className="w-3.5 h-3.5 text-[#8C6134] dark:text-[#F0A85E]" />
                             <span>الدخول بكلمة المرور</span>
                           </button>
                         </div>
@@ -2832,14 +2754,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     )}
 
                     {needsAdminSetup && (
-                      <div className="pt-2 border-t border-[#E8DFCE] text-center">
+                      <div className="pt-2 border-t border-[#E8DFCE] dark:border-[#345E67] text-center">
                         <button
                           type="button"
                           onClick={() => {
                             setShowAdminSetupForm(true);
                             setAdminErrorMsg('');
                           }}
-                          className="min-h-[44px] lg:min-h-[36px] text-xs text-[#8C6134] hover:text-[#0E2C33] font-semibold transition-colors cursor-pointer"
+                          className="min-h-[44px] lg:min-h-[36px] text-xs text-[#8C6134] hover:text-[#0E2C33] dark:text-[#F0A85E] dark:hover:text-[#F2F4F5] font-semibold transition-colors cursor-pointer"
                         >
                           تعيين بيانات دخول الإدارة لأول مرة
                         </button>
@@ -2856,33 +2778,33 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               </main>
 
               {/* تذييل الثقة الهادئ */}
-              <footer className="mt-5 lg:mt-0 pt-4 border-t border-[#E8DFCE] flex items-center justify-between gap-2 text-[11px] text-[#5B6569]">
+              <footer className="mt-5 lg:mt-0 pt-4 border-t border-[#E8DFCE] dark:border-[#345E67] flex items-center justify-between gap-2 text-[11px] text-[#5B6569] dark:text-[#A9B7C0]">
                 <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#1F8F5A] shrink-0" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#264B53] dark:text-[#A9B7C0] shrink-0" />
                   <span>اتصال مشفر وجلسة محمية</span>
                 </span>
-                <span className="text-[#888E91] font-medium">منصة غُرزة</span>
+                <span className="text-[#888E91] dark:text-[#A9B7C0] font-medium">منصة غُرزة</span>
               </footer>
 
               {/* نافذة مساعدة نسيان كلمة المرور (ورقة أصلية ناعمة على الجوال) */}
               {showForgotHelp && (
-                <div className="absolute inset-0 rounded-t-[32px] lg:rounded-none bg-[#FAF7F2] z-30 px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-9 flex flex-col justify-between text-right atelier-fade-slide">
+                <div className="absolute inset-0 rounded-t-[32px] lg:rounded-none bg-[#FAF7F2] dark:bg-[#141E26] z-30 px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-9 flex flex-col justify-between text-right atelier-fade-slide">
                   <div className="lg:hidden flex items-center justify-center gap-2 mb-3" aria-hidden="true">
-                    <span className="w-7 h-[3px] rounded-full bg-[#DDD0BA]" />
-                    <span className="w-1.5 h-1.5 rotate-45 bg-[#B68B59]" />
-                    <span className="w-7 h-[3px] rounded-full bg-[#DDD0BA]" />
+                    <span className="w-7 h-[3px] rounded-full bg-[#DDD0BA] dark:bg-[#345E67]" />
+                    <span className="w-1.5 h-1.5 rotate-45 bg-[#B68B59] dark:bg-[#E08A3C]" />
+                    <span className="w-7 h-[3px] rounded-full bg-[#DDD0BA] dark:bg-[#345E67]" />
                   </div>
                   <div className="w-full my-auto space-y-6">
-                    <div className="flex items-center justify-between border-b border-[#DDD0B8] pb-4">
+                    <div className="flex items-center justify-between border-b border-[#DDD0B8] dark:border-[#345E67] pb-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-white border border-[#E2DACB] text-[#8C6134] flex items-center justify-center shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-white dark:bg-[#244951] border border-[#E2DACB] dark:border-[#345E67] text-[#8C6134] dark:text-[#F0A85E] flex items-center justify-center shrink-0">
                           <HelpCircle className="w-4 h-4" />
                         </div>
                         <div>
-                          <h2 className="text-base font-bold text-[#0E2C33]">
+                          <h2 className="text-base font-bold text-[#0E2C33] dark:text-[#F2F4F5]">
                             استعادة بيانات الدخول
                           </h2>
-                          <p className="text-xs text-[#5B6569]">
+                          <p className="text-xs text-[#5B6569] dark:text-[#A9B7C0]">
                             إرشادات سريعة حسب صلاحية الحساب
                           </p>
                         </div>
@@ -2890,7 +2812,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setShowForgotHelp(false)}
-                        className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[#5B6569] hover:text-[#0E2C33] hover:bg-[#E6DBC7] transition-colors cursor-pointer"
+                        className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[#5B6569] hover:text-[#0E2C33] hover:bg-[#E6DBC7] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] dark:hover:bg-[#264B53] transition-colors cursor-pointer"
                         aria-label="إغلاق المساعدة"
                       >
                         <X className="w-4 h-4" />
@@ -2898,27 +2820,27 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     </div>
 
                     <div className="space-y-4">
-                      <div className="pb-3.5 border-b border-[#EAE3D5]">
-                        <div className="text-xs font-bold text-[#0E2C33]">
+                      <div className="pb-3.5 border-b border-[#EAE3D5] dark:border-[#345E67]">
+                        <div className="text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5]">
                           الموظفون والخياطون
                         </div>
-                        <p className="text-xs text-[#5B6569] mt-1 leading-relaxed">
+                        <p className="text-xs text-[#5B6569] dark:text-[#A9B7C0] mt-1 leading-relaxed">
                           يمكن لمالك المشغل تحديث كلمة مرور أي موظف فوراً من قائمة «الحسابات والصلاحيات».
                         </p>
                       </div>
-                      <div className="pb-3.5 border-b border-[#EAE3D5]">
-                        <div className="text-xs font-bold text-[#0E2C33]">
+                      <div className="pb-3.5 border-b border-[#EAE3D5] dark:border-[#345E67]">
+                        <div className="text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5]">
                           مالك المشغل
                         </div>
-                        <p className="text-xs text-[#5B6569] mt-1 leading-relaxed">
+                        <p className="text-xs text-[#5B6569] dark:text-[#A9B7C0] mt-1 leading-relaxed">
                           يرجى مراجعة إدارة المنصة لإعادة تعيين كلمة المرور الرئيسية الخاصة بالمشغل.
                         </p>
                       </div>
                       <div>
-                        <div className="text-xs font-bold text-[#0E2C33]">
+                        <div className="text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5]">
                           إدارة المنصة
                         </div>
-                        <p className="text-xs text-[#5B6569] mt-1 leading-relaxed">
+                        <p className="text-xs text-[#5B6569] dark:text-[#A9B7C0] mt-1 leading-relaxed">
                           تُدار صلاحيات وكلمات مرور المشرفين عبر صلاحيات المشرف الأعلى أو إعدادات الأمان.
                         </p>
                       </div>
@@ -2927,7 +2849,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowForgotHelp(false)}
-                      className="w-full min-h-[54px] lg:min-h-[50px] px-5 py-3 rounded-2xl bg-[#0E2C33] hover:bg-[#133A43] text-[#FAF7F1] border border-[#C6A276]/45 text-sm lg:text-xs font-bold transition-colors cursor-pointer active:scale-[0.985]"
+                      className="w-full min-h-[54px] lg:min-h-[50px] px-5 py-3 rounded-2xl bg-[#0E2C33] hover:bg-[#133A43] dark:bg-[#264B53] dark:hover:bg-[#1E6E5B] text-[#FBF3E2] border border-[#C6A276]/45 text-sm lg:text-xs font-bold transition-colors cursor-pointer active:scale-[0.985]"
                     >
                       العودة لتسجيل الدخول
                     </button>

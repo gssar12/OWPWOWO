@@ -1,12 +1,18 @@
 import React, { useEffect } from 'react';
-import { User, ArrowLeft, GraduationCap } from 'lucide-react';
+import { User, ArrowLeft, Scissors, Layers } from 'lucide-react';
 import { Client, TailorShop } from '../types';
 import { ModalShell } from './ui/DesignSystem';
-import { Atelier3DShears, BespokeGarmentSilhouette, type GarmentVectorType } from './ui/AtelierCraftVectors';
+import { AtelierCornerCrests } from './ui/AtelierCraftVectors';
 import { hasCombinableProductTypes, isProductTypeEnabled } from '../utils/productTypes';
 import { preloadModal, type PreloadableModalKey } from '../utils/modalPreloader';
 import { playAtelierSound } from '../utils/atelierAudio';
 import { dispatchAtelierBurst } from '../utils/transitionLogic';
+import coutureThobeImg from '../assets/images/ghurza_couture_thobe_4k_1798300837344.jpg';
+import coutureYalakImg from '../assets/images/ghurza_couture_yalak_4k_1798300835426.jpg';
+import coutureSuitImg from '../assets/images/ghurza_couture_suit_4k_1798300838006.jpg';
+import coutureShirtImg from '../assets/images/ghurza_couture_shirt_4k_1798300841273.jpg';
+import couturePantsImg from '../assets/images/ghurza_couture_pants_4k_1798300839868.jpg';
+import coutureGraduationImg from '../assets/images/ghurza_couture_graduation_4k_1798300840640.jpg';
 
 function triggerGarmentCardFx(e: React.MouseEvent<HTMLElement>) {
   playAtelierSound('fabricSilk');
@@ -37,7 +43,7 @@ const NewOrderTypeModalComponent: React.FC<NewOrderTypeModalProps> = ({
   shop,
   preselectedClient,
   onChooseThobe,
-  onChooseAbaya,
+  onChooseAbaya: _onChooseAbaya,
   onChooseYalak,
   onChooseShirt,
   onChoosePants,
@@ -71,7 +77,7 @@ const NewOrderTypeModalComponent: React.FC<NewOrderTypeModalProps> = ({
     pantsEnabled ? 'بنطال' : null,
   ]
     .filter(Boolean)
-    .join(' / ');
+    .join(' · ');
 
   const secondaryOptions: Array<{
     id: string;
@@ -79,9 +85,10 @@ const NewOrderTypeModalComponent: React.FC<NewOrderTypeModalProps> = ({
     title: string;
     meta: string;
     description: string;
-    garmentVector?: GarmentVectorType;
-    customIcon?: React.ReactNode;
-    iconBoxClass: string;
+    imageSrc?: string;
+    imageAlt: string;
+    imageObjectClass?: string;
+    isCombined?: boolean;
     onClick: () => void;
   }> = [];
 
@@ -92,8 +99,9 @@ const NewOrderTypeModalComponent: React.FC<NewOrderTypeModalProps> = ({
       title: 'تفصيل يلق (سديري)',
       meta: 'مقاسات وموديل مستقل',
       description: 'وجه واحد أو ذو وجهين بمقاسات وتسعير مستقل',
-      garmentVector: 'yalak',
-      iconBoxClass: 'bg-[#154A52]/10 dark:bg-[#154A52]/45 text-[#154A52] dark:text-[#78D3DC] border-[#154A52]/25 dark:border-[#52BFC9]/35',
+      imageSrc: coutureYalakImg,
+      imageAlt: 'يلق رجالي فاخر مفصل من الصوف البترولي والكشمير',
+      imageObjectClass: 'object-[50%_22%]',
       onClick: () => {
         onClose();
         onChooseYalak(preselectedClient || undefined);
@@ -108,8 +116,9 @@ const NewOrderTypeModalComponent: React.FC<NewOrderTypeModalProps> = ({
       title: 'تفصيل بدلة رجالية',
       meta: 'جاكيت + بنطال + صديري',
       description: 'تسعير ومراحل مستقلة لكل قطعة أو باقة موحدة',
-      garmentVector: 'suit',
-      iconBoxClass: 'bg-[#0F1B23] dark:bg-[#0C161D] text-white border-[#E5944D]/45',
+      imageSrc: coutureSuitImg,
+      imageAlt: 'بدلة رجالية مفصلة من الصوف الإيطالي البترولي الداكن',
+      imageObjectClass: 'object-[50%_24%]',
       onClick: () => {
         onClose();
         onChooseSuit(preselectedClient || undefined);
@@ -124,8 +133,9 @@ const NewOrderTypeModalComponent: React.FC<NewOrderTypeModalProps> = ({
       title: 'تفصيل قميص رجالي',
       meta: 'تفصيل مخصص',
       description: 'مقاسات القميص وخيارات الياقة والأساور والأزرار',
-      garmentVector: 'shirt',
-      iconBoxClass: 'bg-[#1F8F5A]/10 dark:bg-[#4CD493]/15 text-[#177247] dark:text-[#4CD493] border-[#1F8F5A]/25 dark:border-[#4CD493]/35',
+      imageSrc: coutureShirtImg,
+      imageAlt: 'قميص قطني مصري فاخر بياقة منحوتة وأزرار كبك ذهبية',
+      imageObjectClass: 'object-center',
       onClick: () => {
         onClose();
         onChooseShirt(preselectedClient || undefined);
@@ -140,8 +150,9 @@ const NewOrderTypeModalComponent: React.FC<NewOrderTypeModalProps> = ({
       title: 'تفصيل بنطال رجالي',
       meta: 'تفصيل مخصص',
       description: 'مقاسات الخصر والأرداف والقصّة والجيوب',
-      garmentVector: 'pants',
-      iconBoxClass: 'bg-[#CC7233]/12 dark:bg-[#E5944D]/18 text-[#9E4F1B] dark:text-[#F0B173] border-[#CC7233]/25 dark:border-[#E5944D]/35',
+      imageSrc: couturePantsImg,
+      imageAlt: 'بنطال صوف رجالي فاخر بكسرات دقيقة وإكسسوارات خياطة',
+      imageObjectClass: 'object-center',
       onClick: () => {
         onClose();
         onChoosePants(preselectedClient || undefined);
@@ -155,12 +166,10 @@ const NewOrderTypeModalComponent: React.FC<NewOrderTypeModalProps> = ({
       preloadKey: 'graduation',
       title: 'تفصيل لبس تخرج',
       meta: 'روب وقبعة ووشاح مطرز',
-      description: 'فردي أو جماعي للحفل',
-      customIcon: (
-        <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6 text-[#CC7233] dark:text-[#F0B173]" />
-      ),
-      iconBoxClass:
-        'bg-[#CC7233]/12 dark:bg-[#CC7233]/22 text-[#CC7233] dark:text-[#F0B173] border-[#CC7233]/30 dark:border-[#E5944D]/40',
+      description: 'فردي أو جماعي للحفل بتطريز ذهبي متقن',
+      imageSrc: coutureGraduationImg,
+      imageAlt: 'روب تخرج بترولي فاخر مع وشاح مطرز بالذهبي وقبعة تخرج',
+      imageObjectClass: 'object-[50%_30%]',
       onClick: () => {
         onClose();
         onChooseGraduation(preselectedClient || undefined);
@@ -175,8 +184,8 @@ const NewOrderTypeModalComponent: React.FC<NewOrderTypeModalProps> = ({
       title: 'طلب مشترك (قطعتين معاً)',
       meta: combinableLabels || 'دمج قطعتين',
       description: 'إصدار قطعتين معاً بإجمالي وعربون مشترك وحالة لكل قطعة',
-      garmentVector: 'combined',
-      iconBoxClass: 'bg-[#154A52] dark:bg-[#1E5660] text-white border-[#E5944D]/50',
+      imageAlt: 'دمج قطعتين فاخرتين في طلب تفصيل واحد',
+      isCombined: true,
       onClick: () => {
         onClose();
         onChooseCombined(preselectedClient || undefined);
@@ -189,37 +198,37 @@ const NewOrderTypeModalComponent: React.FC<NewOrderTypeModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       title="إنشاء طلب تفصيل جديد"
-      subtitle="اختر نوع القطعة المطلوبة للبدء مباشرة"
-      icon={<Atelier3DShears className="w-6 h-6" />}
+      subtitle="اختر نوع القطعة من معرض الدار للبدء مباشرة"
+      icon={<Scissors className="w-5 h-5" />}
       headerTone="navy"
-      size="2xl"
+      size="3xl"
       ariaLabelledBy="new-order-type-title"
       panelClassName="atelier-order-unfold"
-      bodyClassName="p-4 sm:p-5 space-y-3.5 bg-[#F4F7F9] dark:bg-[#131F26]"
+      bodyClassName="p-4 sm:p-6 space-y-4 bg-[#FBF3E2] dark:bg-[#141E26]"
     >
       {preselectedClient && (
-        <div className="px-3.5 py-2.5 rounded-xl bg-amber-50/80 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/35 flex items-center justify-between gap-3">
+        <div className="px-4 py-3 rounded-2xl bg-gradient-to-l from-[#FFFCF5] to-[#F5E9D0] dark:from-[#264B53] dark:to-[#1E2B33] border border-[#E08A3C]/55 dark:border-[#E08A3C]/45 flex items-center justify-between gap-3 shadow-xs">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="atelier-medallion w-8 h-8 rounded-lg bg-[#806237] text-white flex items-center justify-center shrink-0">
+            <div className="atelier-medallion w-9 h-9 rounded-xl bg-gradient-to-b from-[#264B53] to-[#141E26] text-[#F0A85E] border border-[#E08A3C]/55 flex items-center justify-center shrink-0">
               <User className="w-4 h-4" />
             </div>
             <div className="min-w-0 flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-bold text-[#9E4F1B] dark:text-[#F0B173]">العميل:</span>
-              <strong className="text-sm font-black text-[#0F171F] dark:text-white truncate">
+              <span className="text-xs font-bold text-[#A65C1B] dark:text-[#F0A85E]">العميل المحدد:</span>
+              <strong className="text-sm font-black text-[#1E2B33] dark:text-[#F2F4F5] break-words">
                 {preselectedClient.name}
               </strong>
             </div>
           </div>
           <span
             dir="ltr"
-            className="text-xs font-bold text-[#525E68] dark:text-[#C5CDD2] tabular-nums shrink-0"
+            className="text-xs font-semibold text-[#6F6046] dark:text-[#A9B7C0] tabular-nums shrink-0"
           >
             {preselectedClient.phone || 'بدون رقم'}
           </span>
         </div>
       )}
 
-      {/* Primary Option: Men's Thobe (Full Width Bespoke Atelier Hero Card) */}
+      {/* Flagship 4K Couture Hero Card: Men's Thobe */}
       {thobeEnabled && (
         <button
           type="button"
@@ -233,39 +242,58 @@ const NewOrderTypeModalComponent: React.FC<NewOrderTypeModalProps> = ({
             onChooseThobe(preselectedClient || undefined);
           }}
           style={{ animationDelay: '15ms' }}
-          className="atelier-order-card-fan relative overflow-hidden w-full text-right p-3.5 sm:p-4.5 rounded-2xl border border-[#C9B99B] dark:border-[#304750] bg-[#F9F3E6] dark:bg-[#1B2B34] hover:border-[#8A6B3E] dark:hover:border-[#E5944D] hover:bg-amber-50/45 dark:hover:bg-[#22353E] atelier-luxe-frame hover:shadow-md hover:-translate-y-0.5 transition-[transform,border-color,background-color,box-shadow] duration-150 cursor-pointer group flex items-center justify-between gap-3 sm:gap-4 min-h-[80px]"
+          className="atelier-order-card-fan atelier-hover-sheen relative overflow-hidden w-full min-w-0 text-right rounded-[22px] border border-[#E08A3C]/75 dark:border-[#F0A85E]/60 ring-1 ring-inset ring-[#F0A85E]/22 bg-[#141E26] min-h-[158px] sm:min-h-[188px] p-5 sm:p-7 shadow-[0_18px_38px_-16px_rgba(14,24,30,0.68)] hover:shadow-[0_22px_44px_-14px_rgba(224,138,60,0.42)] hover:border-[#F0A85E] hover:-translate-y-0.5 transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer group flex items-center"
         >
+          {/* Full-bleed 4K Saudi Thobe Couture Photography */}
+          <img
+            src={coutureThobeImg}
+            alt="ثوب سعودي رجالي فاخر بياقة صينية منحوتة وزرار صدفي"
+            loading="eager"
+            decoding="sync"
+            referrerPolicy="no-referrer"
+            className="pointer-events-none absolute inset-0 w-full h-full object-cover object-left brightness-[1.03] contrast-[1.05] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
+          />
+          {/* Sculpted Deep Petrol RTL Scrim */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#141E26]/95 via-[#1E2B33]/78 to-[#141E26]/12"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141E26]/65 via-transparent to-[#141E26]/20"
+          />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 inset-x-8 h-[2px] bg-gradient-to-l from-transparent via-[#CC7233]/75 to-transparent opacity-45 group-hover:opacity-100 transition-opacity"
+            className="pointer-events-none absolute top-0 inset-x-10 h-[2px] bg-gradient-to-l from-transparent via-[#F0A85E] to-transparent opacity-90"
           />
-          <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
-            <div className="atelier-medallion w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#0F1B23] to-[#154A52] text-white border border-[#E5944D]/55 flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-105 overflow-hidden">
-              <BespokeGarmentSilhouette type="thobe" className="w-10 h-10 sm:w-11 sm:h-11" />
+          <AtelierCornerCrests tone="gold" className="hidden sm:block inset-2.5 opacity-75" />
+
+          <div className="relative z-10 max-w-md space-y-2">
+            <div className="text-xs font-bold tracking-wide text-[#F0A85E]">
+              التفصيل الأساسي · شاشة سريعة أو معالج مفصّل
             </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-x-2 gap-y-0.5 flex-wrap">
-                <span className="font-black text-sm sm:text-base text-[#0F171F] dark:text-white group-hover:text-[#9E4F1B] dark:group-hover:text-[#F0B173] transition-colors">
-                  تفصيل ثوب رجالي
-                </span>
-                <span className="text-[11px] sm:text-xs font-semibold text-[#626B73] dark:text-[#A6B6C0]">
-                  · شاشة سريعة أو معالج مفصّل
-                </span>
-              </div>
-              <p className="text-xs text-[#525E68] dark:text-[#A6B6C0] mt-1 leading-relaxed">
-                تسجيل المقاسات والأقمشة والتفصيل لثوب واحد أو عدة أثواب بنفس الفاتورة
-              </p>
+            <h3 className="font-black text-xl sm:text-2xl text-white tracking-tight leading-snug drop-shadow-[0_2px_8px_rgba(14,24,30,0.75)]">
+              تفصيل ثوب رجالي
+            </h3>
+            <p className="text-xs sm:text-[13.5px] text-[#DCE5EB] leading-relaxed drop-shadow-[0_1px_4px_rgba(14,24,30,0.7)]">
+              تسجيل المقاسات والأقمشة والتفصيل لثوب واحد أو عدة أثواب بنفس الفاتورة
+            </p>
+            <div className="inline-flex items-center gap-1.5 text-[13px] font-extrabold text-[#F0A85E] pt-1.5">
+              <span>ابدأ التفصيل الآن</span>
+              <ArrowLeft className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-1.5" />
             </div>
           </div>
-          <ArrowLeft className="w-5 h-5 text-[#7B8B96] group-hover:text-[#CC7233] dark:group-hover:text-[#F0B173] group-hover:-translate-x-1 transition-all shrink-0" />
         </button>
       )}
 
-      {/* Secondary Garment Options (Compact 2-Column Bespoke Grid) */}
+      {/* Secondary 4K Couture Lookbook Grid */}
       {secondaryOptions.length > 0 && (
-        <div id="guide-secondary-garments-grid" className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div
+          id="guide-secondary-garments-grid"
+          className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4"
+        >
           {secondaryOptions.map((opt, idx) => {
-            const delayMs = 28 + idx * 20;
+            const delayMs = 28 + idx * 24;
             return (
               <button
                 key={opt.id}
@@ -279,32 +307,89 @@ const NewOrderTypeModalComponent: React.FC<NewOrderTypeModalProps> = ({
                   opt.onClick();
                 }}
                 style={{ animationDelay: `${delayMs}ms` }}
-                className="atelier-order-card-fan relative overflow-hidden w-full text-right p-3 sm:p-3.5 rounded-2xl border border-[#C9B99B] dark:border-[#304750] bg-[#F9F3E6] dark:bg-[#1B2B34] hover:border-[#8A6B3E] dark:hover:border-[#E5944D] hover:bg-[#ECE2CE]/80 dark:hover:bg-[#22353E] atelier-luxe-frame hover:shadow-md hover:-translate-y-0.5 transition-[transform,border-color,background-color,box-shadow] duration-150 cursor-pointer group flex items-center justify-between gap-2.5 sm:gap-3 min-h-[72px]"
+                className="atelier-order-card-fan atelier-hover-sheen relative overflow-hidden w-full min-w-0 text-right rounded-[20px] border border-[#DECDA6] dark:border-[#345E67] bg-gradient-to-b from-[#FFFCF5] to-[#F7ECDA] dark:from-[#264B53] dark:to-[#1E2B33] hover:border-[#E08A3C] dark:hover:border-[#F0A85E]/80 shadow-[0_10px_24px_-14px_rgba(20,30,38,0.28)] hover:shadow-[0_18px_34px_-14px_rgba(20,30,38,0.45)] hover:-translate-y-0.5 transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer group flex flex-col"
               >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-0 inset-x-4 h-[1.5px] bg-gradient-to-l from-transparent via-[#E5944D]/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"
-                />
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className={`atelier-medallion w-11 h-11 sm:w-12 sm:h-12 rounded-xl border flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-105 ${opt.iconBoxClass}`}>
-                    {opt.customIcon ? (
-                      opt.customIcon
-                    ) : opt.garmentVector ? (
-                      <BespokeGarmentSilhouette type={opt.garmentVector} className="w-8 h-8 sm:w-9 sm:h-9" />
-                    ) : null}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="font-black text-sm text-[#0F171F] dark:text-white group-hover:text-[#9E4F1B] dark:group-hover:text-[#F0B173] transition-colors leading-snug">
-                      {opt.title}
+                {/* 4K Studio Photography Stage */}
+                <div className="relative w-full h-[132px] sm:h-[148px] overflow-hidden bg-gradient-to-br from-[#1E2B33] to-[#141E26] shrink-0">
+                  {opt.isCombined ? (
+                    <div className="absolute inset-0 grid grid-cols-2">
+                      <div className="relative overflow-hidden">
+                        <img
+                          src={coutureThobeImg}
+                          alt="ثوب سعودي فاخر"
+                          loading="eager"
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover object-left transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.07]"
+                        />
+                      </div>
+                      <div className="relative overflow-hidden">
+                        <img
+                          src={coutureYalakImg}
+                          alt="يلق فاخر"
+                          loading="eager"
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover object-[50%_20%] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.07]"
+                        />
+                      </div>
+                      {/* Sleek central gold divider between paired pieces */}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-y-2 left-1/2 -translate-x-1/2 w-[1.5px] bg-gradient-to-b from-transparent via-[#F0A85E] to-transparent"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-[#141E26]/90 border border-[#F0A85E]/70 flex items-center justify-center text-[#F0A85E] shadow-md"
+                      >
+                        <Layers className="w-3.5 h-3.5" />
+                      </span>
                     </div>
-                    <div className="text-[11px] font-medium text-[#525E68] dark:text-[#A6B6C0] mt-0.5 leading-relaxed">
+                  ) : (
+                    <img
+                      src={opt.imageSrc}
+                      alt={opt.imageAlt}
+                      loading="eager"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      className={`w-full h-full object-cover ${opt.imageObjectClass || 'object-center'} contrast-[1.04] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.07]`}
+                    />
+                  )}
+
+                  {/* Subtle Petrol Vignette & Top Amber Specular Glint */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141E26]/72 via-[#141E26]/12 to-transparent"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 inset-x-6 h-[1.5px] bg-gradient-to-l from-transparent via-[#F0A85E]/80 to-transparent opacity-60 group-hover:opacity-100 transition-opacity"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-2.5 rounded-[13px] border border-[#F0A85E]/22 group-hover:border-[#F0A85E]/45 transition-colors"
+                  />
+
+                  {/* Subtle floating kicker on lower-right of photography stage */}
+                  <div className="absolute bottom-2.5 inset-x-3.5 flex items-center justify-between gap-2">
+                    <span className="text-[11.5px] font-bold text-[#F5D9B0] drop-shadow-[0_1px_4px_rgba(14,24,30,0.9)] truncate">
                       {opt.meta}
-                      <span aria-hidden="true"> · </span>
-                      {opt.description}
-                    </div>
+                    </span>
+                    <span className="w-7 h-7 rounded-lg bg-[#141E26]/75 backdrop-blur-sm border border-[#F0A85E]/40 flex items-center justify-center text-[#F0A85E] shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5">
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                    </span>
                   </div>
                 </div>
-                <ArrowLeft className="w-4 h-4 text-[#8D9EA9] group-hover:text-[#CC7233] dark:group-hover:text-[#F0B173] group-hover:-translate-x-0.5 transition-all shrink-0" />
+
+                {/* Clean Editorial Typography Footer */}
+                <div className="p-3.5 sm:p-4 space-y-1 flex-1 flex flex-col justify-between">
+                  <div className="font-black text-[15px] sm:text-base text-[#1E2B33] dark:text-[#F2F4F5] group-hover:text-[#264B53] dark:group-hover:text-[#F0A85E] transition-colors leading-snug break-words">
+                    {opt.title}
+                  </div>
+                  <p className="text-xs text-[#6F6046] dark:text-[#A9B7C0] leading-relaxed line-clamp-2">
+                    {opt.description}
+                  </p>
+                </div>
               </button>
             );
           })}
@@ -315,4 +400,3 @@ const NewOrderTypeModalComponent: React.FC<NewOrderTypeModalProps> = ({
 };
 
 export const NewOrderTypeModal = React.memo(NewOrderTypeModalComponent);
-

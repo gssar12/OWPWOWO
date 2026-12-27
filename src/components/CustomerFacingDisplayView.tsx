@@ -3,11 +3,15 @@ import {
   ArrowRight,
   Calendar,
   CheckCircle2,
+  Layers,
   Maximize2,
   Minimize2,
   Monitor,
   Moon,
+  Palette,
   Phone,
+  Scissors,
+  Shirt,
   Sparkles,
   Sun,
   Tag,
@@ -29,6 +33,7 @@ import {
 import { GhorzahEmblem } from './AppLogo';
 import { StatusBadge } from './ui/DesignSystem';
 import { AtelierTapeRulerTrim } from './ui/AtelierCraftVectors';
+import { FabricWeaveTextureOverlay } from '../utils/fabricTextureAssets';
 import { ShirtPreviewSVG } from './ShirtPreviewSVG';
 import { PantsPreviewSVG } from './PantsPreviewSVG';
 import { SuitJacketPreviewSVG } from './SuitJacketPreviewSVG';
@@ -233,70 +238,99 @@ export const CustomerFacingDisplayView: React.FC<CustomerFacingDisplayViewProps>
     }
   ) => {
     return (
-      <React.Suspense
-        fallback={
-          <div className="py-20 text-center text-xs font-bold opacity-75">
-            جاري تجهيز المعاينة البصرية...
-          </div>
-        }
-      >
-        {type === 'yalak' ? (
-          <LazyYalakPreviewStudio
-            compact={false}
-            showControls={false}
-            showSummary={false}
-            initialLayerMode="yalak_only"
-            yalakDesign={normalizeYalakDesign(payload.yalakDesign)}
-            className="w-full max-w-[340px]"
-          />
-        ) : type === 'shirt' ? (
-          <ShirtPreviewSVG
-            design={normalizeShirtDesign(payload.shirtDesign)}
-            className="w-full max-w-[310px]"
-          />
-        ) : type === 'pants' ? (
-          <PantsPreviewSVG
-            design={normalizePantsDesign(payload.pantsDesign)}
-            className="w-full max-w-[300px]"
-          />
-        ) : type === 'suit' ? (
-          (() => {
-            const normSuit = normalizeSuitOrderDetails(payload.suitDetails);
-            return (
-              <div className="w-full grid grid-cols-2 sm:grid-cols-3 gap-4 items-end justify-items-center">
-                <SuitJacketPreviewSVG design={normSuit.jacket.design} compact className="w-full max-w-[200px]" />
-                <PantsPreviewSVG design={normSuit.pants.design} compact className="w-full max-w-[185px]" />
-                {normSuit.hasVest && normSuit.vest && (
-                  <SuitVestPreviewSVG design={normSuit.vest.design} compact className="w-full max-w-[175px]" />
-                )}
+      <div className="relative w-full max-w-[400px] mx-auto px-5 pt-7 pb-6 rounded-t-[200px] rounded-b-[28px] border border-[#E08A3C]/75 dark:border-[#F0A85E]/45 bg-gradient-to-b from-[#FBF3E2] via-[#F2E3C6] to-[#F0E2C6] dark:from-[#264B53] dark:via-[#244951] dark:to-[#141E26] shadow-[0_18px_42px_-20px_rgba(30,43,51,0.34)] flex flex-col items-center justify-center overflow-hidden">
+        {/* Faint poplin cloth wall texture */}
+        <FabricWeaveTextureOverlay kind="poplin" opacity={0.11} />
+        {/* Delicate inner gold arch trim */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-[7px] rounded-t-[183px] rounded-b-[22px] border border-dashed border-[#E08A3C]/50 dark:border-[#F0A85E]/30"
+        />
+        <div className="relative z-10 w-full flex flex-col items-center justify-center">
+          <React.Suspense
+            fallback={
+              <div className="py-20 text-center text-xs font-bold opacity-75">
+                جاري تجهيز المعاينة البصرية...
               </div>
-            );
-          })()
-        ) : type === 'necktie' ? (
-          <NecktiePreviewSVG
-            design={payload.necktieDesign}
-            className="w-full max-w-[280px]"
+            }
+          >
+            {type === 'yalak' ? (
+              <LazyYalakPreviewStudio
+                compact={false}
+                showControls={false}
+                showSummary={false}
+                initialLayerMode="yalak_only"
+                yalakDesign={normalizeYalakDesign(payload.yalakDesign)}
+                className="w-full max-w-[355px]"
+              />
+            ) : type === 'shirt' ? (
+              <ShirtPreviewSVG
+                design={normalizeShirtDesign(payload.shirtDesign)}
+                className="w-full max-w-[360px]"
+              />
+            ) : type === 'pants' ? (
+              <PantsPreviewSVG
+                design={normalizePantsDesign(payload.pantsDesign)}
+                className="w-full max-w-[330px]"
+              />
+            ) : type === 'suit' ? (
+              (() => {
+                const normSuit = normalizeSuitOrderDetails(payload.suitDetails);
+                return (
+                  <div className="w-full grid grid-cols-2 sm:grid-cols-3 gap-3 items-end justify-items-center">
+                    <SuitJacketPreviewSVG design={normSuit.jacket.design} compact className="w-full max-w-[200px]" />
+                    <PantsPreviewSVG design={normSuit.pants.design} compact className="w-full max-w-[185px]" />
+                    {normSuit.hasVest && normSuit.vest && (
+                      <SuitVestPreviewSVG design={normSuit.vest.design} compact className="w-full max-w-[175px]" />
+                    )}
+                  </div>
+                );
+              })()
+            ) : type === 'necktie' ? (
+              <NecktiePreviewSVG
+                design={payload.necktieDesign}
+                className="w-full max-w-[300px]"
+              />
+            ) : (
+              <LazySimple2DPreview
+                workshopType="thobe"
+                thobeOptions={normalizeThobeDesign(payload.thobeDesign)}
+                viewSide="front"
+                showControls={false}
+                showSummary={false}
+                compact
+                compactLayout="showcase"
+                className="w-full max-w-[360px]"
+              />
+            )}
+          </React.Suspense>
+          {/* Soft elliptical floor shadow */}
+          <div
+            aria-hidden="true"
+            className="w-44 h-3.5 mt-2 rounded-full bg-[#1E2B33]/18 dark:bg-black/45 blur-[6px]"
           />
-        ) : (
-          <LazySimple2DPreview
-            workshopType="thobe"
-            thobeOptions={normalizeThobeDesign(payload.thobeDesign)}
-            viewSide="front"
-            showControls={false}
-            showSummary={false}
-            compact
-            compactLayout="showcase"
-            className="w-full max-w-[260px]"
-          />
-        )}
-      </React.Suspense>
+        </div>
+      </div>
     );
+  };
+
+  const renderSpecIcon = (label: string) => {
+    if (label.includes('لون') || label.includes('اللون')) {
+      return <Palette className="w-3.5 h-3.5 text-[#E08A3C] dark:text-[#F0A85E] shrink-0" />;
+    }
+    if (label.includes('قماش') || label.includes('خامة') || label.includes('جيب') || label.includes('نقش')) {
+      return <Layers className="w-3.5 h-3.5 text-[#264B53] dark:text-[#66BA8C] shrink-0" />;
+    }
+    if (label.includes('كبك') || label.includes('كم') || label.includes('حزام') || label.includes('الطرف')) {
+      return <Shirt className="w-3.5 h-3.5 text-[#264B53] dark:text-[#66BA8C] shrink-0" />;
+    }
+    return <Scissors className="w-3.5 h-3.5 text-[#8E4F37] dark:text-[#E09F84] shrink-0" />;
   };
 
   const shopInfo = displayState.shop;
   const themeRoot = isDark
-    ? 'dark bg-[#0A141A] text-white'
-    : 'bg-[#ECE3D1] text-[#111820]';
+    ? 'dark bg-[#141E26] text-[#F5ECD7]'
+    : 'bg-[#FBF3E2] text-[#1E2B33]';
 
   return (
     <div
@@ -306,19 +340,19 @@ export const CustomerFacingDisplayView: React.FC<CustomerFacingDisplayViewProps>
       {/* Top Atelier Gold Ribbon */}
       <div
         aria-hidden="true"
-        className="h-[3px] w-full bg-gradient-to-l from-[#154A52] via-[#E5944D] to-[#154A52]"
+        className="h-[3px] w-full bg-gradient-to-l from-[#1E2B33] via-[#E08A3C] to-[#1E2B33]"
       />
 
       {/* Minimal Luxury Counter Header */}
-      <header className="w-full px-4 sm:px-8 py-3.5 border-b border-[#C9B99B]/70 dark:border-[#243944] bg-[#F7F1E4]/95 dark:bg-[#0F1C24]/95 flex items-center justify-between gap-3">
+      <header className="w-full px-4 sm:px-8 py-3.5 border-b border-[#DECDA6] dark:border-[#345E67] bg-[#FFFCF5]/95 dark:bg-[#141E26]/95 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <GhorzahEmblem className="w-10 h-10 rounded-xl shrink-0" isDark={isDark} />
           <div className="min-w-0">
-            <h1 className="text-base sm:text-xl font-black tracking-tight truncate">
+            <h1 className="text-base sm:text-xl font-black tracking-tight text-[#1E2B33] dark:text-[#F2F4F5] leading-snug line-clamp-2">
               {shopInfo.name}
             </h1>
             {shopInfo.tagline && (
-              <p className="text-[11px] sm:text-xs font-semibold text-[#5C666E] dark:text-[#9BB0BC] truncate">
+              <p className="text-xs font-semibold text-[#6F6046] dark:text-[#CBE5DC] leading-snug">
                 {shopInfo.tagline}
               </p>
             )}
@@ -326,8 +360,8 @@ export const CustomerFacingDisplayView: React.FC<CustomerFacingDisplayViewProps>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/12 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E6ECEF]/60 dark:bg-[#264B53]/40 border border-[#7DC09B] dark:border-[#249A5E]/50 text-[#264B53] dark:text-[#9AE0B8] text-xs font-bold">
+            <span className="w-2 h-2 rounded-full bg-[#264B53] dark:bg-[#5CD6A0]" />
             <span className="hidden sm:inline">بث مباشر للعميل</span>
             <span className="sm:hidden">مباشر</span>
           </span>
@@ -336,9 +370,9 @@ export const CustomerFacingDisplayView: React.FC<CustomerFacingDisplayViewProps>
             type="button"
             onClick={() => setIsDark((prev) => !prev)}
             aria-label="تبديل المظهر"
-            className="w-9 h-9 rounded-xl border border-[#C9B99B] dark:border-[#2B434F] bg-[#F9F3E6] dark:bg-[#172730] flex items-center justify-center hover:border-[#CC7233] transition-colors cursor-pointer"
+            className="min-w-[44px] min-h-[44px] rounded-xl border border-[#DECDA6] dark:border-[#345E67] bg-[#FBF3E2] dark:bg-[#244951] flex items-center justify-center hover:border-[#E08A3C] transition-colors cursor-pointer"
           >
-            {isDark ? <Sun className="w-4 h-4 text-[#F0B173]" /> : <Moon className="w-4 h-4 text-[#154A52]" />}
+            {isDark ? <Sun className="w-4 h-4 text-[#F0A85E]" /> : <Moon className="w-4 h-4 text-[#1E2B33]" />}
           </button>
 
           <button
@@ -346,7 +380,7 @@ export const CustomerFacingDisplayView: React.FC<CustomerFacingDisplayViewProps>
             onClick={toggleFullscreen}
             aria-label="ملء الشاشة"
             title="ملء الشاشة"
-            className="hidden sm:flex w-9 h-9 rounded-xl border border-[#C9B99B] dark:border-[#2B434F] bg-[#F9F3E6] dark:bg-[#172730] items-center justify-center hover:border-[#CC7233] transition-colors cursor-pointer"
+            className="hidden sm:flex min-w-[44px] min-h-[44px] rounded-xl border border-[#DECDA6] dark:border-[#345E67] bg-[#FBF3E2] dark:bg-[#244951] items-center justify-center hover:border-[#E08A3C] transition-colors cursor-pointer"
           >
             {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
           </button>
@@ -355,7 +389,7 @@ export const CustomerFacingDisplayView: React.FC<CustomerFacingDisplayViewProps>
             <button
               type="button"
               onClick={onExit}
-              className="h-9 px-3 rounded-xl bg-[#154A52] hover:bg-[#1D606A] text-white text-xs font-black inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="min-h-[44px] px-3.5 rounded-xl bg-gradient-to-b from-[#264B53] to-[#1E2B33] hover:from-[#0C6A56] hover:to-[#074A3F] border border-[#E08A3C]/60 text-white text-xs font-black inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
             >
               <ArrowRight className="w-3.5 h-3.5" />
               <span>العودة للنظام</span>
@@ -365,12 +399,12 @@ export const CustomerFacingDisplayView: React.FC<CustomerFacingDisplayViewProps>
       </header>
 
       {/* Main Customer Showcase Stage */}
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-8 py-6 sm:py-8 flex flex-col justify-center">
+      <main className="flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-8 py-5 sm:py-7 flex flex-col justify-center">
         {/* MODE 1: LIVE STUDIO DESIGN PREVIEW */}
         {displayState.mode === 'studio' && displayState.studio && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             {/* Visual Garment Stage */}
-            <div className="lg:col-span-6 relative overflow-hidden rounded-3xl border border-[#C9B99B] dark:border-[#29404C] bg-[#FAF6ED] dark:bg-[#101F28] p-6 sm:p-8 flex flex-col items-center justify-center min-h-[380px] shadow-lg">
+            <div className="lg:col-span-6 relative overflow-hidden rounded-3xl border border-[#DECDA6] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#244951] p-6 sm:p-8 flex flex-col items-center justify-center min-h-[380px] lg:min-h-[min(68dvh,600px)] shadow-lg">
               <AtelierTapeRulerTrim className="absolute top-0 inset-x-0 opacity-45" />
               <div className="mb-3">
                 <StatusBadge tone="amber" size="sm">
@@ -388,41 +422,46 @@ export const CustomerFacingDisplayView: React.FC<CustomerFacingDisplayViewProps>
             </div>
 
             {/* Specifications & Live Quote */}
-            <div className="lg:col-span-6 flex flex-col justify-between gap-5 rounded-3xl border border-[#C9B99B] dark:border-[#29404C] bg-[#F7F1E4] dark:bg-[#112029] p-6 sm:p-8 shadow-lg">
+            <div className="lg:col-span-6 flex flex-col justify-between gap-5 rounded-3xl border border-[#DECDA6] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#244951] p-6 sm:p-8 lg:min-h-[min(68dvh,600px)] shadow-lg">
               <div className="space-y-5">
                 <div className="space-y-1.5">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#CC7233] dark:text-[#F0B173]">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8E4F37] dark:text-[#F0A85E]">
                     <Sparkles className="w-3.5 h-3.5" />
                     تخصيص حيّ أمامك
                   </span>
-                  <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
+                  <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-[#1E2B33] dark:text-[#F2F4F5]">
                     {displayState.studio.title}
                   </h2>
-                  <p className="text-xs sm:text-sm font-medium text-[#525E68] dark:text-[#A5B7C2]">
+                  <p className="text-xs sm:text-sm font-medium text-[#6F6046] dark:text-[#CBE5DC]">
                     تتحدّث هذه الشاشة تلقائياً مع كل تفصيل يختاره الخياط لتعتمد التصميم بكل ثقة.
                   </p>
                 </div>
 
                 {studioSpecs.length > 0 && (
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 gap-3.5">
                     {studioSpecs.map((spec) => (
                       <div
                         key={spec.label}
-                        className="p-3.5 rounded-2xl bg-[#EFE6D4] dark:bg-[#0B161C] border border-[#D4C6AA] dark:border-[#233944]"
+                        className="p-3.5 sm:p-4 rounded-2xl bg-[#F0E2C6]/45 dark:bg-[#141E26] border border-[#DECDA6] dark:border-[#345E67] flex items-start gap-2.5"
                       >
-                        <span className="block text-[11px] font-bold text-[#647078] dark:text-[#8CA1AE] mb-1">
-                          {spec.label}
+                        <span className="w-8 h-8 rounded-lg bg-[#FFFCF5] dark:bg-[#264B53] border border-[#DECDA6] dark:border-[#245A50] flex items-center justify-center shrink-0 mt-0.5">
+                          {renderSpecIcon(spec.label)}
                         </span>
-                        <div className="flex items-center gap-2">
-                          {spec.colorHex && (
-                            <span
-                              className="w-4 h-4 rounded-full border border-black/25 shrink-0"
-                              style={{ backgroundColor: spec.colorHex }}
-                            />
-                          )}
-                          <span className="text-sm sm:text-base font-black truncate">
-                            {spec.value}
+                        <div className="min-w-0 flex-1">
+                          <span className="block text-xs font-bold text-[#6F6046] dark:text-[#CBE5DC] mb-0.5">
+                            {spec.label}
                           </span>
+                          <div className="flex items-center gap-2">
+                            {spec.colorHex && (
+                              <span
+                                className="w-4 h-4 rounded-full border border-black/25 shrink-0"
+                                style={{ backgroundColor: spec.colorHex }}
+                              />
+                            )}
+                            <span className="text-base sm:text-lg lg:text-[19px] font-black text-[#1E2B33] dark:text-[#F2F4F5] truncate">
+                              {spec.value}
+                            </span>
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -430,7 +469,7 @@ export const CustomerFacingDisplayView: React.FC<CustomerFacingDisplayViewProps>
                 )}
 
                 {displayState.studio.notes && (
-                  <div className="p-3.5 rounded-2xl bg-[#CC7233]/10 border border-[#CC7233]/30 text-xs sm:text-sm font-semibold">
+                  <div className="p-3.5 rounded-2xl bg-[#FDF2DF] dark:bg-[#B87355]/15 border border-[#DFAD67] dark:border-[#B87355]/40 text-xs sm:text-sm font-semibold text-[#1E2B33] dark:text-[#F2F4F5]">
                     {displayState.studio.notes}
                   </div>
                 )}
@@ -438,24 +477,24 @@ export const CustomerFacingDisplayView: React.FC<CustomerFacingDisplayViewProps>
 
               {typeof displayState.studio.estimatedPrice === 'number' &&
               displayState.studio.estimatedPrice > 0 ? (
-                <div className="p-5 rounded-2xl bg-[#154A52] text-white border border-[#E5944D]/55 flex items-center justify-between gap-4">
+                <div className="p-5 rounded-2xl bg-[#1E2B33] text-white border border-[#E08A3C] flex items-center justify-between gap-4 shadow-md">
                   <div>
-                    <span className="block text-xs font-bold text-[#F0B173]">
+                    <span className="block text-xs font-bold text-[#F0A85E]">
                       السعر التقديري للتفصيل
                     </span>
-                    <span className="text-[11px] text-white/75">
+                    <span className="text-xs text-white/85">
                       شامل التصميم والمواصفات المختارة
                     </span>
                   </div>
                   <div className="text-2xl sm:text-3xl font-black tabular-nums whitespace-nowrap">
                     {formatAmount(displayState.studio.estimatedPrice)}{' '}
-                    <span className="text-sm font-bold text-[#F0B173]">{currency}</span>
+                    <span className="text-sm font-bold text-[#F0A85E]">{currency}</span>
                   </div>
                 </div>
               ) : (
-                <div className="p-4 rounded-2xl bg-[#EFE6D4] dark:bg-[#0B161C] border border-[#D4C6AA] dark:border-[#233944] flex items-center justify-between text-xs font-bold text-[#525E68] dark:text-[#A5B7C2]">
+                <div className="p-4 rounded-2xl bg-[#F0E2C6]/45 dark:bg-[#141E26] border border-[#DECDA6] dark:border-[#345E67] flex items-center justify-between text-xs font-bold text-[#6F6046] dark:text-[#CBE5DC]">
                   <span>اختر تفاصيل الياقة، الكبك، القماش واللون مع الخياط</span>
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-[#264B53] dark:text-[#A9B7C0] shrink-0" />
                 </div>
               )}
             </div>
@@ -465,7 +504,7 @@ export const CustomerFacingDisplayView: React.FC<CustomerFacingDisplayViewProps>
         {/* MODE 2: ORDER CONFIRMATION & FINANCIAL SUMMARY */}
         {displayState.mode === 'order' && displayState.order && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            <div className="lg:col-span-5 relative overflow-hidden rounded-3xl border border-[#C9B99B] dark:border-[#29404C] bg-[#FAF6ED] dark:bg-[#101F28] p-6 flex flex-col items-center justify-center min-h-[360px] shadow-lg">
+            <div className="lg:col-span-5 relative overflow-hidden rounded-3xl border border-[#DECDA6] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#244951] p-6 flex flex-col items-center justify-center min-h-[360px] lg:min-h-[min(68dvh,600px)] shadow-lg">
               <AtelierTapeRulerTrim className="absolute top-0 inset-x-0 opacity-45" />
               <div className="mb-3 flex items-center gap-2">
                 <StatusBadge tone="amber" size="sm">
@@ -485,17 +524,17 @@ export const CustomerFacingDisplayView: React.FC<CustomerFacingDisplayViewProps>
               })}
             </div>
 
-            <div className="lg:col-span-7 flex flex-col justify-between gap-5 rounded-3xl border border-[#C9B99B] dark:border-[#29404C] bg-[#F7F1E4] dark:bg-[#112029] p-6 sm:p-8 shadow-lg">
+            <div className="lg:col-span-7 flex flex-col justify-between gap-5 rounded-3xl border border-[#DECDA6] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#244951] p-6 sm:p-8 lg:min-h-[min(68dvh,600px)] shadow-lg">
               <div className="space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <span className="text-xs font-bold text-[#CC7233] dark:text-[#F0B173]">
+                    <span className="text-xs font-bold text-[#8E4F37] dark:text-[#F0A85E]">
                       ملخص طلب العميل
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-black mt-0.5">
+                    <h2 className="text-2xl sm:text-3xl font-black text-[#1E2B33] dark:text-[#F2F4F5] mt-0.5">
                       {displayState.order.clientName}
                     </h2>
-                    <p className="text-sm sm:text-base font-bold text-[#4F565B] dark:text-[#CBD8E0] mt-1">
+                    <p className="text-sm sm:text-base font-bold text-[#1E2B33] dark:text-[#CBE5DC] mt-1">
                       {displayState.order.garmentType}
                     </p>
                   </div>
@@ -506,22 +545,22 @@ export const CustomerFacingDisplayView: React.FC<CustomerFacingDisplayViewProps>
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="p-3.5 rounded-2xl bg-[#EFE6D4] dark:bg-[#0B161C] border border-[#D4C6AA] dark:border-[#233944]">
-                    <span className="block text-[11px] font-bold text-[#647078] dark:text-[#8CA1AE]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div className="p-3.5 sm:p-4 rounded-2xl bg-[#F0E2C6]/45 dark:bg-[#141E26] border border-[#DECDA6] dark:border-[#345E67]">
+                    <span className="block text-xs font-bold text-[#6F6046] dark:text-[#CBE5DC]">
                       القماش والتفاصيل
                     </span>
-                    <span className="text-sm font-black mt-0.5 block">
+                    <span className="text-base sm:text-lg lg:text-[19px] font-black text-[#1E2B33] dark:text-[#F2F4F5] mt-0.5 block">
                       {displayState.order.fabricDetails || 'حسب اختيار العميل'}
                       {displayState.order.fabricMeters ? ` · ${displayState.order.fabricMeters} م` : ''}
                     </span>
                   </div>
-                  <div className="p-3.5 rounded-2xl bg-[#EFE6D4] dark:bg-[#0B161C] border border-[#D4C6AA] dark:border-[#233944]">
-                    <span className="flex items-center gap-1 text-[11px] font-bold text-[#647078] dark:text-[#8CA1AE]">
-                      <Calendar className="w-3.5 h-3.5 text-[#CC7233]" />
+                  <div className="p-3.5 sm:p-4 rounded-2xl bg-[#F0E2C6]/45 dark:bg-[#141E26] border border-[#DECDA6] dark:border-[#345E67]">
+                    <span className="flex items-center gap-1 text-xs font-bold text-[#6F6046] dark:text-[#CBE5DC]">
+                      <Calendar className="w-3.5 h-3.5 text-[#E08A3C]" />
                       موعد التسليم المتوقع
                     </span>
-                    <span className="text-base font-black mt-0.5 block tabular-nums">
+                    <span className="text-base sm:text-lg lg:text-[19px] font-black text-[#1E2B33] dark:text-[#F2F4F5] mt-0.5 block tabular-nums">
                       {displayState.order.deliveryDate || 'يُحدد مع الخياط'}
                     </span>
                   </div>
@@ -529,10 +568,10 @@ export const CustomerFacingDisplayView: React.FC<CustomerFacingDisplayViewProps>
               </div>
 
               {/* Large Clear Financial Summary */}
-              <div className="rounded-2xl bg-[#0F242B] text-white border border-[#E5944D]/50 p-5 sm:p-6 space-y-3">
-                <div className="flex items-center justify-between text-sm sm:text-base font-bold text-white/85">
+              <div className="rounded-2xl bg-[#1E2B33] text-white border border-[#E08A3C] p-5 sm:p-6 space-y-3 shadow-md">
+                <div className="flex items-center justify-between text-sm sm:text-base font-bold text-white/90">
                   <span className="flex items-center gap-2">
-                    <Tag className="w-4 h-4 text-[#F0B173]" />
+                    <Tag className="w-4 h-4 text-[#F0A85E]" />
                     إجمالي قيمة الطلب
                   </span>
                   <span className="text-xl sm:text-2xl font-black tabular-nums">
@@ -540,7 +579,7 @@ export const CustomerFacingDisplayView: React.FC<CustomerFacingDisplayViewProps>
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between text-sm font-bold text-emerald-300">
+                <div className="flex items-center justify-between text-sm font-bold text-[#9AE0B8]">
                   <span>المدفوع / العربون</span>
                   <span className="text-lg font-black tabular-nums">
                     {formatAmount(displayState.order.paidAmount)} {currency}
@@ -548,17 +587,22 @@ export const CustomerFacingDisplayView: React.FC<CustomerFacingDisplayViewProps>
                 </div>
 
                 <div className="pt-3 border-t border-white/15 flex items-center justify-between">
-                  <span className="text-base sm:text-lg font-black text-[#F0B173]">
+                  <span className="text-base sm:text-lg font-black text-[#F0A85E]">
                     {displayState.order.remainingPrice > 0 ? 'المتبقي عند الاستلام' : 'حالة السداد'}
                   </span>
                   <span
                     className={`text-2xl sm:text-3xl font-black tabular-nums ${
-                      displayState.order.remainingPrice > 0 ? 'text-white' : 'text-emerald-400'
+                      displayState.order.remainingPrice > 0 ? 'text-white' : 'text-[#5CD6A0]'
                     }`}
                   >
-                    {displayState.order.remainingPrice > 0
-                      ? `${formatAmount(displayState.order.remainingPrice)} ${currency}`
-                      : 'مسدّد بالكامل ✓'}
+                    {displayState.order.remainingPrice > 0 ? (
+                      `${formatAmount(displayState.order.remainingPrice)} ${currency}`
+                    ) : (
+                      <span className="inline-flex items-center gap-2">
+                        <CheckCircle2 className="w-6 h-6 shrink-0" />
+                        <span>مسدّد بالكامل</span>
+                      </span>
+                    )}
                   </span>
                 </div>
               </div>
@@ -568,32 +612,32 @@ export const CustomerFacingDisplayView: React.FC<CustomerFacingDisplayViewProps>
 
         {/* MODE 3: WELCOME / IDLE SCREEN */}
         {displayState.mode === 'welcome' && (
-          <div className="max-w-2xl mx-auto w-full text-center rounded-3xl border border-[#C9B99B] dark:border-[#29404C] bg-[#F7F1E4] dark:bg-[#112029] p-8 sm:p-12 shadow-xl space-y-6 relative overflow-hidden">
+          <div className="max-w-2xl mx-auto w-full text-center rounded-3xl border border-[#DECDA6] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#244951] p-8 sm:p-12 shadow-xl space-y-6 relative overflow-hidden">
             <AtelierTapeRulerTrim className="absolute top-0 inset-x-0 opacity-50" />
-            <div className="w-20 h-20 mx-auto rounded-3xl bg-[#154A52]/12 dark:bg-[#154A52]/30 border border-[#E5944D]/45 flex items-center justify-center">
+            <div className="w-20 h-20 mx-auto rounded-3xl bg-[#264B53]/12 dark:bg-[#141E26] border border-[#E08A3C]/65 flex items-center justify-center">
               <GhorzahEmblem className="w-14 h-14 rounded-2xl" isDark={isDark} />
             </div>
 
             <div className="space-y-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#CC7233] dark:text-[#F0B173]">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8E4F37] dark:text-[#E09F84]">
                 <Monitor className="w-3.5 h-3.5" />
                 أهلاً بكم في
               </span>
-              <h2 className="text-3xl sm:text-4xl font-black tracking-tight">
+              <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-[#1E2B33] dark:text-[#F2F4F5]">
                 {shopInfo.name}
               </h2>
-              <p className="text-sm sm:text-base font-medium text-[#525E68] dark:text-[#A5B7C2] max-w-md mx-auto leading-relaxed">
+              <p className="text-sm sm:text-base font-medium text-[#6F6046] dark:text-[#CBE5DC] max-w-md mx-auto leading-relaxed">
                 {shopInfo.tagline ||
                   'نعتني بأدق تفاصيل تفصيلك — ستظهر هنا معاينة التصميم والأسعار لحظياً أثناء خدمتكم.'}
               </p>
             </div>
 
             {(shopInfo.city || shopInfo.phone) && (
-              <div className="inline-flex flex-wrap items-center justify-center gap-4 px-5 py-3 rounded-2xl bg-[#EFE6D4] dark:bg-[#0B161C] border border-[#D4C6AA] dark:border-[#233944] text-xs sm:text-sm font-bold">
+              <div className="inline-flex flex-wrap items-center justify-center gap-4 px-5 py-3 rounded-2xl bg-[#F0E2C6]/45 dark:bg-[#141E26] border border-[#DECDA6] dark:border-[#345E67] text-xs sm:text-sm font-bold text-[#1E2B33] dark:text-[#F2F4F5]">
                 {shopInfo.city && <span>{shopInfo.city}</span>}
                 {shopInfo.phone && (
                   <span className="inline-flex items-center gap-1.5 tabular-nums">
-                    <Phone className="w-3.5 h-3.5 text-[#CC7233]" />
+                    <Phone className="w-3.5 h-3.5 text-[#E08A3C]" />
                     {shopInfo.phone}
                   </span>
                 )}
@@ -602,6 +646,26 @@ export const CustomerFacingDisplayView: React.FC<CustomerFacingDisplayViewProps>
           </div>
         )}
       </main>
+
+      {/* Bottom Shop Identity Arch Strip */}
+      <footer className="w-full min-h-[72px] px-4 sm:px-8 py-3.5 border-t border-[#DECDA6]/80 dark:border-[#345E67] bg-[#FFFCF5]/95 dark:bg-[#141E26]/95 flex items-center">
+        <div className="max-w-[1320px] mx-auto w-full flex items-center justify-center">
+          <div className="inline-flex items-center gap-2.5 px-6 py-2 rounded-t-[28px] rounded-b-xl border border-[#E08A3C]/65 dark:border-[#F0A85E]/40 bg-gradient-to-b from-[#FFFCF5] to-[#F0E2C6] dark:from-[#264B53] dark:to-[#141E26] shadow-xs">
+            <GhorzahEmblem className="w-6 h-6 rounded-lg shrink-0" isDark={isDark} />
+            <span className="text-xs sm:text-sm font-black text-[#1E2B33] dark:text-[#F2F4F5]">
+              {shopInfo.name}
+            </span>
+            {shopInfo.city && (
+              <>
+                <span aria-hidden="true" className="text-[#E08A3C]">·</span>
+                <span className="text-xs font-bold text-[#6F6046] dark:text-[#CBE5DC]">
+                  {shopInfo.city}
+                </span>
+              </>
+            )}
+          </div>
+        </div>
+      </footer>
     </div>
   );
 };

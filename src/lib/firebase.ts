@@ -68,7 +68,7 @@ export function isAdminGoogleUser(user?: FirebaseUser | null): boolean {
 const TEMPORARY_PREVIEW_BYPASS_HOSTS = new Set(['owpwowo.netlify.app']);
 
 export function isTemporaryNetlifyBypassHost(): boolean {
-  if (typeof window === 'undefined') return false;
+  if (typeof window === 'undefined' || !window.location?.hostname) return false;
   return TEMPORARY_PREVIEW_BYPASS_HOSTS.has(window.location.hostname.toLowerCase());
 }
 

@@ -1089,7 +1089,7 @@ const SinglePantsCanvas: React.FC<SinglePantsCanvasProps> = ({
           width="32"
           height="9.4"
           rx="1.3"
-          fill="#154A52"
+          fill="#1E2B33"
           stroke="#C4A265"
           strokeWidth="0.58"
         />
@@ -2453,13 +2453,13 @@ const SinglePantsCanvas: React.FC<SinglePantsCanvasProps> = ({
             />
             <line x1={s.frontWaistX + 12} y1={s.waistTop + 2} x2={s.frontWaistX + 20} y2={s.waistTop + 2} stroke="#C5A059" strokeWidth="1" />
             <line x1={s.frontWaistX + 12} y1={s.crotchY} x2={s.frontWaistX + 20} y2={s.crotchY} stroke="#C5A059" strokeWidth="1" />
-            <rect x={s.frontWaistX + 22} y={(s.waistTop + s.crotchY) / 2 - 7} width="46" height="14" rx="4" fill="#154A52" opacity="0.92" />
+            <rect x={s.frontWaistX + 22} y={(s.waistTop + s.crotchY) / 2 - 7} width="46" height="14" rx="4" fill="#1E2B33" opacity="0.92" />
             <text x={s.frontWaistX + 45} y={(s.waistTop + s.crotchY) / 2 + 2.4} textAnchor="middle" fill="#F9F3E6" fontSize="6.6" fontWeight="700">
               {d.riseStyle === 'high_rise' ? 'مرتفع' : d.riseStyle === 'low_rise' ? 'منخفض' : 'متوسط'}
             </text>
 
             {/* Break Indicator */}
-            <rect x={s.backHemX - 48} y={s.hemY - 12} width="44" height="13" rx="4" fill="#154A52" opacity="0.9" />
+            <rect x={s.backHemX - 48} y={s.hemY - 12} width="44" height="13" rx="4" fill="#1E2B33" opacity="0.9" />
             <text x={s.backHemX - 26} y={s.hemY - 3.2} textAnchor="middle" fill="#F9F3E6" fontSize="6.1" fontWeight="700">
               {d.hemStyle === 'cropped_hem' ? 'قصير' : dims.breakType === 'full' ? 'كسرة كاملة' : dims.breakType === 'half' ? 'نصف كسرة' : 'بدون كسرة'}
             </text>
@@ -2568,7 +2568,7 @@ const SinglePantsCanvas: React.FC<SinglePantsCanvasProps> = ({
                   strokeDasharray="2 1.5"
                   opacity="0.92"
                 />
-                <circle cx={c.anchorX} cy={c.anchorY} r="2.2" fill="#154A52" stroke="#E6C87A" strokeWidth="0.8" />
+                <circle cx={c.anchorX} cy={c.anchorY} r="2.2" fill="#1E2B33" stroke="#E6C87A" strokeWidth="0.8" />
                 <rect
                   x={rectX}
                   y={c.labelY - 6.5}
@@ -2600,7 +2600,7 @@ const SinglePantsCanvas: React.FC<SinglePantsCanvasProps> = ({
   // Upgraded RTL Dark-Mode-Aware Measurement Guide Overlay
   const renderMeasurementsOverlay = () => {
     if (!showMeasurements || compact || viewSide === 'side') return null;
-    const pillBg = '#154A52';
+    const pillBg = '#1E2B33';
     const pillText = '#F9F3E6';
     const accent = '#C5A059';
 
@@ -2684,11 +2684,11 @@ const SinglePantsCanvas: React.FC<SinglePantsCanvasProps> = ({
                 cx={pin.x}
                 cy={pin.y}
                 r={isHovered ? '11.5' : '9.2'}
-                fill="rgba(21,74,82,0.2)"
+                fill="rgba(30,43,51,0.2)"
                 stroke="#C4A265"
                 strokeWidth={isHovered ? '1.15' : '0.85'}
               />
-              <circle cx={pin.x} cy={pin.y} r="4.3" fill="#154A52" stroke="#F9F3E6" strokeWidth="1.25" />
+              <circle cx={pin.x} cy={pin.y} r="4.3" fill="#1E2B33" stroke="#F9F3E6" strokeWidth="1.25" />
               <circle cx={pin.x} cy={pin.y} r="1.4" fill="#E6C87A" />
               {/* Crisp Arabic callout pill always subtle, brighter on hover */}
               <g opacity={isHovered ? 1 : 0.88}>
@@ -2706,7 +2706,7 @@ const SinglePantsCanvas: React.FC<SinglePantsCanvasProps> = ({
                   width={labelW}
                   height="13.6"
                   rx="4"
-                  fill={isHovered ? '#154A52' : '#0F252C'}
+                  fill={isHovered ? '#1E2B33' : '#0F252C'}
                   fillOpacity={isHovered ? '0.96' : '0.86'}
                   stroke="#C4A265"
                   strokeWidth={isHovered ? '0.75' : '0.5'}
@@ -3488,10 +3488,10 @@ const PantsPreviewSVGComponent: React.FC<PantsPreviewSVGProps> = ({
           ctx.fillRect(0, 0, canvas.width, canvas.height);
 
           // Double hairline antique-gold bespoke frame
-          ctx.strokeStyle = 'rgba(168, 132, 74, 0.55)';
+          ctx.strokeStyle = 'rgba(168,132,74,0.55)';
           ctx.lineWidth = 2;
           ctx.strokeRect(18, 18, canvas.width - 36, canvas.height - 36);
-          ctx.strokeStyle = 'rgba(21, 74, 82, 0.22)';
+          ctx.strokeStyle = 'rgba(30,43,51,0.22)';
           ctx.lineWidth = 1;
           ctx.strokeRect(25, 25, canvas.width - 50, canvas.height - 50);
 
@@ -3510,7 +3510,7 @@ const PantsPreviewSVGComponent: React.FC<PantsPreviewSVGProps> = ({
           ctx.stroke();
 
           // Footer bespoke typography
-          ctx.fillStyle = '#154A52';
+          ctx.fillStyle = '#1E2B33';
           ctx.textAlign = 'center';
           ctx.font = 'bold 28px "Tajawal", system-ui, sans-serif';
           ctx.fillText(
@@ -3648,6 +3648,50 @@ const PantsPreviewSVGComponent: React.FC<PantsPreviewSVGProps> = ({
         <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 start-2.5 h-3.5 w-3.5 border-b border-s border-[#C4A265]/50 rounded-bs-sm" />
         <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 end-2.5 h-3.5 w-3.5 border-b border-e border-[#C4A265]/50 rounded-be-sm" />
 
+        {/* Subtle Vertical Tailoring Stitch & Measuring Tape Ticks along Side Margins */}
+        {!compact && viewMode !== 'dual' && (
+          <>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 18 240"
+              className="pointer-events-none hidden sm:block absolute start-3.5 inset-y-8 w-4 h-[calc(100%-4rem)] opacity-38 dark:opacity-28"
+              preserveAspectRatio="none"
+            >
+              <line x1="9" y1="0" x2="9" y2="240" stroke="#E08A3C" strokeWidth="1" strokeDasharray="3 5" />
+              {[20, 44, 68, 92, 116, 140, 164, 188, 212].map((y, idx) => (
+                <line
+                  key={y}
+                  x1={idx % 2 === 0 ? 3 : 6}
+                  y1={y}
+                  x2={idx % 2 === 0 ? 15 : 12}
+                  y2={y}
+                  stroke="#B8893D"
+                  strokeWidth={idx % 2 === 0 ? '1.1' : '0.8'}
+                />
+              ))}
+            </svg>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 18 240"
+              className="pointer-events-none hidden sm:block absolute end-3.5 inset-y-8 w-4 h-[calc(100%-4rem)] opacity-38 dark:opacity-28"
+              preserveAspectRatio="none"
+            >
+              <line x1="9" y1="0" x2="9" y2="240" stroke="#E08A3C" strokeWidth="1" strokeDasharray="3 5" />
+              {[20, 44, 68, 92, 116, 140, 164, 188, 212].map((y, idx) => (
+                <line
+                  key={y}
+                  x1={idx % 2 === 0 ? 3 : 6}
+                  y1={y}
+                  x2={idx % 2 === 0 ? 15 : 12}
+                  y2={y}
+                  stroke="#B8893D"
+                  strokeWidth={idx % 2 === 0 ? '1.1' : '0.8'}
+                />
+              ))}
+            </svg>
+          </>
+        )}
+
         {/* Tactile Live Fabric Swatch Medallion (clickable to toggle 2.6× Loupe) */}
         {showStudioControls && viewMode !== 'dual' && !showLoupe && (
           <button
@@ -3657,7 +3701,7 @@ const PantsPreviewSVGComponent: React.FC<PantsPreviewSVGProps> = ({
               toggleLoupe();
             }}
             title="انقر لتفعيل عدسة فحص القماش 2.6×"
-            className="group absolute top-2.5 start-2.5 z-10 flex items-center gap-1.5 rounded-full border border-[#C4A265]/40 bg-[#FBF7EE]/92 dark:bg-[#0D1C24]/92 ps-1.5 pe-2.5 py-1 shadow-[0_6px_16px_rgba(21,74,82,0.1)] dark:shadow-[0_6px_16px_rgba(0,0,0,0.38)] transition-all duration-200 hover:border-[#C4A265]/80 hover:scale-[1.02] cursor-pointer"
+            className="group absolute top-2.5 start-2.5 z-10 flex items-center gap-1.5 rounded-full border border-[#C4A265]/40 bg-[#FBF7EE]/92 dark:bg-[#0D1C24]/92 ps-1.5 pe-2.5 py-1 shadow-[0_6px_16px_rgba(30,43,51,0.1)] dark:shadow-[0_6px_16px_rgba(0,0,0,0.38)] transition-all duration-200 hover:border-[#C4A265]/80 hover:scale-[1.02] cursor-pointer"
           >
             <span
               className="relative h-5 w-5 shrink-0 rounded-full border border-[#C4A265]/85 shadow-inner overflow-hidden"
@@ -3668,7 +3712,7 @@ const PantsPreviewSVGComponent: React.FC<PantsPreviewSVGProps> = ({
               <span className="absolute inset-0 bg-[repeating-linear-gradient(135deg,rgba(255,255,255,0.12)_0px,rgba(255,255,255,0.12)_1px,transparent_1px,transparent_3px)]" />
             </span>
             <span className="flex flex-col items-start text-start leading-tight">
-              <span className="text-[9.5px] font-bold text-[#154A52] dark:text-[#EFE4CE] max-w-[92px] truncate">
+              <span className="text-[9.5px] font-bold text-[#1E2B33] dark:text-[#EFE4CE] max-w-[92px] truncate">
                 {d.fabricColorName}
               </span>
               <span className="text-[8px] font-medium text-[#7B623B] dark:text-[#B9A074] max-w-[96px] truncate">
@@ -3680,7 +3724,7 @@ const PantsPreviewSVGComponent: React.FC<PantsPreviewSVGProps> = ({
 
         {/* Cut comparison legend when active */}
         {showCutCompare && dims.canonicalCut !== 'regular_fit' && viewMode !== 'side' && (
-          <div className="pointer-events-none absolute bottom-2.5 start-3 z-10 inline-flex items-center gap-1.5 rounded-lg border border-[#C4A265]/40 bg-[#154A52]/92 px-2.5 py-1 text-[10px] font-bold text-[#F9F3E6] backdrop-blur-sm">
+          <div className="pointer-events-none absolute bottom-2.5 start-3 z-10 inline-flex items-center gap-1.5 rounded-lg border border-[#C4A265]/40 bg-[#1E2B33]/92 px-2.5 py-1 text-[10px] font-bold text-[#F9F3E6] backdrop-blur-sm">
             <span className="inline-block h-0.5 w-3 border-t border-dashed border-[#C4A265]" />
             <span>خط المقارنة: Regular Fit</span>
           </div>
@@ -3699,7 +3743,7 @@ const PantsPreviewSVGComponent: React.FC<PantsPreviewSVGProps> = ({
           <>
             {/* Precision reticle dot at exact inspected point */}
             <div
-              className="pointer-events-none absolute z-20 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#C4A265] bg-[#154A52]/35 shadow-sm"
+              className="pointer-events-none absolute z-20 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#C4A265] bg-[#1E2B33]/35 shadow-sm"
               style={{ left: `${loupeState.stageX}px`, top: `${loupeState.stageY}px` }}
             />
             <div
@@ -3779,7 +3823,7 @@ const PantsPreviewSVGComponent: React.FC<PantsPreviewSVGProps> = ({
                   onZoneZoom={showStudioControls ? handleZoneZoom : undefined}
                   className="w-full max-w-[185px] h-auto block"
                 />
-                <span className="text-[10.5px] font-bold text-[#154A52] dark:text-[#A9D6DC]">
+                <span className="text-[10.5px] font-bold text-[#1E2B33] dark:text-[#A9D6DC]">
                   أمامي
                 </span>
               </div>
@@ -3806,7 +3850,7 @@ const PantsPreviewSVGComponent: React.FC<PantsPreviewSVGProps> = ({
                   onZoneZoom={showStudioControls ? handleZoneZoom : undefined}
                   className="w-full max-w-[185px] h-auto block"
                 />
-                <span className="text-[10.5px] font-bold text-[#154A52] dark:text-[#A9D6DC]">
+                <span className="text-[10.5px] font-bold text-[#1E2B33] dark:text-[#A9D6DC]">
                   خلفي
                 </span>
               </div>
@@ -3846,7 +3890,7 @@ const PantsPreviewSVGComponent: React.FC<PantsPreviewSVGProps> = ({
         >
           {!fitStage && (
             <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 px-1 text-[11px] text-stone-600 dark:text-[#9CB0B9]">
-              <span className="inline-flex items-center gap-1.5 font-bold text-[#154A52] dark:text-[#EFE4CE] truncate">
+              <span className="inline-flex items-center gap-1.5 font-bold text-[#1E2B33] dark:text-[#EFE4CE] truncate">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#C4A265] shrink-0" />
                 <span className="truncate">{specSummary.cutEnglish} · {specSummary.riseLabel} · {fabricPhysics.labelAr}</span>
               </span>
@@ -3884,7 +3928,7 @@ const PantsPreviewSVGComponent: React.FC<PantsPreviewSVGProps> = ({
                     onClick={() => setViewMode(opt.id)}
                     className={`inline-flex min-h-[28px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 text-[11px] font-bold transition-colors cursor-pointer ${
                       active
-                        ? 'bg-[#154A52] text-[#F9F3E6] shadow-sm dark:bg-[#1E5B65] dark:text-white'
+                        ? 'bg-[#1E2B33] text-[#F9F3E6] shadow-sm dark:bg-[#1E5B65] dark:text-white'
                         : 'text-stone-700 hover:bg-white/60 dark:text-[#A3B6BF] dark:hover:bg-[#172830] dark:hover:text-white'
                     }`}
                   >
@@ -3908,7 +3952,7 @@ const PantsPreviewSVGComponent: React.FC<PantsPreviewSVGProps> = ({
                   onClick={() => setZoom(z)}
                   className={`min-h-[28px] shrink-0 whitespace-nowrap rounded-lg px-2 text-[10.5px] font-bold transition-colors cursor-pointer ${
                     zoom === z
-                      ? 'bg-white text-[#154A52] shadow-sm dark:bg-[#1E333C] dark:text-[#86DCE5]'
+                      ? 'bg-white text-[#1E2B33] shadow-sm dark:bg-[#1E333C] dark:text-[#86DCE5]'
                       : 'text-stone-700 hover:text-stone-950 dark:text-[#9CB0B9] dark:hover:text-white'
                   }`}
                 >
@@ -3935,7 +3979,7 @@ const PantsPreviewSVGComponent: React.FC<PantsPreviewSVGProps> = ({
                     onClick={() => setLighting(opt.id)}
                     className={`inline-flex min-h-[28px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-1.5 text-[10.5px] font-bold transition-colors cursor-pointer ${
                       active
-                        ? 'bg-white text-[#154A52] shadow-sm dark:bg-[#1E333C] dark:text-[#86DCE5]'
+                        ? 'bg-white text-[#1E2B33] shadow-sm dark:bg-[#1E333C] dark:text-[#86DCE5]'
                         : 'text-stone-700 hover:text-stone-950 dark:text-[#9CB0B9] dark:hover:text-white'
                     }`}
                   >
@@ -4062,7 +4106,7 @@ const PantsPreviewSVGComponent: React.FC<PantsPreviewSVGProps> = ({
                 onClick={handleExportPng}
                 disabled={exporting}
                 title="حفظ لوحة مواصفات ومعاينة عالية الدقة"
-                className="inline-flex min-h-[28px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-[#154A52]/25 bg-[#154A52]/8 px-2 text-[10.5px] font-bold text-[#154A52] transition-colors hover:bg-[#154A52]/16 disabled:opacity-50 dark:border-[#86DCE5]/25 dark:bg-[#154A52]/30 dark:text-[#A9E4EB] cursor-pointer"
+                className="inline-flex min-h-[28px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-[#1E2B33]/25 bg-[#1E2B33]/8 px-2 text-[10.5px] font-bold text-[#1E2B33] transition-colors hover:bg-[#1E2B33]/16 disabled:opacity-50 dark:border-[#86DCE5]/25 dark:bg-[#1E2B33]/30 dark:text-[#A9E4EB] cursor-pointer"
               >
                 <Download className="h-3 w-3 shrink-0" />
                 <span>{exporting ? '...' : 'حفظ'}</span>
@@ -4073,7 +4117,7 @@ const PantsPreviewSVGComponent: React.FC<PantsPreviewSVGProps> = ({
                   type="button"
                   onClick={() => setZoom('fit')}
                   title="إعادة العرض الكامل"
-                  className="inline-flex min-h-[28px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-[#C9B99B]/60 bg-white/80 px-2 text-[10.5px] font-bold text-[#154A52] transition-colors hover:bg-white dark:border-[#2A3F47] dark:bg-[#0D1820] dark:text-[#9CB0B9] dark:hover:text-white cursor-pointer"
+                  className="inline-flex min-h-[28px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-[#C9B99B]/60 bg-white/80 px-2 text-[10.5px] font-bold text-[#1E2B33] transition-colors hover:bg-white dark:border-[#2A3F47] dark:bg-[#0D1820] dark:text-[#9CB0B9] dark:hover:text-white cursor-pointer"
                 >
                   <RotateCw className="h-3 w-3 shrink-0" />
                   <span>كامل</span>

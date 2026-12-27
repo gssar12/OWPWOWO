@@ -226,30 +226,30 @@ const SuitJacketPreviewSVGComponent: React.FC<SuitJacketPreviewSVGProps> = ({
       : mixColors(litBase, '#0F172A', isVeryLight ? 0.2 : 0.28);
 
     const stitchStroke = isDark
-      ? 'rgba(241, 245, 249, 0.34)'
+      ? 'rgba(241,245,249,0.34)'
       : isVeryLight
-      ? 'rgba(51, 65, 85, 0.45)'
-      : 'rgba(15, 23, 42, 0.35)';
+      ? 'rgba(51,65,85,0.45)'
+      : 'rgba(15,23,42,0.35)';
 
     const foldShadow = isDark
-      ? 'rgba(0, 0, 0, 0.5)'
+      ? 'rgba(0,0,0,0.5)'
       : isVeryLight
-      ? 'rgba(15, 23, 42, 0.11)'
-      : 'rgba(15, 23, 42, 0.21)';
+      ? 'rgba(15,23,42,0.11)'
+      : 'rgba(15,23,42,0.21)';
 
     const foldHighlight = isDark
-      ? 'rgba(255, 255, 255, 0.1)'
-      : 'rgba(255, 255, 255, 0.44)';
+      ? 'rgba(255,255,255,0.1)'
+      : 'rgba(255,255,255,0.44)';
 
     const textureStroke = isDark
-      ? 'rgba(255, 255, 255, 0.085)'
-      : 'rgba(15, 23, 42, 0.07)';
+      ? 'rgba(255,255,255,0.085)'
+      : 'rgba(15,23,42,0.07)';
 
     const buttonFill = isDark ? '#1E293B' : '#3E3228';
     const buttonHighlight = isDark ? '#94A3B8' : '#856F5B';
     const buttonRim = isDark ? '#64748B' : '#241B14';
 
-    const tieBase = isDark ? '#8B3A1B' : '#154A52';
+    const tieBase = isDark ? '#8B3A1B' : '#1E2B33';
     const tieDark = isDark ? '#4F1D0A' : '#0B2B30';
     const tieLight = isDark ? '#B95A33' : '#256F7A';
 
@@ -1324,8 +1324,8 @@ const SuitJacketPreviewSVGComponent: React.FC<SuitJacketPreviewSVGProps> = ({
                 onClick={() => setViewSide('front')}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition-colors ${
                   viewSide === 'front'
-                    ? 'bg-white dark:bg-[#1E333C] text-[#154A52] dark:text-[#78D3DC] shadow-sm'
-                    : 'text-stone-600 dark:text-[#93A1AA] hover:text-stone-900 dark:hover:text-white'
+                    ? 'bg-white dark:bg-[#1E333C] text-[#1E2B33] dark:text-[#78D3DC] shadow-sm'
+                    : 'text-stone-600 dark:text-[#A9B7C0] hover:text-stone-900 dark:hover:text-white'
                 }`}
               >
                 أمامي
@@ -1338,8 +1338,8 @@ const SuitJacketPreviewSVGComponent: React.FC<SuitJacketPreviewSVGProps> = ({
                 }}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition-colors ${
                   viewSide === 'back'
-                    ? 'bg-white dark:bg-[#1E333C] text-[#154A52] dark:text-[#78D3DC] shadow-sm'
-                    : 'text-stone-600 dark:text-[#93A1AA] hover:text-stone-900 dark:hover:text-white'
+                    ? 'bg-white dark:bg-[#1E333C] text-[#1E2B33] dark:text-[#78D3DC] shadow-sm'
+                    : 'text-stone-600 dark:text-[#A9B7C0] hover:text-stone-900 dark:hover:text-white'
                 }`}
               >
                 خلفي
@@ -1362,10 +1362,10 @@ const SuitJacketPreviewSVGComponent: React.FC<SuitJacketPreviewSVGProps> = ({
                     onClick={() => setZoom(z)}
                     className={`px-2 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition-colors ${
                       zoom === z
-                        ? 'bg-white dark:bg-[#1E333C] text-[#154A52] dark:text-[#78D3DC] shadow-sm'
+                        ? 'bg-white dark:bg-[#1E333C] text-[#1E2B33] dark:text-[#78D3DC] shadow-sm'
                         : disabled
                         ? 'text-stone-400 dark:text-stone-600 cursor-not-allowed'
-                        : 'text-stone-600 dark:text-[#93A1AA] hover:text-stone-900 dark:hover:text-white'
+                        : 'text-stone-600 dark:text-[#A9B7C0] hover:text-stone-900 dark:hover:text-white'
                     }`}
                   >
                     {VIEWBOX_PRESETS[z].label}
@@ -1390,8 +1390,8 @@ const SuitJacketPreviewSVGComponent: React.FC<SuitJacketPreviewSVGProps> = ({
                     onClick={() => setLighting(opt.id)}
                     className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition-colors ${
                       lighting === opt.id
-                        ? 'bg-white dark:bg-[#1E333C] text-[#154A52] dark:text-[#78D3DC] shadow-sm'
-                        : 'text-stone-600 dark:text-[#93A1AA] hover:text-stone-900 dark:hover:text-white'
+                        ? 'bg-white dark:bg-[#1E333C] text-[#1E2B33] dark:text-[#78D3DC] shadow-sm'
+                        : 'text-stone-600 dark:text-[#A9B7C0] hover:text-stone-900 dark:hover:text-white'
                     }`}
                   >
                     <Icon className="w-3 h-3 shrink-0" />
@@ -1408,7 +1408,7 @@ const SuitJacketPreviewSVGComponent: React.FC<SuitJacketPreviewSVGProps> = ({
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border text-[11px] font-bold whitespace-nowrap transition-colors ${
                   hangerVisible
                     ? 'bg-amber-50 dark:bg-amber-950/35 border-amber-300/80 dark:border-amber-700/60 text-amber-800 dark:text-amber-200'
-                    : 'bg-stone-100 dark:bg-[#0D1820] border-stone-300/60 dark:border-[#2A3F47] text-stone-600 dark:text-[#93A1AA]'
+                    : 'bg-stone-100 dark:bg-[#0D1820] border-stone-300/60 dark:border-[#2A3F47] text-stone-600 dark:text-[#A9B7C0]'
                 }`}
               >
                 <Shirt className="w-3 h-3 shrink-0" />
@@ -1419,7 +1419,7 @@ const SuitJacketPreviewSVGComponent: React.FC<SuitJacketPreviewSVGProps> = ({
                   type="button"
                   onClick={() => setZoom('fit')}
                   title="إعادة العرض الكامل"
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded-xl border border-stone-300/60 dark:border-[#2A3F47] bg-white/80 dark:bg-[#0D1820] text-[11px] font-bold text-stone-600 dark:text-[#93A1AA] hover:text-stone-900 dark:hover:text-white whitespace-nowrap transition-colors"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-xl border border-stone-300/60 dark:border-[#2A3F47] bg-white/80 dark:bg-[#0D1820] text-[11px] font-bold text-stone-600 dark:text-[#A9B7C0] hover:text-stone-900 dark:hover:text-white whitespace-nowrap transition-colors"
                 >
                   <RotateCw className="w-3 h-3 shrink-0" />
                   <span>كامل</span>

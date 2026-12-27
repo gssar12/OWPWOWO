@@ -180,9 +180,13 @@ export function useWindowedList<T>({
     }
   }, [totalRows]);
 
+  const isContainerHidden = (el: HTMLElement | null): boolean =>
+    Boolean(el && el.offsetParent === null && el.getClientRects().length === 0);
+
   const computeRange = useCallback(() => {
     if (!isVirtualized || typeof window === 'undefined') return;
     const containerEl = containerRef.current;
+    if (isContainerHidden(containerEl)) return;
     const viewportHeight = window.innerHeight || 900;
     const scrollY = window.scrollY || window.pageYOffset || 0;
 
@@ -228,7 +232,7 @@ export function useWindowedList<T>({
     measureRafIdRef.current = window.requestAnimationFrame(() => {
       measureRafIdRef.current = null;
       const gridEl = gridRef.current;
-      if (!gridEl) return;
+      if (!gridEl || isContainerHidden(containerRef.current)) return;
 
       const children = gridEl.children;
       if (!children || children.length === 0) return;
@@ -301,6 +305,7 @@ export function useWindowedList<T>({
     };
 
     const handleScroll = () => {
+      if (isContainerHidden(containerRef.current)) return;
       lastScrollAtRef.current = typeof performance !== 'undefined' ? performance.now() : Date.now();
       scheduleCompute();
     };

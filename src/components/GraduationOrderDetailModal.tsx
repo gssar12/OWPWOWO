@@ -4,9 +4,8 @@ import {
   ArrowLeft,
   Calendar,
   CreditCard,
-  DollarSign,
   Edit3,
-  Flame,
+  Clock,
   GraduationCap,
   Layers,
   Palette,
@@ -14,6 +13,7 @@ import {
   Printer,
   Trash2,
   User as UserIcon,
+  Wallet,
 } from 'lucide-react';
 import { Order, OrderStatus, TailorShop, User } from '../types';
 import {
@@ -132,7 +132,7 @@ export const GraduationOrderDetailModal: React.FC<GraduationOrderDetailModalProp
         size="4xl"
         mobileFullScreen
         headerTone="navy"
-        icon={<GraduationCap className="w-5 h-5 text-[#F0B173]" />}
+        icon={<GraduationCap className="w-5 h-5 text-[#F0A85E]" />}
         title={`طلب لبس تخرج #${order.orderNumber}`}
         subtitle={`${shopLabel} · ${order.clientName}${gd?.batchName ? ` · ${gd.batchName}` : ''}`}
         badge={
@@ -141,13 +141,13 @@ export const GraduationOrderDetailModal: React.FC<GraduationOrderDetailModalProp
               {currentStatusLabel}
             </StatusBadge>
             {order.isUrgent && (
-              <StatusBadge tone="rose" size="xs" icon={<Flame className="w-3 h-3" />}>
+              <StatusBadge tone="rose" size="xs" icon={<Clock className="w-3 h-3" />}>
                 مستعجل
               </StatusBadge>
             )}
           </div>
         }
-        bodyClassName="p-4 sm:p-5 space-y-4 bg-[#EFE6D4] dark:bg-[#101C24]"
+        bodyClassName="p-4 sm:p-5 space-y-4 bg-[#EFE6D4] dark:bg-[#1E2B33]"
         footer={
           <div className="w-full flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 w-full sm:w-auto">
@@ -173,7 +173,7 @@ export const GraduationOrderDetailModal: React.FC<GraduationOrderDetailModalProp
                     onClose();
                     onOpenQuickPos(order);
                   }}
-                  leftIcon={<CreditCard className="w-3.5 h-3.5 text-[#CC7233] dark:text-[#F0B173]" />}
+                  leftIcon={<CreditCard className="w-3.5 h-3.5 text-[#E08A3C] dark:text-[#F0A85E]" />}
                   className="flex-1 sm:flex-initial min-h-[38px] px-2.5 justify-center"
                 >
                   <span className="sm:hidden">تحصيل</span>
@@ -222,9 +222,9 @@ export const GraduationOrderDetailModal: React.FC<GraduationOrderDetailModalProp
         }
       >
         {/* Top Row: Stage Progress */}
-        <section className="rounded-2xl border border-[#DFD2BA] dark:border-[#2C424D] bg-[#FAF5EA] dark:bg-[#16252E] p-3.5 sm:p-4 space-y-2.5">
+        <section className="rounded-2xl border border-[#DFD2BA] dark:border-[#345E67] bg-[#FBF3E2] dark:bg-[#1E2B33] p-3.5 sm:p-4 space-y-2.5">
           <div className="flex items-center justify-between gap-2 text-xs">
-            <span className="font-black text-[#151B1F] dark:text-white">
+            <span className="font-black text-[#1E2B33] dark:text-white">
               مرحلة التنفيذ
             </span>
             <span className="text-[#5C5346] dark:text-[#98ACB8] font-bold">
@@ -243,12 +243,12 @@ export const GraduationOrderDetailModal: React.FC<GraduationOrderDetailModalProp
                   type="button"
                   onClick={() => onUpdateStatus(order.id, stage)}
                   aria-pressed={isCurrent}
-                  className={`shrink-0 whitespace-nowrap min-h-[38px] px-3 sm:px-2 rounded-xl border text-[11px] font-bold cursor-pointer transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-[#CC7233] ${
+                  className={`shrink-0 whitespace-nowrap min-h-[38px] px-3 sm:px-2 rounded-xl border text-[11px] font-bold cursor-pointer transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-[#E08A3C] ${
                     isCurrent
-                      ? 'bg-[#154A52] text-white border-[#154A52] dark:border-[#52BFC9]/60 shadow-2xs'
+                      ? 'bg-[#1E2B33] text-white border-[#1E2B33] dark:border-[#345E67]/60 shadow-2xs'
                       : isDone
                       ? 'bg-emerald-500/12 text-emerald-800 dark:text-emerald-300 border-emerald-500/30'
-                      : 'bg-[#F3EBD9] dark:bg-[#101C24] text-[#5C5346] dark:text-[#98ACB8] border-[#DFD2BA] dark:border-[#2C424D] hover:border-[#CC7233]'
+                      : 'bg-[#F0E2C6] dark:bg-[#1E2B33] text-[#5C5346] dark:text-[#98ACB8] border-[#DFD2BA] dark:border-[#345E67] hover:border-[#E08A3C]'
                   }`}
                 >
                   {label}
@@ -265,7 +265,7 @@ export const GraduationOrderDetailModal: React.FC<GraduationOrderDetailModalProp
             className={`rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs font-bold tabular-nums ${
               isPastSafeStart
                 ? 'bg-amber-500/14 border border-amber-500/35 text-amber-900 dark:text-amber-200'
-                : 'bg-[#154A52]/8 dark:bg-[#52BFC9]/12 border border-[#154A52]/20 dark:border-[#52BFC9]/25 text-[#154A52] dark:text-[#78D3DC]'
+                : 'bg-[#1E2B33]/8 dark:bg-[#264B53]/12 border border-[#1E2B33]/20 dark:border-[#345E67]/25 text-[#1E2B33] dark:text-[#A9B7C0]'
             }`}
           >
             <span className="flex items-center gap-2">
@@ -298,15 +298,15 @@ export const GraduationOrderDetailModal: React.FC<GraduationOrderDetailModalProp
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-start">
             {/* 1. العميل والمقاسات */}
-            <section className="rounded-2xl border border-[#DFD2BA] dark:border-[#2C424D] bg-[#FAF5EA] dark:bg-[#16252E] p-4 space-y-2.5 text-xs">
-              <h3 className="text-sm font-black text-[#151B1F] dark:text-white flex items-center gap-2">
-                <UserIcon className="w-4 h-4 text-[#CC7233] dark:text-[#F0B173]" />
+            <section className="rounded-2xl border border-[#DFD2BA] dark:border-[#345E67] bg-[#FBF3E2] dark:bg-[#1E2B33] p-4 space-y-2.5 text-xs">
+              <h3 className="text-sm font-black text-[#1E2B33] dark:text-white flex items-center gap-2">
+                <UserIcon className="w-4 h-4 text-[#E08A3C] dark:text-[#F0A85E]" />
                 <span>1. العميل والمقاسات</span>
               </h3>
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[#5C5346] dark:text-[#98ACB8]">العميل</span>
-                  <span className="font-black text-[#151B1F] dark:text-white">{order.clientName}</span>
+                  <span className="font-black text-[#1E2B33] dark:text-white">{order.clientName}</span>
                 </div>
                 {order.clientPhone && (
                   <div className="flex items-center justify-between gap-2">
@@ -314,14 +314,14 @@ export const GraduationOrderDetailModal: React.FC<GraduationOrderDetailModalProp
                       <Phone className="w-3.5 h-3.5" />
                       الجوال
                     </span>
-                    <span className="font-mono font-bold text-[#151B1F] dark:text-white tabular-nums" dir="ltr">
+                    <span className="font-mono font-bold text-[#1E2B33] dark:text-white tabular-nums" dir="ltr">
                       {order.clientPhone}
                     </span>
                   </div>
                 )}
                 <div className="flex items-center justify-between gap-2 tabular-nums">
                   <span className="text-[#5C5346] dark:text-[#98ACB8]">الكمية واكتمال المقاسات</span>
-                  <span className="font-black text-[#151B1F] dark:text-white">
+                  <span className="font-black text-[#1E2B33] dark:text-white">
                     {membersAnalysis.completedCount} من {quantity} قطعة
                   </span>
                 </div>
@@ -329,9 +329,9 @@ export const GraduationOrderDetailModal: React.FC<GraduationOrderDetailModalProp
             </section>
 
             {/* 2. الموديل والتصميم والتطريز */}
-            <section className="rounded-2xl border border-[#DFD2BA] dark:border-[#2C424D] bg-[#FAF5EA] dark:bg-[#16252E] p-4 space-y-2.5 text-xs">
-              <h3 className="text-sm font-black text-[#151B1F] dark:text-white flex items-center gap-2">
-                <Palette className="w-4 h-4 text-[#CC7233] dark:text-[#F0B173]" />
+            <section className="rounded-2xl border border-[#DFD2BA] dark:border-[#345E67] bg-[#FBF3E2] dark:bg-[#1E2B33] p-4 space-y-2.5 text-xs">
+              <h3 className="text-sm font-black text-[#1E2B33] dark:text-white flex items-center gap-2">
+                <Palette className="w-4 h-4 text-[#E08A3C] dark:text-[#F0A85E]" />
                 <span>2. الموديل والتصميم والتطريز</span>
               </h3>
 
@@ -340,7 +340,7 @@ export const GraduationOrderDetailModal: React.FC<GraduationOrderDetailModalProp
                   {kitLabels.map((lbl) => (
                     <span
                       key={lbl}
-                      className="px-2.5 py-1 rounded-lg bg-[#154A52]/10 dark:bg-[#52BFC9]/15 border border-[#154A52]/20 dark:border-[#52BFC9]/30 text-[#154A52] dark:text-[#78D3DC] text-[11.5px] font-bold"
+                      className="px-2.5 py-1 rounded-lg bg-[#1E2B33]/10 dark:bg-[#264B53]/15 border border-[#1E2B33]/20 dark:border-[#345E67]/30 text-[#1E2B33] dark:text-[#A9B7C0] text-[11.5px] font-bold"
                     >
                       {lbl}
                     </span>
@@ -352,14 +352,14 @@ export const GraduationOrderDetailModal: React.FC<GraduationOrderDetailModalProp
                 {gd?.sashEmbroideryText && (
                   <div className="flex items-start justify-between gap-3">
                     <span className="text-[#5C5346] dark:text-[#98ACB8] shrink-0">نص تطريز الوشاح</span>
-                    <span className="font-black text-[#151B1F] dark:text-white text-left break-words">
+                    <span className="font-black text-[#1E2B33] dark:text-white text-left break-words">
                       {gd.sashEmbroideryText}
                     </span>
                   </div>
                 )}
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[#5C5346] dark:text-[#98ACB8]">لون خيط التطريز</span>
-                  <span className="inline-flex items-center gap-1.5 font-bold text-[#151B1F] dark:text-white">
+                  <span className="inline-flex items-center gap-1.5 font-bold text-[#1E2B33] dark:text-white">
                     <span
                       className="w-3 h-3 rounded-full border border-black/15 dark:border-white/25"
                       style={{ backgroundColor: resolvedThread.hex }}
@@ -371,17 +371,17 @@ export const GraduationOrderDetailModal: React.FC<GraduationOrderDetailModalProp
                 {gd?.batchName && (
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[#5C5346] dark:text-[#98ACB8]">الجهة / الدفعة</span>
-                    <span className="font-bold text-[#151B1F] dark:text-white">{gd.batchName}</span>
+                    <span className="font-bold text-[#1E2B33] dark:text-white">{gd.batchName}</span>
                   </div>
                 )}
               </div>
 
               {designSummaryItems.length > 0 && (
-                <div className="pt-2.5 mt-1 border-t border-[#E3D6BF] dark:border-[#263A44] grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5">
+                <div className="pt-2.5 mt-1 border-t border-[#E3D6BF] dark:border-[#345E67] grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5">
                   {designSummaryItems.map((item) => (
                     <div key={item.key} className="flex items-center justify-between gap-2">
                       <span className="text-[#5C5346] dark:text-[#98ACB8]">{item.label}</span>
-                      <span className="font-bold text-[#151B1F] dark:text-white truncate">{item.value}</span>
+                      <span className="font-bold text-[#1E2B33] dark:text-white truncate">{item.value}</span>
                     </div>
                   ))}
                 </div>
@@ -389,19 +389,19 @@ export const GraduationOrderDetailModal: React.FC<GraduationOrderDetailModalProp
             </section>
 
             {/* 3. القماش */}
-            <section className="rounded-2xl border border-[#DFD2BA] dark:border-[#2C424D] bg-[#FAF5EA] dark:bg-[#16252E] p-4 space-y-2.5 text-xs">
-              <h3 className="text-sm font-black text-[#151B1F] dark:text-white flex items-center gap-2">
-                <Layers className="w-4 h-4 text-[#CC7233] dark:text-[#F0B173]" />
+            <section className="rounded-2xl border border-[#DFD2BA] dark:border-[#345E67] bg-[#FBF3E2] dark:bg-[#1E2B33] p-4 space-y-2.5 text-xs">
+              <h3 className="text-sm font-black text-[#1E2B33] dark:text-white flex items-center gap-2">
+                <Layers className="w-4 h-4 text-[#E08A3C] dark:text-[#F0A85E]" />
                 <span>3. القماش</span>
               </h3>
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[#5C5346] dark:text-[#98ACB8]">المصدر</span>
-                  <span className="font-black text-[#151B1F] dark:text-white">{fabricSourceLabel}</span>
+                  <span className="font-black text-[#1E2B33] dark:text-white">{fabricSourceLabel}</span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[#5C5346] dark:text-[#98ACB8]">التفاصيل</span>
-                  <span className="inline-flex items-center gap-1.5 font-bold text-[#151B1F] dark:text-white text-left break-words">
+                  <span className="inline-flex items-center gap-1.5 font-bold text-[#1E2B33] dark:text-white text-left break-words">
                     {order.inventoryFabricColorHex && (
                       <span
                         className="w-3 h-3 rounded-full border border-black/15 dark:border-white/25 shrink-0"
@@ -415,7 +415,7 @@ export const GraduationOrderDetailModal: React.FC<GraduationOrderDetailModalProp
                 {typeof order.fabricMeters === 'number' && order.fabricMeters > 0 && (
                   <div className="flex items-center justify-between gap-2 tabular-nums">
                     <span className="text-[#5C5346] dark:text-[#98ACB8]">الأمتار</span>
-                    <span className="font-bold text-[#151B1F] dark:text-white">
+                    <span className="font-bold text-[#1E2B33] dark:text-white">
                       {order.fabricMeters} متر
                     </span>
                   </div>
@@ -423,7 +423,7 @@ export const GraduationOrderDetailModal: React.FC<GraduationOrderDetailModalProp
                 {order.fabricLocation && (
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[#5C5346] dark:text-[#98ACB8]">مكان الحفظ</span>
-                    <span className="font-bold text-[#151B1F] dark:text-white">
+                    <span className="font-bold text-[#1E2B33] dark:text-white">
                       {order.fabricLocation}
                     </span>
                   </div>
@@ -432,9 +432,9 @@ export const GraduationOrderDetailModal: React.FC<GraduationOrderDetailModalProp
             </section>
 
             {/* 4. السعر والمواعيد */}
-            <section className="rounded-2xl border border-[#DFD2BA] dark:border-[#2C424D] bg-[#FAF5EA] dark:bg-[#16252E] p-4 space-y-3 text-xs">
-              <h3 className="text-sm font-black text-[#151B1F] dark:text-white flex items-center gap-2">
-                <DollarSign className="w-4 h-4 text-[#CC7233] dark:text-[#F0B173]" />
+            <section className="rounded-2xl border border-[#DFD2BA] dark:border-[#345E67] bg-[#FBF3E2] dark:bg-[#1E2B33] p-4 space-y-3 text-xs">
+              <h3 className="text-sm font-black text-[#1E2B33] dark:text-white flex items-center gap-2">
+                <Wallet className="w-4 h-4 text-[#E08A3C] dark:text-[#F0A85E]" />
                 <span>4. السعر والمواعيد</span>
               </h3>
 
@@ -445,7 +445,7 @@ export const GraduationOrderDetailModal: React.FC<GraduationOrderDetailModalProp
                       <Calendar className="w-3.5 h-3.5" />
                       تاريخ الحفل
                     </span>
-                    <span className="font-black text-[#151B1F] dark:text-white">
+                    <span className="font-black text-[#1E2B33] dark:text-white">
                       <bdi dir="ltr">{gd.ceremonyDate}</bdi>
                     </span>
                   </div>
@@ -453,10 +453,10 @@ export const GraduationOrderDetailModal: React.FC<GraduationOrderDetailModalProp
                 {safeStartDate && (
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[#5C5346] dark:text-[#98ACB8] flex items-center gap-1">
-                      <AlertCircle className="w-3.5 h-3.5 text-[#CC7233]" />
+                      <AlertCircle className="w-3.5 h-3.5 text-[#E08A3C]" />
                       آخر موعد آمن للبدء
                     </span>
-                    <span className="font-bold text-[#151B1F] dark:text-white">
+                    <span className="font-bold text-[#1E2B33] dark:text-white">
                       <bdi dir="ltr">{safeStartDate}</bdi>
                     </span>
                   </div>
@@ -464,7 +464,7 @@ export const GraduationOrderDetailModal: React.FC<GraduationOrderDetailModalProp
                 {order.receivedDate && (
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[#5C5346] dark:text-[#98ACB8]">تاريخ الاستلام</span>
-                    <span className="font-bold text-[#151B1F] dark:text-white">
+                    <span className="font-bold text-[#1E2B33] dark:text-white">
                       <bdi dir="ltr">{order.receivedDate}</bdi>
                     </span>
                   </div>
@@ -472,20 +472,20 @@ export const GraduationOrderDetailModal: React.FC<GraduationOrderDetailModalProp
                 {order.fittingDate && (
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[#5C5346] dark:text-[#98ACB8]">موعد البروفة</span>
-                    <span className="font-bold text-[#151B1F] dark:text-white">
+                    <span className="font-bold text-[#1E2B33] dark:text-white">
                       <bdi dir="ltr">{order.fittingDate}</bdi>
                     </span>
                   </div>
                 )}
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[#5C5346] dark:text-[#98ACB8]">موعد التسليم</span>
-                  <span className="font-bold text-[#151B1F] dark:text-white">
+                  <span className="font-bold text-[#1E2B33] dark:text-white">
                     {order.deliveryDate ? <bdi dir="ltr">{order.deliveryDate}</bdi> : 'غير محدد'}
                   </span>
                 </div>
               </div>
 
-              <div className="pt-2.5 border-t border-[#E3D6BF] dark:border-[#263A44] space-y-2 tabular-nums">
+              <div className="pt-2.5 border-t border-[#E3D6BF] dark:border-[#345E67] space-y-2 tabular-nums">
                 {typeof gd?.bulkDiscountPct === 'number' && gd.bulkDiscountPct > 0 && (
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[#5C5346] dark:text-[#98ACB8]">خصم الكمية</span>
@@ -496,7 +496,7 @@ export const GraduationOrderDetailModal: React.FC<GraduationOrderDetailModalProp
                 )}
                 <div className="flex items-center justify-between">
                   <span className="text-[#5C5346] dark:text-[#98ACB8]">الإجمالي</span>
-                  <span className="font-black text-[#151B1F] dark:text-white">
+                  <span className="font-black text-[#1E2B33] dark:text-white">
                     {financials.totalPrice} {currency}
                   </span>
                 </div>
@@ -506,8 +506,8 @@ export const GraduationOrderDetailModal: React.FC<GraduationOrderDetailModalProp
                     {financials.totalPaid} {currency}
                   </span>
                 </div>
-                <div className="flex items-center justify-between pt-1.5 border-t border-[#E3D6BF] dark:border-[#263A44]">
-                  <span className="font-bold text-[#151B1F] dark:text-white">المتبقي</span>
+                <div className="flex items-center justify-between pt-1.5 border-t border-[#E3D6BF] dark:border-[#345E67]">
+                  <span className="font-bold text-[#1E2B33] dark:text-white">المتبقي</span>
                   <span
                     className={
                       financials.remainingPrice > 0
@@ -523,8 +523,8 @@ export const GraduationOrderDetailModal: React.FC<GraduationOrderDetailModalProp
               </div>
 
               {order.notes && (
-                <div className="pt-2.5 border-t border-[#E3D6BF] dark:border-[#263A44] text-[11.5px] text-[#4A4338] dark:text-[#B8C7D0]">
-                  <span className="font-bold block mb-0.5 text-[#151B1F] dark:text-white">ملاحظات:</span>
+                <div className="pt-2.5 border-t border-[#E3D6BF] dark:border-[#345E67] text-[11.5px] text-[#4A4338] dark:text-[#B8C7D0]">
+                  <span className="font-bold block mb-0.5 text-[#1E2B33] dark:text-white">ملاحظات:</span>
                   <p className="leading-relaxed whitespace-pre-wrap">{order.notes}</p>
                 </div>
               )}

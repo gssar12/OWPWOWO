@@ -95,10 +95,11 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
     <span
       dir="ltr"
       lang="en"
-      className={`tabular-nums font-mono inline-block ${className}`}
+      className={`ghorzah-kpi-num tabular-nums font-semibold inline-block ${className}`}
       style={{
-        fontFamily:
-          'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
+        fontFamily: "'Outfit', 'Cairo', system-ui, -apple-system, sans-serif",
+        fontWeight: 600,
+        letterSpacing: '-0.015em',
         fontVariantNumeric: 'tabular-nums lining-nums',
         fontFeatureSettings: '"locl" 0, "lnum" 1, "tnum" 1',
       }}

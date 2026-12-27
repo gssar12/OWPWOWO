@@ -32,23 +32,35 @@ import { ORDER_STATUS_CONFIG } from '../data/mockData';
 import { getWhatsAppDirectUrl } from '../utils/phoneUtils';
 import { openSafeExternalUrl } from '../utils/navigationUtils';
 import { savePendingWhatsAppMessage } from '../utils/whatsAppStorage';
-import { getCurrencySymbol } from '../utils/currency';
+import { getCurrencySymbol, formatNumber, formatMoney } from '../utils/currency';
 import { calculateOrderFinancials } from '../utils/orderFinancials';
 import { isOrderOverdue } from '../utils/reportCalculations';
 import { AnimatedCounter } from './ui/AnimatedCounter';
-import { Button, EmptyState, StatCard, GhurzahAlertBadge } from './ui/DesignSystem';
+import { Button, EmptyState, MoneyDisplay, StatCard, GhurzahAlertBadge } from './ui/DesignSystem';
 import {
   Atelier3DShears,
+  AtelierCornerCrests,
   AtelierStageCrest,
   BespokeGarmentSilhouette,
 } from './ui/AtelierCraftVectors';
+import {
+  GarmentMiniGlyph,
+  GoldScaleAccent,
+  NeedleStitchAccent,
+  StitchSeparatorBand,
+  resolveOrderGarmentKind,
+} from './ui/GhurzahAestheticArt';
 import {
   getDeliveryScheduleInfo,
   getFittingScheduleInfo,
   getOrderSwatchColors,
 } from '../utils/orderPresentation';
 import { toast } from './ui/ToastNotification';
-import atelierHeroBg from '../assets/images/atelier_hero_bg_v2_1798130219068.jpg';
+import atelierHeroBg from '../assets/images/ghurza_petrol_atelier_hero_1798299651870.jpg';
+import coutureThobeImg from '../assets/images/ghurza_couture_thobe_4k_1798300837344.jpg';
+import coutureSuitImg from '../assets/images/ghurza_couture_suit_4k_1798300838006.jpg';
+import fabricVaultImg from '../assets/images/ghurza_fabric_vault_4k_1798299654348.jpg';
+import clientsSalonImg from '../assets/images/ghurza_clients_salon_4k_1798299657188.jpg';
 import { isImagePreloaded } from '../utils/offlineImagePreloader';
 import { playAtelierSound } from '../utils/atelierAudio';
 import { isYalakOrder } from '../data/yalakModels';
@@ -75,6 +87,7 @@ interface DashboardProps {
   onOpenNewOrder: () => void;
   onOpenNewClient: () => void;
   onSelectOrder: (order: Order) => void;
+  onSelectClient?: (client: Client) => void;
   onAdvanceStatus: (orderId: string) => void;
   onNavigateTab: (tab: AppTab) => void;
   onOpenInventory?: () => void;
@@ -118,6 +131,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
   onOpenNewOrder,
   onOpenNewClient,
   onSelectOrder,
+  onSelectClient,
   onAdvanceStatus,
   onNavigateTab,
   onOpenInventory,
@@ -552,58 +566,64 @@ const DashboardComponent: React.FC<DashboardProps> = ({
       {/* ======================================================================= */}
       <section
         aria-label="ترحيب المشغل والإجراءات السريعة"
-        className="ghorzah-hero-depth relative rounded-[22px] sm:rounded-[24px] overflow-hidden bg-[#0C2A24] border border-[#E8C986]/38 px-6 py-7 sm:px-8 sm:py-7 lg:p-8 text-white atelier-fade-slide motion-reduce:animate-none"
+        className="ghorzah-hero-depth relative rounded-[22px] sm:rounded-[26px] overflow-hidden bg-[#141E26] border border-[#F0A85E]/44 ring-1 ring-inset ring-[#F0A85E]/16 px-4 py-5 sm:px-8 sm:py-8 lg:px-10 lg:py-9 min-h-[158px] sm:min-h-[192px] flex items-center text-white atelier-fade-slide motion-reduce:animate-none"
       >
         <img
           src={atelierHeroBg}
           alt=""
           loading="eager"
           decoding={isImagePreloaded(atelierHeroBg) ? 'sync' : 'async'}
-          className={`${isImagePreloaded(atelierHeroBg) ? '' : 'atelier-hero-backdrop-settle '}absolute inset-0 w-full h-full object-cover object-center pointer-events-none opacity-100 brightness-[1.08] contrast-[1.06] saturate-[1.08]`}
+          className={`${isImagePreloaded(atelierHeroBg) ? '' : 'atelier-hero-backdrop-settle '}absolute inset-0 w-full h-full object-cover object-left pointer-events-none opacity-100 brightness-[1.04] contrast-[1.05] saturate-[1.05]`}
           aria-hidden="true"
         />
         <div
-          className="absolute inset-0 bg-gradient-to-l from-[#0C2A24]/86 via-[#18433A]/58 to-[#0C2A24]/16 pointer-events-none"
+          className="absolute inset-0 bg-gradient-to-l from-[#141E26]/92 via-[#1E2B33]/68 to-[#244951]/20 pointer-events-none"
           aria-hidden="true"
         />
         <div
-          className="pointer-events-none absolute -top-20 -right-12 w-72 h-72 rounded-full bg-[#C5963E]/12 blur-3xl"
+          className="absolute inset-0 bg-gradient-to-b from-[#141E26]/22 via-transparent to-[#141E26]/45 pointer-events-none"
           aria-hidden="true"
         />
-        <div className="absolute inset-0 atelier-silk-grid pointer-events-none opacity-12" aria-hidden="true" />
+        <div
+          className="pointer-events-none absolute -top-24 left-6 w-80 h-80 rounded-full"
+          style={{ background: 'radial-gradient(circle, rgba(224,138,60,0.16) 0%, transparent 70%)' }}
+          aria-hidden="true"
+        />
+        <div className="absolute inset-0 atelier-silk-grid pointer-events-none opacity-10" aria-hidden="true" />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 inset-x-10 h-[1px] bg-gradient-to-l from-transparent via-[#E8C986]/65 to-transparent"
+          className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] bg-gradient-to-l from-transparent via-[#F0A85E]/85 to-transparent"
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-[8px] rounded-[15px] sm:rounded-[17px] border border-[#E8C986]/20"
+          className="pointer-events-none absolute inset-[8px] rounded-[15px] sm:rounded-[17px] border border-[#F0A85E]/26"
         />
+        <AtelierCornerCrests tone="gold" className="hidden sm:block inset-3 opacity-80" />
 
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5 sm:gap-6">
-          <div className="space-y-2.5 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap text-xs">
-              <span className="text-[#F3D79B] font-semibold tracking-normal drop-shadow-[0_1px_2px_rgba(12,42,36,0.72)]">
+        <div className="relative z-10 w-full flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
+          <div className="space-y-1.5 sm:space-y-2.5 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap text-xs sm:text-[13px]">
+              <span className="text-[#F0A85E] font-extrabold tracking-normal drop-shadow-[0_1px_3px_rgba(20,30,38,0.85)]">
                 {timeGreeting}
               </span>
-              <span className="text-white/35" aria-hidden="true">·</span>
-              <span className="text-[#EFF7F4] font-medium inline-flex items-center gap-1.5 tabular-nums drop-shadow-[0_1px_2px_rgba(12,42,36,0.72)]">
-                <Calendar className="w-3.5 h-3.5 stroke-[1.85] text-[#E8C986] shrink-0" />
+              <span className="text-[#F0A85E]/55 font-bold" aria-hidden="true">·</span>
+              <span className="text-[#FFFFFF] font-bold inline-flex items-center gap-1.5 tabular-nums drop-shadow-[0_1px_3px_rgba(20,30,38,0.85)]">
+                <Calendar className="w-3.5 h-3.5 stroke-[2.1] text-[#F0A85E] shrink-0" />
                 <span>{todayFormatted}</span>
               </span>
             </div>
 
-            <h1 className="text-[19px] sm:text-2xl lg:text-[26px] font-bold tracking-tight text-white leading-snug text-balance drop-shadow-[0_2px_6px_rgba(12,42,36,0.62)]">
+            <h1 className="text-xl sm:text-[26px] lg:text-[29px] font-black tracking-tight text-white leading-snug text-balance break-words drop-shadow-[0_2px_8px_rgba(20,30,38,0.75)]">
               {shop?.name || 'لوحة إدارة المشغل'}
             </h1>
 
-            <p className="text-[13px] sm:text-sm text-[#EAF4F0]/94 leading-relaxed max-w-xl drop-shadow-[0_1px_3px_rgba(12,42,36,0.62)]">
+            <p className="text-xs sm:text-[14.5px] font-semibold text-[#E4EAEF] leading-relaxed max-w-xl drop-shadow-[0_1px_4px_rgba(20,30,38,0.75)]">
               ملخص عمل اليوم وأهم الطلبات التي تحتاج متابعتك الآن
             </p>
           </div>
 
           {/* 3 إجراءات سريعة فقط: طلب جديد، عميل جديد، تسجيل دفعة */}
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1 lg:pt-0 w-full lg:w-auto shrink-0">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2 sm:gap-3 pt-0.5 lg:pt-0 w-full lg:w-auto shrink-0">
             <button
               type="button"
               id="btn-dashboard-new-order"
@@ -611,7 +631,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                 playAtelierSound('snip');
                 onOpenNewOrder();
               }}
-              className="group/btn relative overflow-hidden col-span-2 sm:col-span-1 btn-new-order flex items-center justify-center gap-2 px-6 py-2.5 text-[13.5px] sm:text-sm cursor-pointer min-h-[46px] whitespace-nowrap"
+              className="group/btn relative overflow-hidden col-span-2 sm:col-span-1 btn-new-order flex items-center justify-center gap-2 px-5 sm:px-6 py-2.5 text-[13.5px] sm:text-sm cursor-pointer min-h-[46px] whitespace-nowrap"
             >
               <Scissors className="relative z-[2] w-[17px] h-[17px] stroke-[1.85] text-[#FFFFFF] shrink-0 transition-transform duration-150 group-hover/btn:-rotate-6" />
               <span className="relative z-[2]">طلب جديد</span>
@@ -624,14 +644,10 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                 playAtelierSound('pop');
                 onOpenNewClient();
               }}
-              className="group/btn ghorzah-hero-btn-secondary relative overflow-hidden flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-b from-[#174D42]/95 to-[#0E342C]/95 hover:from-[#1C5A4E] hover:to-[#124036] text-[#FFFFFF] border border-[#236759]/70 rounded-[12px] text-[13px] font-bold motion-reduce:transition-none cursor-pointer min-h-[44px] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B7A3]"
+              className="group/btn ghorzah-hero-btn-secondary relative overflow-hidden min-w-0 flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 bg-gradient-to-b from-[#264B53]/95 to-[#1E2B33]/95 hover:from-[#264B53] hover:to-[#1E2B33] text-[#FFFFFF] border border-[#345E67]/85 hover:border-[#F0A85E]/65 rounded-[12px] text-[12.5px] sm:text-[13px] font-bold transition-[background-color,border-color,transform] duration-150 motion-reduce:transition-none cursor-pointer min-h-[44px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C]"
             >
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-[3px] rounded-[9px] border-[1.5px] border-dashed border-[#69B7A3]/90 group-hover/btn:border-[#8AD1BF] transition-colors"
-              />
-              <UserPlus className="relative z-[1] w-[17px] h-[17px] stroke-[1.85] text-[#9EE2D0] shrink-0" />
-              <span className="relative z-[1]">عميل جديد</span>
+              <UserPlus className="relative z-[1] w-[16px] h-[16px] sm:w-[17px] sm:h-[17px] stroke-[1.85] text-[#F0A85E] shrink-0" />
+              <span className="relative z-[1] truncate">عميل جديد</span>
             </button>
 
             {onOpenQuickPos && (
@@ -642,14 +658,10 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                   playAtelierSound('cash');
                   onOpenQuickPos();
                 }}
-                className="group/btn ghorzah-hero-btn-secondary relative overflow-hidden flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-b from-[#174D42]/95 to-[#0E342C]/95 hover:from-[#1C5A4E] hover:to-[#124036] text-[#FFFFFF] border border-[#236759]/70 rounded-[12px] text-[13px] font-bold motion-reduce:transition-none cursor-pointer min-h-[44px] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#69B7A3]"
+                className="group/btn ghorzah-hero-btn-secondary relative overflow-hidden min-w-0 flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 bg-gradient-to-b from-[#264B53]/95 to-[#1E2B33]/95 hover:from-[#264B53] hover:to-[#1E2B33] text-[#FFFFFF] border border-[#345E67]/85 hover:border-[#F0A85E]/65 rounded-[12px] text-[12.5px] sm:text-[13px] font-bold transition-[background-color,border-color,transform] duration-150 motion-reduce:transition-none cursor-pointer min-h-[44px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C]"
               >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-[3px] rounded-[9px] border-[1.5px] border-dashed border-[#69B7A3]/90 group-hover/btn:border-[#8AD1BF] transition-colors"
-                />
-                <Receipt className="relative z-[1] w-[17px] h-[17px] stroke-[1.85] text-[#9EE2D0] shrink-0" />
-                <span className="relative z-[1]">تسجيل دفعة</span>
+                <Receipt className="relative z-[1] w-[16px] h-[16px] sm:w-[17px] sm:h-[17px] stroke-[1.85] text-[#F0A85E] shrink-0" />
+                <span className="relative z-[1] truncate">تسجيل دفعة</span>
               </button>
             )}
           </div>
@@ -660,14 +672,14 @@ const DashboardComponent: React.FC<DashboardProps> = ({
       {orders.length === 0 && !quickStartDismissed && (
         <section
           aria-label="بداية سريعة"
-          className="rounded-[22px] border border-[#C9B99B] dark:border-[#304750] bg-[#FBF6EB] dark:bg-[#182730] p-4 sm:p-5 shadow-2xs"
+          className="rounded-2xl border border-[#DECDA6] dark:border-[#345E67] bg-gradient-to-b from-[#FFFCF5] to-[#FBF3E2] dark:from-[#244951] dark:to-[#141E26] p-4 sm:p-5 shadow-2xs"
         >
           <div className="flex items-start justify-between gap-3 mb-3.5">
             <div className="min-w-0">
-              <h2 className="text-sm sm:text-base font-black text-[#171C20] dark:text-white">
+              <h2 className="text-sm sm:text-base font-black text-[#1E2B33] dark:text-[#F2F4F5]">
                 أهلاً بك في غرزة — ابدأ بـ 3 خطوات
               </h2>
-              <p className="text-xs text-[#61584B] dark:text-[#9CB0BC] mt-0.5">
+              <p className="text-xs text-[#6F6046] dark:text-[#A9B7C0] mt-0.5">
                 تختفي هذه البطاقة تلقائياً بعد تسجيل أول طلب.
               </p>
             </div>
@@ -675,7 +687,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
               type="button"
               onClick={handleDismissQuickStart}
               aria-label="إخفاء بطاقة البداية السريعة"
-              className="min-h-[40px] px-2.5 rounded-xl text-xs font-bold text-[#61584B] dark:text-[#9CB0BC] hover:bg-[#ECE2CE] dark:hover:bg-[#233742] inline-flex items-center gap-1 cursor-pointer transition-colors motion-reduce:transition-none shrink-0 focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+              className="min-h-[44px] px-3 rounded-xl text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] inline-flex items-center gap-1 cursor-pointer transition-colors motion-reduce:transition-none shrink-0 focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
             >
               <X className="w-3.5 h-3.5" />
               <span>إخفاء</span>
@@ -689,28 +701,28 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                 playAtelierSound('pop');
                 onOpenNewClient();
               }}
-              className="flex items-center justify-between gap-3 p-3.5 min-h-[58px] rounded-2xl border border-[#D8CAAF] dark:border-[#304750] bg-[#F3EBD9]/75 dark:bg-[#132129] hover:border-[#8A6B3E] text-right transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+              className="flex items-center justify-between gap-3 p-3.5 min-h-[58px] rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#141E26] hover:border-[#E08A3C] text-right transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#264B53]"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <span
                   className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black shrink-0 ${
                     clients.length > 0
-                      ? 'bg-[#1F8F5A]/15 text-[#177247] dark:text-[#4CD493]'
-                      : 'bg-[#154A52]/12 text-[#154A52] dark:text-[#78D3DC]'
+                      ? 'bg-[#E6ECEF] text-[#264B53] dark:bg-[#264B53]/25 dark:text-[#A9B7C0]'
+                      : 'bg-[#264B53]/12 text-[#264B53] dark:bg-[#345E67]/45 dark:text-[#A9B7C0]'
                   }`}
                 >
                   {clients.length > 0 ? <Check className="w-4 h-4" /> : '1'}
                 </span>
                 <div className="min-w-0">
-                  <div className="text-xs sm:text-sm font-black text-[#171C20] dark:text-white truncate">
+                  <div className="text-xs sm:text-sm font-black text-[#1E2B33] dark:text-[#F2F4F5]">
                     أضف عميلاً
                   </div>
-                  <div className="text-[11px] text-[#61584B] dark:text-[#9CB0BC] truncate">
+                  <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0]">
                     {clients.length > 0 ? `تمت إضافة ${clients.length}` : 'الاسم والجوال والمقاس'}
                   </div>
                 </div>
               </div>
-              <ChevronLeft className="w-4 h-4 text-[#61584B] dark:text-[#9CB0BC] shrink-0" />
+              <ChevronLeft className="w-4 h-4 text-[#6F6046] dark:text-[#A9B7C0] shrink-0" />
             </button>
 
             <button
@@ -719,43 +731,43 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                 playAtelierSound('snip');
                 onOpenNewOrder();
               }}
-              className="flex items-center justify-between gap-3 p-3.5 min-h-[58px] rounded-2xl border border-[#CC7233]/45 dark:border-[#E5944D]/45 bg-[#CC7233]/10 dark:bg-[#E5944D]/12 hover:border-[#8A6B3E] text-right transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+              className="flex items-center justify-between gap-3 p-3.5 min-h-[58px] rounded-2xl border border-[#E08A3C]/60 dark:border-[#F0A85E]/45 bg-[#F5DCBB]/35 dark:bg-[#F0A85E]/12 hover:border-[#E08A3C] text-right transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="w-8 h-8 rounded-xl bg-[#806237] text-white flex items-center justify-center text-xs font-black shrink-0">
+                <span className="w-8 h-8 rounded-xl bg-[#264B53] dark:bg-[#F0A85E] text-white dark:text-[#141E26] flex items-center justify-center text-xs font-black shrink-0">
                   2
                 </span>
                 <div className="min-w-0">
-                  <div className="text-xs sm:text-sm font-black text-[#171C20] dark:text-white truncate">
+                  <div className="text-xs sm:text-sm font-black text-[#1E2B33] dark:text-[#F2F4F5]">
                     أنشئ طلباً
                   </div>
-                  <div className="text-[11px] text-[#61584B] dark:text-[#9CB0BC] truncate">
+                  <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0]">
                     القماش والسعر وموعد التسليم
                   </div>
                 </div>
               </div>
-              <ChevronLeft className="w-4 h-4 text-[#B55E24] dark:text-[#F0B173] shrink-0" />
+              <ChevronLeft className="w-4 h-4 text-[#A65C1B] dark:text-[#F0A85E] shrink-0" />
             </button>
 
             <button
               type="button"
               onClick={() => onNavigateTab('orders')}
-              className="flex items-center justify-between gap-3 p-3.5 min-h-[58px] rounded-2xl border border-[#D8CAAF] dark:border-[#304750] bg-[#F3EBD9]/75 dark:bg-[#132129] hover:border-[#8A6B3E] text-right transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+              className="flex items-center justify-between gap-3 p-3.5 min-h-[58px] rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#141E26] hover:border-[#E08A3C] text-right transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#264B53]"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="w-8 h-8 rounded-xl bg-[#154A52]/12 text-[#154A52] dark:text-[#78D3DC] flex items-center justify-center text-xs font-black shrink-0">
+                <span className="w-8 h-8 rounded-xl bg-[#264B53]/12 text-[#264B53] dark:bg-[#345E67]/45 dark:text-[#A9B7C0] flex items-center justify-center text-xs font-black shrink-0">
                   3
                 </span>
                 <div className="min-w-0">
-                  <div className="text-xs sm:text-sm font-black text-[#171C20] dark:text-white truncate">
+                  <div className="text-xs sm:text-sm font-black text-[#1E2B33] dark:text-[#F2F4F5]">
                     تابع التسليم
                   </div>
-                  <div className="text-[11px] text-[#61584B] dark:text-[#9CB0BC] truncate">
+                  <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0]">
                     من القص حتى التسليم للعميل
                   </div>
                 </div>
               </div>
-              <ChevronLeft className="w-4 h-4 text-[#61584B] dark:text-[#9CB0BC] shrink-0" />
+              <ChevronLeft className="w-4 h-4 text-[#6F6046] dark:text-[#A9B7C0] shrink-0" />
             </button>
           </div>
         </section>
@@ -795,23 +807,33 @@ const DashboardComponent: React.FC<DashboardProps> = ({
           <StatCard
             className="atelier-stagger-3 motion-reduce:animate-none"
             label="إجمالي المحصّل"
-            icon={<Receipt className="w-4 h-4 stroke-[1.85]" />}
+            icon={<GoldScaleAccent variant="collected" className="w-4.5 h-4.5" />}
             tone="sky"
             onClick={() => onNavigateTab('reports')}
             value={
-              <span className="inline-flex items-baseline gap-1">
+              <span className="inline-flex items-baseline gap-1 tabular-nums whitespace-nowrap">
                 <span dir="ltr" lang="en"><AnimatedCounter value={totalPaid} /></span>
-                <span className="text-xs font-bold text-[#3E4543] dark:text-[#D0DBE2]">{currencySymbol}</span>
+                <span className="text-xs font-bold text-[#6F6046] dark:text-[#D5E3E8]">{currencySymbol}</span>
               </span>
             }
-            hint="عرض ملخص التقارير"
+            hint={
+              <span className="flex flex-col gap-1.5 w-full">
+                <span className="block h-[3px] w-full rounded-full bg-[#E8DFCE] dark:bg-[#22373D] overflow-hidden">
+                  <span
+                    className="block h-full rounded-full bg-gradient-to-l from-[#E08A3C] to-[#F0A85E]"
+                    style={{ width: `${Math.min(100, Math.max(8, collectionRate))}%` }}
+                  />
+                </span>
+                <span>التحصيل {collectionRate}% · عرض التقارير</span>
+              </span>
+            }
           />
 
           <StatCard
             className="atelier-stagger-4 motion-reduce:animate-none"
             label="العملاء"
             icon={<Users className="w-4 h-4 stroke-[1.85]" />}
-            tone="burgundy"
+            tone="emerald"
             onClick={() => onNavigateTab('clients')}
             value={<span dir="ltr" lang="en"><AnimatedCounter value={clients.length} /></span>}
             hint="ملفات ومقاسات محفوظة"
@@ -820,19 +842,129 @@ const DashboardComponent: React.FC<DashboardProps> = ({
       </section>
 
       {/* ======================================================================= */}
+      {/* 2.5 معرض الدار البصري السريع (بوابات 4K لأقسام المشغل الرئيسية)        */}
+      {/* ======================================================================= */}
+      <section aria-label="أقسام الدار السريعة">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {[
+            {
+              id: 'atelier-showcase-new-order',
+              title: 'تفصيل وطلب جديد',
+              kicker: 'استوديو الحياكة',
+              metric: `${activeOrders.length} طلب جارٍ`,
+              img: coutureThobeImg,
+              alt: 'ثوب سعودي رجالي فاخر',
+              pos: 'object-left',
+              onClick: () => {
+                playAtelierSound('snip');
+                onOpenNewOrder();
+              },
+            },
+            {
+              id: 'atelier-showcase-customizer',
+              title: 'معاينة الموديلات',
+              kicker: 'المخصص البصري',
+              metric: 'ثوب · يلق · بدلة',
+              img: coutureSuitImg,
+              alt: 'بدلة رجالية مفصلة فاخرة',
+              pos: 'object-[50%_22%]',
+              onClick: () => {
+                playAtelierSound('softTap');
+                onNavigateTab('customizer');
+              },
+            },
+            {
+              id: 'atelier-showcase-inventory',
+              title: 'خزانة الأقمشة',
+              kicker: 'المخزون والخامات',
+              metric: `${totalFabricsCount} صنف مسجل`,
+              img: fabricVaultImg,
+              alt: 'خزانة أقمشة فاخرة مرتبة',
+              pos: 'object-left',
+              onClick: () => {
+                playAtelierSound('softTap');
+                if (onOpenInventory) onOpenInventory();
+                else onNavigateTab('inventory');
+              },
+            },
+            {
+              id: 'atelier-showcase-clients',
+              title: 'صالون العملاء',
+              kicker: 'المقاسات والملفات',
+              metric: `${clients.length} عميل محفوظ`,
+              img: clientsSalonImg,
+              alt: 'صالون قياس كبار الشخصيات',
+              pos: 'object-left',
+              onClick: () => {
+                playAtelierSound('softTap');
+                onNavigateTab('clients');
+              },
+            },
+          ].map((card) => (
+            <button
+              key={card.id}
+              id={card.id}
+              type="button"
+              onClick={card.onClick}
+              className="group relative overflow-hidden rounded-[20px] border border-[#DECDA6] dark:border-[#345E67] hover:border-[#E08A3C] dark:hover:border-[#F0A85E]/75 bg-[#141E26] text-right h-[126px] sm:h-[148px] p-3.5 sm:p-4 flex flex-col justify-between shadow-[0_12px_28px_-14px_rgba(14,24,30,0.48)] hover:shadow-[0_18px_36px_-14px_rgba(14,24,30,0.68)] hover:-translate-y-0.5 transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C]"
+            >
+              <img
+                src={card.img}
+                alt={card.alt}
+                loading="eager"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className={`pointer-events-none absolute inset-0 w-full h-full object-cover ${card.pos} brightness-[0.95] contrast-[1.06] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.07]`}
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141E26]/95 via-[#141E26]/48 to-[#141E26]/18"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 inset-x-5 h-[1.5px] bg-gradient-to-l from-transparent via-[#F0A85E]/80 to-transparent opacity-60 group-hover:opacity-100 transition-opacity"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-2 rounded-[13px] border border-[#F0A85E]/20 group-hover:border-[#F0A85E]/45 transition-colors"
+              />
+
+              <div className="relative z-10 flex items-center justify-between gap-2">
+                <span className="text-[11px] font-bold text-[#F0A85E] tracking-wide drop-shadow-[0_1px_3px_rgba(14,24,30,0.9)] truncate">
+                  {card.kicker}
+                </span>
+                <span className="w-7 h-7 rounded-lg bg-[#141E26]/72 backdrop-blur-sm border border-[#F0A85E]/38 flex items-center justify-center text-[#F0A85E] shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5">
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                </span>
+              </div>
+
+              <div className="relative z-10 space-y-0.5 min-w-0">
+                <div className="text-sm sm:text-[15.5px] font-black text-white leading-snug drop-shadow-[0_2px_6px_rgba(14,24,30,0.85)] truncate">
+                  {card.title}
+                </div>
+                <div className="text-[11.5px] font-semibold text-[#D6E1E7] tabular-nums drop-shadow-[0_1px_3px_rgba(14,24,30,0.85)] truncate">
+                  {card.metric}
+                </div>
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* ======================================================================= */}
       {/* 3. يحتاج انتباهك الآن (تسليمات اليوم، متأخرات، نقص مخزون، مبالغ متبقية) */}
       {/* ======================================================================= */}
       <section
         aria-label="يحتاج انتباهك الآن"
-        className="ghorzah-stat-card atelier-luxe-frame atelier-copper-edge-highlight rounded-[22px] border border-[#E3D9C6] dark:border-[#273E44] bg-gradient-to-b from-[#FFFFFF] to-[#FDFBF7] dark:from-[#16272B] dark:to-[#122024] overflow-hidden"
+        className="ghorzah-stat-card atelier-luxe-frame atelier-copper-edge-highlight rounded-2xl border border-[#DECDA6] dark:border-[#345E67] bg-gradient-to-b from-[#FFFCF5] to-[#FBF3E2] dark:from-[#244951] dark:to-[#141E26] overflow-hidden"
       >
-        <div className="px-4 sm:px-5 py-3.5 border-b border-[#EFE8DA] dark:border-[#22373D] flex items-center justify-between gap-3">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-[#F0E2C6] dark:border-[#345E67]/75 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <span
               className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border ${
                 attentionItemsCount > 0
-                  ? 'bg-gradient-to-b from-[#D2A34B] to-[#9E7023] border-[#EAC987]/55 text-white shadow-[inset_0_1px_0_rgba(255,250,235,0.42),inset_0_-1.5px_0_rgba(68,42,8,0.34),0_4px_10px_-3px_rgba(164,116,36,0.38)] dark:from-[#C2933C]/40 dark:to-[#8C641D]/45 dark:border-[#E8C986]/45 dark:text-[#F0D395]'
-                  : 'bg-gradient-to-b from-[#1A584B] to-[#0E362E] border-[#348573]/50 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),inset_0_-1.5px_0_rgba(5,20,16,0.4),0_4px_10px_-3px_rgba(12,42,36,0.38)] dark:from-[#1B5749] dark:to-[#10382F] dark:border-[#4CD493]/38 dark:text-[#8EE7C5]'
+                  ? 'bg-gradient-to-b from-[#E08A3C] to-[#A65C1B] border-[#F0A85E]/65 text-white shadow-[inset_0_1px_0_rgba(255,250,235,0.42),inset_0_-1.5px_0_rgba(68,42,8,0.34),0_4px_10px_-3px_rgba(164,116,36,0.38)] dark:from-[#E08A3C]/45 dark:to-[#A65C1B]/45 dark:border-[#F0A85E]/55 dark:text-[#F0A85E]'
+                  : 'bg-gradient-to-b from-[#264B53] to-[#1E2B33] border-[#A9B7C0]/40 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),inset_0_-1.5px_0_rgba(20,30,38,0.4),0_4px_10px_-3px_rgba(30,43,51,0.38)]'
               }`}
             >
               {attentionItemsCount > 0 ? (
@@ -843,14 +975,14 @@ const DashboardComponent: React.FC<DashboardProps> = ({
             </span>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h2 className="text-sm sm:text-base font-black text-[#121817] dark:text-white leading-tight">
+                <h2 className="text-[15px] sm:text-[17px] font-black text-[#1E2B33] dark:text-[#F2F4F5] leading-tight">
                   يحتاج انتباهك الآن
                 </h2>
                 {attentionItemsCount > 0 && (
                   <GhurzahAlertBadge count={attentionItemsCount} tone="amber" />
                 )}
               </div>
-              <p className="text-[11.5px] text-[#5A564D] dark:text-[#9CB2B9] mt-0.5 truncate">
+              <p className="text-xs sm:text-[13px] font-semibold text-[#6F6046] dark:text-[#A9B7C0] mt-0.5 line-clamp-2">
                 {attentionItemsCount > 0
                   ? 'أهم الأمور العاجلة التي تستحق مراجعتك اليوم'
                   : 'كل شيء منضبط اليوم — لا توجد متأخرات أو نواقص أو مبالغ معلقة'}
@@ -862,9 +994,9 @@ const DashboardComponent: React.FC<DashboardProps> = ({
             <button
               type="button"
               onClick={() => (onOpenInventory ? onOpenInventory() : onNavigateTab('inventory'))}
-              className="atelier-btn-parchment hidden sm:inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-xl border border-[#DDD1BC] dark:border-[#2A4249] bg-gradient-to-b from-[#FFFFFF] to-[#F6F1E7] dark:from-[#192D32] dark:to-[#132327] text-xs font-bold text-[#121817] dark:text-[#D3E0E4] hover:border-[#C5963E]/65 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5963E]"
+              className="atelier-btn-parchment hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-xl border border-[#D1BC8E] dark:border-[#345E67] bg-gradient-to-b from-[#FFFCF5] to-[#F0E2C6] dark:from-[#264B53] dark:to-[#141E26] text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] hover:border-[#E08A3C]/75 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C]"
             >
-              <Package className="w-3.5 h-3.5 text-[#B58530] dark:text-[#E8C986] shrink-0" />
+              <Package className="w-3.5 h-3.5 text-[#A65C1B] dark:text-[#F0A85E] shrink-0" />
               <span>حركة مخزون</span>
             </button>
 
@@ -872,7 +1004,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
               <button
                 type="button"
                 onClick={onOpenDeliveryAlerts}
-                className="atelier-btn-parchment hidden sm:inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-xl border border-[#DDD1BC] dark:border-[#2A4249] bg-gradient-to-b from-[#FFFFFF] to-[#F6F1E7] dark:from-[#192D32] dark:to-[#132327] text-xs font-bold text-[#123E35] dark:text-[#84DCE5] hover:border-[#C5963E]/65 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5963E]"
+                className="atelier-btn-parchment hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-xl border border-[#D1BC8E] dark:border-[#345E67] bg-gradient-to-b from-[#FFFCF5] to-[#F0E2C6] dark:from-[#264B53] dark:to-[#141E26] text-xs font-bold text-[#264B53] dark:text-[#A9B7C0] hover:border-[#E08A3C]/75 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C]"
               >
                 <span>عرض التنبيهات</span>
                 <GhurzahAlertBadge count={overdueOrders.length + todayDeliveries.length} tone="rose" />
@@ -887,10 +1019,10 @@ const DashboardComponent: React.FC<DashboardProps> = ({
           <div
             role="status"
             aria-live="polite"
-            className="px-4 sm:px-5 py-2.5 border-b border-[#E3D6BF] dark:border-[#263A44] bg-[#154A52]/6 dark:bg-[#52BFC9]/10 flex flex-wrap items-center justify-between gap-2 text-xs"
+            className="px-4 sm:px-5 py-2.5 border-b border-[#F0E2C6] dark:border-[#345E67]/75 bg-[#264B53]/7 dark:bg-[#264B53]/55 flex flex-wrap items-center justify-between gap-2 text-xs"
           >
-            <div className="flex items-center gap-2 font-bold text-[#154A52] dark:text-[#78D3DC] min-w-0">
-              <GraduationCap className="w-4 h-4 shrink-0 text-[#CC7233] dark:text-[#F0B173]" />
+            <div className="flex items-center gap-2 font-bold text-[#264B53] dark:text-[#A9B7C0] min-w-0">
+              <GraduationCap className="w-4 h-4 shrink-0 text-[#8E4F37] dark:text-[#E09F84]" />
               <GhurzahAlertBadge count={graduationAlerts.totalAlertCount} tone="amber" />
               <span className="tabular-nums">
                 {graduationAlerts.urgentDeliveryOrders.length > 0 &&
@@ -904,7 +1036,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
             <button
               type="button"
               onClick={() => onNavigateTab('graduation')}
-              className="inline-flex items-center gap-1 min-h-[34px] px-2.5 rounded-lg border border-[#154A52]/25 dark:border-[#52BFC9]/35 bg-[#FBF6EB] dark:bg-[#16262E] text-[11.5px] font-bold text-[#154A52] dark:text-[#78D3DC] hover:border-[#8A6B3E] cursor-pointer transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+              className="inline-flex items-center gap-1 min-h-[44px] px-3 rounded-xl border border-[#264B53]/30 dark:border-[#345E67]/35 bg-[#FFFCF5] dark:bg-[#141E26] text-xs font-bold text-[#264B53] dark:text-[#A9B7C0] hover:border-[#E08A3C] cursor-pointer transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
             >
               <span>عرض طلبات التخرج</span>
               <ChevronLeft className="w-3.5 h-3.5" />
@@ -912,7 +1044,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
           </div>
         )}
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-x-reverse divide-[#EFE9DA] dark:divide-[#263A44]">
+        <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-x-reverse divide-[#F0E2C6] dark:divide-[#345E67]/75">
           {/* تسليمات اليوم */}
           <button
             type="button"
@@ -920,13 +1052,13 @@ const DashboardComponent: React.FC<DashboardProps> = ({
               setActiveFilter('today');
               scrollToOrdersSection();
             }}
-            className="group relative p-4 sm:px-5 sm:py-4 text-right hover:bg-[#FAF7F1] dark:hover:bg-[#1E303A] transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none cursor-pointer flex flex-col justify-between gap-2 min-h-[96px] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#B6873B]"
+            className="group relative p-4 sm:px-5 sm:py-4 text-right hover:bg-[#F0E2C6]/35 dark:hover:bg-[#264B53]/65 transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none cursor-pointer flex flex-col justify-between gap-2 min-h-[96px] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#E08A3C]"
           >
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 inset-x-4 h-[2px] bg-gradient-to-l from-transparent via-[#CC7233]/70 dark:via-[#F0B173]/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+              className="pointer-events-none absolute top-0 inset-x-4 h-[2px] bg-gradient-to-l from-transparent via-[#B87355]/75 dark:via-[#B87355]/75 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200"
             />
-            <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#4E483E] dark:text-[#9CB0BC]">
+            <div className="flex items-center justify-between gap-2 text-[12.5px] sm:text-[13px] font-extrabold text-[#1E2B33] dark:text-[#F2F4F5]">
               <span className="flex items-center gap-1.5">
                 <span>تسليمات اليوم</span>
                 {todayDeliveries.length > 0 && (
@@ -936,25 +1068,25 @@ const DashboardComponent: React.FC<DashboardProps> = ({
               <Clock
                 className={`w-4 h-4 shrink-0 transition-transform duration-200 group-hover:scale-110 ${
                   todayDeliveries.length > 0
-                    ? 'text-[#9A7137] dark:text-[#F0B173]'
-                    : 'text-[#17443D] dark:text-[#4CD493]'
+                    ? 'text-[#8E4F37] dark:text-[#E09F84]'
+                    : 'text-[#264B53] dark:text-[#A9B7C0]'
                 }`}
               />
             </div>
             <div
-              className={`text-2xl font-black tabular-nums leading-none ${
+              className={`text-[28px] sm:text-[32px] font-black ghorzah-kpi-num tabular-nums leading-[1.2] py-0.5 ${
                 todayDeliveries.length > 0
-                  ? 'text-[#8B622B] dark:text-[#F0B173]'
-                  : 'text-[#17443D] dark:text-[#4CD493]'
+                  ? 'text-[#8E4F37] dark:text-[#E09F84]'
+                  : 'text-[#264B53] dark:text-[#A9B7C0]'
               }`}
             >
               <AnimatedCounter value={todayDeliveries.length} />
             </div>
-            <div className="text-[11px] text-[#5D574D] dark:text-[#8CA0AC] flex items-center justify-between gap-1">
-              <span className="truncate">
+            <div className="text-xs font-semibold text-[#6F6046] dark:text-[#A9B7C0] flex items-center justify-between gap-1">
+              <span>
                 {todayDeliveries.length > 0 ? 'اضغط للمتابعة' : 'لا تسليمات اليوم'}
               </span>
-              <ChevronLeft className="w-3.5 h-3.5 opacity-60 group-hover:-translate-x-0.5 transition-transform motion-reduce:transition-none shrink-0" />
+              <ChevronLeft className="w-3.5 h-3.5 opacity-75 group-hover:-translate-x-0.5 transition-transform motion-reduce:transition-none shrink-0" />
             </div>
           </button>
 
@@ -964,13 +1096,13 @@ const DashboardComponent: React.FC<DashboardProps> = ({
             onClick={() =>
               navigateToFilteredOrders({ overdueOnly: true, showFiltersPanel: true })
             }
-            className="group relative p-4 sm:px-5 sm:py-4 text-right hover:bg-[#FAF7F1] dark:hover:bg-[#1E303A] transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none cursor-pointer flex flex-col justify-between gap-2 min-h-[96px] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#B6873B]"
+            className="group relative p-4 sm:px-5 sm:py-4.5 text-right hover:bg-[#F0E2C6]/35 dark:hover:bg-[#264B53]/65 transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none cursor-pointer flex flex-col justify-between gap-2.5 min-h-[104px] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#E08A3C]"
           >
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 inset-x-4 h-[2px] bg-gradient-to-l from-transparent via-[#B43245]/70 dark:via-[#FF8596]/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+              className="pointer-events-none absolute top-0 inset-x-4 h-[2px] bg-gradient-to-l from-transparent via-[#B94A58]/75 dark:via-[#E87E8B]/75 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200"
             />
-            <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#4E483E] dark:text-[#9CB0BC]">
+            <div className="flex items-center justify-between gap-2 text-[12.5px] sm:text-[13px] font-extrabold text-[#1E2B33] dark:text-[#F2F4F5]">
               <span className="flex items-center gap-1.5">
                 <span>طلبات متأخرة</span>
                 {overdueOrders.length > 0 && (
@@ -980,25 +1112,25 @@ const DashboardComponent: React.FC<DashboardProps> = ({
               <AlertTriangle
                 className={`w-4 h-4 shrink-0 transition-transform duration-200 group-hover:scale-110 ${
                   overdueOrders.length > 0
-                    ? 'text-[#B43245] dark:text-[#FF8596]'
-                    : 'text-[#17443D] dark:text-[#4CD493]'
+                    ? 'text-[#B94A58] dark:text-[#E87E8B]'
+                    : 'text-[#264B53] dark:text-[#A9B7C0]'
                 }`}
               />
             </div>
             <div
-              className={`text-2xl font-black tabular-nums leading-none ${
+              className={`text-[28px] sm:text-[32px] font-black ghorzah-kpi-num tabular-nums leading-[1.2] py-0.5 ${
                 overdueOrders.length > 0
-                  ? 'text-[#A62538] dark:text-[#FF8596]'
-                  : 'text-[#17443D] dark:text-[#4CD493]'
+                  ? 'text-[#B94A58] dark:text-[#E87E8B]'
+                  : 'text-[#264B53] dark:text-[#A9B7C0]'
               }`}
             >
               <AnimatedCounter value={overdueOrders.length} />
             </div>
-            <div className="text-[11px] text-[#5D574D] dark:text-[#8CA0AC] flex items-center justify-between gap-1">
-              <span className="truncate">
+            <div className="text-xs font-semibold text-[#6F6046] dark:text-[#A9B7C0] flex items-center justify-between gap-1">
+              <span>
                 {overdueOrders.length > 0 ? 'اضغط لعرض المتأخرة' : 'المواعيد منضبطة'}
               </span>
-              <ChevronLeft className="w-3.5 h-3.5 opacity-60 group-hover:-translate-x-0.5 transition-transform motion-reduce:transition-none shrink-0" />
+              <ChevronLeft className="w-3.5 h-3.5 opacity-75 group-hover:-translate-x-0.5 transition-transform motion-reduce:transition-none shrink-0" />
             </div>
           </button>
 
@@ -1019,23 +1151,23 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                 ? `نقص مخزون: 0 — مخزون كفاية والأرصدة مستقرة لـ ${totalFabricsCount} صنف مسجل`
                 : 'نقص مخزون: ما سجلت أصناف بعد — اضغط لفتح المخزون وإضافة أقمشة'
             }
-            className="group relative p-4 sm:px-5 sm:py-4 text-right hover:bg-[#FAF7F1] dark:hover:bg-[#1E303A] transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none cursor-pointer flex flex-col justify-between gap-2 min-h-[96px] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#B6873B]"
+            className="group relative p-4 sm:px-5 sm:py-4.5 text-right hover:bg-[#F0E2C6]/35 dark:hover:bg-[#264B53]/65 transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none cursor-pointer flex flex-col justify-between gap-2.5 min-h-[104px] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#E08A3C]"
           >
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 inset-x-4 h-[2px] bg-gradient-to-l from-transparent via-[#17443D]/65 dark:via-[#4CD493]/65 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+              className="pointer-events-none absolute top-0 inset-x-4 h-[2px] bg-gradient-to-l from-transparent via-[#264B53]/70 dark:via-[#E08A3C]/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200"
             />
-            <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#4E483E] dark:text-[#9CB0BC]">
+            <div className="flex items-center justify-between gap-2 text-[12.5px] sm:text-[13px] font-extrabold text-[#1E2B33] dark:text-[#F2F4F5]">
               <span className="flex items-center gap-1.5 flex-wrap">
                 <span>نقص مخزون</span>
                 {lowStockCount > 0 ? (
                   <GhurzahAlertBadge count={lowStockCount} tone="amber" size="sm" />
                 ) : totalFabricsCount > 0 ? (
-                  <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#17443D]/10 text-[#17443D] border border-[#17443D]/20 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-400/25">
+                  <span className="px-2 py-0.5 rounded text-xs font-extrabold bg-[#E6ECEF]/65 text-[#264B53] border border-[#264B53]/25 dark:bg-[#264B53]/20 dark:text-[#A9B7C0] dark:border-[#345E67]/30">
                     مخزون كفاية
                   </span>
                 ) : (
-                  <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#756857]/12 dark:bg-[#8CA0AC]/20 text-[#574E41] dark:text-[#A7BAC5]">
+                  <span className="px-2 py-0.5 rounded text-xs font-extrabold bg-[#F0E2C6] dark:bg-[#264B53] text-[#6F6046] dark:text-[#A9B7C0]">
                     ما سجلت شي
                   </span>
                 )}
@@ -1043,26 +1175,26 @@ const DashboardComponent: React.FC<DashboardProps> = ({
               <Package
                 className={`w-4 h-4 shrink-0 transition-transform duration-200 group-hover:scale-110 ${
                   lowStockCount > 0
-                    ? 'text-[#9A7137] dark:text-[#F0B173]'
+                    ? 'text-[#8E4F37] dark:text-[#E09F84]'
                     : totalFabricsCount > 0
-                    ? 'text-[#17443D] dark:text-[#4CD493]'
-                    : 'text-[#6E6354] dark:text-[#8CA0AC]'
+                    ? 'text-[#264B53] dark:text-[#A9B7C0]'
+                    : 'text-[#6F6046] dark:text-[#A9B7C0]'
                 }`}
               />
             </div>
             <div
-              className={`text-2xl font-black tabular-nums leading-none ${
+              className={`text-[22px] sm:text-[28px] lg:text-[30px] font-black ghorzah-kpi-num tabular-nums leading-[1.2] py-0.5 max-w-full overflow-hidden text-ellipsis ${
                 lowStockCount > 0
-                  ? 'text-[#8B622B] dark:text-[#F0B173]'
+                  ? 'text-[#8E4F37] dark:text-[#E09F84]'
                   : totalFabricsCount > 0
-                  ? 'text-[#17443D] dark:text-[#4CD493]'
-                  : 'text-[#5C5347] dark:text-[#8CA0AC]'
+                  ? 'text-[#217860] dark:text-[#5CD1B0]'
+                  : 'text-[#6F6046] dark:text-[#A9B7C0]'
               }`}
             >
               <AnimatedCounter value={lowStockCount} />
             </div>
-            <div className="text-[11px] text-[#5D574D] dark:text-[#8CA0AC] flex items-center justify-between gap-1">
-              <span className="truncate">
+            <div className="text-xs font-semibold text-[#6F6046] dark:text-[#A9B7C0] flex items-center justify-between gap-1">
+              <span className="line-clamp-2">
                 {lowStockCount > 0
                   ? 'اضغط لعرض النواقص فقط'
                   : totalFabricsCount > 0
@@ -1077,7 +1209,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                     }`
                   : 'ما سجلت أقمشة بعد · اضغط للإضافة'}
               </span>
-              <ChevronLeft className="w-3.5 h-3.5 opacity-60 group-hover:-translate-x-0.5 transition-transform motion-reduce:transition-none shrink-0" />
+              <ChevronLeft className="w-3.5 h-3.5 opacity-75 group-hover:-translate-x-0.5 transition-transform motion-reduce:transition-none shrink-0" />
             </div>
           </button>
 
@@ -1087,44 +1219,52 @@ const DashboardComponent: React.FC<DashboardProps> = ({
             onClick={() =>
               navigateToFilteredOrders({ paymentFilter: 'due_balance', showFiltersPanel: true })
             }
-            className="group relative p-4 sm:px-5 sm:py-4 text-right hover:bg-[#FAF7F1] dark:hover:bg-[#1E303A] transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none cursor-pointer flex flex-col justify-between gap-2 min-h-[96px] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#B6873B]"
+            className="group relative overflow-hidden min-w-0 p-3.5 sm:px-5 sm:py-4.5 text-right hover:bg-[#F0E2C6]/35 dark:hover:bg-[#264B53]/65 transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none cursor-pointer flex flex-col justify-between gap-2.5 min-h-[104px] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#E08A3C]"
           >
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 inset-x-4 h-[2px] bg-gradient-to-l from-transparent via-[#9A7137]/70 dark:via-[#F0B173]/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+              className="pointer-events-none absolute top-0 inset-x-4 h-[2px] bg-gradient-to-l from-transparent via-[#E08A3C]/75 dark:via-[#F0A85E]/75 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200"
             />
-            <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#4E483E] dark:text-[#9CB0BC]">
-              <span className="flex items-center gap-1.5">
-                <span>مبالغ متبقية</span>
+            <div className="flex items-center justify-between gap-1.5 text-[12.5px] sm:text-[13px] font-extrabold text-[#1E2B33] dark:text-[#F2F4F5] min-w-0">
+              <span className="flex items-center gap-1.5 min-w-0 flex-wrap">
+                <span className="truncate">مبالغ متبقية</span>
                 {remainingBalanceOrders.length > 0 && (
                   <GhurzahAlertBadge count={remainingBalanceOrders.length} tone="amber" size="sm" />
                 )}
               </span>
-              <Receipt
-                className={`w-4 h-4 shrink-0 transition-transform duration-200 group-hover:scale-110 ${
+              <GoldScaleAccent variant="remaining" className="w-5 h-5 shrink-0 transition-transform duration-200 group-hover:scale-110" />
+            </div>
+            <div className="space-y-1.5 min-w-0">
+              <div
+                className={`text-[22px] sm:text-[28px] lg:text-[30px] font-black ghorzah-kpi-num tabular-nums leading-[1.2] py-0.5 flex flex-wrap items-baseline gap-1 max-w-full overflow-hidden ${
                   totalRemainingBalance > 0
-                    ? 'text-[#9A7137] dark:text-[#F0B173]'
-                    : 'text-[#17443D] dark:text-[#4CD493]'
+                    ? 'text-[#8E4F37] dark:text-[#E09F84]'
+                    : 'text-[#217860] dark:text-[#5CD1B0]'
                 }`}
-              />
+              >
+                <AnimatedCounter value={totalRemainingBalance} />
+                <span className="text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]">{currencySymbol}</span>
+              </div>
+              <div className="h-[3px] w-full rounded-full bg-[#F0E2C6] dark:bg-[#141E26] overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-l from-[#B87355] to-[#E08A3C]"
+                  style={{
+                    width: `${
+                      totalRevenue > 0
+                        ? Math.min(100, Math.max(4, Math.round((totalRemainingBalance / totalRevenue) * 100)))
+                        : 0
+                    }%`,
+                  }}
+                />
+              </div>
             </div>
-            <div
-              className={`text-2xl font-black tabular-nums leading-none truncate ${
-                totalRemainingBalance > 0
-                  ? 'text-[#8B622B] dark:text-[#F0B173]'
-                  : 'text-[#17443D] dark:text-[#4CD493]'
-              }`}
-            >
-              <AnimatedCounter value={totalRemainingBalance} />{' '}
-              <span className="text-xs font-bold text-[#5D574D] dark:text-[#9CB0BC]">{currencySymbol}</span>
-            </div>
-            <div className="text-[11px] text-[#5D574D] dark:text-[#8CA0AC] flex items-center justify-between gap-1">
-              <span className="truncate">
+            <div className="text-xs font-semibold text-[#6F6046] dark:text-[#A9B7C0] flex items-center justify-between gap-1">
+              <span>
                 {totalRemainingBalance > 0
                   ? `عند ${remainingBalanceOrders.length} ${remainingBalanceOrders.length === 1 ? 'طلب' : 'طلبات'}`
                   : 'كل الفواتير مسددة'}
               </span>
-              <ChevronLeft className="w-3.5 h-3.5 opacity-60 group-hover:-translate-x-0.5 transition-transform motion-reduce:transition-none shrink-0" />
+              <ChevronLeft className="w-3.5 h-3.5 opacity-75 group-hover:-translate-x-0.5 transition-transform motion-reduce:transition-none shrink-0" />
             </div>
           </button>
         </div>
@@ -1137,26 +1277,26 @@ const DashboardComponent: React.FC<DashboardProps> = ({
       <section
         id="dashboard-orders-section"
         aria-label="متابعة الطلبات الحالية"
-        className="ghorzah-stat-card atelier-luxe-frame atelier-copper-edge-highlight bg-gradient-to-b from-[#FFFFFF] to-[#FDFBF7] dark:from-[#16272B] dark:to-[#122024] rounded-[22px] border border-[#E3D9C6] dark:border-[#273E44] overflow-visible transition-colors"
+        className="ghorzah-stat-card atelier-luxe-frame atelier-copper-edge-highlight bg-gradient-to-b from-[#FFFCF5] to-[#FBF3E2] dark:from-[#244951] dark:to-[#141E26] rounded-2xl border border-[#DECDA6] dark:border-[#345E67] overflow-visible transition-colors"
       >
 
         {/* رأس القسم المدمج + البحث السريع + شريط الأولوية */}
-        <div className="relative p-4 sm:p-5 border-b border-[#EFE8DA] dark:border-[#22373D] flex flex-col gap-3.5">
+        <div className="relative p-4 sm:p-5 border-b border-[#F0E2C6] dark:border-[#345E67]/75 flex flex-col gap-3.5">
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="flex items-center justify-between gap-2.5">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-b from-[#1A584B] to-[#0E362E] text-white border border-[#348573]/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.34),inset_0_-1.5px_0_rgba(5,20,16,0.42),0_4px_12px_-3px_rgba(12,42,36,0.4)] flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-b from-[#264B53] to-[#1E2B33] text-[#F0A85E] border border-[#E08A3C]/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-1.5px_0_rgba(20,30,38,0.42),0_4px_12px_-3px_rgba(30,43,51,0.4)] flex items-center justify-center shrink-0">
                   <ClipboardList className="w-4 h-4" />
                 </div>
                 <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                  <h2 className="font-black text-[#121817] dark:text-white text-sm sm:text-base tracking-tight">
+                  <h2 className="font-black text-[#1E2B33] dark:text-[#F2F4F5] text-[15px] sm:text-[17px] tracking-tight">
                     متابعة الطلبات الحالية
                   </h2>
-                  <span className="text-xs font-bold text-[#4F565B] dark:text-[#C8D8DE] tabular-nums">
+                  <span className="text-[13px] font-black text-[#264B53] dark:text-[#F0A85E] ghorzah-kpi-num tabular-nums">
                     ({displayedOrders.length})
                   </span>
                   {activeGarmentMixLabel && (
-                    <span className="hidden sm:inline text-[11px] font-bold text-[#666B6E] dark:text-[#96ABB4] tabular-nums">
+                    <span className="hidden sm:inline text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0] tabular-nums">
                       · {activeGarmentMixLabel}
                     </span>
                   )}
@@ -1166,7 +1306,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
               <button
                 type="button"
                 onClick={navigateToCurrentFilterOrders}
-                className="lg:hidden text-xs font-bold text-[#154A52] dark:text-[#F0B173] inline-flex items-center gap-1 cursor-pointer"
+                className="lg:hidden min-h-[44px] px-2 text-xs font-bold text-[#264B53] dark:text-[#F0A85E] inline-flex items-center gap-1 cursor-pointer"
               >
                 <span>عرض الكل</span>
                 <ArrowLeft className="w-3.5 h-3.5" />
@@ -1176,7 +1316,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
             {/* البحث + روابط سريعة في صف واحد على الشاشات الكبيرة */}
             <div className="flex items-center gap-2 flex-1 lg:max-w-xl">
               <div className="group relative flex-1 min-w-0">
-                <Search className="w-4 h-4 text-[#666B6E] dark:text-[#A6B6C0] group-focus-within:text-[#CC7233] dark:group-focus-within:text-[#E5944D] transition-colors absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Scissors className="w-4 h-4 text-[#A65C1B] dark:text-[#F0A85E] group-focus-within:text-[#264B53] dark:group-focus-within:text-[#F0A85E] transition-colors absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   data-atelier-search="true"
@@ -1205,15 +1345,15 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                     }
                   }}
                   placeholder="ابحث عن طلب، عميل، جوال، أو قماش..."
-                  className="kh-input w-full pr-10 pl-16 py-2 text-xs sm:text-sm min-h-[44px] sm:min-h-[40px]"
+                  className="kh-input w-full pr-10 pl-16 py-2 text-xs sm:text-sm min-h-[44px]"
                 />
-                <div className="absolute left-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                <div className="absolute left-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
                   {searchQuery ? (
                     <button
                       type="button"
                       onClick={() => setSearchQuery('')}
                       aria-label="مسح البحث"
-                      className="min-h-[36px] min-w-[36px] flex items-center justify-center text-[#666B6E] hover:text-[#171C20] dark:text-[#D0DBE2] dark:hover:text-white rounded-lg hover:bg-[#DDD0B8] dark:hover:bg-[#233742] transition-colors motion-reduce:transition-none cursor-pointer"
+                      className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#6F6046] hover:text-[#1E2B33] dark:text-[#A9B7C0] dark:hover:text-white rounded-lg hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] transition-colors motion-reduce:transition-none cursor-pointer"
                       title="مسح البحث (Esc)"
                     >
                       <X className="w-4 h-4" />
@@ -1223,32 +1363,32 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                       type="button"
                       onClick={onOpenCommandPalette}
                       aria-label="فتح الأوامر السريعة"
-                      className="hidden sm:flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#DDD0B8] dark:bg-[#0C161D] text-[#4F565B] dark:text-[#D0DBE2] text-[10px] font-bold border border-[#C9B99B] dark:border-[#304750] cursor-pointer hover:text-[#C86F32] dark:hover:text-[#E5944D] transition-colors motion-reduce:transition-none"
+                      className="hidden sm:flex items-center gap-1 px-2.5 min-h-[36px] rounded-lg bg-[#F0E2C6] dark:bg-[#141E26] text-[#1E2B33] dark:text-[#F2F4F5] text-xs font-bold border border-[#D1BC8E] dark:border-[#345E67] cursor-pointer hover:text-[#B87355] dark:hover:text-[#F0A85E] transition-colors motion-reduce:transition-none"
                       title="الأوامر السريعة (⌘K)"
                     >
-                      <kbd className="font-mono">⌘K</kbd>
+                      <kbd dir="ltr" className="font-mono">⌘K</kbd>
                     </button>
                   ) : null}
                 </div>
 
                 {searchQuery.trim() && (
-                  <div className="absolute top-full mt-2 inset-x-0 bg-[#FFFFFF]/[0.99] dark:bg-[#142327]/[0.99] md:bg-[#FFFFFF]/98 md:dark:bg-[#142327]/98 md:backdrop-blur-md rounded-2xl border border-[#DDD1BC] dark:border-[#2C454C] atelier-modal-elevation p-2.5 z-40 space-y-1 max-h-80 overflow-y-auto overscroll-contain animate-in fade-in slide-in-from-top-1 duration-150 motion-reduce:animate-none">
-                    <div className="text-[11px] font-bold text-[#4F565B] dark:text-[#C8D8DE] pb-1.5 px-2 border-b border-[#EAE2D2] dark:border-[#22373D] flex items-center justify-between">
+                  <div className="absolute top-full mt-2 inset-x-0 bg-[#FFFCF5]/[0.99] dark:bg-[#244951]/[0.99] md:bg-[#FFFCF5]/98 md:dark:bg-[#244951]/98 md:backdrop-blur-md rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] atelier-modal-elevation p-2.5 z-40 space-y-1 max-h-80 overflow-y-auto overscroll-contain animate-in fade-in slide-in-from-top-1 duration-150 motion-reduce:animate-none">
+                    <div className="text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0] pb-1.5 px-2 border-b border-[#F0E2C6] dark:border-[#345E67] flex items-center justify-between">
                       <span>نتائج البحث ({totalSearchMatches})</span>
                       {totalSearchMatches > 0 && (
-                        <span className="text-[#946620] dark:text-[#E8C986]">Enter للفتح</span>
+                        <span className="text-[#A65C1B] dark:text-[#F0A85E]">Enter للفتح</span>
                       )}
                     </div>
 
                     {totalSearchMatches === 0 ? (
                       <div className="py-5 px-3 text-center space-y-2.5">
-                        <p className="text-xs text-[#666B6E] dark:text-[#C5CDD2]">
+                        <p className="text-xs text-[#6F6046] dark:text-[#A9B7C0]">
                           لا توجد نتائج مطابقة لـ «{searchQuery}»
                         </p>
                         <button
                           type="button"
                           onClick={() => setSearchQuery('')}
-                          className="min-h-[38px] px-3.5 rounded-xl border border-[#C9B99B] dark:border-[#364F59] bg-[#FBF6EB] dark:bg-[#132129] text-xs font-bold text-[#154A52] dark:text-[#78D3DC] hover:border-[#8A6B3E] transition-colors motion-reduce:transition-none cursor-pointer"
+                          className="min-h-[44px] px-4 rounded-xl border border-[#D1BC8E] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#141E26] text-xs font-bold text-[#264B53] dark:text-[#A9B7C0] hover:border-[#E08A3C] transition-colors motion-reduce:transition-none cursor-pointer"
                         >
                           مسح البحث
                         </button>
@@ -1266,25 +1406,27 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                                 setSearchQuery('');
                                 onSelectOrder(order);
                               }}
-                              className="w-full text-right p-2.5 min-h-[44px] hover:bg-[#E4D7BF] dark:hover:bg-[#22353E] rounded-xl cursor-pointer flex items-center justify-between gap-3 text-xs transition-colors motion-reduce:transition-none"
+                              className="w-full text-right p-2.5 min-h-[44px] hover:bg-[#F0E2C6]/60 dark:hover:bg-[#264B53] rounded-xl cursor-pointer flex items-center justify-between gap-3 text-xs transition-colors motion-reduce:transition-none"
                             >
                               <div className="flex items-center gap-2.5 min-w-0">
-                                <span className="w-7 h-7 rounded-lg bg-[#CC7233]/12 text-[#B55E24] dark:text-[#F0B173] flex items-center justify-center shrink-0">
+                                <span className="w-7 h-7 rounded-lg bg-[#F5DCBB]/65 text-[#8E4F37] dark:bg-[#B87355]/18 dark:text-[#E09F84] flex items-center justify-center shrink-0">
                                   <ClipboardList className="w-3.5 h-3.5" />
                                 </span>
                                 <div className="min-w-0">
-                                  <span className="font-bold text-[#171C20] dark:text-white flex items-center gap-1.5 truncate">
-                                    <span className="font-mono text-[#694E28] dark:text-[#F0B173] tabular-nums">#{order.orderNumber}</span>
-                                    <span className="truncate">{order.clientName}</span>
+                                  <span className="font-bold text-[#1E2B33] dark:text-[#F2F4F5] flex items-center gap-1.5 flex-wrap">
+                                    <span className="font-mono text-[#A65C1B] dark:text-[#F0A85E] tabular-nums">#{order.orderNumber}</span>
+                                    <span>{order.clientName}</span>
                                   </span>
-                                  <span className="text-[#666B6E] dark:text-[#C5CDD2] text-[11px] block truncate">
+                                  <span className="text-[#6F6046] dark:text-[#A9B7C0] text-xs block">
                                     طلب · {statusCfg?.label || order.status}
                                   </span>
                                 </div>
                               </div>
-                              <span className="font-bold text-[#171C20] dark:text-white tabular-nums shrink-0">
-                                {fin.totalPrice} {currencySymbol}
-                              </span>
+                              <MoneyDisplay
+                                amount={fin.totalPrice}
+                                className="font-bold text-[#1E2B33] dark:text-white shrink-0"
+                                unitClassName="text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]"
+                              />
                             </button>
                           );
                         })}
@@ -1295,22 +1437,26 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                             type="button"
                             onClick={() => {
                               setSearchQuery('');
-                              onNavigateTab('clients');
+                              if (onSelectClient) {
+                                onSelectClient(client);
+                              } else {
+                                onNavigateTab('clients');
+                              }
                             }}
-                            className="w-full text-right p-2.5 min-h-[44px] hover:bg-[#E4D7BF] dark:hover:bg-[#22353E] rounded-xl cursor-pointer flex items-center justify-between gap-3 text-xs transition-colors motion-reduce:transition-none"
+                            className="w-full text-right p-2.5 min-h-[44px] hover:bg-[#F0E2C6]/60 dark:hover:bg-[#264B53] rounded-xl cursor-pointer flex items-center justify-between gap-3 text-xs transition-colors motion-reduce:transition-none"
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <span className="w-7 h-7 rounded-lg bg-[#154A52]/12 text-[#154A52] dark:text-[#78D3DC] flex items-center justify-center shrink-0">
+                              <span className="w-7 h-7 rounded-lg bg-[#E6ECEF]/65 text-[#264B53] dark:bg-[#345E67]/45 dark:text-[#A9B7C0] flex items-center justify-center shrink-0">
                                 <Users className="w-3.5 h-3.5" />
                               </span>
                               <div className="min-w-0">
-                                <span className="font-bold text-[#171C20] dark:text-white block truncate">{client.name}</span>
-                                <span className="text-[#666B6E] dark:text-[#C5CDD2] text-[11px] font-mono block tabular-nums truncate" dir="ltr">
+                                <span className="font-bold text-[#1E2B33] dark:text-[#F2F4F5] block">{client.name}</span>
+                                <span className="text-[#6F6046] dark:text-[#A9B7C0] text-xs font-mono block tabular-nums" dir="ltr">
                                   {client.phone || 'بدون جوال'}
                                 </span>
                               </div>
                             </div>
-                            <span className="text-[11px] font-bold text-[#154A52] dark:text-[#78D3DC] shrink-0">عميل</span>
+                            <span className="text-xs font-bold text-[#264B53] dark:text-[#A9B7C0] shrink-0">عميل</span>
                           </button>
                         ))}
 
@@ -1323,20 +1469,20 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                               if (onOpenInventory) onOpenInventory();
                               else onNavigateTab('inventory');
                             }}
-                            className="w-full text-right p-2.5 min-h-[44px] hover:bg-[#E4D7BF] dark:hover:bg-[#22353E] rounded-xl cursor-pointer flex items-center justify-between gap-3 text-xs transition-colors motion-reduce:transition-none"
+                            className="w-full text-right p-2.5 min-h-[44px] hover:bg-[#F0E2C6]/60 dark:hover:bg-[#264B53] rounded-xl cursor-pointer flex items-center justify-between gap-3 text-xs transition-colors motion-reduce:transition-none"
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <span className="w-7 h-7 rounded-lg bg-[#1F8F5A]/12 text-[#177247] dark:text-[#4CD493] flex items-center justify-center shrink-0">
+                              <span className="w-7 h-7 rounded-lg bg-[#E6ECEF]/70 text-[#264B53] dark:bg-[#264B53]/22 dark:text-[#A9B7C0] flex items-center justify-center shrink-0">
                                 <Package className="w-3.5 h-3.5" />
                               </span>
                               <div className="min-w-0">
-                                <span className="font-bold text-[#171C20] dark:text-white block truncate">{fabric.name}</span>
-                                <span className="text-[#666B6E] dark:text-[#C5CDD2] text-[11px] block truncate tabular-nums">
+                                <span className="font-bold text-[#1E2B33] dark:text-[#F2F4F5] block">{fabric.name}</span>
+                                <span className="text-[#6F6046] dark:text-[#A9B7C0] text-xs block tabular-nums">
                                   قماش · متاح {fabric.quantity} {fabric.unit === 'meter' ? 'متر' : fabric.unit === 'yard' ? 'ياردة' : fabric.unit === 'roll' ? 'لفة' : 'قطعة'}
                                 </span>
                               </div>
                             </div>
-                            <span className={`text-[11px] font-bold shrink-0 ${fabric.quantity <= fabric.minAlertThreshold ? 'text-[#B55E24] dark:text-[#F0B173]' : 'text-[#177247] dark:text-[#4CD493]'}`}>
+                            <span className={`text-xs font-bold shrink-0 ${fabric.quantity <= fabric.minAlertThreshold ? 'text-[#8E4F37] dark:text-[#E09F84]' : 'text-[#264B53] dark:text-[#A9B7C0]'}`}>
                               {fabric.quantity <= fabric.minAlertThreshold ? 'قرب يخلص' : 'مخزون'}
                             </span>
                           </button>
@@ -1350,7 +1496,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
               <button
                 type="button"
                 onClick={navigateToCurrentFilterOrders}
-                className="hidden lg:inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl border border-[#C9B99B] dark:border-[#304750] text-xs font-bold text-[#154A52] dark:text-[#F0B173] hover:bg-[#DDD0B8] dark:hover:bg-[#233742] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="hidden lg:inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl border border-[#D1BC8E] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#141E26] text-xs font-bold text-[#264B53] dark:text-[#F0A85E] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 <span>إدارة الطلبات</span>
                 <ArrowLeft className="w-3.5 h-3.5" />
@@ -1362,14 +1508,14 @@ const DashboardComponent: React.FC<DashboardProps> = ({
           <div className="relative z-10 space-y-2.5">
             {activeOrders.length > 0 && (
               <div
-                className="ghorzah-recessed-track h-2.5 w-full rounded-full overflow-hidden flex gap-0.5 bg-[#EAE3D5] dark:bg-[#0A1417] p-[1.5px]"
+                className="ghorzah-recessed-track h-2.5 w-full rounded-full overflow-hidden flex gap-0.5 bg-[#F0E2C6] dark:bg-[#141E26] p-[1.5px]"
                 aria-label="شريط توزيع الطلبات على مراحل التنفيذ"
               >
                 {[
-                  { id: 'stage_1' as OrderFilterTab, label: 'استلام', count: stage1Orders.length, cls: 'bg-gradient-to-l from-[#B48430] to-[#E2BA68] rounded-full' },
-                  { id: 'stage_2' as OrderFilterTab, label: 'قص', count: stage2Orders.length, cls: 'bg-gradient-to-l from-[#123E35] to-[#2B7C6B] rounded-full' },
-                  { id: 'stage_3' as OrderFilterTab, label: 'خياطة وبروفة', count: stage3Orders.length, cls: 'bg-gradient-to-l from-[#1B4252] to-[#3B829E] rounded-full' },
-                  { id: 'ready' as OrderFilterTab, label: 'جاهز', count: stage4Orders.length, cls: 'bg-gradient-to-l from-[#187A4E] to-[#4CD493] rounded-full' },
+                  { id: 'stage_1' as OrderFilterTab, label: 'استلام', count: stage1Orders.length, cls: 'bg-[#E08A3C] rounded-full' },
+                  { id: 'stage_2' as OrderFilterTab, label: 'قص', count: stage2Orders.length, cls: 'bg-[#1E2B33] dark:bg-[#345E67] rounded-full' },
+                  { id: 'stage_3' as OrderFilterTab, label: 'خياطة وبروفة', count: stage3Orders.length, cls: 'bg-[#8E4F37] rounded-full' },
+                  { id: 'ready' as OrderFilterTab, label: 'جاهز', count: stage4Orders.length, cls: 'bg-[#264B53] dark:bg-[#264B53] rounded-full' },
                 ]
                   .filter((s) => s.count > 0)
                   .map((seg) => {
@@ -1390,25 +1536,25 @@ const DashboardComponent: React.FC<DashboardProps> = ({
               </div>
             )}
 
-            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            <div className="flex flex-nowrap overflow-x-auto no-scrollbar items-center gap-1.5 text-xs pb-0.5">
               <button
                 type="button"
                 onClick={() => setActiveFilter('all')}
-                className={`min-h-[38px] px-3 rounded-xl font-bold transition-[background-color,color,border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none cursor-pointer border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5963E] ${
+                className={`min-h-[44px] px-3.5 rounded-xl font-bold whitespace-nowrap shrink-0 transition-[background-color,color,border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none cursor-pointer border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C] ${
                   activeFilter === 'all'
-                    ? 'bg-gradient-to-b from-[#175146] to-[#0E362E] text-white border-[#E8C986]/50 atelier-btn-highlight'
-                    : 'atelier-btn-parchment bg-gradient-to-b from-[#FFFFFF] to-[#F6F1E7] dark:from-[#17282D] dark:to-[#111F23] text-[#121817] dark:text-[#D3E0E4] border-[#E3D9C6] dark:border-[#273E44] hover:border-[#C5963E]/70'
+                    ? 'bg-gradient-to-b from-[#264B53] to-[#1E2B33] text-white border-[#E08A3C]/60 atelier-btn-highlight'
+                    : 'atelier-btn-parchment bg-gradient-to-b from-[#FFFCF5] to-[#F0E2C6] dark:from-[#264B53] dark:to-[#141E26] text-[#1E2B33] dark:text-[#F2F4F5] border-[#D1BC8E] dark:border-[#345E67] hover:border-[#E08A3C]/75'
                 }`}
               >
                 الكل
               </button>
 
               {[
-                { id: 'stage_1' as OrderFilterTab, stage: 1 as const, label: 'استلام', count: stage1Orders.length, textCls: 'text-[#946620] dark:text-[#ECCD8B]' },
-                { id: 'stage_2' as OrderFilterTab, stage: 2 as const, label: 'قص', count: stage2Orders.length, textCls: 'text-[#123E35] dark:text-[#78D3DC]' },
-                { id: 'stage_3' as OrderFilterTab, stage: 3 as const, label: 'خياطة وبروفة', count: stage3Orders.length, textCls: 'text-[#1B4252] dark:text-[#8AC9F0]' },
-                { id: 'ready' as OrderFilterTab, stage: 4 as const, label: 'جاهز', count: stage4Orders.length, textCls: 'text-[#123E35] dark:text-[#4CD493]' },
-                { id: 'urgent' as OrderFilterTab, stage: null, label: 'مستعجل', count: urgentOrders.length, textCls: 'text-[#8C2536] dark:text-[#FF8596]' },
+                { id: 'stage_1' as OrderFilterTab, stage: 1 as const, label: 'استلام', count: stage1Orders.length, textCls: 'text-[#A65C1B] dark:text-[#F0A85E]' },
+                { id: 'stage_2' as OrderFilterTab, stage: 2 as const, label: 'قص', count: stage2Orders.length, textCls: 'text-[#264B53] dark:text-[#A9B7C0]' },
+                { id: 'stage_3' as OrderFilterTab, stage: 3 as const, label: 'خياطة وبروفة', count: stage3Orders.length, textCls: 'text-[#8E4F37] dark:text-[#E09F84]' },
+                { id: 'ready' as OrderFilterTab, stage: 4 as const, label: 'جاهز', count: stage4Orders.length, textCls: 'text-[#217860] dark:text-[#5CD1B0]' },
+                { id: 'urgent' as OrderFilterTab, stage: null, label: 'مستعجل', count: urgentOrders.length, textCls: 'text-[#B94A58] dark:text-[#E87E8B]' },
               ].map((seg) => {
                 const isSelected = activeFilter === seg.id;
                 return (
@@ -1416,16 +1562,16 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                     key={seg.id}
                     type="button"
                     onClick={() => setActiveFilter((prev) => (prev === seg.id ? 'all' : seg.id))}
-                    className={`min-h-[38px] px-3 rounded-xl font-bold transition-[background-color,color,border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none cursor-pointer inline-flex items-center gap-1.5 border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5963E] ${
+                    className={`min-h-[44px] px-3.5 rounded-xl font-bold whitespace-nowrap shrink-0 transition-[background-color,color,border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none cursor-pointer inline-flex items-center gap-1.5 border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C] ${
                       isSelected
-                        ? 'bg-[#FFFFFF] dark:bg-[#1C3137] border-[#C5963E] dark:border-[#E8C986] ring-1 ring-[#C5963E]/24 shadow-[0_3px_10px_-3px_rgba(197,150,62,0.22)] text-[#121817] dark:text-white'
-                        : 'atelier-btn-parchment bg-gradient-to-b from-[#FFFFFF] to-[#F6F1E7] dark:from-[#17282D] dark:to-[#111F23] text-[#353C3A] dark:text-[#D3E0E4] border-[#E3D9C6] dark:border-[#273E44] hover:border-[#C5963E]/70'
+                        ? 'bg-[#FFFCF5] dark:bg-[#264B53] border-[#E08A3C] dark:border-[#F0A85E] ring-1 ring-[#E08A3C]/30 shadow-[0_3px_10px_-3px_rgba(223,163,42,0.25)] text-[#1E2B33] dark:text-white'
+                        : 'atelier-btn-parchment bg-gradient-to-b from-[#FFFCF5] to-[#F3E6CA] dark:from-[#244951] dark:to-[#141E26] text-[#1E2B33] dark:text-[#F2F4F5] border-[#D1BC8E] dark:border-[#345E67] hover:border-[#E08A3C]/75'
                     }`}
                   >
                     {seg.stage ? (
                       <AtelierStageCrest stage={seg.stage} className={`w-3.5 h-3.5 shrink-0 ${seg.textCls}`} />
                     ) : (
-                      <Flame className={`w-3.5 h-3.5 shrink-0 ${seg.textCls}`} />
+                      <Clock className={`w-3.5 h-3.5 shrink-0 ${seg.textCls}`} />
                     )}
                     <span>{seg.label}</span>
                     <span className={`tabular-nums font-black ${seg.textCls}`}>{seg.count}</span>
@@ -1437,7 +1583,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveFilter('all')}
-                  className="min-h-[38px] px-3 rounded-xl font-bold bg-[#806237] text-white inline-flex items-center gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#CC7233]"
+                  className="min-h-[44px] px-3.5 rounded-xl font-bold whitespace-nowrap shrink-0 bg-[#264B53] dark:bg-[#F0A85E] text-white dark:text-[#141E26] inline-flex items-center gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C]"
                 >
                   <span>{activeFilter === 'today' ? 'تسليمات اليوم' : 'مبالغ متبقية'}</span>
                   <X className="w-3.5 h-3.5" />
@@ -1451,7 +1597,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
         {displayedOrders.length === 0 ? (
           <div className="p-4 sm:p-6">
             <EmptyState
-              icon={<Atelier3DShears className="w-7 h-7" />}
+              icon={<Scissors className="w-6 h-6 text-[#A65C1B] dark:text-[#F0A85E]" />}
               title={
                 searchQuery.trim()
                   ? 'لا توجد طلبات مطابقة للبحث'
@@ -1505,47 +1651,55 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                     key={`${activeFilter}-${order.id}`}
                     style={{ '--atelier-delay': `${Math.min(idx, 5) * 32}ms` } as React.CSSProperties}
                     onClick={() => onSelectOrder(order)}
-                    className={`atelier-order-card atelier-card-cascade group overflow-hidden rounded-2xl border p-4 transition-[transform,border-color,box-shadow,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none cursor-pointer flex flex-col justify-between gap-3 bg-gradient-to-b from-[#FFFFFF] to-[#FCF9F3] dark:from-[#17282D] dark:to-[#122024] hover:-translate-y-0.5 ${
+                    className={`atelier-order-card atelier-card-cascade group overflow-hidden rounded-2xl border p-4 transition-[transform,border-color,box-shadow,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none cursor-pointer flex flex-col justify-between gap-3 bg-gradient-to-b from-[#FFFCF5] to-[#FBF3E2] dark:from-[#244951] dark:to-[#141E26] hover:-translate-y-0.5 ${
                       isOverdue
-                        ? 'border-rose-400/65 dark:border-rose-500/45'
-                        : 'border-[#E3D9C6] dark:border-[#273E44] hover:border-[#C5963E]/75 dark:hover:border-[#E8C986]/60'
+                        ? 'border-[#B94A58]/70 dark:border-[#B94A58]/55'
+                        : 'border-[#DECDA6] dark:border-[#345E67] hover:border-[#E08A3C]/80 dark:hover:border-[#F0A85E]/60'
                     }`}
                   >
                     <span
                       aria-hidden="true"
                       className={`pointer-events-none absolute top-0 inset-x-6 h-[1.5px] bg-gradient-to-l from-transparent ${
-                        isOverdue ? 'via-[#D83E53]/75' : 'via-[#C5963E]/75 dark:via-[#E8C986]/75'
+                        isOverdue ? 'via-[#B94A58]/75' : 'via-[#E08A3C]/80 dark:via-[#F0A85E]/75'
                       } to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200`}
                     />
                     <div className="space-y-2.5">
                       <div className="flex items-start justify-between gap-2.5">
                         <div className="flex items-start gap-2.5 min-w-0">
-                          <span
+                          <div
+                            className="relative w-9 h-9 rounded-xl bg-gradient-to-b from-[#FFFCF5] to-[#F0E2C6] dark:from-[#264B53] dark:to-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-none"
                             aria-hidden="true"
-                            className="atelier-swatch-hover mt-1 w-3.5 h-3.5 rounded-full border border-black/15 dark:border-white/25 ring-2 ring-[#E5944D]/20 dark:ring-[#F6D692]/20 shrink-0"
-                            style={{
-                              background:
-                                swatch.isReversible && swatch.secondaryColor
-                                  ? `linear-gradient(135deg, ${swatch.primaryColor} 50%, ${swatch.secondaryColor} 50%)`
-                                  : swatch.primaryColor,
-                            }}
-                          />
+                          >
+                            <GarmentMiniGlyph
+                              kind={resolveOrderGarmentKind(order)}
+                              className="w-6 h-6"
+                            />
+                            <span
+                              className="atelier-swatch-hover absolute -bottom-1.5 -left-1.5 w-3 h-3 rounded-full border border-white dark:border-[#141E26] ring-1 ring-black/15 dark:ring-[#F0A85E]/55 shadow-2xs"
+                              style={{
+                                background:
+                                  swatch.isReversible && swatch.secondaryColor
+                                    ? `linear-gradient(135deg, ${swatch.primaryColor} 50%, ${swatch.secondaryColor} 50%)`
+                                    : swatch.primaryColor,
+                              }}
+                            />
+                          </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <h3 className="font-black text-sm text-[#171C20] dark:text-white group-hover:text-[#C86F32] dark:group-hover:text-[#E5944D] transition-colors duration-150 truncate">
+                              <h3 className="font-black text-[14.5px] sm:text-[15px] text-[#1E2B33] dark:text-[#F2F4F5] group-hover:text-[#264B53] dark:group-hover:text-[#F0A85E] transition-colors duration-150 line-clamp-2">
                                 {order.clientName}
                               </h3>
-                              <span className="font-mono font-black text-xs text-[#C86F32] dark:text-[#E5944D] tabular-nums">
+                              <span className="ghorzah-kpi-num font-black text-[12.5px] text-[#A65C1B] dark:text-[#F0A85E] tabular-nums shrink-0">
                                 #{order.orderNumber}
                               </span>
                               {order.isUrgent && (
-                                <span title="مستعجل" className="inline-flex items-center gap-0.5 text-[10px] font-black text-[#D83E53] dark:text-[#EE687B]">
-                                  <Flame className="w-3 h-3 shrink-0" />
+                                <span title="مستعجل" className="inline-flex items-center gap-1 text-xs font-black text-[#8E4F37] dark:text-[#E09F84] shrink-0">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-[#B87355] shrink-0" aria-hidden="true" />
                                   مستعجل
                                 </span>
                               )}
                             </div>
-                            <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#525E68] dark:text-[#9CB0BC] tabular-nums mt-0.5">
+                            <div className="flex items-center gap-1 text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0] tabular-nums mt-0.5">
                               <span dir="ltr">{order.clientPhone || 'بدون جوال'}</span>
                               {order.clientPhone?.trim() && (
                                 <button
@@ -1553,12 +1707,12 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                                   onClick={(e) => handleCopyPhone(e, order)}
                                   title="نسخ رقم الجوال"
                                   aria-label="نسخ رقم الجوال"
-                                  className="w-5 h-5 inline-flex items-center justify-center rounded hover:bg-[#D5C6AA] dark:hover:bg-[#2A414E] cursor-pointer"
+                                  className="min-w-[44px] min-h-[44px] -my-2 inline-flex items-center justify-center rounded-xl hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] cursor-pointer"
                                 >
                                   {copiedPhoneId === order.id ? (
-                                    <Check className="w-3 h-3 text-[#1F8F5A] dark:text-[#4CD493]" />
+                                    <Check className="w-3.5 h-3.5 text-[#264B53] dark:text-[#A9B7C0]" />
                                   ) : (
-                                    <Copy className="w-3 h-3" />
+                                    <Copy className="w-3.5 h-3.5" />
                                   )}
                                 </button>
                               )}
@@ -1567,25 +1721,37 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                         </div>
 
                         <div className="text-left shrink-0 tabular-nums">
-                          <div className="text-sm font-black text-[#171C20] dark:text-white">
-                            {fin.totalPrice.toLocaleString()} {currencySymbol}
+                          <div className="text-[16px] sm:text-[17px] font-black ghorzah-kpi-num text-[#1E2B33] dark:text-white leading-tight">
+                            <MoneyDisplay
+                              amount={fin.totalPrice}
+                              unitClassName="text-xs font-extrabold text-[#6F6046] dark:text-[#A9B7C0]"
+                            />
                           </div>
                           <div
-                            className={`text-[11px] font-bold ${
+                            className={`text-xs font-extrabold mt-0.5 ${
                               fin.remainingPrice > 0
-                                ? 'text-[#C86F32] dark:text-[#E5944D]'
-                                : 'text-[#177247] dark:text-[#4CD493]'
+                                ? 'text-[#8E4F37] dark:text-[#E09F84]'
+                                : 'text-[#264B53] dark:text-[#A9B7C0]'
                             }`}
                           >
-                            {fin.remainingPrice > 0
-                              ? `متبقي ${fin.remainingPrice.toLocaleString()} ${currencySymbol}`
-                              : 'مسدد ✓'}
+                            {fin.remainingPrice > 0 ? (
+                              <MoneyDisplay
+                                amount={fin.remainingPrice}
+                                prefix={<span>متبقي</span>}
+                                unitClassName="text-xs font-bold text-[#8E4F37]/85 dark:text-[#E09F84]/85"
+                              />
+                            ) : (
+                              <span className="inline-flex items-center gap-1">
+                                <span>مسدد</span>
+                                <Check className="w-3.5 h-3.5 stroke-[2.75] shrink-0" aria-hidden="true" />
+                              </span>
+                            )}
                           </div>
                         </div>
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-2 border-t border-[#E6DAC4]/80 dark:border-[#243842]">
-                        <div className="inline-flex items-center gap-1.5 font-bold text-[#154A52] dark:text-[#78D3DC] min-w-0">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-2 border-t border-[#F0E2C6] dark:border-[#345E67]/75">
+                        <div className="inline-flex items-center flex-wrap gap-1.5 font-bold text-[#264B53] dark:text-[#A9B7C0] min-w-0">
                           {isNecktieOrder(order) ? (
                             <Tag className="w-3.5 h-3.5 shrink-0" />
                           ) : (
@@ -1604,24 +1770,24 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                               className="w-3.5 h-3.5 shrink-0"
                             />
                           )}
-                          <span className="truncate">{order.garmentType || garmentLabel}</span>
+                          <span>{order.garmentType || garmentLabel}</span>
                           {order.fabricDetails && (
-                            <span className="text-[11px] font-medium text-[#5C5347] dark:text-[#9CB0BC] truncate">
+                            <span className="text-xs font-medium text-[#6F6046] dark:text-[#A9B7C0]">
                               · {order.fabricDetails}
                             </span>
                           )}
                         </div>
 
-                        <div className="text-[11px] tabular-nums flex items-center gap-2 shrink-0">
+                        <div className="text-xs tabular-nums flex items-center gap-2 shrink-0">
                           {order.deliveryDate ? (
-                            <span className={`font-bold ${isOverdue ? 'text-[#C42D42] dark:text-[#FF8596]' : 'text-[#171C20] dark:text-[#E2EBF0]'}`}>
+                            <span className={`font-bold ${isOverdue ? 'text-[#B94A58] dark:text-[#E87E8B]' : 'text-[#1E2B33] dark:text-[#F2F4F5]'}`}>
                               {schedule.label || order.deliveryDate.slice(0, 10)}
                             </span>
                           ) : (
-                            <span className="text-[#6E6557] dark:text-[#8CA0AC]">غير محدد</span>
+                            <span className="text-[#6F6046] dark:text-[#A9B7C0]">غير محدد</span>
                           )}
                           {fittingInfo && (
-                            <span className="text-[#9E4F1B] dark:text-[#F0B173]">
+                            <span className="text-[#8E4F37] dark:text-[#E09F84]">
                               · بروفة {fittingInfo.dateStr}
                             </span>
                           )}
@@ -1633,13 +1799,13 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                           <span
                             className={`w-2 h-2 rounded-full ${
                               order.status === 'ready' || order.status === 'delivered'
-                                ? 'bg-[#1F8F5A]'
+                                ? 'bg-[#264B53]'
                                 : isOverdue
-                                ? 'bg-[#D83E53]'
-                                : 'bg-[#806237]'
+                                ? 'bg-[#B94A58]'
+                                : 'bg-[#E08A3C]'
                             }`}
                           />
-                          <span className="text-[#171C20] dark:text-white">
+                          <span className="text-[#1E2B33] dark:text-[#F2F4F5]">
                             {statusCfg?.label || order.status}
                           </span>
                         </div>
@@ -1650,9 +1816,9 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                               className={`h-1.5 rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                                 s <= pipeline.step
                                   ? s === pipeline.step
-                                    ? 'w-6 bg-gradient-to-l from-[#1F8F5A] to-[#4CD493] dark:from-[#2CB373] dark:to-[#7DE0AE]'
-                                    : 'w-5 bg-[#1F8F5A] dark:bg-[#4CD493]'
-                                  : 'w-4 bg-[#D8CAAF] dark:bg-[#2C424C]'
+                                    ? 'w-6 bg-gradient-to-l from-[#264B53] to-[#E08A3C] dark:from-[#264B53] dark:to-[#F0A85E]'
+                                    : 'w-5 bg-[#264B53] dark:bg-[#264B53]'
+                                  : 'w-4 bg-[#D1BC8E] dark:bg-[#345E67]'
                               }`}
                             />
                           ))}
@@ -1661,14 +1827,14 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                     </div>
 
                     <div
-                      className="flex flex-wrap items-center justify-between gap-1.5 pt-2.5 border-t border-[#E6DAC4]/80 dark:border-[#243842]"
+                      className="flex flex-wrap items-center justify-between gap-1.5 pt-2.5 border-t border-[#F0E2C6] dark:border-[#345E67]/75"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <Button
                         variant="primary"
                         size="sm"
-                        className="min-h-[36px] px-2.5 text-[11px]"
-                        leftIcon={<CheckCircle2 className="w-3.5 h-3.5 text-[#F0B173]" />}
+                        className="min-h-[44px] px-3 text-xs"
+                        leftIcon={<CheckCircle2 className="w-3.5 h-3.5 text-[#F0A85E]" />}
                         onClick={(e) => handleQuickAdvanceStatus(e, order.id)}
                       >
                         {pipeline.nextActionLabel}
@@ -1683,7 +1849,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                               onOpenQuickPos(order);
                             }}
                             title="تحصيل المتبقي وإصدار سند قبض"
-                            className="min-h-[36px] px-2.5 rounded-lg text-[11px] font-black text-[#9E4F1B] dark:text-[#F0B173] bg-[#CC7233]/12 dark:bg-[#E5944D]/15 hover:bg-[#CC7233]/22 border border-[#CC7233]/25 dark:border-[#E5944D]/30 inline-flex items-center gap-1 cursor-pointer"
+                            className="min-h-[44px] px-3 rounded-xl text-xs font-black text-[#8E4F37] dark:text-[#E09F84] bg-[#F5DCBB]/45 dark:bg-[#B87355]/15 hover:bg-[#F5DCBB]/70 border border-[#E08A3C]/45 dark:border-[#B87355]/35 inline-flex items-center gap-1 cursor-pointer"
                           >
                             <Receipt className="w-3.5 h-3.5 shrink-0" />
                             <span>تحصيل</span>
@@ -1696,9 +1862,9 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                             onClick={(e) => handleSendWhatsAppUpdate(e, order)}
                             title="إرسال تحديث عبر واتساب"
                             aria-label="إرسال تحديث عبر واتساب"
-                            className="w-9 h-9 rounded-lg border border-[#C9B99B] dark:border-[#304750] bg-[#F9F3E6]/75 dark:bg-[#15242D] text-[#177247] dark:text-[#4CD493] hover:bg-[#1F8F5A]/12 flex items-center justify-center cursor-pointer"
+                            className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-xl border border-[#D1BC8E] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#141E26] text-[#264B53] dark:text-[#A9B7C0] hover:bg-[#E6ECEF]/40 dark:hover:bg-[#264B53] flex items-center justify-center cursor-pointer"
                           >
-                            <MessageCircle className="w-3.5 h-3.5" />
+                            <MessageCircle className="w-4 h-4" />
                           </button>
                         )}
 
@@ -1707,9 +1873,9 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                           onClick={() => onSelectOrder(order)}
                           title="عرض التفاصيل"
                           aria-label="عرض التفاصيل"
-                          className="w-9 h-9 rounded-lg border border-[#C9B99B] dark:border-[#304750] bg-[#F9F3E6]/75 dark:bg-[#15242D] text-[#171C20] dark:text-[#D0DBE2] hover:bg-[#E4D7BF] dark:hover:bg-[#233742] inline-flex items-center justify-center cursor-pointer"
+                          className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-xl border border-[#D1BC8E] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#141E26] text-[#1E2B33] dark:text-[#F2F4F5] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] inline-flex items-center justify-center cursor-pointer"
                         >
-                          <Eye className="w-3.5 h-3.5 text-[#C86F32] dark:text-[#E5944D]" />
+                          <Eye className="w-4 h-4 text-[#A65C1B] dark:text-[#F0A85E]" />
                         </button>
                       </div>
                     </div>
@@ -1718,7 +1884,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
               })}
             </div>
 
-            <div className="pt-2 border-t border-[#DACDB5] dark:border-[#2A3F49] flex flex-wrap items-center justify-center gap-2.5">
+            <div className="pt-2 border-t border-[#F0E2C6] dark:border-[#345E67]/75 flex flex-wrap items-center justify-center gap-2.5">
               {displayedOrders.length > visibleDashboardOrders.length && (
                 <Button
                   variant="outline"
@@ -1740,6 +1906,9 @@ const DashboardComponent: React.FC<DashboardProps> = ({
           </div>
         )}
       </section>
+
+      {/* 8px repeating gold dashed stitch decorative band above footer */}
+      <StitchSeparatorBand className="pt-2 opacity-85" />
 
     </div>
   );

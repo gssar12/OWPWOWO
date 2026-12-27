@@ -9,7 +9,7 @@ import {
   Check,
   AlertCircle,
   CheckCircle2,
-  Flame,
+  Clock,
   Layers,
   Ruler,
 } from 'lucide-react';
@@ -113,6 +113,10 @@ import {
   OrderDatesFieldGroup,
   validateOrderDates,
 } from './ui/OrderDatesFieldGroup';
+import {
+  CombinedPairMiniPreview,
+  GarmentMiniGlyph,
+} from './ui/GhurzahAestheticArt';
 
 type CombinedMode =
   | 'thobe_yalak'
@@ -1439,7 +1443,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
       headerTone="navy"
       badge={
         isUrgent ? (
-          <StatusBadge tone="rose" size="xs" icon={<Flame className="w-3 h-3" />}>
+          <StatusBadge tone="rose" size="xs" icon={<Clock className="w-3 h-3" />}>
             مستعجل VIP
           </StatusBadge>
         ) : undefined
@@ -1506,9 +1510,15 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
                         onClick={() => setCombinedMode(m.id)}
                         className="p-3 flex items-center justify-between gap-2"
                       >
-                        <span className="text-xs font-black text-stone-950 dark:text-white">
-                          {m.label}
-                        </span>
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="inline-flex items-center -space-x-1 space-x-reverse rounded-lg bg-[#FBF3E2] dark:bg-[#132429] border border-[#DECDA6] dark:border-[#E08A3C]/30 px-1.5 py-1 text-[#1E2B33] dark:text-[#F0A85E] shrink-0">
+                            <GarmentMiniGlyph kind={m.piece1Kind} size={18} />
+                            <GarmentMiniGlyph kind={m.piece2Kind} size={18} />
+                          </span>
+                          <span className="text-xs font-black text-stone-950 dark:text-white truncate">
+                            {m.label}
+                          </span>
+                        </div>
                         {active && <Check className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />}
                       </OptionTile>
                     );
@@ -1557,7 +1567,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
                         <div className="text-xs font-black text-stone-900 dark:text-white truncate">
                           {c.name}
                         </div>
-                        <div className="text-[11px] text-stone-500 dark:text-[#93A1AA] tabular-nums" dir="ltr">
+                        <div className="text-[11px] text-stone-500 dark:text-[#A9B7C0] tabular-nums" dir="ltr">
                           {c.phone}
                         </div>
                       </div>
@@ -1618,7 +1628,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
               </div>
             )}
 
-            <div className="p-3.5 rounded-2xl bg-[#F4F7F9] dark:bg-[#0C161D] border border-[#CFDCE4] dark:border-[#304750] space-y-3">
+            <div className="p-3.5 rounded-2xl bg-[#F4F7F9] dark:bg-[#141E26] border border-[#CFDCE4] dark:border-[#345E67] space-y-3">
               <OrderDatesFieldGroup
                 receivedDate={receivedDate}
                 deliveryDate={deliveryDate}
@@ -1650,7 +1660,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
                 onChange={(e) => setIsUrgent(e.target.checked)}
                 className="w-4 h-4 accent-rose-600"
               />
-              <Flame className="w-3.5 h-3.5" />
+              <Clock className="w-3.5 h-3.5" />
               <span>تعيين الطلب المشترك كمستعجل VIP</span>
             </label>
           </div>
@@ -1659,7 +1669,33 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
         {/* STEP 2: Piece 1 (Thobe when thobe_yalak/thobe_shirt; Yalak when yalak_shirt) */}
         {step === 2 && usesThobe && (
           <div className={`${ORDER_MODAL_CARD_CLASS} space-y-4`}>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6EDF2] dark:border-[#243842] pb-3">
+            <CombinedPairMiniPreview
+              pieces={[
+                {
+                  kind: activeModeMeta.piece1Kind,
+                  label: activeModeMeta.piece1,
+                  colorHex:
+                    activeModeMeta.piece1Kind === 'thobe'
+                      ? thobeColor
+                      : activeModeMeta.piece1Kind === 'yalak'
+                        ? faceOneColor
+                        : activeModeMeta.piece1Kind === 'shirt'
+                          ? shirtDesign.fabricColor
+                          : pantsDesign.fabricColor,
+                },
+                {
+                  kind: activeModeMeta.piece2Kind,
+                  label: activeModeMeta.piece2,
+                  colorHex:
+                    activeModeMeta.piece2Kind === 'yalak'
+                      ? faceOneColor
+                      : activeModeMeta.piece2Kind === 'shirt'
+                        ? shirtDesign.fabricColor
+                        : pantsDesign.fabricColor,
+                },
+              ]}
+            />
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6EDF2] dark:border-[#345E67] pb-3">
               <h3 className="text-sm font-black text-stone-950 dark:text-white flex items-center gap-2">
                 <Scissors className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                 <span>الخطوة 2: تفاصيل ومقاسات وسعر وحالة الثوب (مستقلة)</span>
@@ -1683,7 +1719,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-stone-600 dark:text-[#93A1AA] mb-1">
+                  <label className="block text-[11px] font-bold text-stone-600 dark:text-[#A9B7C0] mb-1">
                     الياقة
                   </label>
                   <Select
@@ -1697,7 +1733,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
                   </Select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-stone-600 dark:text-[#93A1AA] mb-1">
+                  <label className="block text-[11px] font-bold text-stone-600 dark:text-[#A9B7C0] mb-1">
                     الكبك
                   </label>
                   <Select
@@ -1711,7 +1747,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
                   </Select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-stone-600 dark:text-[#93A1AA] mb-1">
+                  <label className="block text-[11px] font-bold text-stone-600 dark:text-[#A9B7C0] mb-1">
                     الجيب
                   </label>
                   <Select
@@ -1725,7 +1761,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
                   </Select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-stone-600 dark:text-[#93A1AA] mb-1">
+                  <label className="block text-[11px] font-bold text-stone-600 dark:text-[#A9B7C0] mb-1">
                     الردة / السحاب
                   </label>
                   <Select
@@ -1800,7 +1836,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
                     key={f.label}
                     className={`p-2.5 ${ORDER_MODAL_INSET_CLASS}`}
                   >
-                    <label className="block text-[10px] font-bold text-stone-500 dark:text-[#93A1AA] mb-1">
+                    <label className="block text-[10px] font-bold text-stone-500 dark:text-[#A9B7C0] mb-1">
                       {f.label} ({thobeUnit === 'cm' ? 'سم' : 'إنش'})
                     </label>
                     <input
@@ -1820,7 +1856,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
             {/* Thobe Fabric + Pricing */}
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 border-t border-stone-100 dark:border-[#334448]">
               <div>
-                <label className="block text-[11px] font-bold text-stone-600 dark:text-[#93A1AA] mb-1">
+                <label className="block text-[11px] font-bold text-stone-600 dark:text-[#A9B7C0] mb-1">
                   مصدر قماش الثوب
                 </label>
                 <Select
@@ -1834,7 +1870,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-[11px] font-bold text-stone-600 dark:text-[#93A1AA] mb-1">
+                <label className="block text-[11px] font-bold text-stone-600 dark:text-[#A9B7C0] mb-1">
                   {thobeFabricSource === 'inventory' ? 'قماش الثوب من المخزون' : 'وصف قماش الثوب'}
                 </label>
                 {thobeFabricSource === 'inventory' ? (
@@ -1862,11 +1898,11 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
 
               <div className="space-y-1">
                 <div className="flex items-center justify-between gap-1">
-                  <label className="block text-[11px] font-bold text-stone-600 dark:text-[#93A1AA]">
+                  <label className="block text-[11px] font-bold text-stone-600 dark:text-[#A9B7C0]">
                     الأمتار للثوب
                   </label>
                   {!isThobeMetersManual ? (
-                    <span className="text-[10px] font-bold text-[#154A52] dark:text-[#78D3DC] tabular-nums">
+                    <span className="text-[10px] font-bold text-[#1B5363] dark:text-[#9AC9D6] tabular-nums">
                       تلقائي
                     </span>
                   ) : (
@@ -1876,7 +1912,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
                         setIsThobeMetersManual(false);
                         setThobeMeters(autoThobeMeters);
                       }}
-                      className="text-[10px] font-black text-[#CC7233] hover:underline cursor-pointer tabular-nums"
+                      className="text-[10px] font-black text-[#E08A3C] hover:underline cursor-pointer tabular-nums"
                     >
                       تلقائي ({autoThobeMeters} م)
                     </button>
@@ -1960,14 +1996,14 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
                     <button
                       type="button"
                       onClick={() => setThobeDeposit(0)}
-                      className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#0C161D] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#525E68] dark:text-[#A6B6C0] cursor-pointer"
+                      className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#141E26] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#7A6B50] dark:text-[#A6B6C0] cursor-pointer"
                     >
                       بدون (0)
                     </button>
                     <button
                       type="button"
                       onClick={() => setThobeDeposit(parseFloat((numThobeTotal * 0.5).toFixed(2)))}
-                      className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#0C161D] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#154A52] dark:text-[#78D3DC] cursor-pointer"
+                      className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#141E26] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#1B5363] dark:text-[#9AC9D6] cursor-pointer"
                     >
                       نصف (50%)
                     </button>
@@ -2045,9 +2081,9 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
             </div>
 
             <div className={`lg:col-span-7 ${ORDER_MODAL_CARD_CLASS} space-y-4`}>
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6EDF2] dark:border-[#243842] pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6EDF2] dark:border-[#345E67] pb-3">
                 <h3 className="text-sm font-black text-stone-950 dark:text-white flex items-center gap-2">
-                  <Shirt className="w-4 h-4 text-[#154A52] dark:text-[#78D3DC]" />
+                  <Shirt className="w-4 h-4 text-[#1B5363] dark:text-[#9AC9D6]" />
                   <span>الخطوة {step}: تفاصيل ومقاسات وسعر اليلق / السديري (مستقلة)</span>
                 </h3>
                 <SegmentedTabs
@@ -2090,7 +2126,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
                     key={field.key}
                     className={`p-2.5 ${ORDER_MODAL_INSET_CLASS}`}
                   >
-                    <label className="block text-[10px] font-bold text-stone-500 dark:text-[#93A1AA] mb-1">
+                    <label className="block text-[10px] font-bold text-stone-500 dark:text-[#A9B7C0] mb-1">
                       {field.label} ({yalakMeasurements.unit === 'inch' ? 'إنش' : 'سم'})
                     </label>
                     <input
@@ -2113,7 +2149,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
               {/* Yalak Fabric + Pricing */}
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 border-t border-stone-100 dark:border-[#334448]">
                 <div>
-                  <label className="block text-[11px] font-bold text-stone-600 dark:text-[#93A1AA] mb-1">
+                  <label className="block text-[11px] font-bold text-stone-600 dark:text-[#A9B7C0] mb-1">
                     مصدر قماش اليلق
                   </label>
                   <Select
@@ -2127,7 +2163,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-bold text-stone-600 dark:text-[#93A1AA] mb-1">
+                  <label className="block text-[11px] font-bold text-stone-600 dark:text-[#A9B7C0] mb-1">
                     {yalakFabricSource === 'inventory' ? 'قماش اليلق من المخزون' : 'وصف قماش اليلق'}
                   </label>
                   {yalakFabricSource === 'inventory' ? (
@@ -2155,11 +2191,11 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
 
                 <div className="space-y-1">
                   <div className="flex items-center justify-between gap-1">
-                    <label className="block text-[11px] font-bold text-stone-600 dark:text-[#93A1AA]">
+                    <label className="block text-[11px] font-bold text-stone-600 dark:text-[#A9B7C0]">
                       الأمتار لليلق
                     </label>
                     {!isYalakMetersManual ? (
-                      <span className="text-[10px] font-bold text-[#154A52] dark:text-[#78D3DC] tabular-nums">
+                      <span className="text-[10px] font-bold text-[#1B5363] dark:text-[#9AC9D6] tabular-nums">
                         تلقائي
                       </span>
                     ) : (
@@ -2169,7 +2205,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
                           setIsYalakMetersManual(false);
                           setYalakMeters(autoYalakMeters);
                         }}
-                        className="text-[10px] font-black text-[#CC7233] hover:underline cursor-pointer tabular-nums"
+                        className="text-[10px] font-black text-[#E08A3C] hover:underline cursor-pointer tabular-nums"
                       >
                         تلقائي ({autoYalakMeters} م)
                       </button>
@@ -2253,14 +2289,14 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
                       <button
                         type="button"
                         onClick={() => setYalakDeposit(0)}
-                        className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#0C161D] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#525E68] dark:text-[#A6B6C0] cursor-pointer"
+                        className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#141E26] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#7A6B50] dark:text-[#A6B6C0] cursor-pointer"
                       >
                         بدون (0)
                       </button>
                       <button
                         type="button"
                         onClick={() => setYalakDeposit(parseFloat((numYalakTotal * 0.5).toFixed(2)))}
-                        className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#0C161D] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#154A52] dark:text-[#78D3DC] cursor-pointer"
+                        className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#141E26] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#1B5363] dark:text-[#9AC9D6] cursor-pointer"
                       >
                         نصف (50%)
                       </button>
@@ -2312,12 +2348,12 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
           (step === 3 && activeModeMeta.piece2Kind === 'shirt')) && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             <div className={`lg:col-span-5 lg:sticky lg:top-0 ${ORDER_MODAL_CARD_CLASS} space-y-3`}>
-              <div className="flex items-center justify-between gap-2 border-b border-[#E6EDF2] dark:border-[#243842] pb-2.5">
+              <div className="flex items-center justify-between gap-2 border-b border-[#E6EDF2] dark:border-[#345E67] pb-2.5">
                 <div>
                   <h3 className="text-sm font-black text-stone-950 dark:text-white">
                     معاينة القميص الأمامية
                   </h3>
-                  <p className="text-[11px] text-stone-500 dark:text-[#93A1AA]">
+                  <p className="text-[11px] text-stone-500 dark:text-[#A9B7C0]">
                     {liveShirtDesignForPreview.collarName} · {liveShirtDesignForPreview.fabricColorName}
                   </p>
                 </div>
@@ -2327,7 +2363,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
                 />
               </div>
 
-              <div className="studio-svg-stage rounded-2xl bg-[#F5F0E6]/75 dark:bg-[#0B1C19] border border-[#E2D8C4] dark:border-[#1E3B35] p-2.5 sm:p-3 flex items-center justify-center min-h-[230px] sm:min-h-[320px]">
+              <div className="studio-svg-stage rounded-2xl bg-[#FBF3E2]/75 dark:bg-[#0B1C19] border border-[#DECDA6] dark:border-[#1E3B35] p-2.5 sm:p-3 flex items-center justify-center min-h-[230px] sm:min-h-[320px]">
                 <ShirtPreviewSVG design={deferredShirtPreview} showStudioControls />
               </div>
 
@@ -2338,9 +2374,9 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
             </div>
 
             <div className={`lg:col-span-7 ${ORDER_MODAL_CARD_CLASS} space-y-4`}>
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6EDF2] dark:border-[#243842] pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6EDF2] dark:border-[#345E67] pb-3">
                 <h3 className="text-sm font-black text-stone-950 dark:text-white flex items-center gap-2">
-                  <Shirt className="w-4 h-4 text-[#154A52] dark:text-[#78D3DC]" />
+                  <Shirt className="w-4 h-4 text-[#1B5363] dark:text-[#9AC9D6]" />
                   <span>الخطوة {step}: تفاصيل ومقاسات وسعر القميص (مستقلة)</span>
                 </h3>
                 <SegmentedTabs
@@ -2376,7 +2412,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
               {/* Shirt 6 Measurements */}
               <div className="pt-2 border-t border-stone-100 dark:border-[#334448] space-y-2.5">
                 <span className="text-xs font-black text-stone-900 dark:text-white flex items-center gap-1.5">
-                  <Ruler className="w-3.5 h-3.5 text-[#CC7233] dark:text-[#E5944D]" />
+                  <Ruler className="w-3.5 h-3.5 text-[#E08A3C] dark:text-[#E08A3C]" />
                   <span>مقاسات القميص ({shirtMeasurements.unit === 'cm' ? 'سم' : 'إنش'})</span>
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -2385,7 +2421,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
                       key={field.key}
                       className={`p-2.5 ${ORDER_MODAL_INSET_CLASS}`}
                     >
-                      <label className="block text-[10px] font-bold text-stone-500 dark:text-[#93A1AA] mb-1">
+                      <label className="block text-[10px] font-bold text-stone-500 dark:text-[#A9B7C0] mb-1">
                         {field.label}
                       </label>
                       <input
@@ -2409,7 +2445,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
               {/* Shirt Fabric + Pricing */}
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 border-t border-stone-100 dark:border-[#334448]">
                 <div>
-                  <label className="block text-[11px] font-bold text-stone-600 dark:text-[#93A1AA] mb-1">
+                  <label className="block text-[11px] font-bold text-stone-600 dark:text-[#A9B7C0] mb-1">
                     مصدر قماش القميص
                   </label>
                   <Select
@@ -2423,7 +2459,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-bold text-stone-600 dark:text-[#93A1AA] mb-1">
+                  <label className="block text-[11px] font-bold text-stone-600 dark:text-[#A9B7C0] mb-1">
                     {shirtFabricSource === 'inventory' ? 'قماش القميص من المخزون' : 'وصف قماش القميص'}
                   </label>
                   {shirtFabricSource === 'inventory' ? (
@@ -2451,11 +2487,11 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
 
                 <div className="space-y-1">
                   <div className="flex items-center justify-between gap-1">
-                    <label className="block text-[11px] font-bold text-stone-600 dark:text-[#93A1AA]">
+                    <label className="block text-[11px] font-bold text-stone-600 dark:text-[#A9B7C0]">
                       الأمتار للقميص
                     </label>
                     {!isShirtMetersManual ? (
-                      <span className="text-[10px] font-bold text-[#154A52] dark:text-[#78D3DC] tabular-nums">
+                      <span className="text-[10px] font-bold text-[#1B5363] dark:text-[#9AC9D6] tabular-nums">
                         تلقائي
                       </span>
                     ) : (
@@ -2465,7 +2501,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
                           setIsShirtMetersManual(false);
                           setShirtMeters(autoShirtMeters);
                         }}
-                        className="text-[10px] font-black text-[#CC7233] hover:underline cursor-pointer tabular-nums"
+                        className="text-[10px] font-black text-[#E08A3C] hover:underline cursor-pointer tabular-nums"
                       >
                         تلقائي ({autoShirtMeters} م)
                       </button>
@@ -2549,14 +2585,14 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
                       <button
                         type="button"
                         onClick={() => setShirtDeposit(0)}
-                        className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#0C161D] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#525E68] dark:text-[#A6B6C0] cursor-pointer"
+                        className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#141E26] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#7A6B50] dark:text-[#A6B6C0] cursor-pointer"
                       >
                         بدون (0)
                       </button>
                       <button
                         type="button"
                         onClick={() => setShirtDeposit(parseFloat((numShirtTotal * 0.5).toFixed(2)))}
-                        className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#0C161D] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#154A52] dark:text-[#78D3DC] cursor-pointer"
+                        className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#141E26] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#1B5363] dark:text-[#9AC9D6] cursor-pointer"
                       >
                         نصف (50%)
                       </button>
@@ -2607,12 +2643,12 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
         {step === 3 && usesPants && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             <div className={`lg:col-span-5 lg:sticky lg:top-0 ${ORDER_MODAL_CARD_CLASS} space-y-3`}>
-              <div className="flex items-center justify-between gap-2 border-b border-[#E6EDF2] dark:border-[#243842] pb-2.5">
+              <div className="flex items-center justify-between gap-2 border-b border-[#E6EDF2] dark:border-[#345E67] pb-2.5">
                 <div>
                   <h3 className="text-sm font-black text-stone-950 dark:text-white">
                     معاينة البنطال الأمامية
                   </h3>
-                  <p className="text-[11px] text-stone-500 dark:text-[#93A1AA]">
+                  <p className="text-[11px] text-stone-500 dark:text-[#A9B7C0]">
                     {livePantsDesignForPreview.cutName} · {livePantsDesignForPreview.fabricColorName}
                   </p>
                 </div>
@@ -2622,7 +2658,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
                 />
               </div>
 
-              <div className="studio-svg-stage atelier-swatch-stage rounded-2xl bg-[radial-gradient(ellipse_at_top,_#F9F3E6_0%,_#EFE5D1_65%,_#E4D7BF_100%)] dark:bg-[radial-gradient(ellipse_at_top,_#182A35_0%,_#0E1A22_75%,_#091117_100%)] border border-[#C9B99B] dark:border-[#304750] p-3.5 flex items-center justify-center">
+              <div className="studio-svg-stage atelier-swatch-stage rounded-2xl bg-[radial-gradient(ellipse_at_top,_#F9F3E6_0%,_#EFE5D1_65%,_#E4D7BF_100%)] dark:bg-[radial-gradient(ellipse_at_top,_#182A35_0%,_#0E1A22_75%,_#091117_100%)] border border-[#D1BC8E] dark:border-[#345E67] p-3.5 flex items-center justify-center">
                 <PantsPreviewSVG
                   design={deferredPantsPreview}
                   measurements={pantsMeasurements}
@@ -2637,9 +2673,9 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
             </div>
 
             <div className={`lg:col-span-7 ${ORDER_MODAL_CARD_CLASS} space-y-4`}>
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6EDF2] dark:border-[#243842] pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6EDF2] dark:border-[#345E67] pb-3">
                 <h3 className="text-sm font-black text-stone-950 dark:text-white flex items-center gap-2">
-                  <Scissors className="w-4 h-4 text-[#CC7233] dark:text-[#E5944D]" />
+                  <Scissors className="w-4 h-4 text-[#E08A3C] dark:text-[#E08A3C]" />
                   <span>الخطوة 3: تفاصيل ومقاسات وسعر البنطال (مستقلة)</span>
                 </h3>
                 <SegmentedTabs
@@ -2686,7 +2722,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
               {/* Pants 6 Measurements */}
               <div className="pt-2 border-t border-stone-100 dark:border-[#334448] space-y-2.5">
                 <span className="text-xs font-black text-stone-900 dark:text-white flex items-center gap-1.5">
-                  <Ruler className="w-3.5 h-3.5 text-[#CC7233] dark:text-[#E5944D]" />
+                  <Ruler className="w-3.5 h-3.5 text-[#E08A3C] dark:text-[#E08A3C]" />
                   <span>مقاسات البنطال ({pantsMeasurements.unit === 'cm' ? 'سم' : 'إنش'})</span>
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -2695,7 +2731,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
                       key={field.key}
                       className={`p-2.5 ${ORDER_MODAL_INSET_CLASS}`}
                     >
-                      <label className="block text-[10px] font-bold text-stone-500 dark:text-[#93A1AA] mb-1">
+                      <label className="block text-[10px] font-bold text-stone-500 dark:text-[#A9B7C0] mb-1">
                         {field.label}
                       </label>
                       <input
@@ -2719,7 +2755,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
               {/* Pants Fabric + Pricing */}
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 border-t border-stone-100 dark:border-[#334448]">
                 <div>
-                  <label className="block text-[11px] font-bold text-stone-600 dark:text-[#93A1AA] mb-1">
+                  <label className="block text-[11px] font-bold text-stone-600 dark:text-[#A9B7C0] mb-1">
                     مصدر قماش البنطال
                   </label>
                   <Select
@@ -2733,7 +2769,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-bold text-stone-600 dark:text-[#93A1AA] mb-1">
+                  <label className="block text-[11px] font-bold text-stone-600 dark:text-[#A9B7C0] mb-1">
                     {pantsFabricSource === 'inventory' ? 'قماش البنطال من المخزون' : 'وصف قماش البنطال'}
                   </label>
                   {pantsFabricSource === 'inventory' ? (
@@ -2761,11 +2797,11 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
 
                 <div className="space-y-1">
                   <div className="flex items-center justify-between gap-1">
-                    <label className="block text-[11px] font-bold text-stone-600 dark:text-[#93A1AA]">
+                    <label className="block text-[11px] font-bold text-stone-600 dark:text-[#A9B7C0]">
                       الأمتار للبنطال
                     </label>
                     {!isPantsMetersManual ? (
-                      <span className="text-[10px] font-bold text-[#154A52] dark:text-[#78D3DC] tabular-nums">
+                      <span className="text-[10px] font-bold text-[#1B5363] dark:text-[#9AC9D6] tabular-nums">
                         تلقائي
                       </span>
                     ) : (
@@ -2775,7 +2811,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
                           setIsPantsMetersManual(false);
                           setPantsMeters(autoPantsMeters);
                         }}
-                        className="text-[10px] font-black text-[#CC7233] hover:underline cursor-pointer tabular-nums"
+                        className="text-[10px] font-black text-[#E08A3C] hover:underline cursor-pointer tabular-nums"
                       >
                         تلقائي ({autoPantsMeters} م)
                       </button>
@@ -2859,14 +2895,14 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
                       <button
                         type="button"
                         onClick={() => setPantsDeposit(0)}
-                        className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#0C161D] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#525E68] dark:text-[#A6B6C0] cursor-pointer"
+                        className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#141E26] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#7A6B50] dark:text-[#A6B6C0] cursor-pointer"
                       >
                         بدون (0)
                       </button>
                       <button
                         type="button"
                         onClick={() => setPantsDeposit(parseFloat((numPantsTotal * 0.5).toFixed(2)))}
-                        className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#0C161D] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#154A52] dark:text-[#78D3DC] cursor-pointer"
+                        className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#141E26] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#1B5363] dark:text-[#9AC9D6] cursor-pointer"
                       >
                         نصف (50%)
                       </button>
@@ -2918,7 +2954,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
           <div className="space-y-4">
             <div className={`${ORDER_MODAL_CARD_CLASS} !p-4 flex flex-wrap items-center justify-between gap-3`}>
               <div>
-                <span className="text-[11px] font-bold text-stone-500 dark:text-[#93A1AA] block">
+                <span className="text-[11px] font-bold text-stone-500 dark:text-[#A9B7C0] block">
                   ملخص الطلب المشترك ({activeModeMeta.label}) للعميل
                 </span>
                 <strong className="text-base font-black text-stone-950 dark:text-white">
@@ -2940,7 +2976,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
               {/* Thobe Summary Card */}
               {usesThobe && (
                 <div className={`${ORDER_MODAL_CARD_CLASS} !p-4 !border-amber-200 dark:!border-amber-500/30 space-y-2.5 text-xs`}>
-                  <div className="flex items-center justify-between border-b border-[#E6EDF2] dark:border-[#243842] pb-2">
+                  <div className="flex items-center justify-between border-b border-[#E6EDF2] dark:border-[#345E67] pb-2">
                     <span className="font-black text-sm text-stone-950 dark:text-white flex items-center gap-1.5">
                       <Scissors className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                       <span>قطعة الثوب المستقلة</span>
@@ -2968,13 +3004,13 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
 
               {/* Yalak Summary Card */}
               {usesYalak && (
-                <div className={`${ORDER_MODAL_CARD_CLASS} !p-4 !border-[#154A52]/25 dark:!border-[#52BFC9]/30 space-y-2.5 text-xs`}>
-                  <div className="flex items-center justify-between border-b border-[#DACDB5] dark:border-[#243842] pb-2">
+                <div className={`${ORDER_MODAL_CARD_CLASS} !p-4 !border-[#1B5363]/25 dark:!border-[#9AC9D6]/30 space-y-2.5 text-xs`}>
+                  <div className="flex items-center justify-between border-b border-[#DACDB5] dark:border-[#345E67] pb-2">
                     <span className="font-black text-sm text-stone-950 dark:text-white flex items-center gap-1.5">
-                      <Shirt className="w-4 h-4 text-[#154A52] dark:text-[#78D3DC]" />
+                      <Shirt className="w-4 h-4 text-[#1B5363] dark:text-[#9AC9D6]" />
                       <span>قطعة اليلق (السديري) المستقلة</span>
                     </span>
-                    <span className="font-black text-[#154A52] dark:text-[#78D3DC] tabular-nums">
+                    <span className="font-black text-[#1B5363] dark:text-[#9AC9D6] tabular-nums">
                       {numYalakTotal.toLocaleString()} {currencySymbol}
                     </span>
                   </div>
@@ -3016,7 +3052,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
               {/* Shirt Summary Card */}
               {usesShirt && (
                 <div className={`${ORDER_MODAL_CARD_CLASS} !p-4 !border-emerald-200 dark:!border-emerald-500/30 space-y-2.5 text-xs`}>
-                  <div className="flex items-center justify-between border-b border-[#E6EDF2] dark:border-[#243842] pb-2">
+                  <div className="flex items-center justify-between border-b border-[#E6EDF2] dark:border-[#345E67] pb-2">
                     <span className="font-black text-sm text-stone-950 dark:text-white flex items-center gap-1.5">
                       <Shirt className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                       <span>قطعة القميص المستقلة</span>
@@ -3026,7 +3062,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
                     </span>
                   </div>
                   <div className="flex flex-col xs:flex-row items-center xs:items-start gap-3">
-                    <div className="w-24 h-28 shrink-0 rounded-xl bg-[#EDF2F6] dark:bg-[#0C161D] p-1.5 flex items-center justify-center">
+                    <div className="w-24 h-28 shrink-0 rounded-xl bg-[#EDF2F6] dark:bg-[#141E26] p-1.5 flex items-center justify-center">
                       <ShirtPreviewSVG design={liveShirtDesignForPreview} compact />
                     </div>
                     <div className="space-y-1 text-stone-600 dark:text-stone-300 flex-1 min-w-0">
@@ -3056,9 +3092,9 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
               {/* Pants Summary Card */}
               {usesPants && (
                 <div className={`${ORDER_MODAL_CARD_CLASS} !p-4 !border-amber-300/80 dark:!border-amber-500/35 space-y-2.5 text-xs`}>
-                  <div className="flex items-center justify-between border-b border-[#E6EDF2] dark:border-[#243842] pb-2">
+                  <div className="flex items-center justify-between border-b border-[#E6EDF2] dark:border-[#345E67] pb-2">
                     <span className="font-black text-sm text-stone-950 dark:text-white flex items-center gap-1.5">
-                      <Scissors className="w-4 h-4 text-[#CC7233] dark:text-[#E5944D]" />
+                      <Scissors className="w-4 h-4 text-[#E08A3C] dark:text-[#E08A3C]" />
                       <span>قطعة البنطال المستقلة</span>
                     </span>
                     <span className="font-black text-amber-800 dark:text-amber-300 tabular-nums">
@@ -3066,7 +3102,7 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
                     </span>
                   </div>
                   <div className="flex flex-col xs:flex-row items-center xs:items-start gap-3">
-                    <div className="w-24 h-28 shrink-0 rounded-xl bg-[#EDF2F6] dark:bg-[#0C161D] p-1.5 flex items-center justify-center">
+                    <div className="w-24 h-28 shrink-0 rounded-xl bg-[#EDF2F6] dark:bg-[#141E26] p-1.5 flex items-center justify-center">
                       <PantsPreviewSVG design={livePantsDesignForPreview} compact />
                     </div>
                     <div className="space-y-1 text-stone-600 dark:text-stone-300 flex-1 min-w-0">

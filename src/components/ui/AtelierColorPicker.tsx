@@ -301,7 +301,7 @@ export const AtelierColorPicker: React.FC<AtelierColorPickerProps> = ({
         }}
         aria-label={ariaLabel || label}
         title={title || label}
-        className={`inline-flex items-center gap-2 rounded-xl border transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap shrink-0 bg-[#FAF7F0] dark:bg-[#14222A] border-[#C9B99B]/90 dark:border-[#364F59] hover:border-[#CC7233] text-[#171C20] dark:text-[#E5EDF2] shadow-2xs ${
+        className={`inline-flex items-center gap-2 rounded-xl border transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap shrink-0 bg-[#FAF7F0] dark:bg-[#14222A] border-[#C9B99B]/90 dark:border-[#364F59] hover:border-[#CC7233] text-[#1E2B33] dark:text-[#E5EDF2] shadow-2xs ${
           size === 'sm' ? 'px-2.5 min-h-[36px] text-[11px]' : 'px-3 min-h-[40px] text-xs'
         } ${className}`}
       >
@@ -335,14 +335,14 @@ export const AtelierColorPicker: React.FC<AtelierColorPickerProps> = ({
               if (e.target === e.currentTarget) setIsOpen(false);
             }}
             onClick={(e) => e.stopPropagation()}
-            className="fixed inset-0 z-[10050] flex items-center justify-center p-4 bg-[#0A171D]/45 backdrop-blur-[2px]"
+            className="fixed inset-0 z-[10050] flex items-center justify-center p-4 bg-[#141E26]/45 backdrop-blur-[2px]"
           >
             <div
               onMouseDown={(e) => e.stopPropagation()}
               className="w-full max-w-[332px] rounded-2xl border border-[#C9B99B] dark:border-[#364F59] bg-[#FAF7F0] dark:bg-[#16242C] shadow-2xl overflow-hidden"
             >
               {/* 1. Clean Header */}
-              <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[#E5D9C3] dark:border-[#263A44] bg-[#F3EBD9]/75 dark:bg-[#111D24]">
+              <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[#E5D9C3] dark:border-[#345E67] bg-[#F3EBD9]/75 dark:bg-[#111D24]">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
                     className="w-7 h-7 rounded-xl border border-black/20 dark:border-white/20 shrink-0 shadow-xs"
@@ -466,10 +466,10 @@ export const AtelierColorPicker: React.FC<AtelierColorPickerProps> = ({
               </div>
 
               {/* 3. Clean Footer: Hex Input + Confirm Button */}
-              <div className="flex items-center gap-2.5 px-4 py-3 border-t border-[#E5D9C3] dark:border-[#263A44] bg-[#F3EBD9]/55 dark:bg-[#111D24]">
+              <div className="flex items-center gap-2.5 px-4 py-3 border-t border-[#E5D9C3] dark:border-[#345E67] bg-[#F3EBD9]/55 dark:bg-[#111D24]">
                 <div
                   dir="ltr"
-                  className="flex items-center flex-1 bg-white dark:bg-[#0C161D] border border-[#CFDCE4] dark:border-[#304750] rounded-xl px-3 h-10 focus-within:border-[#CC7233]"
+                  className="flex items-center flex-1 bg-white dark:bg-[#0C161D] border border-[#CFDCE4] dark:border-[#345E67] rounded-xl px-3 h-10 focus-within:border-[#CC7233]"
                 >
                   <span className="text-xs font-mono font-bold text-[#626B73] dark:text-[#9DB0BA] select-none mr-1">
                     #
@@ -496,7 +496,7 @@ export const AtelierColorPicker: React.FC<AtelierColorPickerProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className="h-10 px-5 rounded-xl bg-[#154A52] hover:bg-[#103940] text-white text-xs font-black transition-colors cursor-pointer shrink-0"
+                  className="h-10 px-5 rounded-xl bg-[#1E2B33] hover:bg-[#103940] text-white text-xs font-black transition-colors cursor-pointer shrink-0"
                 >
                   تم
                 </button>

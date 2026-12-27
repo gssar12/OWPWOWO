@@ -39,7 +39,7 @@ export const AdminPageHeader: React.FC<AdminPageHeaderProps> = ({
 }) => {
   return (
     <section
-      className={`relative overflow-hidden bg-gradient-to-bl from-[#1F313B] via-[#1B2B34] to-[#16242C] border border-[#334952] rounded-2xl atelier-luxe-frame px-4 py-4 sm:px-6 sm:py-5 flex flex-col gap-4 ${className}`}
+      className={`relative overflow-hidden bg-gradient-to-bl from-[#1F313B] via-[#1B2B34] to-[#244951] border border-[#334952] rounded-2xl atelier-luxe-frame px-4 py-4 sm:px-6 sm:py-5 flex flex-col gap-4 ${className}`}
     >
       {/* Subtle Atelier Fabric Texture & Golden Top Rim */}
       <div
@@ -48,18 +48,18 @@ export const AdminPageHeader: React.FC<AdminPageHeaderProps> = ({
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] bg-gradient-to-l from-transparent via-[#E5944D]/65 to-transparent"
+        className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] bg-gradient-to-l from-transparent via-[#E08A3C]/65 to-transparent"
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -top-12 -right-12 w-40 h-40 rounded-full bg-[#E5944D]/8 blur-2xl"
+        className="pointer-events-none absolute -top-12 -right-12 w-40 h-40 rounded-full bg-[#E08A3C]/8 blur-2xl"
       />
       <AtelierCornerCrests tone="subtle" className="inset-2.5 opacity-60" />
 
       <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-3.5">
         <div className="flex items-start sm:items-center gap-3 min-w-0">
           {icon && (
-            <div className="atelier-medallion w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#154A52] via-[#133A42] to-[#0F1B23] border border-[#E5944D]/45 text-[#F0B173] shadow-[0_6px_16px_rgba(0,0,0,0.28)] flex items-center justify-center shrink-0">
+            <div className="atelier-medallion w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#1B5363] via-[#133A42] to-[#1E2B33] border border-[#E08A3C]/45 text-[#F0A85E] shadow-[0_6px_16px_rgba(0,0,0,0.28)] flex items-center justify-center shrink-0">
               {icon}
             </div>
           )}
@@ -87,7 +87,7 @@ export const AdminPageHeader: React.FC<AdminPageHeaderProps> = ({
       </div>
 
       {bottomSlot && (
-        <div className="relative z-10 pt-3.5 border-t border-[#304750]/85">{bottomSlot}</div>
+        <div className="relative z-10 pt-3.5 border-t border-[#345E67]/85">{bottomSlot}</div>
       )}
 
       <AtelierTapeRulerTrim className="absolute bottom-0 inset-x-6 opacity-40" />
@@ -211,8 +211,8 @@ export const AdminActionMenu: React.FC<AdminActionMenuProps> = ({
             : 'px-3 py-1.5 min-h-[36px] text-xs font-bold'
         } ${
           open
-            ? 'bg-[#22353E] border-[#E5944D]/60 text-amber-300 shadow-[0_0_0_2px_rgba(229,148,77,0.16)]'
-            : 'bg-[#0F1B23] hover:bg-[#22353E] border-[#334952] hover:border-[#4A6570] text-[#C5CDD2] hover:text-white'
+            ? 'bg-[#22353E] border-[#E08A3C]/60 text-amber-300 shadow-[0_0_0_2px_rgba(229,148,77,0.16)]'
+            : 'bg-[#1E2B33] hover:bg-[#22353E] border-[#334952] hover:border-[#4A6570] text-[#C5CDD2] hover:text-white'
         }`}
       >
         <MoreVertical className="w-4 h-4 shrink-0" />
@@ -223,13 +223,13 @@ export const AdminActionMenu: React.FC<AdminActionMenuProps> = ({
         <div
           role="menu"
           onClick={(e) => e.stopPropagation()}
-          className={`absolute top-full mt-1.5 z-40 w-56 bg-[#132028]/96 backdrop-blur-md border border-[#3E5560] rounded-2xl shadow-[0_18px_40px_rgba(0,0,0,0.45)] p-1.5 space-y-0.5 animate-in fade-in duration-100 overflow-hidden ${
+          className={`absolute top-full mt-1.5 z-40 w-56 bg-[#1E2B33]/96 backdrop-blur-md border border-[#3E5560] rounded-2xl shadow-[0_18px_40px_rgba(0,0,0,0.45)] p-1.5 space-y-0.5 animate-in fade-in duration-100 overflow-hidden ${
             align === 'end' ? 'left-0' : 'right-0'
           }`}
         >
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 inset-x-4 h-[1px] bg-gradient-to-l from-transparent via-[#E5944D]/55 to-transparent"
+            className="pointer-events-none absolute top-0 inset-x-4 h-[1px] bg-gradient-to-l from-transparent via-[#E08A3C]/55 to-transparent"
           />
           {regularItems.map(renderItem)}
           {regularItems.length > 0 && dangerItems.length > 0 && (
@@ -257,7 +257,7 @@ export const AdminViewModeToggle: React.FC<AdminViewModeToggleProps> = ({
 }) => {
   return (
     <div
-      className="hidden md:inline-flex items-center p-0.5 rounded-xl bg-[#0C161D] border border-[#304750] shadow-[inset_0_1px_2px_rgba(0,0,0,0.35)] shrink-0"
+      className="hidden md:inline-flex items-center p-0.5 rounded-xl bg-[#141E26] border border-[#345E67] shadow-[inset_0_1px_2px_rgba(0,0,0,0.35)] shrink-0"
       role="group"
       aria-label="طريقة العرض"
     >
@@ -266,7 +266,7 @@ export const AdminViewModeToggle: React.FC<AdminViewModeToggleProps> = ({
         onClick={() => onChange('table')}
         className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold inline-flex items-center gap-1.5 transition-all duration-150 cursor-pointer whitespace-nowrap ${
           mode === 'table'
-            ? 'bg-[#154A52] text-white border border-[#E5944D]/45 shadow-sm'
+            ? 'bg-[#1B5363] text-white border border-[#E08A3C]/45 shadow-sm'
             : 'text-[#93A1AA] hover:text-white border border-transparent'
         }`}
         title="عرض الجدول"
@@ -279,7 +279,7 @@ export const AdminViewModeToggle: React.FC<AdminViewModeToggleProps> = ({
         onClick={() => onChange('cards')}
         className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold inline-flex items-center gap-1.5 transition-all duration-150 cursor-pointer whitespace-nowrap ${
           mode === 'cards'
-            ? 'bg-[#154A52] text-white border border-[#E5944D]/45 shadow-sm'
+            ? 'bg-[#1B5363] text-white border border-[#E08A3C]/45 shadow-sm'
             : 'text-[#93A1AA] hover:text-white border border-transparent'
         }`}
         title="عرض البطاقات"
@@ -315,7 +315,7 @@ export const AdminTablePagination: React.FC<AdminTablePaginationProps> = ({
   const end = Math.min(totalItems, safePage * pageSize);
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-[#304750] bg-gradient-to-b from-[#15232B] to-[#111D24] text-xs text-[#93A1AA]">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-[#345E67] bg-gradient-to-b from-[#15232B] to-[#141E26] text-xs text-[#93A1AA]">
       <div className="flex items-center gap-3 tabular-nums">
         <span>
           عرض <strong className="text-white">{start}</strong> –{' '}
@@ -330,7 +330,7 @@ export const AdminTablePagination: React.FC<AdminTablePaginationProps> = ({
               onPageChange(1);
             }}
             aria-label="عدد الصفوف في الصفحة"
-            className="bg-[#0C161D] border border-[#304750] hover:border-[#4A6570] rounded-lg px-2.5 py-1 text-[11px] font-bold text-[#D0DBE2] focus:outline-none focus:border-[#E5944D]/65 transition-colors cursor-pointer"
+            className="bg-[#141E26] border border-[#345E67] hover:border-[#4A6570] rounded-lg px-2.5 py-1 text-[11px] font-bold text-[#D0DBE2] focus:outline-none focus:border-[#E08A3C]/65 transition-colors cursor-pointer"
           >
             {pageSizeOptions.map((opt) => (
               <option key={opt} value={opt}>
@@ -347,19 +347,19 @@ export const AdminTablePagination: React.FC<AdminTablePaginationProps> = ({
             type="button"
             disabled={safePage <= 1}
             onClick={() => onPageChange(safePage - 1)}
-            className="min-w-[34px] min-h-[34px] px-2.5 rounded-lg bg-[#0C161D] hover:bg-[#22353E] border border-[#304750] hover:border-[#E5944D]/45 text-[#D0DBE2] hover:text-white disabled:opacity-35 disabled:cursor-not-allowed inline-flex items-center gap-1 font-bold cursor-pointer transition-all duration-150"
+            className="min-w-[34px] min-h-[34px] px-2.5 rounded-lg bg-[#141E26] hover:bg-[#22353E] border border-[#345E67] hover:border-[#E08A3C]/45 text-[#D0DBE2] hover:text-white disabled:opacity-35 disabled:cursor-not-allowed inline-flex items-center gap-1 font-bold cursor-pointer transition-all duration-150"
           >
             <ChevronRight className="w-3.5 h-3.5" />
             <span>السابق</span>
           </button>
-          <span className="px-3 py-1 rounded-lg bg-[#0C161D]/80 border border-[#2A3E47] text-[11px] font-bold text-[#D0DBE2]">
+          <span className="px-3 py-1 rounded-lg bg-[#141E26]/80 border border-[#2A3E47] text-[11px] font-bold text-[#D0DBE2]">
             {safePage} <span className="text-[#6E828D]">/</span> {totalPages}
           </span>
           <button
             type="button"
             disabled={safePage >= totalPages}
             onClick={() => onPageChange(safePage + 1)}
-            className="min-w-[34px] min-h-[34px] px-2.5 rounded-lg bg-[#0C161D] hover:bg-[#22353E] border border-[#304750] hover:border-[#E5944D]/45 text-[#D0DBE2] hover:text-white disabled:opacity-35 disabled:cursor-not-allowed inline-flex items-center gap-1 font-bold cursor-pointer transition-all duration-150"
+            className="min-w-[34px] min-h-[34px] px-2.5 rounded-lg bg-[#141E26] hover:bg-[#22353E] border border-[#345E67] hover:border-[#E08A3C]/45 text-[#D0DBE2] hover:text-white disabled:opacity-35 disabled:cursor-not-allowed inline-flex items-center gap-1 font-bold cursor-pointer transition-all duration-150"
           >
             <span>التالي</span>
             <ChevronLeft className="w-3.5 h-3.5" />

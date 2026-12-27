@@ -1,6 +1,7 @@
 import { Order, TailorShop } from '../types';
 import { ORDER_STATUS_CONFIG } from '../data/mockData';
 import { generateCode128Bars, generateQrDataUrl } from './trackingUtils';
+import { extractThermalMeasurementsSummary } from './thermalLabelPreview';
 
 /* ============================================================================
  * Thermal Label Printer Exporter (#20)
@@ -79,22 +80,7 @@ function loadImg(src: string): Promise<HTMLImageElement | null> {
 }
 
 function getKeyMeasurementsLine(order: Order): string {
-  const m = (order.measurements || {}) as Record<string, unknown>;
-  const pairs: Array<[string, string]> = [
-    ['length', 'ط'],
-    ['shoulder', 'ك'],
-    ['sleeve', 'كم'],
-    ['chest', 'ص'],
-    ['neck', 'رق'],
-  ];
-  const parts: string[] = [];
-  for (const [key, abbr] of pairs) {
-    const val = m[key];
-    if (val !== undefined && val !== null && String(val).trim() !== '' && Number(val) > 0) {
-      parts.push(`${abbr}:${val}`);
-    }
-  }
-  return parts.join(' · ');
+  return extractThermalMeasurementsSummary(order);
 }
 
 export async function generateThermalLabelPng(

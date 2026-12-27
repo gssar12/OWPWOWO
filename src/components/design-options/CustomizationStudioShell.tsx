@@ -43,7 +43,7 @@ export const StudioHistoryToolbar: React.FC<StudioHistoryToolbarProps> = ({
   endSlot,
 }) => {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-[#1B2B34] px-3 py-2 rounded-2xl border border-[#CFDCE4] dark:border-[#304750] shadow-xs text-xs">
+    <div className="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-[#1B2B34] px-3 py-2 rounded-2xl border border-[#CFDCE4] dark:border-[#345E67] shadow-xs text-xs">
       <div className="flex flex-wrap items-center gap-1.5">
         <Button
           type="button"
@@ -123,10 +123,10 @@ export const CustomizerCategoryBar: React.FC<CustomizerCategoryBarProps> = ({
   rightActionsSlot,
 }) => {
   return (
-    <div className="space-y-2 pb-3 border-b border-[#E6EDF2] dark:border-[#243842]">
+    <div className="space-y-2 pb-3 border-b border-[#E6EDF2] dark:border-[#345E67]">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div
-          className={`flex items-center gap-1 p-1 rounded-xl bg-[#EDF2F6] dark:bg-[#0C161D] border border-[#CFDCE4] dark:border-[#304750] overflow-x-auto sm:overflow-visible no-scrollbar w-full sm:w-auto max-w-full ${
+          className={`flex items-center gap-1 p-1 rounded-xl bg-[#EDF2F6] dark:bg-[#141E26] border border-[#CFDCE4] dark:border-[#345E67] overflow-x-auto sm:overflow-visible no-scrollbar w-full sm:w-auto max-w-full ${
             compactMode ? 'flex-1' : 'sm:flex-1 sm:min-w-fit'
           }`}
         >
@@ -146,7 +146,7 @@ export const CustomizerCategoryBar: React.FC<CustomizerCategoryBarProps> = ({
                 className={`flex-1 min-w-fit min-h-[38px] sm:min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-black flex items-center justify-center gap-1.5 whitespace-nowrap transition-all cursor-pointer select-none ${
                   isSelected
                     ? 'bg-[#143C42] dark:bg-[#B87542] text-white shadow-2xs'
-                    : 'text-stone-700 dark:text-[#C5CDD2] hover:bg-white/75 dark:hover:bg-[#1B2B34]'
+                    : 'text-stone-700 dark:text-[#A9B7C0] hover:bg-white/75 dark:hover:bg-[#1B2B34]'
                 }`}
               >
                 {tab.icon ? (
@@ -179,8 +179,8 @@ export const CustomizerCategoryBar: React.FC<CustomizerCategoryBarProps> = ({
                 }}
                 className={`min-h-[38px] sm:min-h-[34px] px-2.5 py-1 rounded-lg border text-[11px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                   showExtendedOptions
-                    ? 'bg-[#143C42]/10 dark:bg-[#B87542]/15 border-[#143C42]/30 dark:border-[#B87542]/45 text-[#143C42] dark:text-[#F0B173]'
-                    : 'bg-[#FAFAF8] dark:bg-[#1B2B34] border-[#CFDCE4] dark:border-[#364F59] text-stone-700 dark:text-stone-200 hover:border-[#B87542]'
+                    ? 'bg-[#143C42]/10 dark:bg-[#B87542]/15 border-[#143C42]/30 dark:border-[#B87542]/45 text-[#143C42] dark:text-[#F0A85E]'
+                    : 'bg-[#FAFAF8] dark:bg-[#1B2B34] border-[#CFDCE4] dark:border-[#345E67] text-stone-700 dark:text-stone-200 hover:border-[#B87542]'
                 }`}
               >
                 <SlidersHorizontal className="w-3 h-3 shrink-0" />
@@ -198,7 +198,7 @@ export const CustomizerCategoryBar: React.FC<CustomizerCategoryBarProps> = ({
                 className={`min-h-[38px] sm:min-h-[34px] px-2.5 py-1 rounded-lg border text-[11px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                   showAllSections
                     ? 'bg-[#143C42] dark:bg-[#B87542] border-transparent text-white'
-                    : 'bg-[#FAFAF8] dark:bg-[#1B2B34] border-[#CFDCE4] dark:border-[#364F59] text-stone-700 dark:text-stone-200 hover:border-[#B87542]'
+                    : 'bg-[#FAFAF8] dark:bg-[#1B2B34] border-[#CFDCE4] dark:border-[#345E67] text-stone-700 dark:text-stone-200 hover:border-[#B87542]'
                 }`}
                 title={showAllSections ? 'الرجوع للعرض المبسط بالتبويبات' : 'عرض جميع الأقسام معاً'}
               >
@@ -252,13 +252,13 @@ export const CustomizationSection: React.FC<CustomizationSectionProps> = ({
     <div
       id={id}
       className={`space-y-2 scroll-mt-6 ${
-        divided ? 'pt-3.5 border-t border-[#E6EDF2] dark:border-[#243842]' : ''
+        divided ? 'pt-3.5 border-t border-[#E6EDF2] dark:border-[#345E67]' : ''
       }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           {typeof index === 'number' && (
-            <span className="w-5 h-5 rounded-md bg-[#EEF2F6] dark:bg-[#0F1B23] border border-[#CFDCE4] dark:border-[#304750] text-[#143C42] dark:text-[#F0B173] text-[10px] font-black flex items-center justify-center shrink-0 tabular-nums">
+            <span className="w-5 h-5 rounded-md bg-[#EEF2F6] dark:bg-[#1E2B33] border border-[#CFDCE4] dark:border-[#345E67] text-[#143C42] dark:text-[#F0A85E] text-[10px] font-black flex items-center justify-center shrink-0 tabular-nums">
               {index}
             </span>
           )}
@@ -269,7 +269,7 @@ export const CustomizationSection: React.FC<CustomizationSectionProps> = ({
 
         <div className="flex items-center gap-2 min-w-0">
           {activeValue && (
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#9E4F1B] dark:text-[#F0B173] truncate max-w-[200px]">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#A65C1B] dark:text-[#F0A85E] truncate max-w-[200px]">
               {activeColorHex && (
                 <span
                   className="w-3 h-3 rounded-full border border-black/15 dark:border-white/25 shrink-0"
@@ -342,19 +342,25 @@ export const ColorSwatchGrid: React.FC<ColorSwatchGridProps> = ({
               onClick={() => onSelect(hex, clr.name)}
               className="px-2.5 py-2 !min-h-[38px] flex items-center justify-between gap-2"
             >
-              <div className="flex items-center gap-2 min-w-0">
+              <div className="flex items-center gap-2.5 min-w-0">
                 <span
-                  className={`w-4 h-4 rounded-full border shrink-0 shadow-2xs ${
-                    clr.border || 'border-stone-300 dark:border-[#3E5358]'
+                  className={`relative w-6 h-6 rounded-full shrink-0 transition-transform ${
+                    isSelected
+                      ? 'ring-2 ring-[#E08A3C] ring-offset-1 ring-offset-white dark:ring-offset-[#1B2B34] scale-105 shadow-xs'
+                      : `border ${clr.border || 'border-stone-300 dark:border-[#3E5358]'} shadow-2xs`
                   }`}
-                  style={{ backgroundColor: hex }}
+                  style={{
+                    backgroundColor: hex,
+                    backgroundImage:
+                      'repeating-linear-gradient(45deg, rgba(255,255,255,0.12) 0px, rgba(255,255,255,0.12) 1px, transparent 1px, transparent 3px), radial-gradient(circle at 30% 25%, rgba(255,255,255,0.28) 0%, rgba(0,0,0,0.08) 80%)',
+                  }}
                 />
-                <span className="text-[11px] font-bold text-stone-900 dark:text-stone-100 truncate">
+                <span className="text-[11.5px] font-bold text-stone-900 dark:text-stone-100 truncate">
                   {clr.shortName || clr.name}
                 </span>
               </div>
               {isSelected && (
-                <Check className="w-3.5 h-3.5 text-[#B87542] dark:text-[#F0B173] shrink-0 stroke-[2.75]" />
+                <Check className="w-3.5 h-3.5 text-[#E08A3C] dark:text-[#F0A85E] shrink-0 stroke-[2.75]" />
               )}
             </OptionTile>
           );

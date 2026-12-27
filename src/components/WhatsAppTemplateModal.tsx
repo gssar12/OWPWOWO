@@ -307,9 +307,9 @@ export const WhatsAppTemplateModal: React.FC<WhatsAppTemplateModalProps> = ({
 
       {/* Template Picker */}
       <div className="space-y-2">
-        <div className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm font-black text-[#111820] dark:text-[#C5CDD2]">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm font-black text-[#111820] dark:text-[#A9B7C0]">
           <span>نوع الرسالة:</span>
-          <span className="text-xs font-normal text-[#626B73] dark:text-[#93A1AA]">
+          <span className="text-xs font-normal text-[#7A6B50] dark:text-[#A9B7C0]">
             (يتغير نص الرسالة فوراً بالضغط على الخيار)
           </span>
         </div>
@@ -330,15 +330,15 @@ export const WhatsAppTemplateModal: React.FC<WhatsAppTemplateModalProps> = ({
                 onClick={() => setSelectedKey(item.key)}
                 className={`min-h-[44px] p-3 sm:p-4 rounded-2xl text-right transition-colors flex flex-col sm:flex-row items-center sm:items-start gap-2.5 sm:gap-3.5 border cursor-pointer ${
                   isSelected
-                    ? 'bg-[#65B58F]/15 border-[#65B58F] ring-1 ring-[#65B58F]/30 text-[#171C20] dark:text-white'
-                    : 'bg-[#F9F3E6] hover:bg-[#ECE2CE] dark:bg-[#0F1B23] dark:hover:bg-[#22353E] border-[#C9B99B] dark:border-[#304750] text-[#171C20] dark:text-[#C5CDD2]'
+                    ? 'bg-[#65B58F]/15 border-[#65B58F] ring-1 ring-[#65B58F]/30 text-[#1E2B33] dark:text-white'
+                    : 'bg-[#F9F3E6] hover:bg-[#ECE2CE] dark:bg-[#1E2B33] dark:hover:bg-[#22353E] border-[#D1BC8E] dark:border-[#345E67] text-[#1E2B33] dark:text-[#A9B7C0]'
                 }`}
               >
                 <div
                   className={`p-2 sm:p-2.5 rounded-xl shrink-0 transition-colors ${
                     isSelected
-                      ? 'bg-[#226345] dark:bg-[#65B58F] text-white dark:text-[#0A171D] shadow-xs'
-                      : 'bg-[#DDD0B8]/80 dark:bg-[#1D2B33] text-[#4F565B] dark:text-[#C5CDD2]'
+                      ? 'bg-[#226345] dark:bg-[#65B58F] text-white dark:text-[#141E26] shadow-xs'
+                      : 'bg-[#DDD0B8]/80 dark:bg-[#1D2B33] text-[#7A6B50] dark:text-[#A9B7C0]'
                   }`}
                 >
                   {item.icon}
@@ -349,7 +349,7 @@ export const WhatsAppTemplateModal: React.FC<WhatsAppTemplateModalProps> = ({
                     className={`hidden sm:block text-xs mt-1 leading-relaxed ${
                       isSelected
                         ? 'text-[#226345] dark:text-[#65B58F] font-medium'
-                        : 'text-[#666B6E] dark:text-[#93A1AA]'
+                        : 'text-[#7A6B50] dark:text-[#A9B7C0]'
                     }`}
                   >
                     {item.description}
@@ -363,10 +363,10 @@ export const WhatsAppTemplateModal: React.FC<WhatsAppTemplateModalProps> = ({
 
       {/* Message Editor */}
       <div className="space-y-2 flex-1 flex flex-col min-h-0">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold text-[#111820] dark:text-[#C5CDD2]">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold text-[#111820] dark:text-[#A9B7C0]">
           <span className="flex flex-wrap items-center gap-1.5">
             <span>نص الرسالة:</span>
-            <span className="text-[#626B73] dark:text-[#93A1AA] font-normal text-xs">
+            <span className="text-[#7A6B50] dark:text-[#A9B7C0] font-normal text-xs">
               (جاهز للإرسال وقابل للتعديل المباشر)
             </span>
           </span>

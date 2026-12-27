@@ -173,7 +173,7 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
           </h3>
           <div className="space-y-2 text-xs">
             {snapshot.services.map((svc) => (
-              <div key={svc.id} className="p-3 rounded-xl bg-[#0F1B23] border border-[#334448] flex items-center justify-between gap-3">
+              <div key={svc.id} className="p-3 rounded-xl bg-[#1E2B33] border border-[#334448] flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <div className="font-bold text-white">{svc.name}</div>
                   <div className="text-[11px] text-[#93A1AA] mt-0.5">{svc.detail}</div>
@@ -196,12 +196,12 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
           </h3>
           <div className="space-y-2 max-h-64 overflow-y-auto pr-1 text-xs">
             {snapshot.storageFiles.length === 0 ? (
-              <div className="p-3 rounded-xl bg-[#0F1B23] border border-[#334448] text-[#93A1AA]">
+              <div className="p-3 rounded-xl bg-[#1E2B33] border border-[#334448] text-[#93A1AA]">
                 لا توجد ملفات تخزين منشأة بعد.
               </div>
             ) : (
               snapshot.storageFiles.map((f) => (
-                <div key={f.name} className="p-2.5 rounded-xl bg-[#0F1B23] border border-[#334448] flex items-center justify-between gap-2">
+                <div key={f.name} className="p-2.5 rounded-xl bg-[#1E2B33] border border-[#334448] flex items-center justify-between gap-2">
                   <span dir="ltr" className="font-mono text-[#C5CDD2] truncate">{f.name}</span>
                   <div className="flex items-center gap-3 shrink-0 tabular-nums">
                     <StatusBadge tone={f.exists ? 'emerald' : 'neutral'} size="xs">
@@ -221,13 +221,13 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
           أكثر نقاط النهاية (API Endpoints) استخداماً وزمن استجابتها الفعلي
         </h3>
         {snapshot.apiMetrics.topEndpoints.length === 0 ? (
-          <EmptyState icon={<Clock className="w-5 h-5 text-amber-400" />} title="لم يتم تسجيل طلبات API بعد منذ بدء التشغيل" className="!bg-[#0F1B23]" />
+          <EmptyState icon={<Clock className="w-5 h-5 text-amber-400" />} title="لم يتم تسجيل طلبات API بعد منذ بدء التشغيل" className="!bg-[#1E2B33]" />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 text-xs">
             {snapshot.apiMetrics.topEndpoints.map((ep) => (
               <div
                 key={ep.route}
-                className="rounded-xl bg-[#0F1B23] border border-[#334448] p-3 space-y-2"
+                className="rounded-xl bg-[#1E2B33] border border-[#334448] p-3 space-y-2"
               >
                 <div className="font-mono text-[#C5CDD2] truncate" dir="ltr" title={ep.route}>
                   {ep.route}
@@ -270,12 +270,12 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
             icon={<CheckCircle2 className="w-6 h-6 text-emerald-400" />}
             title="لا توجد أخطاء خادم مسجلة"
             description="تظهر هنا أخطاء HTTP 5xx والاستثناءات غير المتوقعة فور حدوثها مع تجميع التكرار."
-            className="!bg-[#0F1B23]"
+            className="!bg-[#1E2B33]"
           />
         ) : (
           <div className="space-y-2.5 text-xs">
             {snapshot.errors.map((err) => (
-              <div key={err.id} className="p-3.5 rounded-xl bg-[#0F1B23] border border-[#334448] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div key={err.id} className="p-3.5 rounded-xl bg-[#1E2B33] border border-[#334448] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge tone={err.severity === 'critical' ? 'rose' : 'amber'} size="xs">

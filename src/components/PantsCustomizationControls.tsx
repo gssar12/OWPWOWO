@@ -244,10 +244,10 @@ export const PantsCustomizationControls: React.FC<PantsCustomizationControlsProp
       <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-2 px-0.5">
           <div className="inline-flex items-center gap-1.5 text-[11px] font-black text-stone-700 dark:text-stone-200">
-            <Sparkles className="w-3.5 h-3.5 text-[#B87542] dark:text-[#E5944D] shrink-0" />
+            <Sparkles className="w-3.5 h-3.5 text-[#B87542] dark:text-[#E08A3C] shrink-0" />
             <span>تنسيقات عالمية جاهزة</span>
           </div>
-          <span className="text-[10px] font-semibold text-stone-500 dark:text-[#93A1AA]">
+          <span className="text-[10px] font-semibold text-stone-500 dark:text-[#A9B7C0]">
             تطبيق سريع قابل للتعديل
           </span>
         </div>
@@ -262,8 +262,8 @@ export const PantsCustomizationControls: React.FC<PantsCustomizationControlsProp
                 aria-pressed={active}
                 className={`shrink-0 flex items-center gap-2 rounded-xl border px-2.5 py-2 text-right transition-colors cursor-pointer ${
                   active
-                    ? 'border-[#CC7233] bg-amber-50/80 text-amber-950 ring-1 ring-[#CC7233]/30 dark:border-[#E5944D] dark:bg-[#E5944D]/15 dark:text-amber-100'
-                    : 'border-[#CFDCE4] bg-white text-stone-700 hover:border-[#CC7233]/65 hover:bg-[#FAFAF8] dark:border-[#304750] dark:bg-[#1B2B34] dark:text-stone-200 dark:hover:border-[#E5944D]/55'
+                    ? 'border-[#E08A3C] bg-amber-50/80 text-amber-950 ring-1 ring-[#E08A3C]/30 dark:border-[#E08A3C] dark:bg-[#E08A3C]/15 dark:text-amber-100'
+                    : 'border-[#CFDCE4] bg-white text-stone-700 hover:border-[#E08A3C]/65 hover:bg-[#FAFAF8] dark:border-[#345E67] dark:bg-[#1B2B34] dark:text-stone-200 dark:hover:border-[#E08A3C]/55'
                 }`}
               >
                 <span
@@ -275,7 +275,7 @@ export const PantsCustomizationControls: React.FC<PantsCustomizationControlsProp
                   <div className="text-[11px] font-black whitespace-nowrap">
                     {preset.label}
                   </div>
-                  <div className="text-[10px] text-stone-500 dark:text-[#93A1AA] whitespace-nowrap mt-0.5">
+                  <div className="text-[10px] text-stone-500 dark:text-[#A9B7C0] whitespace-nowrap mt-0.5">
                     {preset.subtitle}
                   </div>
                 </div>
@@ -309,8 +309,8 @@ export const PantsCustomizationControls: React.FC<PantsCustomizationControlsProp
                       aria-pressed={isSelected}
                       className={`group relative flex flex-col items-center rounded-xl border p-1.5 text-center transition-all cursor-pointer select-none outline-hidden ${
                         isSelected
-                          ? 'border-[#CC7233] bg-amber-50/75 text-amber-950 ring-1 ring-[#CC7233]/35 shadow-2xs dark:border-[#E5944D] dark:bg-[#E5944D]/15 dark:text-amber-200 dark:ring-[#E5944D]/35'
-                          : 'border-[#CFDCE4] bg-white text-stone-700 hover:border-[#CC7233]/70 hover:bg-[#FAFAF8] shadow-2xs dark:border-[#304750] dark:bg-[#1B2B34] dark:text-stone-200 dark:hover:border-[#E5944D]/60 dark:hover:bg-[#22353E]'
+                          ? 'border-[#E08A3C] bg-amber-50/75 text-amber-950 ring-1 ring-[#E08A3C]/35 shadow-2xs dark:border-[#E08A3C] dark:bg-[#E08A3C]/15 dark:text-amber-200 dark:ring-[#E08A3C]/35'
+                          : 'border-[#CFDCE4] bg-white text-stone-700 hover:border-[#E08A3C]/70 hover:bg-[#FAFAF8] shadow-2xs dark:border-[#345E67] dark:bg-[#1B2B34] dark:text-stone-200 dark:hover:border-[#E08A3C]/60 dark:hover:bg-[#22353E]'
                       }`}
                     >
                       {isSelected && (
@@ -324,8 +324,8 @@ export const PantsCustomizationControls: React.FC<PantsCustomizationControlsProp
                           showPhoto
                             ? 'bg-[#E5E3DE] dark:bg-[#142026]'
                             : isSelected
-                            ? 'bg-amber-100/55 dark:bg-[#E5944D]/12 p-3'
-                            : 'bg-[#F8FAFB] dark:bg-[#0F1B23] p-3'
+                            ? 'bg-amber-100/55 dark:bg-[#E08A3C]/12 p-3'
+                            : 'bg-[#F8FAFB] dark:bg-[#1E2B33] p-3'
                         }`}
                       >
                         {showPhoto && studioPhoto ? (
@@ -359,7 +359,7 @@ export const PantsCustomizationControls: React.FC<PantsCustomizationControlsProp
                         >
                           {item.englishName}
                         </span>
-                        <span className="block truncate text-[11px] font-bold text-[#9E4F1B] dark:text-[#F0B173]">
+                        <span className="block truncate text-[11px] font-bold text-[#A65C1B] dark:text-[#F0A85E]">
                           {item.shortName}
                         </span>
                       </div>
@@ -369,21 +369,21 @@ export const PantsCustomizationControls: React.FC<PantsCustomizationControlsProp
               </div>
 
               {/* Active Fit Summary Strip */}
-              <div className="rounded-xl border border-[#CFDCE4]/80 dark:border-[#304750] bg-[#F8FAFC] dark:bg-[#121F26] p-3 space-y-2">
+              <div className="rounded-xl border border-[#CFDCE4]/80 dark:border-[#345E67] bg-[#F8FAFC] dark:bg-[#121F26] p-3 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-xs font-black text-stone-900 dark:text-white">
                     {activeCut.label}
                   </div>
-                  <span className="text-[11px] font-bold text-[#9E4F1B] dark:text-[#F0B173]">
+                  <span className="text-[11px] font-bold text-[#A65C1B] dark:text-[#F0A85E]">
                     {activeCut.tag}
                   </span>
                 </div>
                 <p className="text-[11px] text-stone-600 dark:text-[#A6B6C0] leading-relaxed">
                   {activeCut.description}
                 </p>
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-x-3 gap-y-2 pt-2 border-t border-[#CFDCE4]/60 dark:border-[#243842] text-[11px]">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-x-3 gap-y-2 pt-2 border-t border-[#CFDCE4]/60 dark:border-[#345E67] text-[11px]">
                   <div>
-                    <span className="text-stone-500 dark:text-[#93A1AA] block text-[10px]">
+                    <span className="text-stone-500 dark:text-[#A9B7C0] block text-[10px]">
                       الحوض والفخذ
                     </span>
                     <strong className="font-bold text-stone-900 dark:text-stone-100">
@@ -391,7 +391,7 @@ export const PantsCustomizationControls: React.FC<PantsCustomizationControlsProp
                     </strong>
                   </div>
                   <div>
-                    <span className="text-stone-500 dark:text-[#93A1AA] block text-[10px]">
+                    <span className="text-stone-500 dark:text-[#A9B7C0] block text-[10px]">
                       شكل الركبة
                     </span>
                     <strong className="font-bold text-stone-900 dark:text-stone-100">
@@ -399,7 +399,7 @@ export const PantsCustomizationControls: React.FC<PantsCustomizationControlsProp
                     </strong>
                   </div>
                   <div>
-                    <span className="text-stone-500 dark:text-[#93A1AA] block text-[10px]">
+                    <span className="text-stone-500 dark:text-[#A9B7C0] block text-[10px]">
                       مقدار التضييق
                     </span>
                     <strong className="font-bold text-stone-900 dark:text-stone-100">
@@ -407,7 +407,7 @@ export const PantsCustomizationControls: React.FC<PantsCustomizationControlsProp
                     </strong>
                   </div>
                   <div>
-                    <span className="text-stone-500 dark:text-[#93A1AA] block text-[10px]">
+                    <span className="text-stone-500 dark:text-[#A9B7C0] block text-[10px]">
                       فتحة أسفل البنطلون
                     </span>
                     <strong className="font-bold text-stone-900 dark:text-stone-100">
@@ -415,10 +415,10 @@ export const PantsCustomizationControls: React.FC<PantsCustomizationControlsProp
                     </strong>
                   </div>
                   <div className="col-span-2 sm:col-span-1">
-                    <span className="text-stone-500 dark:text-[#93A1AA] block text-[10px]">
+                    <span className="text-stone-500 dark:text-[#A9B7C0] block text-[10px]">
                       الوقفة على الحذاء
                     </span>
-                    <strong className="font-bold text-[#9E4F1B] dark:text-[#F0B173]">
+                    <strong className="font-bold text-[#A65C1B] dark:text-[#F0A85E]">
                       {activeCut.fitProfile.breakOnShoe}
                     </strong>
                   </div>

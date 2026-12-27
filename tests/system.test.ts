@@ -1308,7 +1308,7 @@ describe('Smart AI Assistant Resilience, Turn Alternation & Analytics Scaling', 
       {
         role: 'user',
         content: 'هذه صورة القماش',
-        attachments: [{ mimeType: 'image/png', data: 'iVBORw0KGgo=' }],
+        attachments: [{ mimeType: 'image/png', data: 'iVBORw0KGgoAAAANSUhEUg==' }],
       },
       { role: 'assistant', content: 'أهلاً بك، تم استلام الصورة.' },
       { role: 'model', content: 'كيف أساعدك فيها؟' },

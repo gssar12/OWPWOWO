@@ -69,11 +69,12 @@ import {
   fetchPlatformAnnouncementFromServer
 } from './utils/adminStorage';
 import { lockPortalGate, isPortalGateUnlocked } from './utils/cryptoSecurity';
-import { clearAdminSession, setOfflineVerifiedAdminSession } from './utils/rbacSecurity';
-import { isTemporaryNetlifyBypassHost } from './lib/firebase';
+import { clearAdminSession, isOfflineAdminSessionActive } from './utils/rbacSecurity';
+import { hasAnyOfflineAdminConfigured } from './utils/offlineAuth';
 import { clearAllSessionTokens, getWorkshopBearerToken, getAdminBearerToken, getPreferredAuthHeader } from './utils/sessionTokens';
 import { initTheme, getWorkshopPreferences } from './utils/themeStorage';
 import { addOrderPayment } from './utils/orderFinancials';
+import { formatCount } from './utils/currency';
 import {
   addWorkshopExpense,
   type ExpenseCategory,
@@ -88,6 +89,7 @@ import {
 import { ORDER_STATUS_CONFIG } from './data/mockData';
 import { ToastContainer, toast } from './components/ui/ToastNotification';
 import { PageTransition, AtelierTabSkeleton } from './components/ui/PageTransition';
+import { GhurzahStitchSpinner } from './components/ui/GhurzahAestheticArt';
 import { AtelierTransitionStage } from './components/ui/AtelierTransitions';
 import { dispatchAiPortalEvent, dispatchAtelierCelebration } from './utils/transitionLogic';
 import { playAtelierSound } from './utils/atelierAudio';
@@ -363,10 +365,10 @@ const ModalSuspenseFallback: React.FC = () => (
   <div
     dir="rtl"
     aria-live="polite"
-    className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A171D]/55 pointer-events-auto"
+    className="fixed inset-0 z-50 flex items-center justify-center bg-[#141E26]/55 pointer-events-auto"
   >
-    <div className="px-5 py-3.5 rounded-2xl bg-[#0F1B23] text-[#FFFBF4] border border-[#E5944D]/45 shadow-xl flex items-center gap-3 text-sm font-black">
-      <span className="w-4 h-4 rounded-full border-2 border-[#E5944D] border-t-transparent animate-spin shrink-0" />
+    <div className="px-5 py-3.5 rounded-2xl bg-[#244951] text-[#FFFCF5] border border-[#E08A3C]/45 shadow-xl flex items-center gap-3 text-sm font-black">
+      <GhurzahStitchSpinner size="sm" />
       <span>جارٍ تجهيز النافذة...</span>
     </div>
   </div>
@@ -522,6 +524,42 @@ export default function App() {
   const [, startTransition] = useTransition();
   const [navDirection, setNavDirection] = useState<'forward' | 'backward' | 'none'>('none');
   const [ordersViewMode, setOrdersViewMode] = useState<'cards' | 'table'>('cards');
+  const [visitedHotTabs, setVisitedHotTabs] = useState<{
+    dashboard: boolean;
+    orders: boolean;
+    clients: boolean;
+    inventory: boolean;
+  }>(() => ({
+    dashboard: activeTab === 'dashboard',
+    orders: activeTab === 'orders',
+    clients: activeTab === 'clients',
+    inventory: activeTab === 'inventory',
+  }));
+
+  useEffect(() => {
+    if (
+      activeTab === 'dashboard' ||
+      activeTab === 'orders' ||
+      activeTab === 'clients' ||
+      activeTab === 'inventory'
+    ) {
+      setVisitedHotTabs((prev) => (prev[activeTab] ? prev : { ...prev, [activeTab]: true }));
+    }
+  }, [activeTab]);
+
+  const prevHotTabScopeRef = useRef(`${shop.id}:${currentUser?.id || ''}`);
+  useEffect(() => {
+    const nextScope = `${shop.id}:${currentUser?.id || ''}`;
+    if (prevHotTabScopeRef.current !== nextScope) {
+      prevHotTabScopeRef.current = nextScope;
+      setVisitedHotTabs({
+        dashboard: activeTab === 'dashboard',
+        orders: activeTab === 'orders',
+        clients: activeTab === 'clients',
+        inventory: activeTab === 'inventory',
+      });
+    }
+  }, [shop.id, currentUser?.id, activeTab]);
 
   const [routeGuardNotice, setRouteGuardNotice] = useState<{
     isVisible: boolean;
@@ -3876,15 +3914,9 @@ export default function App() {
   };
 
   const handleOpenAdmin = (preserveAuth: boolean = false) => {
-    if (isTemporaryNetlifyBypassHost()) {
-      setOfflineVerifiedAdminSession({
-        role: 'SUPER_ADMIN',
-        adminId: 'admin-super-primary'
-      });
-      setAdminAuthenticated(true, 'SUPER_ADMIN');
-      setIsLoginModalOpen(false);
-      setActiveTab('admin');
-      return;
+    if (!getAdminBearerToken() && isOfflineAdminSessionActive() && !hasAnyOfflineAdminConfigured()) {
+      clearAdminSession();
+      setAdminAuthenticated(false);
     }
     // If already verified or preserveAuth is requested, enter admin dashboard directly
     if (preserveAuth || (isAdminAuthenticated() && isPortalGateUnlocked())) {
@@ -4019,6 +4051,11 @@ export default function App() {
     setIsSmartAssistantOpen(false);
     setSmartAssistantPrompt(undefined);
   });
+  const stableOpenTrashBin = useStableCallback(() => setIsTrashBinOpen(true));
+  const stableOpenCustomerDisplay = useStableCallback(() => setIsCustomerDisplayControlOpen(true));
+  const stableOpenFamilyGroups = useStableCallback(() => setIsFamilyGroupsOpen(true));
+  const stableOpenBranchManager = useStableCallback(() => setIsBranchManagerOpen(true));
+  const stableOpenBackup = useStableCallback(() => setIsBackupModalOpen(true));
   const findOrderByNumberNormalized = useCallback(
     (orderNumber?: string): Order | null => {
       if (!orderNumber) return null;
@@ -4135,9 +4172,9 @@ export default function App() {
     return (
       <React.Suspense
         fallback={
-          <div className="min-h-screen bg-[#0A141A] flex flex-col items-center justify-center p-6 text-center font-sans text-white" dir="rtl">
-            <div className="w-10 h-10 rounded-full border-2 border-[#E5944D] border-t-transparent animate-spin mb-3" />
-            <p className="text-xs font-bold text-[#D0DBE2]">جاري تجهيز شاشة العميل المباشرة...</p>
+          <div className="min-h-screen bg-[#141E26] flex flex-col items-center justify-center p-6 text-center font-sans text-[#FFFCF5]" dir="rtl">
+            <GhurzahStitchSpinner size="lg" className="mb-3" />
+            <p className="text-xs font-bold text-[#DFD4BA]">جاري تجهيز شاشة العميل المباشرة...</p>
           </div>
         }
       >
@@ -4166,9 +4203,9 @@ export default function App() {
     return (
       <React.Suspense
         fallback={
-          <div className="min-h-screen bg-[#F5F0E6] dark:bg-[#121E26] flex flex-col items-center justify-center p-6 text-center font-sans" dir="rtl">
-            <div className="w-10 h-10 rounded-full border-2 border-[#C5963E] border-t-transparent animate-spin mb-3" />
-            <p className="text-xs font-bold text-[#525E68] dark:text-[#D0DBE2]">جاري تحميل حالة الطلب وتفاصيل التصميم...</p>
+          <div className="min-h-screen bg-[#FBF3E2] dark:bg-[#141E26] flex flex-col items-center justify-center p-6 text-center font-sans" dir="rtl">
+            <GhurzahStitchSpinner size="lg" className="mb-3" />
+            <p className="text-xs font-bold text-[#7A6B50] dark:text-[#A9B7C0]">جاري تحميل حالة الطلب وتفاصيل التصميم...</p>
           </div>
         }
       >
@@ -4184,12 +4221,13 @@ export default function App() {
   if (activeTab === 'admin') {
     return (
       <React.Suspense fallback={
-        <div className="min-h-screen bg-[#0A151C] flex flex-col items-center justify-center p-6 text-white text-center font-sans" dir="rtl">
-          <div className="w-14 h-14 rounded-2xl bg-[#154A52] border border-[#E5944D]/55 flex items-center justify-center mb-4 animate-pulse">
-            <ShieldCheck className="w-7 h-7 text-[#F0B173]" />
+        <div className="min-h-screen bg-[#141E26] flex flex-col items-center justify-center p-6 text-[#F5ECD7] text-center font-sans" dir="rtl">
+          <div className="w-14 h-14 rounded-2xl bg-[#244951] border border-[#F0A85E]/55 flex items-center justify-center mb-4">
+            <ShieldCheck className="w-7 h-7 text-[#F0A85E]" />
           </div>
-          <h2 className="text-lg font-black text-white mb-1">جاري فتح بوابة الإدارة العليا...</h2>
-          <p className="text-xs text-[#D0DBE2]">التحقق من التشفير وتجهيز لوحة التحكم المركزية للمنصة</p>
+          <GhurzahStitchSpinner size="sm" className="mb-2.5" />
+          <h2 className="text-lg font-black text-[#F5ECD7] mb-1">جاري فتح بوابة الإدارة العليا...</h2>
+          <p className="text-xs text-[#CFC5AE]">التحقق من التشفير وتجهيز لوحة التحكم المركزية للمنصة</p>
         </div>
       }>
         <LazyAdminDashboard 
@@ -4207,7 +4245,7 @@ export default function App() {
   // REQUIREMENT 1: If user is not logged in on this device, lock and show clean login view directly
   if (!currentUser) {
     return (
-      <div className="min-h-screen bg-[#0C161D] flex flex-col font-sans">
+      <div className="min-h-screen bg-[#141E26] flex flex-col font-sans">
         <LoginModal
           isOpen={true}
           isForcedLock={true}
@@ -4224,18 +4262,18 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F0E6] dark:bg-[#121E26] flex flex-col font-sans selection:bg-[#C5963E] selection:text-white w-full max-w-full overflow-x-hidden">
+    <div className="min-h-screen bg-[#FBF3E2] dark:bg-[#141E26] flex flex-col font-sans selection:bg-[#E08A3C] selection:text-[#1E2B33] w-full max-w-full overflow-x-hidden">
       <ScrollProgressBar />
       <BackToTopButton />
       {/* Audited Simulation / Support Impersonation Status Banner */}
       {simulationSession?.isSimulating && (
-        <div className="sticky top-0 z-50 bg-[#0C161D] text-white border-b border-[#E5944D]/60 shadow-md px-3 py-2 sm:px-6">
-          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+        <div className="sticky top-0 z-50 bg-[#1E2B33] text-[#F5ECD7] border-b border-[#F0A85E]/60 shadow-md px-3 py-2 sm:px-6">
+          <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2.5 min-w-0">
-              <Eye className="w-4 h-4 text-[#F0B173] shrink-0" />
+              <Eye className="w-4 h-4 text-[#F0A85E] shrink-0" />
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-bold text-white">
-                  وضع الدخول الإداري لمشغل: <strong className="text-[#F0B173] font-black">{simulationSession.shopName}</strong>
+                <span className="font-bold text-[#F5ECD7]">
+                  وضع الدخول الإداري لمشغل: <strong className="text-[#F0A85E] font-black">{simulationSession.shopName}</strong>
                 </span>
                 <StatusBadge
                   tone={simulationSession.mode === 'authorized_support' ? 'amber' : 'sky'}
@@ -4244,7 +4282,7 @@ export default function App() {
                   {simulationSession.mode === 'authorized_support' ? 'دعم فني مفوّض' : 'معاينة قراءة فقط'}
                 </StatusBadge>
                 {simulationSession.reason && (
-                  <span className="hidden md:inline text-[#D0DBE2] text-[11px] truncate max-w-xs">
+                  <span className="hidden md:inline text-[#DFD5BE] text-[11px] truncate max-w-xs">
                     · السبب: {simulationSession.reason}
                   </span>
                 )}
@@ -4288,23 +4326,23 @@ export default function App() {
         onOpenSmartAssistant={isShopFeatureEnabled(shop, 'tailorGuide') ? stableOpenSmartAssistant : undefined}
         onOpenNewOrder={stableOpenNewOrder}
         trashCount={trashCount}
-        onOpenTrashBin={() => setIsTrashBinOpen(true)}
-        onOpenCustomerDisplay={() => setIsCustomerDisplayControlOpen(true)}
+        onOpenTrashBin={stableOpenTrashBin}
+        onOpenCustomerDisplay={stableOpenCustomerDisplay}
         familyGroupsCount={familyGroupsCount}
-        onOpenFamilyGroups={() => setIsFamilyGroupsOpen(true)}
+        onOpenFamilyGroups={stableOpenFamilyGroups}
         branchesCount={workshopBranches.length}
         activeBranchName={activeBranchObj?.name}
-        onOpenBranchManager={() => setIsBranchManagerOpen(true)}
+        onOpenBranchManager={stableOpenBranchManager}
       />
 
       {/* Multi-Branch Active Scope Strip (#81 — only shown when shop has >1 branch or active branch filter) */}
       {!isCurrentShopSuspended && (workshopBranches.length > 1 || activeBranchId !== 'all') && (
-        <div className="w-full bg-[#EFE6D4]/95 dark:bg-[#0E1B23]/95 border-b border-[#C9B99B]/80 dark:border-[#2B424E] px-3 sm:px-6 lg:px-8 py-1.5">
-          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="w-full bg-[#FBF3E2]/95 dark:bg-[#141E26]/95 border-b border-[#DECDA6] dark:border-[#345E67] px-3 sm:px-6 lg:px-8 py-1.5">
+          <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2 min-w-0">
-              <Building2 className="w-3.5 h-3.5 text-[#CC7233] shrink-0" />
-              <span className="font-bold text-[#4F565B] dark:text-[#A6B6C0]">نطاق الفرع:</span>
-              <span className="font-black text-[#171C20] dark:text-white truncate">
+              <Building2 className="w-3.5 h-3.5 text-[#A65C1B] dark:text-[#F0A85E] shrink-0" />
+              <span className="font-bold text-[#7A6B50] dark:text-[#A9B7C0]">نطاق الفرع:</span>
+              <span className="font-black text-[#1E2B33] dark:text-[#F2F4F5] truncate">
                 {activeBranchObj ? `${activeBranchObj.name} (${activeBranchObj.code})` : 'جميع الفروع (عرض موحّد)'}
               </span>
             </div>
@@ -4313,7 +4351,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleSelectBranch('all')}
-                  className="px-2.5 py-1 rounded-lg bg-white/80 dark:bg-[#172832] border border-[#C9B99B] dark:border-[#304750] text-[11px] font-bold text-[#171C20] dark:text-[#D0DBE2] hover:border-[#CC7233] cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-[#FFFCF5] dark:bg-[#244951] border border-[#DECDA6] dark:border-[#345E67] text-[11px] font-bold text-[#1E2B33] dark:text-[#DFD5BE] hover:border-[#E08A3C] cursor-pointer"
                 >
                   عرض جميع الفروع
                 </button>
@@ -4321,7 +4359,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setIsBranchManagerOpen(true)}
-                className="px-2.5 py-1 rounded-lg bg-[#154A52] hover:bg-[#1E616B] text-white text-[11px] font-black cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-[#1E2B33] hover:bg-[#264B53] text-[#F5ECD7] text-[11px] font-black cursor-pointer"
               >
                 تبديل / مقارنة الفروع
               </button>
@@ -4340,9 +4378,9 @@ export default function App() {
       {/* Route Guard Security / Restriction Alert */}
       {routeGuardNotice?.isVisible && (
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4">
-          <div className="p-3.5 bg-[#CC7233]/12 dark:bg-[#E5944D]/18 border border-[#CC7233]/40 dark:border-[#E5944D]/45 rounded-2xl flex flex-wrap items-center justify-between gap-2.5 text-xs text-[#9E4F1B] dark:text-[#F0B173] shadow-2xs animate-in fade-in duration-150">
+          <div className="p-3.5 bg-[#F5DCBB]/35 dark:bg-[#F0A85E]/15 border border-[#E08A3C]/45 rounded-2xl flex flex-wrap items-center justify-between gap-2.5 text-xs text-[#A65C1B] dark:text-[#F0A85E] shadow-2xs animate-in fade-in duration-150">
             <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              <ShieldAlert className="w-4 h-4 text-[#C86F32] dark:text-[#F0B173] shrink-0" />
+              <ShieldAlert className="w-4 h-4 text-[#8E4F37] dark:text-[#F0A85E] shrink-0" />
               <span className="font-bold break-words">{routeGuardNotice.message}</span>
             </div>
             <Button
@@ -4362,20 +4400,20 @@ export default function App() {
           <div
             className={`p-3.5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs shadow-2xs animate-in fade-in duration-150 ${
               platformAnnouncement.type === 'warning'
-                ? 'bg-amber-500/12 border-amber-500/35 text-amber-900 dark:text-amber-200'
+                ? 'bg-[#F5DCBB]/35 border-[#E08A3C]/45 text-[#A65C1B] dark:text-[#F0A85E]'
                 : platformAnnouncement.type === 'success'
-                  ? 'bg-emerald-500/12 border-emerald-500/35 text-emerald-900 dark:text-emerald-200'
-                  : 'bg-[#154A52]/10 dark:bg-[#154A52]/30 border-[#154A52]/30 dark:border-[#78D3DC]/35 text-[#154A52] dark:text-[#D5F1F4]'
+                  ? 'bg-[#E6ECEF]/40 border-[#264B53]/35 text-[#1E2B33] dark:text-[#A9B7C0]'
+                  : 'bg-[#264B53]/10 dark:bg-[#244951] border-[#264B53]/30 dark:border-[#345E67]/35 text-[#1E2B33] dark:text-[#F2F4F5]'
             }`}
           >
             <div className="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
               <div
                 className={`p-2 rounded-xl border shrink-0 ${
                   platformAnnouncement.type === 'warning'
-                    ? 'bg-amber-500/15 border-amber-500/30 text-amber-600 dark:text-amber-300'
+                    ? 'bg-[#F5DCBB]/45 border-[#E08A3C]/40 text-[#A65C1B] dark:text-[#F0A85E]'
                     : platformAnnouncement.type === 'success'
-                      ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-600 dark:text-emerald-300'
-                      : 'bg-[#154A52]/12 dark:bg-[#154A52]/40 border-[#154A52]/25 dark:border-[#78D3DC]/30 text-[#154A52] dark:text-[#78D3DC]'
+                      ? 'bg-[#E6ECEF]/50 border-[#264B53]/30 text-[#264B53] dark:text-[#A9B7C0]'
+                      : 'bg-[#264B53]/15 dark:bg-[#141E26] border-[#264B53]/25 dark:border-[#345E67] text-[#264B53] dark:text-[#A9B7C0]'
                 }`}
               >
                 <Megaphone className="w-4 h-4" />
@@ -4384,7 +4422,7 @@ export default function App() {
                 <div className="font-black text-xs sm:text-sm truncate">
                   {platformAnnouncement.title}
                 </div>
-                <p className="text-[11px] sm:text-xs font-medium opacity-90 break-words leading-relaxed">
+                <p className="text-xs font-medium opacity-90 break-words leading-relaxed">
                   {platformAnnouncement.message}
                 </p>
               </div>
@@ -4398,7 +4436,7 @@ export default function App() {
                   sessionStorage.setItem('ghorzah_dismissed_announcement_id', key);
                 } catch {}
               }}
-              className="self-end sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-current/25 hover:bg-black/5 dark:hover:bg-white/10 font-bold whitespace-nowrap transition-colors cursor-pointer shrink-0"
+              className="self-end sm:self-center inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-current/25 hover:bg-black/5 dark:hover:bg-white/10 text-xs font-bold whitespace-nowrap transition-colors cursor-pointer shrink-0"
               title="إخفاء الإعلان"
             >
               <X className="w-3.5 h-3.5" />
@@ -4409,38 +4447,38 @@ export default function App() {
       )}
 
       {/* Main Content Area */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-8">
+      <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 pb-8">
         {/* Suspended Workshop Screen: Strictly blocks Dashboard, Orders, Clients, Inventory, Accounts, Settings, and all shop data */}
         {isCurrentShopSuspended ? (
           <div className="min-h-[55vh] flex items-center justify-center py-6 px-4">
-            <div className="max-w-md w-full bg-[#F3EBD9] dark:bg-[#1B2B34] rounded-3xl border border-[#C9B99B] dark:border-[#364F59] shadow-xl p-8 sm:p-10 text-center space-y-6 animate-in fade-in duration-200">
-              <div className="w-20 h-20 mx-auto rounded-3xl bg-[#D83E53]/12 dark:bg-[#D83E53]/18 border border-[#D83E53]/35 text-[#D83E53] dark:text-[#EE687B] flex items-center justify-center font-bold shadow-xs">
+            <div className="max-w-md w-full bg-[#FFFCF5] dark:bg-[#244951] rounded-3xl border border-[#DECDA6] dark:border-[#345E67] shadow-xl p-8 sm:p-10 text-center space-y-6 animate-in fade-in duration-200">
+              <div className="w-20 h-20 mx-auto rounded-3xl bg-[#F7E7E1] dark:bg-[#B94A58]/20 border border-[#DFB1A6] dark:border-[#B94A58]/40 text-[#B94A58] dark:text-[#E87E8B] flex items-center justify-center font-bold shadow-xs">
                 <ShieldAlert className="w-10 h-10" />
               </div>
               
               <div className="space-y-2">
                 <StatusBadge tone="rose" size="sm">حالة الحساب: متوقف</StatusBadge>
-                <h2 className="text-2xl sm:text-3xl font-black text-[#171C20] dark:text-white tracking-tight">
+                <h2 className="text-2xl sm:text-3xl font-black text-[#1E2B33] dark:text-[#F2F4F5] tracking-tight">
                   حسابك متوقف
                 </h2>
-                <p className="text-sm font-semibold text-[#4F565B] dark:text-[#D0DBE2] leading-relaxed pt-1">
+                <p className="text-sm font-semibold text-[#7A6B50] dark:text-[#DFD5BE] leading-relaxed pt-1">
                   يرجى التواصل مع الإدارة لمزيد من المعلومات.
                 </p>
               </div>
 
-              <div className="bg-[#DDD0B8] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#364F59] rounded-2xl p-4 text-xs text-right space-y-2.5 text-[#171C20] dark:text-[#D0DBE2]">
+              <div className="bg-[#FBF3E2] dark:bg-[#141E26] border border-[#DECDA6] dark:border-[#345E67] rounded-2xl p-4 text-xs text-right space-y-2.5 text-[#1E2B33] dark:text-[#DFD5BE]">
                 <div className="flex items-center justify-between">
-                  <span className="text-[#4F565B] dark:text-[#A6B6C0]">اسم المشغل:</span>
-                  <span className="font-bold text-[#171C20] dark:text-white">{shop.name}</span>
+                  <span className="text-[#7A6B50] dark:text-[#A9B7C0]">اسم المشغل:</span>
+                  <span className="font-bold text-[#1E2B33] dark:text-[#F2F4F5]">{shop.name}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-[#4F565B] dark:text-[#A6B6C0]">معرف المشغل:</span>
-                  <span className="font-mono text-[#4F565B] dark:text-[#D0DBE2]">{shop.id}</span>
+                  <span className="text-[#7A6B50] dark:text-[#A9B7C0]">معرف المشغل:</span>
+                  <span className="font-mono text-[#7A6B50] dark:text-[#DFD5BE]">{shop.id}</span>
                 </div>
                 {shop.suspensionReason && (
-                  <div className="pt-2 border-t border-[#C9B99B] dark:border-[#364F59] text-[#4F565B] dark:text-[#D0DBE2]">
-                    <span className="text-[#4F565B] dark:text-[#A6B6C0] block mb-1 font-bold">ملاحظة الإدارة:</span>
-                    <p className="bg-[#F3EBD9] dark:bg-[#1B2B34] p-2.5 rounded-xl border border-[#C9B99B] dark:border-[#364F59] text-[#171C20] dark:text-white font-medium leading-relaxed">
+                  <div className="pt-2 border-t border-[#DECDA6] dark:border-[#345E67] text-[#7A6B50] dark:text-[#DFD5BE]">
+                    <span className="text-[#7A6B50] dark:text-[#A9B7C0] block mb-1 font-bold">ملاحظة الإدارة:</span>
+                    <p className="bg-[#FFFCF5] dark:bg-[#244951] p-2.5 rounded-xl border border-[#DECDA6] dark:border-[#345E67] text-[#1E2B33] dark:text-[#F2F4F5] font-medium leading-relaxed">
                       {shop.suspensionReason}
                     </p>
                   </div>
@@ -4461,13 +4499,13 @@ export default function App() {
             </div>
           </div>
         ) : !isTabAllowedWithFeatures(activeTab, shop, activeWorkshopType) ? (
-          <div className="bg-[#F3EBD9] dark:bg-[#1B2B34] rounded-3xl border border-[#C9B99B] dark:border-[#364F59] p-8 sm:p-12 text-center shadow-xs max-w-lg mx-auto my-8">
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-[#D83E53]/12 dark:bg-[#D83E53]/18 text-[#D83E53] dark:text-[#EE687B] flex items-center justify-center mb-4 border border-[#D83E53]/35 shadow-2xs">
+          <div className="bg-[#FFFCF5] dark:bg-[#244951] rounded-3xl border border-[#DECDA6] dark:border-[#345E67] p-8 sm:p-12 text-center shadow-xs max-w-lg mx-auto my-8">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-[#F7E7E1] dark:bg-[#B94A58]/20 text-[#B94A58] dark:text-[#E87E8B] flex items-center justify-center mb-4 border border-[#DFB1A6] dark:border-[#B94A58]/40 shadow-2xs">
               <ShieldAlert className="w-7 h-7" />
             </div>
-            <h3 className="text-lg font-black text-[#0F171F] dark:text-white">هذا القسم غير متاح لمشغلك الحالي</h3>
-            <p className="text-xs text-[#525E68] dark:text-[#D0DBE2] mt-2 leading-relaxed">
-              المسار المطلوب غير مصرح لنظام <strong className="font-bold text-[#0F171F] dark:text-white">مشاغل الأثواب</strong>. تم تفعيل جدار حماية المسارات لمنع الوصول المباشر غير المصرح.
+            <h3 className="text-lg font-black text-[#1E2B33] dark:text-[#F2F4F5]">هذا القسم غير متاح لمشغلك الحالي</h3>
+            <p className="text-xs text-[#7A6B50] dark:text-[#DFD5BE] mt-2 leading-relaxed">
+              المسار المطلوب غير مصرح لنظام <strong className="font-bold text-[#1E2B33] dark:text-[#F2F4F5]">مشاغل الأثواب</strong>. تم تفعيل جدار حماية المسارات لمنع الوصول المباشر غير المصرح.
             </p>
             <div className="mt-6 flex justify-center">
               <Button
@@ -4488,13 +4526,13 @@ export default function App() {
                     <Gauge className="w-4 h-4" />
                   </div>
                   <div className="min-w-0 text-xs">
-                    <div className="font-black text-[#0F171F] dark:text-white flex items-center gap-2 flex-wrap">
+                    <div className="font-black text-[#1E2B33] dark:text-white flex items-center gap-2 flex-wrap">
                       <span>بيئة اختبار الضغط العالي</span>
                       <span className="font-bold tabular-nums text-amber-800 dark:text-amber-300">
-                        {activeWorkshopOrders.length.toLocaleString()} طلب · {activeWorkshopClients.length.toLocaleString()} عميل · {workshopThobeFabrics.length} قماش
+                        {formatCount(activeWorkshopOrders.length)} طلب · {formatCount(activeWorkshopClients.length)} عميل · {formatCount(workshopThobeFabrics.length)} قماش
                       </span>
                     </div>
-                    <p className="text-[11px] text-[#525E68] dark:text-[#A6B6C0] truncate">
+                    <p className="text-[11px] text-[#7A6B50] dark:text-[#A6B6C0] truncate">
                       ضخ طلبات عشوائية إضافية فورية لاختبار سرعة البحث والتقارير والتصفح
                     </p>
                   </div>
@@ -4507,7 +4545,7 @@ export default function App() {
                       const { injectStressLoadToWorkshop } = await import('./utils/stressWorkshopSeed');
                       const res = injectStressLoadToWorkshop(STRESS_WORKSHOP_ID, 100);
                       refreshAllData();
-                      toast.success('تم ضخ حمل إضافي', `+${res.addedOrders} طلب عشوائي (الإجمالي: ${res.totalWorkshopOrders.toLocaleString()})`);
+                      toast.success('تم ضخ حمل إضافي', `+${formatCount(res.addedOrders)} طلب عشوائي (الإجمالي: ${formatCount(res.totalWorkshopOrders)})`);
                     }}
                     leftIcon={<Plus className="w-3.5 h-3.5" />}
                     className="whitespace-nowrap"
@@ -4521,7 +4559,7 @@ export default function App() {
                       const { injectStressLoadToWorkshop } = await import('./utils/stressWorkshopSeed');
                       const res = injectStressLoadToWorkshop(STRESS_WORKSHOP_ID, 500);
                       refreshAllData();
-                      toast.success('تم ضخ حمل مكثف', `+${res.addedOrders} طلب عشوائي (الإجمالي: ${res.totalWorkshopOrders.toLocaleString()})`);
+                      toast.success('تم ضخ حمل مكثف', `+${formatCount(res.addedOrders)} طلب عشوائي (الإجمالي: ${formatCount(res.totalWorkshopOrders)})`);
                     }}
                     leftIcon={<Plus className="w-3.5 h-3.5" />}
                     className="whitespace-nowrap"
@@ -4560,9 +4598,18 @@ export default function App() {
                 </div>
               </div>
             )}
-            <PageTransition activeKey={activeTab} direction={navDirection}>
-              {activeTab === 'dashboard' && (
-                <div className="tab-panel-active" data-direction={navDirection} role="tabpanel">
+            <PageTransition activeKey={activeTab} direction={navDirection} keepAlive>
+              {(visitedHotTabs.dashboard || activeTab === 'dashboard') && (
+                <div
+                  className={
+                    activeTab === 'dashboard'
+                      ? 'tab-panel-active page-transition-enter'
+                      : 'hidden'
+                  }
+                  data-direction={navDirection}
+                  role="tabpanel"
+                  aria-hidden={activeTab !== 'dashboard'}
+                >
                   <React.Suspense fallback={<TabSuspenseFallback />}>
                     <LazyDashboard
                       orders={activeWorkshopOrders}
@@ -4571,6 +4618,7 @@ export default function App() {
                       onOpenNewOrder={stableOpenNewOrder}
                       onOpenNewClient={stableOpenNewClient}
                       onSelectOrder={stableViewThobeOrderDetail}
+                      onSelectClient={stableViewClientMeasurements}
                       onAdvanceStatus={stableAdvanceStatus}
                       onNavigateTab={stableNavigateTab}
                       onOpenInventory={stableOpenInventory}
@@ -4585,8 +4633,17 @@ export default function App() {
                 </div>
               )}
 
-              {activeTab === 'orders' && (
-                <div className="tab-panel-active" data-direction={navDirection} role="tabpanel">
+              {(visitedHotTabs.orders || activeTab === 'orders') && (
+                <div
+                  className={
+                    activeTab === 'orders'
+                      ? 'tab-panel-active page-transition-enter'
+                      : 'hidden'
+                  }
+                  data-direction={navDirection}
+                  role="tabpanel"
+                  aria-hidden={activeTab !== 'orders'}
+                >
                   <React.Suspense fallback={<TabSuspenseFallback />}>
                     <LazyOrdersList
                       orders={activeWorkshopOrders}
@@ -4612,7 +4669,7 @@ export default function App() {
               )}
 
               {activeTab === 'yalak' && (
-                <div className="tab-panel-active" data-direction={navDirection} role="tabpanel">
+                <div className="tab-panel-active page-transition-enter" data-direction={navDirection} role="tabpanel">
                   <React.Suspense fallback={<TabSuspenseFallback />}>
                     <LazyYalakSection
                       orders={activeWorkshopOrders}
@@ -4635,7 +4692,7 @@ export default function App() {
               )}
 
               {activeTab === 'graduation' && (
-                <div className="tab-panel-active" data-direction={navDirection} role="tabpanel">
+                <div className="tab-panel-active page-transition-enter" data-direction={navDirection} role="tabpanel">
                   <React.Suspense fallback={<TabSuspenseFallback />}>
                     <LazyGraduationOrdersSection
                       orders={activeWorkshopOrders}
@@ -4661,8 +4718,17 @@ export default function App() {
                 </div>
               )}
 
-              {activeTab === 'clients' && (
-                <div className="tab-panel-active" data-direction={navDirection} role="tabpanel">
+              {(visitedHotTabs.clients || activeTab === 'clients') && (
+                <div
+                  className={
+                    activeTab === 'clients'
+                      ? 'tab-panel-active page-transition-enter'
+                      : 'hidden'
+                  }
+                  data-direction={navDirection}
+                  role="tabpanel"
+                  aria-hidden={activeTab !== 'clients'}
+                >
                   <React.Suspense fallback={<TabSuspenseFallback />}>
                     <LazyClientsList
                       clients={activeWorkshopClients}
@@ -4683,8 +4749,17 @@ export default function App() {
                 </div>
               )}
 
-              {activeTab === 'inventory' && (
-                <div className="tab-panel-active" data-direction={navDirection} role="tabpanel">
+              {(visitedHotTabs.inventory || activeTab === 'inventory') && (
+                <div
+                  className={
+                    activeTab === 'inventory'
+                      ? 'tab-panel-active page-transition-enter'
+                      : 'hidden'
+                  }
+                  data-direction={navDirection}
+                  role="tabpanel"
+                  aria-hidden={activeTab !== 'inventory'}
+                >
                   <React.Suspense fallback={<TabSuspenseFallback />}>
                     <LazyInventoryList
                       fabrics={workshopThobeFabrics}
@@ -4705,7 +4780,7 @@ export default function App() {
               )}
 
               {activeTab === 'suppliers' && (
-                <div className="tab-panel-active" data-direction={navDirection} role="tabpanel">
+                <div className="tab-panel-active page-transition-enter" data-direction={navDirection} role="tabpanel">
                   <React.Suspense fallback={<TabSuspenseFallback />}>
                     <LazySuppliersPurchasesSection
                       workshopId={shop.id}
@@ -4717,7 +4792,7 @@ export default function App() {
               )}
 
               {activeTab === 'returns' && (
-                <div className="tab-panel-active" data-direction={navDirection} role="tabpanel">
+                <div className="tab-panel-active page-transition-enter" data-direction={navDirection} role="tabpanel">
                   <React.Suspense fallback={<TabSuspenseFallback />}>
                     <LazyReturnsSection
                       workshopId={shop.id}
@@ -4730,7 +4805,7 @@ export default function App() {
               )}
 
               {activeTab === 'tailorDeliveries' && (
-                <div className="tab-panel-active" data-direction={navDirection} role="tabpanel">
+                <div className="tab-panel-active page-transition-enter" data-direction={navDirection} role="tabpanel">
                   <React.Suspense fallback={<TabSuspenseFallback />}>
                     <LazyTailorDeliveriesSection
                       workshopId={shop.id}
@@ -4744,7 +4819,7 @@ export default function App() {
               )}
 
               {activeTab === 'invoices' && (
-                <div className="tab-panel-active" data-direction={navDirection} role="tabpanel">
+                <div className="tab-panel-active page-transition-enter" data-direction={navDirection} role="tabpanel">
                   <React.Suspense fallback={<TabSuspenseFallback />}>
                     <LazySalesInvoicesSection
                       orders={activeWorkshopOrders}
@@ -4757,7 +4832,7 @@ export default function App() {
               )}
 
               {activeTab === 'activity' && (
-                <div className="tab-panel-active" data-direction={navDirection} role="tabpanel">
+                <div className="tab-panel-active page-transition-enter" data-direction={navDirection} role="tabpanel">
                   <React.Suspense fallback={<TabSuspenseFallback />}>
                     <LazyActivityLogSection
                       workshopId={shop.id}
@@ -4769,7 +4844,7 @@ export default function App() {
               )}
 
               {activeTab === 'customizer' && (
-                <div className="tab-panel-active" data-direction={navDirection} role="tabpanel">
+                <div className="tab-panel-active page-transition-enter" data-direction={navDirection} role="tabpanel">
                   <React.Suspense fallback={<TabSuspenseFallback />}>
                     <LazyCustomizerWorkspaceTab
                       shop={shop}
@@ -4779,7 +4854,7 @@ export default function App() {
                       onCreateShirtOrder={stableOpenShirtOrderWithStudioDesign}
                       onCreatePantsOrder={stableOpenPantsOrderWithStudioDesign}
                       onCreateSuitOrder={stableOpenSuitOrderWithStudioDesign}
-                      onOpenCustomerDisplay={() => setIsCustomerDisplayControlOpen(true)}
+                      onOpenCustomerDisplay={stableOpenCustomerDisplay}
                       inventoryFabrics={workshopThobeFabrics}
                     />
                   </React.Suspense>
@@ -4787,7 +4862,7 @@ export default function App() {
               )}
 
               {activeTab === 'accounts' && (
-                <div className="tab-panel-active" data-direction={navDirection} role="tabpanel">
+                <div className="tab-panel-active page-transition-enter" data-direction={navDirection} role="tabpanel">
                   <React.Suspense fallback={<TabSuspenseFallback />}>
                     <LazyThobeAccountsSection
                       orders={activeWorkshopOrders}
@@ -4802,7 +4877,7 @@ export default function App() {
               )}
 
               {activeTab === 'reports' && (
-                <div className="tab-panel-active" data-direction={navDirection} role="tabpanel">
+                <div className="tab-panel-active page-transition-enter" data-direction={navDirection} role="tabpanel">
                   <React.Suspense fallback={<TabSuspenseFallback />}>
                     <LazyThobeReportsSection
                       orders={activeWorkshopOrders}
@@ -4821,14 +4896,14 @@ export default function App() {
               )}
 
               {activeTab === 'settings' && (
-                <div className="tab-panel-active" data-direction={navDirection} role="tabpanel">
+                <div className="tab-panel-active page-transition-enter" data-direction={navDirection} role="tabpanel">
                   <React.Suspense fallback={<TabSuspenseFallback />}>
                     <LazyThobeSettingsSection
                       shop={shop}
                       workshopType={activeWorkshopType}
                       currentUser={currentUser}
                       onOpenShopProfile={stableOpenShopProfile}
-                      onOpenBackup={() => setIsBackupModalOpen(true)}
+                      onOpenBackup={stableOpenBackup}
                     />
                   </React.Suspense>
                 </div>
@@ -4839,10 +4914,10 @@ export default function App() {
       </main>
 
       {/* Footer: cleanly positioned in normal document flow */}
-      <footer className="relative overflow-hidden mt-auto border-t border-[#C9B99B] dark:border-[#364F59] bg-[#F3EBD9]/95 dark:bg-[#0C161D] py-5 text-center text-xs text-[#4F565B] dark:text-[#D0DBE2]">
+      <footer className="relative overflow-hidden mt-auto border-t border-[#DECDA6] dark:border-[#345E67] bg-[#FBF3E2]/95 dark:bg-[#141E26] py-5 text-center text-xs text-[#7A6B50] dark:text-[#A9B7C0]">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-l from-transparent via-[#E5944D]/60 to-transparent"
+          className="pointer-events-none absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-l from-transparent via-[#E08A3C]/60 to-transparent"
         />
         <div
           aria-hidden="true"
@@ -4852,13 +4927,13 @@ export default function App() {
           aria-hidden="true"
           className="pointer-events-none absolute top-0 inset-x-0 h-1.5 atelier-ruler-ticks opacity-40"
         />
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+        <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 min-w-0 max-w-full">
             <AppLogo size="sm" showSubtitle={false} />
-            <span className="font-bold text-[#0F171F] dark:text-white">{shop.name}</span>
-            <span className="text-[#525E68] dark:text-[#D0DBE2]">· منصة إدارة المشاغل السحابية</span>
+            <span className="font-bold text-[#1E2B33] dark:text-[#F2F4F5] break-words max-w-full">{shop.name}</span>
+            <span className="text-[#7A6B50] dark:text-[#A9B7C0]">· منصة إدارة المشاغل السحابية</span>
           </div>
-          <div className="flex items-center gap-3 text-[#525E68] dark:text-[#D0DBE2] text-xs">
+          <div className="flex items-center gap-3 text-[#7A6B50] dark:text-[#A9B7C0] text-xs shrink-0">
             <span>جميع الحقوق محفوظة © {new Date().getFullYear()}</span>
           </div>
         </div>
@@ -5245,7 +5320,7 @@ export default function App() {
               }));
               void syncWorkshopProfileDisplayToServer(updated);
             }}
-            onOpenBackup={() => setIsBackupModalOpen(true)}
+            onOpenBackup={stableOpenBackup}
           />
         )}
 

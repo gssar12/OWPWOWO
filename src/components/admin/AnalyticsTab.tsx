@@ -32,7 +32,7 @@ interface AnalyticsTabProps {
 }
 
 const PLAN_DONUT_COLORS = [
-  '#E5944D',
+  '#E08A3C',
   '#10B981',
   '#38BDF8',
   '#A78BFA',
@@ -226,9 +226,9 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
             <svg viewBox="0 0 540 190" className="w-full h-48 overflow-visible" role="img" aria-label="اتجاه المبيعات الشهري">
               <defs>
                 <linearGradient id="adminRevenueBarGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#F0B173" />
-                  <stop offset="55%" stopColor="#E5944D" />
-                  <stop offset="100%" stopColor="#CC7233" />
+                  <stop offset="0%" stopColor="#F0A85E" />
+                  <stop offset="55%" stopColor="#E08A3C" />
+                  <stop offset="100%" stopColor="#E08A3C" />
                 </linearGradient>
                 <linearGradient id="adminRevenueEmptyGrad" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#2A404B" />
@@ -251,7 +251,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                   />
                 );
               })}
-              <line x1="16" y1="150" x2="524" y2="150" stroke="#364F59" strokeWidth="1.25" />
+              <line x1="16" y1="150" x2="524" y2="150" stroke="#345E67" strokeWidth="1.25" />
 
               {monthlySeries.map((m, idx) => {
                 const slotWidth = 508 / monthlySeries.length;
@@ -361,7 +361,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
                 <div className="text-[#93A1AA] text-center py-4">لا توجد باقات مفعّلة حالياً</div>
               ) : (
                 donutSegments.arcs.map((arc) => (
-                  <div key={arc.planId} className="flex items-center justify-between gap-2 px-2 py-1 rounded-lg hover:bg-[#0F1B23]/80 transition-colors">
+                  <div key={arc.planId} className="flex items-center justify-between gap-2 px-2 py-1 rounded-lg hover:bg-[#1E2B33]/80 transition-colors">
                     <div className="flex items-center gap-2 min-w-0">
                       <span
                         className="w-2.5 h-2.5 rounded-full shrink-0"
@@ -418,13 +418,13 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
         />
 
         <div className="space-y-1.5">
-          <div className="w-full h-2.5 bg-[#0C161D] rounded-full overflow-hidden flex shadow-[inset_0_1px_2px_rgba(0,0,0,0.45)]">
+          <div className="w-full h-2.5 bg-[#141E26] rounded-full overflow-hidden flex shadow-[inset_0_1px_2px_rgba(0,0,0,0.45)]">
             <div
-              className="atelier-progress-fill h-full bg-gradient-to-l from-[#1F8F5A] to-[#4CD493]"
+              className="atelier-progress-fill h-full bg-gradient-to-l from-[#264B53] to-[#A9B7C0]"
               style={{ width: `${Math.min(100, Math.max(0, collectionRate))}%` }}
             />
             <div
-              className="atelier-progress-fill h-full bg-gradient-to-l from-[#CC7233] to-[#F0B173]"
+              className="atelier-progress-fill h-full bg-gradient-to-l from-[#E08A3C] to-[#F0A85E]"
               style={{ width: `${Math.max(0, 100 - Math.min(100, collectionRate))}%` }}
             />
           </div>
@@ -447,13 +447,13 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
               const pct = analytics.totalShops > 0 ? Math.round((ps.count / analytics.totalShops) * 100) : 0;
               const unitPrice = getAdminPlanMeta(ps.planId).monthlyEquivalentPrice;
               return (
-                <div key={ps.planId} className="p-3 bg-[#0F1B23] rounded-2xl border border-[#334448] space-y-1.5 hover:border-[#E5944D]/45 transition-colors">
+                <div key={ps.planId} className="p-3 bg-[#1E2B33] rounded-2xl border border-[#334448] space-y-1.5 hover:border-[#E08A3C]/45 transition-colors">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-white">{ps.name}</span>
                     <span className="tabular-nums font-bold text-amber-400">{ps.count} مشغل ({pct}%)</span>
                   </div>
                   <div className="w-full h-2 bg-[#22353E] rounded-full overflow-hidden">
-                    <div className="atelier-progress-fill h-full bg-gradient-to-l from-[#CC7233] to-[#F0B173] rounded-full" style={{ width: `${pct}%` }} />
+                    <div className="atelier-progress-fill h-full bg-gradient-to-l from-[#E08A3C] to-[#F0A85E] rounded-full" style={{ width: `${pct}%` }} />
                   </div>
                   <div className="text-[10px] text-[#93A1AA] flex items-center justify-between tabular-nums">
                     <span>المكافئ الشهري: {unitPrice} ر.س</span>
@@ -474,13 +474,13 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
             {analytics.cityStats.map(({ city, count }) => {
               const pct = analytics.totalShops > 0 ? Math.round((count / analytics.totalShops) * 100) : 0;
               return (
-                <div key={city} className="p-3 bg-[#0F1B23] rounded-2xl border border-[#334448] space-y-1.5 hover:border-emerald-500/40 transition-colors">
+                <div key={city} className="p-3 bg-[#1E2B33] rounded-2xl border border-[#334448] space-y-1.5 hover:border-emerald-500/40 transition-colors">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-white">{city}</span>
                     <span className="tabular-nums font-bold text-emerald-400">{count} مشغل ({pct}%)</span>
                   </div>
                   <div className="w-full h-1.5 bg-[#22353E] rounded-full overflow-hidden">
-                    <div className="atelier-progress-fill h-full bg-gradient-to-l from-[#1F8F5A] to-[#4CD493] rounded-full" style={{ width: `${pct}%` }} />
+                    <div className="atelier-progress-fill h-full bg-gradient-to-l from-[#264B53] to-[#A9B7C0] rounded-full" style={{ width: `${pct}%` }} />
                   </div>
                 </div>
               );
@@ -495,7 +495,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
           </h4>
           <div className="space-y-2.5 text-xs">
             {stageDistribution.map((st) => (
-              <div key={st.key} className="p-2.5 bg-[#0F1B23] rounded-2xl border border-[#334448] space-y-1.5 hover:border-sky-500/40 transition-colors">
+              <div key={st.key} className="p-2.5 bg-[#1E2B33] rounded-2xl border border-[#334448] space-y-1.5 hover:border-sky-500/40 transition-colors">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-white">{st.label}</span>
                   <span className="tabular-nums font-bold text-[#C5CDD2]">{st.count} طلب ({st.pct}%)</span>
@@ -525,7 +525,7 @@ export const AnalyticsTab: React.FC<AnalyticsTabProps> = ({
             {topWorkshopsLeaderboard.slice(0, 8).map(({ shop, stats }, idx) => (
               <div
                 key={shop.id}
-                className="p-3.5 rounded-2xl bg-[#0F1B23] border border-[#334448] atelier-card-interactive space-y-3 text-xs flex flex-col justify-between"
+                className="p-3.5 rounded-2xl bg-[#1E2B33] border border-[#334448] atelier-card-interactive space-y-3 text-xs flex flex-col justify-between"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">

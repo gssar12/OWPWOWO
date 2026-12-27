@@ -140,21 +140,21 @@ export const BackupRestoreModal: React.FC<BackupRestoreModalProps> = ({
       }
     >
       {/* قسم 1: تصدير النسخة الاحتياطية الحالية */}
-      <div className="bg-[#F3EBD9] dark:bg-[#1B2B34] rounded-2xl border border-[#C9B99B] dark:border-[#304750] p-4 sm:p-5 shadow-xs space-y-3">
+      <div className="bg-[#F0E2C6] dark:bg-[#1B2B34] rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] p-4 sm:p-5 shadow-xs space-y-3">
         <div className="flex items-center gap-2">
           <Download className="w-4 h-4 text-[#8B5128] dark:text-[#C0AA96]" />
-          <h3 className="font-black text-sm text-[#171C20] dark:text-white">
+          <h3 className="font-black text-sm text-[#1E2B33] dark:text-white">
             1. تصدير وحفظ نسخة احتياطية كاملة
           </h3>
         </div>
 
-        <p className="text-xs text-[#4F565B] dark:text-[#93A1AA] leading-relaxed font-medium">
+        <p className="text-xs text-[#7A6B50] dark:text-[#A9B7C0] leading-relaxed font-medium">
           يقوم النظام بتجميع كافة ملفات المشغل (الطلبات، العملاء، المقاسات، المخزون، وسجل الحسابات) في ملف بيانات آمن يُحفظ على جهازك مباشرة.
         </p>
 
         <StatStrip
           columnsClassName="grid-cols-1 xs:grid-cols-3"
-          className="bg-[#ECE2CE]/80 dark:bg-[#0C161D]"
+          className="bg-[#ECE2CE]/80 dark:bg-[#141E26]"
           items={[
             { label: 'الطلبات المسجلة', value: ordersCount },
             { label: 'إجمالي العملاء', value: clientsCount },
@@ -188,15 +188,15 @@ export const BackupRestoreModal: React.FC<BackupRestoreModalProps> = ({
       </div>
 
       {/* قسم 2: استعادة البيانات من نسخة سابقة */}
-      <div className="bg-[#F3EBD9] dark:bg-[#1B2B34] rounded-2xl border border-[#C9B99B] dark:border-[#304750] p-4 sm:p-5 shadow-xs space-y-3.5">
+      <div className="bg-[#F0E2C6] dark:bg-[#1B2B34] rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] p-4 sm:p-5 shadow-xs space-y-3.5">
         <div className="flex items-center gap-2">
           <Upload className="w-4 h-4 text-[#143C42] dark:text-[#89C4CC]" />
-          <h3 className="font-black text-sm text-[#171C20] dark:text-white">
+          <h3 className="font-black text-sm text-[#1E2B33] dark:text-white">
             2. استعادة البيانات من نسخة احتياطية سابقة
           </h3>
         </div>
 
-        <p className="text-xs text-[#4F565B] dark:text-[#93A1AA] leading-relaxed font-medium">
+        <p className="text-xs text-[#7A6B50] dark:text-[#A9B7C0] leading-relaxed font-medium">
           اختر ملف نسخة احتياطية تم تصديره مسبقاً (.json) لاستعادة كافة الطلبات والعملاء والمخزون.
         </p>
 
@@ -211,9 +211,9 @@ export const BackupRestoreModal: React.FC<BackupRestoreModalProps> = ({
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="w-full py-3.5 px-4 min-h-[48px] border-2 border-dashed border-[#C9B99B] dark:border-[#304750] hover:border-[#B87542] rounded-2xl bg-[#ECE2CE]/70 dark:bg-[#0C161D] hover:bg-[#B87542]/10 dark:hover:bg-[#22353E] text-[#171C20] dark:text-[#C5CDD2] hover:text-[#8B5128] dark:hover:text-white text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-2"
+          className="w-full py-3.5 px-4 min-h-[48px] border-2 border-dashed border-[#D1BC8E] dark:border-[#345E67] hover:border-[#B87542] rounded-2xl bg-[#ECE2CE]/70 dark:bg-[#141E26] hover:bg-[#B87542]/10 dark:hover:bg-[#22353E] text-[#1E2B33] dark:text-[#A9B7C0] hover:text-[#8B5128] dark:hover:text-white text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-2"
         >
-          <HardDrive className="w-4 h-4 text-[#666B6E] dark:text-[#93A1AA]" />
+          <HardDrive className="w-4 h-4 text-[#7A6B50] dark:text-[#A9B7C0]" />
           <span>اضغط لاختيار ملف النسخة الاحتياطية من جهازك</span>
         </button>
 
@@ -230,14 +230,14 @@ export const BackupRestoreModal: React.FC<BackupRestoreModalProps> = ({
               <span className="font-black text-[#8B5128] dark:text-[#C0AA96]">
                 بيانات النسخة المكتشفة:
               </span>
-              <span className="text-[10px] text-[#666B6E] dark:text-[#93A1AA] font-mono tabular-nums">
+              <span className="text-[10px] text-[#7A6B50] dark:text-[#A9B7C0] font-mono tabular-nums">
                 تاريخ التصدير: {previewPackage.exportDate?.slice(0, 10)}
               </span>
             </div>
 
             <StatStrip
               columnsClassName="grid-cols-1 xs:grid-cols-3"
-              className="bg-[#ECE2CE]/80 dark:bg-[#0C161D]"
+              className="bg-[#ECE2CE]/80 dark:bg-[#141E26]"
               items={[
                 { label: 'طلبات', value: previewPackage.orders?.length || 0 },
                 { label: 'عملاء', value: previewPackage.clients?.length || 0 },
@@ -246,9 +246,9 @@ export const BackupRestoreModal: React.FC<BackupRestoreModalProps> = ({
             />
 
             {previewPackage.shop?.name && (
-              <div className="text-xs text-[#171C20] dark:text-[#C5CDD2]">
-                <span className="text-[#4F565B] dark:text-[#93A1AA]">اسم المشغل في الملف: </span>
-                <strong className="text-[#171C20] dark:text-white">{previewPackage.shop.name}</strong>
+              <div className="text-xs text-[#1E2B33] dark:text-[#A9B7C0]">
+                <span className="text-[#7A6B50] dark:text-[#A9B7C0]">اسم المشغل في الملف: </span>
+                <strong className="text-[#1E2B33] dark:text-white">{previewPackage.shop.name}</strong>
               </div>
             )}
 

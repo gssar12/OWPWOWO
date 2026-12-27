@@ -3,7 +3,7 @@ import {
   Search,
   Scissors,
   Users,
-  DollarSign,
+  Banknote,
   Package,
   BarChart3,
   Bell,
@@ -19,18 +19,27 @@ import {
 } from 'lucide-react';
 import { Order, Client, InventoryFabric, AppTab, WorkshopType, TailorShop } from '../types';
 import { isNecktieFabric } from '../data/necktieOptions';
-import { formatMoney } from '../utils/currency';
+import { formatCount, formatNumber } from '../utils/currency';
 import { normalizeArabicText } from '../utils/searchUtils';
 import { normalizePhoneDigits } from '../utils/phoneUtils';
 import { playAtelierSound } from '../utils/atelierAudio';
 import { getWorkshopPreferences, saveWorkshopPreferences } from '../utils/themeStorage';
 import { isShopFeatureEnabled } from '../utils/featureFlags';
 import { isProductTypeEnabled } from '../utils/productTypes';
-import { EmptyState, StatusBadge } from './ui/DesignSystem';
+import { EmptyState, MoneyDisplay, StatusBadge } from './ui/DesignSystem';
 import { GhorzahAiMark } from './AppLogo';
 import { OrderFabricSwatch } from './OrderFabricSwatch';
 import { isTextileSearchQuery, searchFabricsForPalette } from '../utils/fabricSearch';
 import { applyInventorySearchFilter } from '../utils/tabViewStateStore';
+import {
+  GarmentMiniGlyph,
+  SearchNoResultsSVG,
+  resolveOrderGarmentKind,
+} from './ui/GhurzahAestheticArt';
+import {
+  FabricWeaveTextureOverlay,
+  resolveFabricWeaveKind,
+} from '../utils/fabricTextureAssets';
 
 interface AtelierCommandPaletteProps {
   isOpen: boolean;
@@ -127,8 +136,8 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
       title: 'مساعد غُرزة الذكي',
       subtitle: 'اسأل الخبير عن أي ميزة في النظام، تدريب العاملين، وحل المشكلات',
       icon: GhorzahAiMark,
-      iconBg: 'bg-[#CC7233]/15',
-      iconColor: 'text-[#B55E24] dark:text-[#E5944D]',
+      iconBg: 'bg-[#F5DCBB] border border-[#E08A3C]/45 dark:bg-[#A65C1B]/30 dark:border-[#F0A85E]/35',
+      iconColor: 'text-[#A65C1B] dark:text-[#F0A85E]',
       badge: 'الذكاء الاصطناعي',
       handler: () => {
         playAtelierSound('pop');
@@ -142,8 +151,8 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
       title: 'إنشاء طلب تفصيل جديد',
       subtitle: 'اختيار نوع القطعة، المقاسات، القماش والموديل',
       icon: Scissors,
-      iconBg: 'bg-[#B87542]/15',
-      iconColor: 'text-[#8B5128] dark:text-[#C0AA96]',
+      iconBg: 'bg-[#F5DCBB] border border-[#E08A3C]/40 dark:bg-[#B87355]/25 dark:border-[#B87355]/35',
+      iconColor: 'text-[#8E4F37] dark:text-[#E09F84]',
       badge: 'الأساسي',
       handler: () => {
         playAtelierSound('snip');
@@ -157,8 +166,8 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
       title: 'إضافة زبون جديد',
       subtitle: 'تسجيل اسم الزبون، هاتفه، ومقاساته الدائمة',
       icon: Users,
-      iconBg: 'bg-[#143C42]/12 dark:bg-[#224A4F]/35',
-      iconColor: 'text-[#143C42] dark:text-[#89C4CC]',
+      iconBg: 'bg-[#E6ECEF] border border-[#264B53]/25 dark:bg-[#264B53] dark:border-[#345E67]/28',
+      iconColor: 'text-[#1E2B33] dark:text-[#A9B7C0]',
       badge: 'الزبائن',
       handler: () => {
         playAtelierSound('pop');
@@ -171,9 +180,9 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
       type: 'action',
       title: 'سند قبض ودفعات',
       subtitle: 'تسجيل دفعة سريعة وإصدار سند قبض فوري للزبون',
-      icon: DollarSign,
-      iconBg: 'bg-[#65B58F]/15',
-      iconColor: 'text-[#226345] dark:text-[#65B58F]',
+      icon: Banknote,
+      iconBg: 'bg-[#E6ECEF] border border-[#264B53]/25 dark:bg-[#264B53]/25 dark:border-[#345E67]/30',
+      iconColor: 'text-[#264B53] dark:text-[#A9B7C0]',
       badge: 'المالية',
       handler: () => {
         playAtelierSound('cash');
@@ -187,8 +196,8 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
       title: 'طاقات الأقمشة والمستودع',
       subtitle: 'متابعة الأمتار المتوفرة، طاقات الثياب، ونواقص المخزون',
       icon: Package,
-      iconBg: 'bg-[#154A52]/12 dark:bg-[#154A52]/30',
-      iconColor: 'text-[#154A52] dark:text-[#78D3DC]',
+      iconBg: 'bg-[#F0E2C6] border border-[#D1BC8E] dark:bg-[#244951] dark:border-[#345E67]',
+      iconColor: 'text-[#264B53] dark:text-[#F0A85E]',
       badge: 'المستودع',
       handler: () => {
         playAtelierSound('pop');
@@ -202,8 +211,8 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
       title: 'قسم طلبات لبس التخرج',
       subtitle: 'إدارة أطقم التخرج وتطريز الأوشحة وقوائم الخريجين',
       icon: Sparkles,
-      iconBg: 'bg-[#154A52]/12 dark:bg-[#154A52]/35',
-      iconColor: 'text-[#154A52] dark:text-[#78D3DC]',
+      iconBg: 'bg-[#F5DCBB] border border-[#E08A3C]/45 dark:bg-[#A65C1B]/25 dark:border-[#F0A85E]/35',
+      iconColor: 'text-[#A65C1B] dark:text-[#F0A85E]',
       badge: 'التخرج',
       handler: () => {
         playAtelierSound('pop');
@@ -217,8 +226,8 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
       title: 'المخصص البصري للثوب واليلق',
       subtitle: 'تصميم الياقات والكبك والجيوب والألوان بصرياً قبل التفصيل',
       icon: Scissors,
-      iconBg: 'bg-[#B87542]/15',
-      iconColor: 'text-[#8B5128] dark:text-[#C0AA96]',
+      iconBg: 'bg-[#E6ECEF] border border-[#264B53]/25 dark:bg-[#264B53] dark:border-[#6EE7B7]/25',
+      iconColor: 'text-[#264B53] dark:text-[#6EE7B7]',
       badge: 'استوديو التصميم',
       handler: () => {
         playAtelierSound('pop');
@@ -232,8 +241,8 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
       title: 'كشف الأرباح والتقارير المالية',
       subtitle: 'المبيعات، المتبقي عند الزبائن، وأداء ورشة العمل',
       icon: BarChart3,
-      iconBg: 'bg-[#143C42]/12 dark:bg-[#224A4F]/35',
-      iconColor: 'text-[#143C42] dark:text-[#89C4CC]',
+      iconBg: 'bg-[#E6ECEF] border border-[#264B53]/25 dark:bg-[#264B53] dark:border-[#345E67]/28',
+      iconColor: 'text-[#1E2B33] dark:text-[#A9B7C0]',
       badge: 'محاسبة',
       handler: () => {
         playAtelierSound('pop');
@@ -247,8 +256,8 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
       title: 'مواعيد التسليم والتنبيهات',
       subtitle: 'متابعة الطلبات الجاهزة والمتأخرة ومواعيد البروفات',
       icon: Bell,
-      iconBg: 'bg-[#C44B5C]/15',
-      iconColor: 'text-[#992F3E] dark:text-[#E28592]',
+      iconBg: 'bg-[#DFB1A6] border border-[#B94A58]/35 dark:bg-[#3A1718]/65 dark:border-[#B87355]/40',
+      iconColor: 'text-[#B94A58] dark:text-[#E87E8B]',
       badge: 'تنبيهات',
       handler: () => {
         playAtelierSound('pop');
@@ -262,8 +271,8 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
       title: 'إدارة الطلبات وسجل التنفيذ',
       subtitle: 'عرض جميع الطلبات في جدول موحد قابل للفرز والتصفية',
       icon: ClipboardList,
-      iconBg: 'bg-[#154A52]/12 dark:bg-[#1E616B]/40',
-      iconColor: 'text-[#154A52] dark:text-[#78D3DC]',
+      iconBg: 'bg-[#1E2B33]/12 border border-[#264B53]/20 dark:bg-[#264B53] dark:border-[#E08A3C]/30',
+      iconColor: 'text-[#1E2B33] dark:text-[#F0A85E]',
       badge: 'الأقسام',
       handler: () => {
         playAtelierSound('pop');
@@ -277,8 +286,8 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
       title: 'دفتر العملاء والمقاسات',
       subtitle: 'البحث عن عميل وفتح سجل المقاسات الدائمة',
       icon: Users,
-      iconBg: 'bg-[#154A52]/12 dark:bg-[#1E616B]/40',
-      iconColor: 'text-[#154A52] dark:text-[#78D3DC]',
+      iconBg: 'bg-[#1E2B33]/12 border border-[#264B53]/20 dark:bg-[#264B53] dark:border-[#E08A3C]/30',
+      iconColor: 'text-[#1E2B33] dark:text-[#F0A85E]',
       badge: 'العملاء',
       handler: () => {
         playAtelierSound('pop');
@@ -307,8 +316,8 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
       title: isDarkMode ? 'التبديل إلى الوضع النهاري' : 'التبديل إلى الوضع الليلي',
       subtitle: 'تغيير مظهر الواجهة فوراً لراحة العين أثناء العمل',
       icon: isDarkMode ? Sun : Moon,
-      iconBg: 'bg-[#CC7233]/14',
-      iconColor: 'text-[#B55E24] dark:text-[#E5944D]',
+      iconBg: 'bg-[#E08A3C]/14',
+      iconColor: 'text-[#B55E24] dark:text-[#E08A3C]',
       badge: 'المظهر',
       handler: () => {
         playAtelierSound('modeSwitch');
@@ -460,12 +469,12 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
     if (matchingFabrics.length === 0) return null;
     return (
       <div className="space-y-2">
-        <div className="text-[11px] font-black text-[#666B6E] dark:text-[#93A1AA] px-2 flex items-center justify-between">
+        <div className="text-xs font-black text-[#6F6046] dark:text-[#A9B7C0] px-2 flex items-center justify-between">
           <div className="flex items-center gap-1.5">
-            <Package className="w-3.5 h-3.5 text-[#226345] dark:text-[#65B58F]" />
-            <span className="text-[#171C20] dark:text-white font-bold">طاقات الأقمشة والمخزون ({matchingFabrics.length})</span>
+            <Package className="w-3.5 h-3.5 text-[#264B53] dark:text-[#A9B7C0]" />
+            <span className="text-[#1E2B33] dark:text-white font-bold">طاقات الأقمشة والمخزون ({formatCount(matchingFabrics.length)})</span>
           </div>
-          <span className="text-[10px] text-[#8B5128] dark:text-[#C0AA96] font-medium hidden sm:inline">
+          <span className="text-xs text-[#6F6046] dark:text-[#C0AA96] font-medium hidden sm:inline">
             اضغط للفتح المباشر في المخزون
           </span>
         </div>
@@ -492,43 +501,53 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
                 }}
                 className={`min-h-[58px] p-3 rounded-2xl text-right transition-colors cursor-pointer border flex flex-col justify-between gap-1.5 ${
                   isSelected
-                    ? 'bg-[#226345]/12 dark:bg-[#65B58F]/20 border-[#226345]/70 dark:border-[#65B58F]/70 shadow-xs'
-                    : 'bg-[#F9F3E6] dark:bg-[#0F1B23] border-[#C9B99B] dark:border-[#304750] hover:bg-[#ECE2CE] dark:hover:bg-[#22353E]'
+                    ? 'bg-[#E6ECEF]/45 dark:bg-[#264B53] border-[#264B53] dark:border-[#F0A85E]/70 shadow-xs'
+                    : 'bg-[#FFFCF5] dark:bg-[#244951] border-[#DECDA6] dark:border-[#345E67] hover:bg-[#F0E2C6]/65 dark:hover:bg-[#264B53]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 w-full">
-                  <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <span
-                      className="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0 shadow-2xs"
+                      className="relative w-7 h-7 rounded-lg border border-black/15 dark:border-[#E08A3C]/45 overflow-hidden shrink-0 shadow-2xs"
                       style={{ backgroundColor: fabric.colorHex || '#CBD5E1' }}
                       title={fabric.color}
-                    />
-                    <span className="text-xs sm:text-sm font-black text-[#171C20] dark:text-white truncate">
+                    >
+                      <FabricWeaveTextureOverlay
+                        kind={resolveFabricWeaveKind({
+                          name: fabric.name,
+                          category: fabric.category,
+                          composition: fabric.composition,
+                          origin: fabric.originCountry,
+                        })}
+                        opacity={0.34}
+                      />
+                    </span>
+                    <span className="text-xs sm:text-sm font-black text-[#1E2B33] dark:text-white line-clamp-2 leading-snug">
                       {fabric.name}
                     </span>
                   </div>
 
                   <span
-                    className={`shrink-0 font-mono text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums ${
+                    className={`shrink-0 font-mono text-xs font-bold px-2.5 py-0.5 rounded-full tabular-nums ${
                       isLow
-                        ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30'
-                        : 'bg-[#226345]/12 text-[#226345] dark:text-[#65B58F] border border-[#226345]/20 dark:border-[#65B58F]/30'
+                        ? 'bg-[#F5DCBB] text-[#6B4A12] dark:bg-[#E08A3C]/20 dark:text-[#F0A85E] border border-[#DFBE91] dark:border-[#E08A3C]/40'
+                        : 'bg-[#E6ECEF]/75 text-[#1E2B33] dark:bg-[#264B53]/40 dark:text-[#A9B7C0] border border-[#264B53]/25 dark:border-[#345E67]/35'
                     }`}
                     dir="ltr"
                     lang="en"
                   >
-                    {fabric.quantity} {isNecktieFabric(fabric) ? 'قطعة' : 'م'}
+                    {formatNumber(fabric.quantity)} {isNecktieFabric(fabric) ? 'قطعة' : 'م'}
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 text-[11px] text-[#666B6E] dark:text-[#93A1AA]">
+                <div className="flex items-center justify-between gap-2 text-xs text-[#6F6046] dark:text-[#A9B7C0]">
                   <div className="truncate">
                     <span>{fabric.color}</span>
                     {fabric.category && <span> • {fabric.category}</span>}
                     {fabric.originCountry && <span> • {fabric.originCountry}</span>}
                   </div>
                   {fabric.location && (
-                    <span className="shrink-0 text-[10px] font-mono bg-[#EFE4CF] dark:bg-[#1B2B34] px-1.5 py-0.5 rounded text-[#8B5128] dark:text-[#C0AA96]">
+                    <span className="shrink-0 text-xs font-mono bg-[#F0E2C6] dark:bg-[#141E26] px-1.5 py-0.5 rounded text-[#A65C1B] dark:text-[#F0A85E]">
                       {fabric.location}
                     </span>
                   )}
@@ -545,7 +564,7 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-[#0A171D]/82 p-2.5 sm:p-6 flex items-start justify-center pt-3 sm:pt-16 modal-backdrop-animate select-text"
+      className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-[#141E26]/82 p-2.5 sm:p-6 flex items-start justify-center pt-3 sm:pt-16 modal-backdrop-animate select-text"
       dir="rtl"
       role="dialog"
       aria-modal="true"
@@ -553,20 +572,20 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
       onClick={onClose}
     >
       <div
-        className="relative atelier-luxe-frame atelier-copper-edge-highlight w-full max-w-2xl bg-[#F3EBD9] dark:bg-[#1B2B34] text-[#171C20] dark:text-[#C5CDD2] rounded-2xl sm:rounded-3xl shadow-2xl border border-[#C9B99B] dark:border-[#304750] overflow-hidden flex flex-col max-h-[88dvh] sm:max-h-[82vh] modal-content-animate"
+        className="relative atelier-luxe-frame atelier-copper-edge-highlight w-full max-w-2xl bg-[#FBF3E2] dark:bg-[#141E26] text-[#1E2B33] dark:text-[#F2F4F5] rounded-2xl sm:rounded-3xl shadow-2xl border border-[#D1BC8E] dark:border-[#345E67] overflow-hidden flex flex-col max-h-[88dvh] sm:max-h-[82vh] modal-content-animate"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
         {/* Top Input Bar */}
-        <div className="relative atelier-silk-grid border-b border-[#C9B99B] dark:border-[#304750] px-4 py-3.5 sm:px-5 sm:py-4 flex items-center gap-3 bg-[#ECE2CE] dark:bg-[#0F1B23]">
-          <Search className="w-5 h-5 text-[#B87542] dark:text-[#C0AA96] shrink-0 stroke-[2.2]" />
+        <div className="relative atelier-silk-grid border-b border-[#D1BC8E] dark:border-[#345E67] px-4 py-3.5 sm:px-5 sm:py-4 flex items-center gap-3 bg-[#F0E2C6] dark:bg-[#244951]">
+          <Search className="w-5 h-5 text-[#A65C1B] dark:text-[#F0A85E] shrink-0 stroke-[2.2]" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="ابحث عن طلب، زبون، قماش، أو عملية سريعة..."
-            className="w-full min-h-[38px] bg-transparent text-sm sm:text-base font-bold text-[#171C20] dark:text-white placeholder:text-[#666B6E] dark:placeholder:text-[#93A1AA] focus:outline-none"
+            className="w-full min-h-[38px] bg-transparent text-sm sm:text-base font-bold text-[#1E2B33] dark:text-[#F2F4F5] placeholder:text-[#7A6B50] dark:placeholder:text-[#B9AD95] focus:outline-none"
           />
 
           <div className="flex items-center gap-1.5 shrink-0">
@@ -577,14 +596,14 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
                   setQuery('');
                   inputRef.current?.focus();
                 }}
-                className="px-2 py-1 rounded-lg bg-[#DDD0B8] dark:bg-[#22353E] text-[11px] font-bold text-[#4F565B] dark:text-[#C5CDD2] hover:text-[#171C20] dark:hover:text-white cursor-pointer"
+                className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[#FFFCF5] dark:bg-[#141E26] text-xs font-bold text-[#1E2B33] dark:text-[#E5D7BC] hover:text-[#1E2B33] dark:hover:text-white cursor-pointer"
                 title="مسح البحث"
               >
                 مسح
               </button>
             )}
 
-            <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F9F3E6] dark:bg-[#1B2B34] text-[10px] font-mono text-[#4F565B] dark:text-[#C5CDD2] font-bold border border-[#C9B99B] dark:border-[#304750]">
+            <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFFCF5] dark:bg-[#141E26] text-xs font-mono text-[#6F6046] dark:text-[#E5D7BC] font-bold border border-[#D1BC8E] dark:border-[#345E67]">
               ESC
             </span>
 
@@ -593,7 +612,7 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
               onClick={onClose}
               aria-label="إغلاق"
               title="إغلاق"
-              className="min-h-[42px] min-w-[42px] rounded-xl hover:bg-[#DDD0B8] dark:hover:bg-[#22353E] text-[#666B6E] hover:text-[#171C20] dark:text-[#93A1AA] dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+              className="min-h-[44px] min-w-[44px] rounded-xl hover:bg-[#D1BC8E]/45 dark:hover:bg-[#12453E] text-[#6F6046] hover:text-[#1E2B33] dark:text-[#B9AD95] dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -608,9 +627,9 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
           {/* Quick Actions Section */}
           {matchingActions.length > 0 && (
             <div>
-              <div className="text-[11px] font-black text-[#666B6E] dark:text-[#93A1AA] px-2 pb-2 flex items-center justify-between">
+              <div className="text-xs font-black text-[#6F6046] dark:text-[#B9AD95] px-2 pb-2 flex items-center justify-between">
                 <span>الإجراءات السريعة للمشغل</span>
-                <span className="text-[10px] font-semibold text-[#666B6E] dark:text-[#93A1AA]">تنقل بالأسهم ثم Enter</span>
+                <span className="text-xs font-semibold text-[#6F6046] dark:text-[#B9AD95]">تنقل بالأسهم ثم Enter</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {matchingActions.map((action) => {
@@ -625,8 +644,8 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
                       onClick={action.handler}
                       className={`min-h-[56px] flex items-center justify-between p-3 rounded-2xl text-right transition-colors cursor-pointer border ${
                         isSelected
-                          ? 'bg-[#B87542]/12 dark:bg-[#B87542]/15 border-[#B87542]/60 ring-1 ring-[#B87542]/20'
-                          : 'bg-[#F9F3E6] dark:bg-[#0F1B23] border-[#C9B99B] dark:border-[#304750] hover:bg-[#ECE2CE] dark:hover:bg-[#22353E]'
+                          ? 'bg-[#E6ECEF]/40 dark:bg-[#264B53] border-[#264B53] ring-1 ring-[#264B53]/20 dark:border-[#F0A85E]/70'
+                          : 'bg-[#FFFCF5] dark:bg-[#244951] border-[#DECDA6] dark:border-[#345E67] hover:bg-[#F0E2C6]/60 dark:hover:bg-[#264B53]'
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
@@ -634,10 +653,10 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
                           <Icon className="w-4 h-4" />
                         </div>
                         <div className="min-w-0">
-                          <div className="text-xs sm:text-sm font-black text-[#171C20] dark:text-white truncate">
+                          <div className="text-xs sm:text-sm font-black text-[#1E2B33] dark:text-white line-clamp-2 leading-snug">
                             {action.title}
                           </div>
-                          <div className="text-[11px] text-[#666B6E] dark:text-[#93A1AA] truncate mt-0.5">
+                          <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0] line-clamp-1 mt-0.5">
                             {action.subtitle}
                           </div>
                         </div>
@@ -648,7 +667,7 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
                             {action.badge}
                           </StatusBadge>
                         )}
-                        <ArrowUpRight className="w-3.5 h-3.5 text-[#857862] dark:text-[#93A1AA]" />
+                        <ArrowUpRight className="w-3.5 h-3.5 text-[#6F6046] dark:text-[#A9B7C0]" />
                       </div>
                     </button>
                   );
@@ -663,9 +682,9 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
           {/* Orders Section */}
           {matchingOrders.length > 0 && (
             <div>
-              <div className="text-[11px] font-black text-[#666B6E] dark:text-[#93A1AA] px-2 pb-2 flex items-center gap-1.5">
-                <Shirt className="w-3.5 h-3.5 text-[#B87542] dark:text-[#C0AA96]" />
-                <span>الطلبات المطابقة ({matchingOrders.length})</span>
+              <div className="text-xs font-black text-[#6F6046] dark:text-[#A9B7C0] px-2 pb-2 flex items-center gap-1.5">
+                <Shirt className="w-3.5 h-3.5 text-[#A65C1B] dark:text-[#F0A85E]" />
+                <span>الطلبات المطابقة ({formatCount(matchingOrders.length)})</span>
               </div>
               <div className="space-y-1.5">
                 {matchingOrders.map((order) => {
@@ -683,20 +702,23 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
                       }}
                       className={`w-full min-h-[54px] flex items-center justify-between p-3 rounded-2xl text-right transition-colors cursor-pointer border ${
                         isSelected
-                          ? 'bg-[#B87542]/12 dark:bg-[#B87542]/15 border-[#B87542]/60'
-                          : 'bg-[#F9F3E6] dark:bg-[#0F1B23] border-[#C9B99B] dark:border-[#304750] hover:bg-[#ECE2CE] dark:hover:bg-[#22353E]'
+                          ? 'bg-[#E08A3C]/14 dark:bg-[#E08A3C]/18 border-[#E08A3C]/65'
+                          : 'bg-[#FFFCF5] dark:bg-[#244951] border-[#DECDA6] dark:border-[#345E67] hover:bg-[#F0E2C6]/65 dark:hover:bg-[#264B53]'
                       }`}
                     >
-                      <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="w-8 h-8 rounded-xl bg-[#FBF3E2] dark:bg-[#141E26] border border-[#DECDA6] dark:border-[#345E67] inline-flex items-center justify-center shrink-0 relative">
+                          <GarmentMiniGlyph kind={resolveOrderGarmentKind(order)} className="w-5 h-5" />
+                        </span>
                         <OrderFabricSwatch order={order} size="sm" />
                         <StatusBadge tone="amber" size="xs" className="font-mono shrink-0">
                           <span dir="ltr" lang="en">#{order.orderNumber}</span>
                         </StatusBadge>
                         <div className="min-w-0">
-                          <div className="text-xs sm:text-sm font-black text-[#171C20] dark:text-white truncate">
+                          <div className="text-xs sm:text-sm font-black text-[#1E2B33] dark:text-white line-clamp-2 leading-snug">
                             {order.clientName}
                           </div>
-                          <div className="text-[11px] text-[#666B6E] dark:text-[#93A1AA] truncate mt-0.5 flex items-center gap-1.5">
+                          <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0] truncate mt-0.5 flex items-center gap-1.5">
                             <span>{order.garmentType || 'تفصيل'}</span>
                             <span>·</span>
                             <span>{order.inventoryFabricName || order.fabricDetails || order.fabricType || 'قماش المشغل'}</span>
@@ -704,8 +726,8 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
                         </div>
                       </div>
 
-                      <div className="text-left shrink-0 font-mono font-black text-xs text-[#8B5128] dark:text-[#C0AA96] tabular-nums" dir="ltr" lang="en">
-                        {formatMoney(order.totalPrice)}
+                      <div className="text-left shrink-0 font-mono font-black text-xs text-[#A65C1B] dark:text-[#F0A85E] tabular-nums">
+                        <MoneyDisplay amount={order.totalPrice} />
                       </div>
                     </button>
                   );
@@ -717,9 +739,9 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
           {/* Clients Section */}
           {matchingClients.length > 0 && (
             <div>
-              <div className="text-[11px] font-black text-[#666B6E] dark:text-[#93A1AA] px-2 pb-2 flex items-center gap-1.5">
-                <Users className="w-3.5 h-3.5 text-[#143C42] dark:text-[#89C4CC]" />
-                <span>الزبائن ({matchingClients.length})</span>
+              <div className="text-xs font-black text-[#6F6046] dark:text-[#A9B7C0] px-2 pb-2 flex items-center gap-1.5">
+                <Users className="w-3.5 h-3.5 text-[#1E2B33] dark:text-[#A9B7C0]" />
+                <span>الزبائن ({formatCount(matchingClients.length)})</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {matchingClients.map((client) => {
@@ -737,19 +759,19 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
                       }}
                       className={`min-h-[54px] flex items-center justify-between p-3 rounded-2xl text-right transition-colors cursor-pointer border ${
                         isSelected
-                          ? 'bg-[#143C42]/10 dark:bg-[#224A4F]/35 border-[#143C42]/50 dark:border-[#89C4CC]/50'
-                          : 'bg-[#F9F3E6] dark:bg-[#0F1B23] border-[#C9B99B] dark:border-[#304750] hover:bg-[#ECE2CE] dark:hover:bg-[#22353E]'
+                          ? 'bg-[#E6ECEF]/45 dark:bg-[#264B53] border-[#264B53] dark:border-[#F0A85E]/70'
+                          : 'bg-[#FFFCF5] dark:bg-[#244951] border-[#DECDA6] dark:border-[#345E67] hover:bg-[#F0E2C6]/65 dark:hover:bg-[#264B53]'
                       }`}
                     >
                       <div className="min-w-0">
-                        <div className="text-xs sm:text-sm font-black text-[#171C20] dark:text-white truncate">
+                        <div className="text-xs sm:text-sm font-black text-[#1E2B33] dark:text-white line-clamp-2 leading-snug">
                           {client.name}
                         </div>
-                        <div className="text-[11px] font-mono text-[#666B6E] dark:text-[#93A1AA] truncate mt-0.5 tabular-nums" dir="ltr" lang="en">
+                        <div className="text-xs font-mono text-[#6F6046] dark:text-[#A9B7C0] truncate mt-0.5 tabular-nums" dir="ltr" lang="en">
                           {client.phone}
                         </div>
                       </div>
-                      <StatusBadge tone="sky" size="xs" className="shrink-0">
+                      <StatusBadge tone="emerald" size="xs" className="shrink-0">
                         عرض المقاسات
                       </StatusBadge>
                     </button>
@@ -765,30 +787,30 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
           {/* Empty Search Result */}
           {(qNorm || qDigits) && flatItems.length === 0 && (
             <EmptyState
-              icon={<Search className="w-6 h-6" />}
+              icon={<SearchNoResultsSVG className="w-24 h-24" />}
               title={`لا توجد نتائج مطابقة لـ «${query}»`}
               description="جرب البحث برقم جوال الزبون، أو رقم الطلب المباشر، أو اسم القماش."
-              className="!py-10"
+              className="!py-8"
             />
           )}
         </div>
 
         {/* Footer Hints */}
-        <div className="border-t border-[#C9B99B] dark:border-[#304750] px-4 py-2.5 bg-[#ECE2CE] dark:bg-[#0F1B23] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#4F565B] dark:text-[#93A1AA]">
+        <div className="border-t border-[#D1BC8E] dark:border-[#345E67] px-4 py-2.5 bg-[#F0E2C6] dark:bg-[#244951] flex flex-wrap items-center justify-between gap-2 text-xs text-[#6F6046] dark:text-[#B9AD95]">
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 rounded bg-[#F9F3E6] dark:bg-[#1B2B34] border border-[#C9B99B] dark:border-[#304750] text-[10px] font-mono font-bold">↑</kbd>
-              <kbd className="px-1.5 py-0.5 rounded bg-[#F9F3E6] dark:bg-[#1B2B34] border border-[#C9B99B] dark:border-[#304750] text-[10px] font-mono font-bold">↓</kbd>
+              <kbd className="px-1.5 py-0.5 rounded bg-[#FFFCF5] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs font-mono font-bold">↑</kbd>
+              <kbd className="px-1.5 py-0.5 rounded bg-[#FFFCF5] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs font-mono font-bold">↓</kbd>
               <span>للتنقل</span>
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 rounded bg-[#F9F3E6] dark:bg-[#1B2B34] border border-[#C9B99B] dark:border-[#304750] text-[10px] font-mono font-bold">↵</kbd>
+              <kbd className="px-1.5 py-0.5 rounded bg-[#FFFCF5] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs font-mono font-bold">↵</kbd>
               <span>للاختيار والتنفيذ</span>
             </span>
           </div>
 
-          <div className="text-[#8B5128] dark:text-[#C0AA96] font-bold flex items-center gap-1">
-            <Sparkles className="w-3 h-3 text-[#B87542] dark:text-[#C0AA96]" />
+          <div className="text-[#A65C1B] dark:text-[#F0A85E] font-bold flex items-center gap-1">
+            <Sparkles className="w-3 h-3 text-[#8E4F37] dark:text-[#E09F84]" />
             <span>نظام غرزة للأزياء الراقية</span>
           </div>
         </div>

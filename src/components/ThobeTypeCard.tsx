@@ -42,7 +42,7 @@ export const ThobeTypeCard: React.FC<ThobeTypeCardProps> = ({
         className={`relative w-full h-12 sm:h-14 rounded-lg flex items-center justify-center p-1 transition-colors overflow-hidden ${
           selected
             ? 'bg-amber-100/50 dark:bg-amber-500/10'
-            : 'bg-stone-50/90 dark:bg-[#0F1B23] group-hover:bg-stone-100/70 dark:group-hover:bg-[#22353E]'
+            : 'bg-stone-50/90 dark:bg-[#1E2B33] group-hover:bg-stone-100/70 dark:group-hover:bg-[#22353E]'
         }`}
       >
         <div className="w-full h-full max-w-[90px] max-h-[48px] flex items-center justify-center">

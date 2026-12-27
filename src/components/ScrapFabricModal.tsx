@@ -96,29 +96,29 @@ export const ScrapFabricModal: React.FC<ScrapFabricModalProps> = ({
         </div>
 
         {/* Details Card */}
-        <div className="bg-[#F3EBD9] dark:bg-[#1B2B34] border border-[#C9B99B] dark:border-[#304750] rounded-2xl p-4 shadow-xs space-y-2.5 text-xs">
-          <div className="flex flex-wrap items-center justify-between gap-1.5 pb-2 border-b border-[#C9B99B] dark:border-[#304750]">
-            <span className="text-[#4F565B] dark:text-[#93A1AA] font-bold">العميل:</span>
-            <span className="text-[#171C20] dark:text-white font-black break-words">
+        <div className="bg-[#F0E2C6] dark:bg-[#1B2B34] border border-[#D1BC8E] dark:border-[#345E67] rounded-2xl p-4 shadow-xs space-y-2.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-1.5 pb-2 border-b border-[#D1BC8E] dark:border-[#345E67]">
+            <span className="text-[#7A6B50] dark:text-[#A9B7C0] font-bold">العميل:</span>
+            <span className="text-[#1E2B33] dark:text-white font-black break-words">
               {order.clientName} ({order.clientPhone})
             </span>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-1.5 pb-2 border-b border-[#C9B99B] dark:border-[#304750]">
-            <span className="text-[#4F565B] dark:text-[#93A1AA] font-bold">القماش المستخدم:</span>
-            <span className="text-[#171C20] dark:text-white font-black flex items-center gap-1.5 break-words">
+          <div className="flex flex-wrap items-center justify-between gap-1.5 pb-2 border-b border-[#D1BC8E] dark:border-[#345E67]">
+            <span className="text-[#7A6B50] dark:text-[#A9B7C0] font-bold">القماش المستخدم:</span>
+            <span className="text-[#1E2B33] dark:text-white font-black flex items-center gap-1.5 break-words">
               <Layers className="w-3.5 h-3.5 text-[#B87542] dark:text-[#C0AA96] shrink-0" />
               <span>{fabricName}</span>
             </span>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-1.5 pb-2 border-b border-[#C9B99B] dark:border-[#304750]">
-            <span className="text-[#4F565B] dark:text-[#93A1AA] font-bold">الكمية المراد إتلافها:</span>
+          <div className="flex flex-wrap items-center justify-between gap-1.5 pb-2 border-b border-[#D1BC8E] dark:border-[#345E67]">
+            <span className="text-[#7A6B50] dark:text-[#A9B7C0] font-bold">الكمية المراد إتلافها:</span>
             <span className="text-base font-black text-[#992F3E] dark:text-[#E28592] tabular-nums">
               {quantity} متر
             </span>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
-            <span className="text-[#626B73] dark:text-[#93A1AA] font-bold">أثر الإتلاف:</span>
-            <span className="text-[11px] font-bold text-[#111820] dark:text-[#C5CDD2]">
+            <span className="text-[#7A6B50] dark:text-[#A9B7C0] font-bold">أثر الإتلاف:</span>
+            <span className="text-[11px] font-bold text-[#111820] dark:text-[#A9B7C0]">
               خصم {quantity} متر من الرصيد وتسجيل حركة (هالك / Waste)
             </span>
           </div>
@@ -126,7 +126,7 @@ export const ScrapFabricModal: React.FC<ScrapFabricModalProps> = ({
 
         {/* Reason Input */}
         <div className="space-y-1.5">
-          <label className="block text-xs font-bold text-[#111820] dark:text-[#C5CDD2]">
+          <label className="block text-xs font-bold text-[#111820] dark:text-[#A9B7C0]">
             سبب الإتلاف وملاحظات الورشة:
           </label>
           <textarea

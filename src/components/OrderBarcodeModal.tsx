@@ -41,6 +41,7 @@ import {
   printThermalLabel,
   saveThermalLabelSize,
 } from '../utils/thermalLabelExport';
+import { buildThermalLabelPreviewSpec } from '../utils/thermalLabelPreview';
 import { syncSingleOrderTrackingToServer } from '../utils/trackingSyncClient';
 import {
   getQuickWhatsAppMessageForOrder,
@@ -132,6 +133,11 @@ export const OrderBarcodeModal: React.FC<OrderBarcodeModalProps> = ({
   const linearBarcode = useMemo(
     () => generateCode128Bars(order?.orderNumber || order?.id || '0000'),
     [order?.orderNumber, order?.id]
+  );
+
+  const thermalSpec = useMemo(
+    () => (order ? buildThermalLabelPreviewSpec(order, thermalLabelSize) : null),
+    [order, thermalLabelSize]
   );
 
   const yalak = Boolean(order && isYalakOrder(order));
@@ -365,7 +371,9 @@ export const OrderBarcodeModal: React.FC<OrderBarcodeModalProps> = ({
         icon={<QrCode className="w-5 h-5 text-amber-300" />}
         title={
           <div className="flex flex-wrap items-center gap-2">
-            <span>باركود تتبع الطلب #{order.orderNumber}</span>
+            <span>
+              باركود تتبع الطلب <bdi dir="ltr">#{order.orderNumber}</bdi>
+            </span>
             <StatusBadge tone={getStatusBadgeTone(order.status)} size="xs">
               {statusCfg?.label || order.status}
             </StatusBadge>
@@ -400,7 +408,7 @@ export const OrderBarcodeModal: React.FC<OrderBarcodeModalProps> = ({
         }
         footer={
           <div className="w-full flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5">
-            <span className="text-[11px] sm:text-xs text-[#626B73] dark:text-[#93A1AA] text-center sm:text-right">
+            <span className="text-[11px] sm:text-xs text-[#7A6B50] dark:text-[#A9B7C0] text-center sm:text-right">
               يمسح العميل الرمز لمتابعة مرحلة الطلب ومعاينة شكل التفصيل دون تسجيل دخول
             </span>
             <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
@@ -510,7 +518,7 @@ export const OrderBarcodeModal: React.FC<OrderBarcodeModalProps> = ({
 
               {/* Direct Tracking Link */}
               <div className="space-y-2 pt-2 border-t border-[#E4EBEF] dark:border-[#334448]">
-                <label className="block text-[11px] font-bold text-[#626B73] dark:text-[#93A1AA]">
+                <label className="block text-[11px] font-bold text-[#7A6B50] dark:text-[#A9B7C0]">
                   رابط التتبع المباشر للعميل
                 </label>
                 <div className="flex items-center gap-2">
@@ -565,11 +573,11 @@ export const OrderBarcodeModal: React.FC<OrderBarcodeModalProps> = ({
 
               <div
                 ref={previewContainerRef}
-                className="flex-1 bg-[#ECE2CE] dark:bg-[#0F1B23] rounded-2xl border border-[#C9B99B] dark:border-[#334448] p-3 sm:p-4 flex items-center justify-center min-h-[220px] sm:min-h-[280px]"
+                className="flex-1 bg-[#ECE2CE] dark:bg-[#1E2B33] rounded-2xl border border-[#D1BC8E] dark:border-[#334448] p-3 sm:p-4 flex items-center justify-center min-h-[220px] sm:min-h-[280px]"
               >
                 <React.Suspense
                   fallback={
-                    <div className="text-xs text-[#626B73] dark:text-[#93A1AA] font-bold py-12">
+                    <div className="text-xs text-[#7A6B50] dark:text-[#A9B7C0] font-bold py-12">
                       جاري عرض تصميم القطعة...
                     </div>
                   }
@@ -593,20 +601,20 @@ export const OrderBarcodeModal: React.FC<OrderBarcodeModalProps> = ({
                     <div className={`w-full grid gap-3 items-end ${normalizedSuitDetails.hasVest && normalizedSuitDetails.vest ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2'}`}>
                       <div className="flex flex-col items-center gap-1">
                         <SuitJacketPreviewSVG design={normalizedSuitDetails.jacket.design} compact className="w-full max-w-[165px]" />
-                        <span className="text-[10px] font-bold text-[#626B73] dark:text-[#93A1AA]">
+                        <span className="text-[10px] font-bold text-[#7A6B50] dark:text-[#A9B7C0]">
                           الجاكيت · {ORDER_STATUS_CONFIG[normalizedSuitDetails.jacket.status]?.label}
                         </span>
                       </div>
                       <div className="flex flex-col items-center gap-1">
                         <PantsPreviewSVG design={normalizedSuitDetails.pants.design} compact className="w-full max-w-[155px]" />
-                        <span className="text-[10px] font-bold text-[#626B73] dark:text-[#93A1AA]">
+                        <span className="text-[10px] font-bold text-[#7A6B50] dark:text-[#A9B7C0]">
                           البنطال · {ORDER_STATUS_CONFIG[normalizedSuitDetails.pants.status]?.label}
                         </span>
                       </div>
                       {normalizedSuitDetails.hasVest && normalizedSuitDetails.vest && (
                         <div className="flex flex-col items-center gap-1">
                           <SuitVestPreviewSVG design={normalizedSuitDetails.vest.design} compact className="w-full max-w-[155px]" />
-                          <span className="text-[10px] font-bold text-[#626B73] dark:text-[#93A1AA]">
+                          <span className="text-[10px] font-bold text-[#7A6B50] dark:text-[#A9B7C0]">
                             الصديري · {ORDER_STATUS_CONFIG[normalizedSuitDetails.vest.status]?.label}
                           </span>
                         </div>
@@ -642,7 +650,7 @@ export const OrderBarcodeModal: React.FC<OrderBarcodeModalProps> = ({
               {/* Clean Unboxed Specs Row */}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2.5 pt-3 border-t border-[#E4EBEF] dark:border-[#334448] text-xs">
                 <div>
-                  <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                  <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                     القماش المعتمد
                   </span>
                   <strong className="font-bold text-[#111820] dark:text-white">
@@ -653,7 +661,7 @@ export const OrderBarcodeModal: React.FC<OrderBarcodeModalProps> = ({
                 {yalak && normalizedYalakDesign ? (
                   <>
                     <div>
-                      <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                         الموديل
                       </span>
                       <strong className="font-bold text-[#111820] dark:text-white">
@@ -661,7 +669,7 @@ export const OrderBarcodeModal: React.FC<OrderBarcodeModalProps> = ({
                       </strong>
                     </div>
                     <div>
-                      <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                         اللون الأساسي
                       </span>
                       <strong className="inline-flex items-center gap-1.5 font-bold text-[#111820] dark:text-white">
@@ -676,7 +684,7 @@ export const OrderBarcodeModal: React.FC<OrderBarcodeModalProps> = ({
                 ) : shirt && normalizedShirtDesign ? (
                   <>
                     <div>
-                      <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                         الياقة والأساور
                       </span>
                       <strong className="font-bold text-[#111820] dark:text-white">
@@ -684,7 +692,7 @@ export const OrderBarcodeModal: React.FC<OrderBarcodeModalProps> = ({
                       </strong>
                     </div>
                     <div>
-                      <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                         اللون والجيب
                       </span>
                       <strong className="inline-flex items-center gap-1.5 font-bold text-[#111820] dark:text-white">
@@ -701,7 +709,7 @@ export const OrderBarcodeModal: React.FC<OrderBarcodeModalProps> = ({
                 ) : suit && normalizedSuitDetails ? (
                   <>
                     <div>
-                      <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                         مكونات البدلة
                       </span>
                       <strong className="font-bold text-[#111820] dark:text-white">
@@ -709,7 +717,7 @@ export const OrderBarcodeModal: React.FC<OrderBarcodeModalProps> = ({
                       </strong>
                     </div>
                     <div>
-                      <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                         الجاكيت والبنطال
                       </span>
                       <strong className="inline-flex items-center gap-1.5 font-bold text-[#111820] dark:text-white">
@@ -726,7 +734,7 @@ export const OrderBarcodeModal: React.FC<OrderBarcodeModalProps> = ({
                 ) : pants && normalizedPantsDesign ? (
                   <>
                     <div>
-                      <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                         القصة والخصر والثنيات
                       </span>
                       <strong className="font-bold text-[#111820] dark:text-white">
@@ -734,7 +742,7 @@ export const OrderBarcodeModal: React.FC<OrderBarcodeModalProps> = ({
                       </strong>
                     </div>
                     <div>
-                      <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                         اللون والتشطيب
                       </span>
                       <strong className="inline-flex items-center gap-1.5 font-bold text-[#111820] dark:text-white">
@@ -751,7 +759,7 @@ export const OrderBarcodeModal: React.FC<OrderBarcodeModalProps> = ({
                 ) : necktie && order.necktieDetails ? (
                   <>
                     <div>
-                      <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                         النوع والنقشة
                       </span>
                       <strong className="font-bold text-[#111820] dark:text-white">
@@ -759,7 +767,7 @@ export const OrderBarcodeModal: React.FC<OrderBarcodeModalProps> = ({
                       </strong>
                     </div>
                     <div>
-                      <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                         اللون والخامة
                       </span>
                       <strong className="inline-flex items-center gap-1.5 font-bold text-[#111820] dark:text-white">
@@ -776,7 +784,7 @@ export const OrderBarcodeModal: React.FC<OrderBarcodeModalProps> = ({
                 ) : normalizedThobeDesign ? (
                   <>
                     <div>
-                      <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                         الياقة والجبزور
                       </span>
                       <strong className="font-bold text-[#111820] dark:text-white">
@@ -785,7 +793,7 @@ export const OrderBarcodeModal: React.FC<OrderBarcodeModalProps> = ({
                       </strong>
                     </div>
                     <div>
-                      <span className="block text-[11px] text-[#626B73] dark:text-[#93A1AA]">
+                      <span className="block text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                         اللون والكبك
                       </span>
                       <strong className="inline-flex items-center gap-1.5 font-bold text-[#111820] dark:text-white">
@@ -805,72 +813,176 @@ export const OrderBarcodeModal: React.FC<OrderBarcodeModalProps> = ({
             </section>
           </div>
 
-          {/* Thermal Label Printer Strip (#20) */}
-          <div className="atelier-card p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 print:hidden">
-            <div className="flex items-start sm:items-center gap-2.5 min-w-0">
-              <span className="w-9 h-9 rounded-xl bg-[#154A52]/12 dark:bg-[#E5944D]/18 border border-[#154A52]/25 dark:border-[#E5944D]/40 text-[#154A52] dark:text-[#F0B173] flex items-center justify-center shrink-0">
-                <Tag className="w-4 h-4" />
-              </span>
-              <div className="min-w-0">
-                <div className="text-xs sm:text-sm font-black text-[#111820] dark:text-white">
-                  ملصق طابعات الباركود الحرارية (Thermal Labels)
+          {/* Thermal Label Printer Strip (#20) + Live Scaled Sticker Preview */}
+          <div className="atelier-card p-3.5 sm:p-4 space-y-3.5 print:hidden">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+                <span className="w-9 h-9 rounded-xl bg-[#1B5363]/12 dark:bg-[#E08A3C]/18 border border-[#1B5363]/25 dark:border-[#E08A3C]/40 text-[#1B5363] dark:text-[#F0A85E] flex items-center justify-center shrink-0">
+                  <Tag className="w-4 h-4" />
+                </span>
+                <div className="min-w-0">
+                  <div className="text-xs sm:text-sm font-black text-[#111820] dark:text-white">
+                    ملصق طابعات الباركود الحرارية (Thermal Labels)
+                  </div>
+                  <div className="text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
+                    {THERMAL_LABEL_PRESETS.find((p) => p.id === thermalLabelSize)?.description}
+                  </div>
                 </div>
-                <div className="text-[11px] text-[#626B73] dark:text-[#93A1AA]">
-                  {THERMAL_LABEL_PRESETS.find((p) => p.id === thermalLabelSize)?.description}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <div
+                  role="radiogroup"
+                  aria-label="مقاس الملصق الحراري"
+                  className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#E4D7BF]/80 dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67]"
+                >
+                  {THERMAL_LABEL_PRESETS.map((preset) => {
+                    const active = thermalLabelSize === preset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => handleSelectThermalSize(preset.id)}
+                        className={`min-h-[44px] sm:min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-black font-mono transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-[#1B5363] text-white shadow-2xs'
+                            : 'text-[#6E6049] dark:text-[#A9B7C0] hover:text-[#1E2B33] dark:hover:text-white'
+                        }`}
+                      >
+                        <bdi dir="ltr">{preset.label}</bdi>
+                      </button>
+                    );
+                  })}
                 </div>
+
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  loading={isExportingThermalLabel}
+                  onClick={handlePrintThermalLabel}
+                  leftIcon={<Printer className="w-3.5 h-3.5" />}
+                  className="min-h-[44px] sm:min-h-[38px]"
+                >
+                  طباعة حرارية
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isExportingThermalLabel}
+                  onClick={handleDownloadThermalLabelPng}
+                  leftIcon={<Download className="w-3.5 h-3.5" />}
+                  className="min-h-[44px] sm:min-h-[38px]"
+                >
+                  PNG للملصق
+                </Button>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <div
-                role="radiogroup"
-                aria-label="مقاس الملصق الحراري"
-                className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#E4D7BF]/80 dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750]"
-              >
-                {THERMAL_LABEL_PRESETS.map((preset) => {
-                  const active = thermalLabelSize === preset.id;
-                  return (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={active}
-                      onClick={() => handleSelectThermalSize(preset.id)}
-                      className={`min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] font-black font-mono transition-colors cursor-pointer ${
-                        active
-                          ? 'bg-[#154A52] text-white shadow-2xs'
-                          : 'text-[#4F565B] dark:text-[#B8C6CF] hover:text-[#171C20] dark:hover:text-white'
-                      }`}
-                    >
-                      {preset.label}
-                    </button>
-                  );
-                })}
-              </div>
+            {thermalSpec && (
+              <div className="rounded-xl border border-dashed border-[#E08A3C]/55 dark:border-[#1E5245] bg-[#FBF3E2]/70 dark:bg-[#141E26]/70 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1 text-right">
+                  <span className="text-[11px] font-black text-[#1E2B33] dark:text-[#F4DC9F] block">
+                    معاينة شكل الملصق الفعلي (<bdi dir="ltr">{thermalSpec.widthMm}×{thermalSpec.heightMm}</bdi> مم)
+                  </span>
+                  <p className="text-[11px] text-[#6E6557] dark:text-[#A9B7C0] leading-relaxed">
+                    {thermalLabelSize === '50x30'
+                      ? 'ملصق مدمج للقطعة: رقم الطلب واسم العميل ورمز QR سريع.'
+                      : thermalLabelSize === '58x40'
+                      ? 'ملصق ورشة متوسط: يضيف حالة الطلب وموعد التسليم وباركود خطي.'
+                      : 'ملصق عريض متكامل: يعرض القماش والرف والقياسات الأساسية للخياط.'}
+                  </p>
+                </div>
 
-              <Button
-                type="button"
-                variant="primary"
-                size="sm"
-                loading={isExportingThermalLabel}
-                onClick={handlePrintThermalLabel}
-                leftIcon={<Printer className="w-3.5 h-3.5" />}
-                className="min-h-[38px]"
-              >
-                طباعة حرارية
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={isExportingThermalLabel}
-                onClick={handleDownloadThermalLabelPng}
-                leftIcon={<Download className="w-3.5 h-3.5" />}
-                className="min-h-[38px]"
-              >
-                PNG للملصق
-              </Button>
-            </div>
+                {/* Live Monochrome Scaled Thermal Label Card */}
+                <div
+                  data-testid="thermal-label-live-preview"
+                  data-size-id={thermalSpec.sizeId}
+                  dir="rtl"
+                  style={{
+                    width: `${thermalSpec.previewWidthPx}px`,
+                    minHeight: `${thermalSpec.previewHeightPx}px`,
+                  }}
+                  className="mx-auto sm:mx-0 shrink-0 rounded-lg bg-white text-[#0F172A] border-[1.5px] border-[#1E293B] shadow-sm p-2 flex flex-col justify-between gap-1 select-none"
+                >
+                  <div className="flex items-start justify-between gap-1.5 border-b border-[#CBD5E1] pb-1">
+                    <div className="min-w-0 flex-1 text-right">
+                      <div className="flex items-center gap-1 flex-wrap">
+                        <span dir="ltr" className="font-mono font-black text-[11px] text-[#0F172A]">
+                          {thermalSpec.orderNumberText}
+                        </span>
+                        {thermalSpec.showStatus && (
+                          <span className="px-1 py-0.2 rounded border border-[#334155] text-[8px] font-black leading-tight">
+                            {thermalSpec.statusLabel}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[10px] font-black text-[#0F172A] truncate leading-tight mt-0.5">
+                        {thermalSpec.clientNameText}
+                      </div>
+                      <div className="text-[8.5px] font-bold text-[#334155] truncate leading-tight">
+                        {thermalSpec.garmentTypeText}
+                      </div>
+                    </div>
+
+                    {qrDataUrl && (
+                      <img
+                        src={qrDataUrl}
+                        alt="QR"
+                        className="w-9 h-9 shrink-0 rounded-xs border border-[#CBD5E1] bg-white p-0.5 object-contain"
+                      />
+                    )}
+                  </div>
+
+                  {thermalSpec.showFabricDetails && thermalSpec.fabricSummaryText && (
+                    <div className="text-[8.5px] font-bold text-[#1E293B] truncate">
+                      {thermalSpec.fabricSummaryText}
+                    </div>
+                  )}
+
+                  {thermalSpec.showMeasurements && thermalSpec.measurementsLine && (
+                    <div className="text-[8px] font-black font-mono text-[#0F172A] bg-[#F1F5F9] rounded-xs px-1 py-0.5 truncate tabular-nums">
+                      {thermalSpec.measurementsLine}
+                    </div>
+                  )}
+
+                  <div className="flex items-end justify-between gap-1.5 pt-0.5">
+                    {thermalSpec.showDeliveryDate && thermalSpec.deliveryDateText ? (
+                      <span className="text-[8px] font-bold text-[#334155] tabular-nums shrink-0">
+                        {thermalSpec.deliveryDateText}
+                      </span>
+                    ) : (
+                      <span className="text-[8px] font-bold text-[#475569] truncate">
+                        {shop.name}
+                      </span>
+                    )}
+
+                    {thermalSpec.showCode128Bars && linearBarcode.bars.length > 0 && (
+                      <svg
+                        viewBox={`0 0 ${Math.max(1, linearBarcode.totalWidth)} 16`}
+                        preserveAspectRatio="none"
+                        className="h-3.5 w-20 shrink-0"
+                        aria-hidden="true"
+                      >
+                        {linearBarcode.bars.map((bar, idx) => (
+                          <rect
+                            key={idx}
+                            x={bar.x}
+                            y={0}
+                            width={bar.w}
+                            height={16}
+                            fill="#0F172A"
+                          />
+                        ))}
+                      </svg>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Unified Action Bar */}

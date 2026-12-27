@@ -353,11 +353,11 @@ export const AdminShopModal: React.FC<AdminShopModalProps> = ({
           ? 'يمكنك الآن نسخ بيانات الدخول وإرسالها للمشترك فوراً'
           : 'تسجيل المشغل في المنصة وتحديد باقة الاشتراك وبيانات الدخول'
       }
-      bodyClassName="p-3.5 sm:p-6 space-y-5"
+      bodyClassName="p-3.5 sm:p-6 pb-6 space-y-5"
       footer={
         !isSuccessView ? (
-          <div className="w-full flex flex-col-reverse sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-end gap-2 sm:gap-3">
-            <Button variant="secondary" size="md" onClick={onClose} className="w-full sm:w-auto">
+          <div className="w-full flex flex-col-reverse sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-end gap-2 sm:gap-3 px-1">
+            <Button variant="secondary" size="md" onClick={onClose} className="w-full sm:w-auto shrink-0">
               إلغاء
             </Button>
             <Button
@@ -367,7 +367,7 @@ export const AdminShopModal: React.FC<AdminShopModalProps> = ({
               size="md"
               disabled={!canEditWorkshops}
               leftIcon={<Check className="w-4 h-4" />}
-              className="w-full sm:w-auto"
+              className="w-full sm:w-auto shrink-0"
             >
               {canEditWorkshops
                 ? shopToEdit
@@ -394,7 +394,7 @@ export const AdminShopModal: React.FC<AdminShopModalProps> = ({
             </p>
           </div>
 
-          <div className="p-5 bg-[#0F1B23] border border-amber-500/35 rounded-2xl text-right space-y-3.5 shadow-sm">
+          <div className="p-5 bg-[#1E2B33] border border-amber-500/35 rounded-2xl text-right space-y-3.5 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#334448] pb-2.5">
               <div className="text-xs font-bold text-amber-400 flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-amber-500" />
@@ -435,7 +435,7 @@ export const AdminShopModal: React.FC<AdminShopModalProps> = ({
               </div>
             </div>
 
-            <div className="bg-[#0A171D] p-3.5 rounded-xl border border-[#334448] space-y-2.5">
+            <div className="bg-[#141E26] p-3.5 rounded-xl border border-[#334448] space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs text-[#93A1AA] font-medium">اسم المستخدم:</span>
                 <span dir="ltr" className="font-mono font-bold text-amber-300 bg-[#22353E] px-2.5 py-1 rounded-lg text-xs border border-[#3E5358] break-all">
@@ -523,7 +523,7 @@ export const AdminShopModal: React.FC<AdminShopModalProps> = ({
             </div>
 
             {/* تخصص المشغل المعتمد */}
-            <div className="bg-[#0F1B23] p-3.5 rounded-2xl border border-[#334448] flex flex-wrap items-center justify-between gap-3">
+            <div className="bg-[#1E2B33] p-3.5 rounded-2xl border border-[#334448] flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0 flex-1">
                 <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center shrink-0">
                   <Scissors className="w-4 h-4 text-amber-400" />
@@ -539,7 +539,7 @@ export const AdminShopModal: React.FC<AdminShopModalProps> = ({
             </div>
 
             {/* أنواع التفصيل المتاحة للمشغل (تحكم الأدمن الأعلى فقط) */}
-            <div className="bg-[#0F1B23] p-3.5 sm:p-4 rounded-2xl border border-[#334448] space-y-3">
+            <div className="bg-[#1E2B33] p-3.5 sm:p-4 rounded-2xl border border-[#334448] space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center shrink-0">
@@ -563,7 +563,7 @@ export const AdminShopModal: React.FC<AdminShopModalProps> = ({
               </div>
 
               {!canManageProductTypes && (
-                <div className="p-2.5 bg-[#0A171D] border border-[#334448] rounded-xl text-[11px] text-[#93A1AA] flex items-center gap-2">
+                <div className="p-2.5 bg-[#141E26] border border-[#334448] rounded-xl text-[11px] text-[#93A1AA] flex items-center gap-2">
                   <Lock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                   <span>تعديل أنواع التفصيل المتاحة يتطلب صلاحية (تخصيص أنواع التفصيل - MANAGE_PRODUCT_TYPES).</span>
                 </div>
@@ -612,7 +612,7 @@ export const AdminShopModal: React.FC<AdminShopModalProps> = ({
                       className={`p-3 rounded-xl border transition-colors flex items-start justify-between gap-2.5 ${
                         enabled
                           ? 'bg-[#13222B] border-amber-500/45'
-                          : 'bg-[#0A171D] border-[#2A3940] opacity-80'
+                          : 'bg-[#141E26] border-[#2A3940] opacity-80'
                       }`}
                     >
                       <div className="min-w-0 flex-1 space-y-0.5">
@@ -668,7 +668,7 @@ export const AdminShopModal: React.FC<AdminShopModalProps> = ({
                     onChange={(e) => handlePhoneChange(e.target.value)}
                     placeholder="770000000 أو 0500000000"
                     dir="ltr"
-                    className="kh-input pr-9 text-right font-mono tabular-nums"
+                    className="kh-input pr-9 pl-3 text-right placeholder:text-right font-mono tabular-nums"
                   />
                   <Phone className="w-4 h-4 text-[#93A1AA] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
@@ -693,7 +693,7 @@ export const AdminShopModal: React.FC<AdminShopModalProps> = ({
             </div>
           </div>
 
-          <div className="bg-[#0F1B23] p-3.5 sm:p-4 rounded-2xl border border-[#334448] space-y-3">
+          <div className="bg-[#1E2B33] p-3.5 sm:p-4 rounded-2xl border border-[#334448] space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs font-bold text-amber-400 flex items-center gap-1.5">
                 <Key className="w-4 h-4 text-amber-500" />
@@ -801,7 +801,7 @@ export const AdminShopModal: React.FC<AdminShopModalProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#0F1B23] p-4 rounded-2xl border border-[#334448]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#1E2B33] p-4 rounded-2xl border border-[#334448]">
             <div>
               <label className="block text-xs font-bold text-[#C5CDD2] mb-1">
                 تاريخ بدء الاشتراك <span className="text-rose-500">*</span>

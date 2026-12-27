@@ -318,7 +318,7 @@ export const SubscriptionsTab: React.FC<SubscriptionsTabProps> = ({
                 badgeTone === 'rose'
                   ? 'bg-rose-500/12 border-rose-500/30 text-rose-300'
                   : badgeTone === 'amber'
-                  ? 'bg-[#E5944D]/12 border-[#E5944D]/35 text-[#F2B366]'
+                  ? 'bg-[#E08A3C]/12 border-[#E08A3C]/35 text-[#F2B366]'
                   : badgeTone === 'sky'
                   ? 'bg-sky-500/12 border-sky-500/30 text-sky-300'
                   : 'bg-emerald-500/12 border-emerald-500/30 text-emerald-300';
@@ -327,7 +327,7 @@ export const SubscriptionsTab: React.FC<SubscriptionsTabProps> = ({
                 <div
                   key={shop.id}
                   onClick={() => onInspectShop?.(shop)}
-                  className="rounded-2xl border border-[#334448] bg-[#0F1B23] p-4 flex flex-col justify-between gap-3 hover:border-amber-500/40 hover:bg-[#14232D] transition-colors cursor-pointer"
+                  className="rounded-2xl border border-[#334448] bg-[#1E2B33] p-4 flex flex-col justify-between gap-3 hover:border-amber-500/40 hover:bg-[#14232D] transition-colors cursor-pointer"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -376,7 +376,7 @@ export const SubscriptionsTab: React.FC<SubscriptionsTabProps> = ({
                       <span className="text-[11px] text-[#93A1AA]">البداية: {shop.subscriptionStartDate || '—'}</span>
                       <span className="font-mono font-bold text-white">ينتهي: {shop.subscriptionEndDate}</span>
                     </div>
-                    <div className="w-full h-1.5 rounded-full bg-[#0F1B23] overflow-hidden border border-[#283B45]">
+                    <div className="w-full h-1.5 rounded-full bg-[#1E2B33] overflow-hidden border border-[#283B45]">
                       <div
                         className={`h-full rounded-full transition-all duration-500 ${barColor}`}
                         style={{ width: `${validityPct}%` }}

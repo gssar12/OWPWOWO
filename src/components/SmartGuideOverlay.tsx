@@ -503,13 +503,13 @@ export const SmartGuideOverlay: React.FC<SmartGuideOverlayProps> = ({
             height: targetBox.height,
             backgroundColor: 'transparent',
             boxShadow:
-              '0 0 0 2px #DC8F4A, 0 0 0 5px rgba(220, 143, 74, 0.2), 0 0 0 9999px rgba(9, 19, 25, 0.54)',
+              '0 0 0 2px #DC8F4A, 0 0 0 5px rgba(220,143,74,0.2), 0 0 0 9999px rgba(9,19,25,0.54)',
           }}
         >
           {/* Subtle Corner Beacon Pulse */}
           <span className="absolute -top-1.5 -right-1.5 flex h-3.5 w-3.5">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#E6B882] opacity-50" />
-            <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-[#D98E4C] border border-[#FAF5EA] shadow-sm" />
+            <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-[#D98E4C] border border-[#FBF3E2] shadow-sm" />
           </span>
         </div>
       ) : (
@@ -542,8 +542,8 @@ export const SmartGuideOverlay: React.FC<SmartGuideOverlayProps> = ({
             style={{ left: popoverStyle.arrowX - 11 }}
             aria-hidden="true"
           >
-            <path d="M11 0L22 12H0L11 0Z" className="fill-[#0F1B23] dark:fill-[#13232C]" />
-            <path d="M11 0L22 12M11 0L0 12" stroke="#E5944D" strokeWidth="1.4" fill="none" />
+            <path d="M11 0L22 12H0L11 0Z" className="fill-[#1E2B33] dark:fill-[#13232C]" />
+            <path d="M11 0L22 12M11 0L0 12" stroke="#E08A3C" strokeWidth="1.4" fill="none" />
           </svg>
         )}
         {targetBox && popoverStyle.placement === 'top' && popoverStyle.arrowX !== undefined && (
@@ -556,7 +556,7 @@ export const SmartGuideOverlay: React.FC<SmartGuideOverlayProps> = ({
             aria-hidden="true"
           >
             <path d="M11 12L22 0H0L11 12Z" className="fill-white dark:fill-[#162730]" />
-            <path d="M11 12L22 0M11 12L0 0" stroke="#E5944D" strokeWidth="1.4" fill="none" />
+            <path d="M11 12L22 0M11 12L0 0" stroke="#E08A3C" strokeWidth="1.4" fill="none" />
           </svg>
         )}
         {targetBox && popoverStyle.placement === 'left' && popoverStyle.arrowY !== undefined && (
@@ -591,13 +591,13 @@ export const SmartGuideOverlay: React.FC<SmartGuideOverlayProps> = ({
           className="rounded-2xl overflow-hidden bg-[#FBF7EE] dark:bg-[#14222B] border-2 border-[#D48A49] dark:border-[#C4A265] shadow-[0_20px_50px_rgba(9,19,25,0.45)] text-right flex flex-col max-h-[calc(100dvh-2rem)]"
         >
           {/* Header Bar */}
-          <div className="px-3.5 py-2.5 bg-gradient-to-l from-[#154A52] via-[#11313A] to-[#0F1B23] text-white flex items-center justify-between gap-2 border-b border-[#E5944D]/35 shrink-0">
+          <div className="px-3.5 py-2.5 bg-gradient-to-l from-[#1E2B33] via-[#092F26] to-[#141E26] text-white flex items-center justify-between gap-2 border-b border-[#E08A3C]/35 shrink-0">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="w-7 h-7 rounded-lg bg-[#E5944D]/22 border border-[#E5944D]/55 flex items-center justify-center shrink-0">
-                <Sparkles className="w-3.5 h-3.5 text-[#F0B173]" />
+              <span className="w-7 h-7 rounded-lg bg-[#E08A3C]/22 border border-[#E08A3C]/55 flex items-center justify-center shrink-0">
+                <Sparkles className="w-3.5 h-3.5 text-[#F0A85E]" />
               </span>
               <div className="min-w-0">
-                <div className="text-[11.5px] font-black text-[#F0B173] truncate leading-tight">
+                <div className="text-[11.5px] font-black text-[#F0A85E] truncate leading-tight">
                   {workflow.title}
                 </div>
                 <div className="text-[10.5px] font-bold text-[#DCE5EC] tabular-nums">
@@ -631,7 +631,7 @@ export const SmartGuideOverlay: React.FC<SmartGuideOverlayProps> = ({
           {/* Slim Progress Track */}
           <div className="h-1 w-full bg-[#E8DEC9] dark:bg-[#0D1920] shrink-0">
             <div
-              className="h-full bg-gradient-to-l from-[#CC7233] to-[#F0B173] transition-all duration-300"
+              className="h-full bg-gradient-to-l from-[#E08A3C] to-[#F0A85E] transition-all duration-300"
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -650,7 +650,7 @@ export const SmartGuideOverlay: React.FC<SmartGuideOverlayProps> = ({
             {!targetBox && !isWaitingTransition && (
               <div className="p-3 rounded-xl bg-[#FCF2EA] dark:bg-[#231914] border border-[#DFB59B] dark:border-[#5C3A28] text-xs text-[#6B3111] dark:text-[#F5BA84] space-y-2">
                 <div className="flex items-start gap-2 font-bold leading-relaxed">
-                  <Compass className="w-4 h-4 text-[#CC7233] dark:text-[#F0A464] shrink-0 mt-0.5" />
+                  <Compass className="w-4 h-4 text-[#E08A3C] dark:text-[#F0A464] shrink-0 mt-0.5" />
                   <span>
                     {step.missingTargetHint ||
                       'هذا العنصر غير ظاهر في الشاشة الحالية؛ نفّذ الخطوة السابقة أو افتح النافذة المطلوبة.'}
@@ -669,8 +669,8 @@ export const SmartGuideOverlay: React.FC<SmartGuideOverlayProps> = ({
             )}
 
             {targetBox && step.advanceOn === 'click' && (
-              <div className="flex items-center gap-2 text-xs font-bold text-[#9E4F1B] dark:text-[#F0B173]">
-                <Compass className="w-3.5 h-3.5 text-[#CC7233] dark:text-[#F0B173] shrink-0" />
+              <div className="flex items-center gap-2 text-xs font-bold text-[#A65C1B] dark:text-[#F0A85E]">
+                <Compass className="w-3.5 h-3.5 text-[#E08A3C] dark:text-[#F0A85E] shrink-0" />
                 <span>اضغط على العنصر المحدد وسننتقل معك للخطوة التالية تلقائياً.</span>
               </div>
             )}
@@ -683,21 +683,21 @@ export const SmartGuideOverlay: React.FC<SmartGuideOverlayProps> = ({
             )}
 
             {step.tip && (
-              <div className="px-3 py-2 rounded-xl bg-[#EFE6D5] dark:bg-[#0F1B23] border border-[#DACBB2] dark:border-[#2C424D] flex items-start gap-2 text-xs text-[#4C443A] dark:text-[#B4C4CE] leading-relaxed">
-                <Lightbulb className="w-3.5 h-3.5 text-[#CC7233] dark:text-[#F0B173] shrink-0 mt-0.5" />
+              <div className="px-3 py-2 rounded-xl bg-[#EFE6D5] dark:bg-[#141E26] border border-[#DACBB2] dark:border-[#345E67] flex items-start gap-2 text-xs text-[#4C443A] dark:text-[#B4C4CE] leading-relaxed">
+                <Lightbulb className="w-3.5 h-3.5 text-[#E08A3C] dark:text-[#F0A85E] shrink-0 mt-0.5" />
                 <span>{step.tip}</span>
               </div>
             )}
           </div>
 
           {/* Action Footer: Previous / Skip / Next */}
-          <div className="px-3.5 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:pb-2.5 bg-[#F2E9D8] dark:bg-[#112028] border-t border-[#DED1B9] dark:border-[#2A3F49] flex items-center justify-between gap-2 shrink-0">
+          <div className="px-3.5 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:pb-2.5 bg-[#F2E9D8] dark:bg-[#244951] border-t border-[#DED1B9] dark:border-[#345E67] flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-1.5">
               {stepIndex > 0 && (
                 <button
                   type="button"
                   onClick={() => onStepChange(Math.max(0, stepIndex - 1))}
-                  className="min-h-[42px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[#D4C5AC] dark:border-[#364F59] bg-[#FBF7EE] dark:bg-[#1B2B34] hover:bg-[#EAE0CE] dark:hover:bg-[#233742] text-xs font-bold text-[#2F3941] dark:text-[#D5DFE6] flex items-center gap-1 transition-colors cursor-pointer"
+                  className="min-h-[42px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[#D4C5AC] dark:border-[#345E67] bg-[#FBF7EE] dark:bg-[#264B53] hover:bg-[#EAE0CE] dark:hover:bg-[#1E2B33] text-xs font-bold text-[#2F3941] dark:text-[#D5DFE6] flex items-center gap-1 transition-colors cursor-pointer"
                 >
                   <ChevronRight className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                   <span>السابق</span>
@@ -707,7 +707,7 @@ export const SmartGuideOverlay: React.FC<SmartGuideOverlayProps> = ({
                 <button
                   type="button"
                   onClick={() => onStepChange(stepIndex + 1)}
-                  className="min-h-[42px] sm:min-h-[34px] px-2.5 py-1.5 rounded-xl text-xs font-bold text-[#5C5347] dark:text-[#93A1AA] hover:text-[#141F26] dark:hover:text-white flex items-center gap-1 transition-colors cursor-pointer"
+                  className="min-h-[42px] sm:min-h-[34px] px-2.5 py-1.5 rounded-xl text-xs font-bold text-[#5C5347] dark:text-[#A9B7C0] hover:text-[#141F26] dark:hover:text-white flex items-center gap-1 transition-colors cursor-pointer"
                 >
                   <SkipForward className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
                   <span>تخطي</span>
@@ -727,7 +727,16 @@ export const SmartGuideOverlay: React.FC<SmartGuideOverlayProps> = ({
               className="group/btn relative overflow-hidden min-h-[42px] sm:min-h-[36px] px-4 py-1.5 rounded-xl atelier-button-luxury atelier-gold-sheen text-white text-xs font-black flex items-center gap-1.5 shadow-sm transition-transform active:scale-95 cursor-pointer"
             >
               <AtelierButtonOrnaments variant="luxury" size="sm" />
-              <span className="relative z-[1]">{isLastStep ? 'تم الإنجاز ✓' : 'التالي'}</span>
+              <span className="relative z-[1] inline-flex items-center gap-1">
+                {isLastStep ? (
+                  <>
+                    <span>تم الإنجاز</span>
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                  </>
+                ) : (
+                  'التالي'
+                )}
+              </span>
               {!isLastStep && <ChevronLeft className="relative z-[1] w-4 h-4 sm:w-3.5 sm:h-3.5" />}
             </button>
           </div>

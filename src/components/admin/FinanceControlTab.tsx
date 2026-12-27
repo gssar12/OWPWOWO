@@ -403,7 +403,7 @@ export const FinanceControlTab: React.FC<FinanceControlTabProps> = ({
                       <StatusBadge tone={st.tone} size="xs" className="shrink-0">{st.label}</StatusBadge>
                     </div>
 
-                    <div className="rounded-xl bg-[#0F1B23] border border-[#283B45] p-2.5 flex items-center justify-between gap-2 text-xs">
+                    <div className="rounded-xl bg-[#1E2B33] border border-[#283B45] p-2.5 flex items-center justify-between gap-2 text-xs">
                       <div className="min-w-0">
                         <div className="font-bold text-[#C5CDD2]">{ENTRY_TYPE_LABELS[entry.type]}</div>
                         <div className="text-[10px] text-[#93A1AA] truncate">
@@ -463,7 +463,7 @@ export const FinanceControlTab: React.FC<FinanceControlTabProps> = ({
                 {plan.description || '—'}
               </div>
 
-              <div className="grid grid-cols-2 gap-2 rounded-xl bg-[#0F1B23] border border-[#283B45] p-3 text-xs tabular-nums">
+              <div className="grid grid-cols-2 gap-2 rounded-xl bg-[#1E2B33] border border-[#283B45] p-3 text-xs tabular-nums">
                 <div>
                   <div className="text-[10px] text-[#93A1AA]">السعر الإجمالي</div>
                   <div className="font-black text-sm text-emerald-400">{plan.price.toLocaleString()} ر.س</div>

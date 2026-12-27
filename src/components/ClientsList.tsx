@@ -28,7 +28,7 @@ import { normalizeArabicText, prepareSearchMatcher } from '../utils/searchUtils'
 import { calculateOrderFinancials } from '../utils/orderFinancials';
 import { getClientsTabState, setClientsTabState } from '../utils/tabViewStateStore';
 import { hasAnyRecordedMeasurements } from '../utils/measurementHistory';
-import { getCurrencySymbol } from '../utils/currency';
+import { getCurrencySymbol, formatCount, formatMoney } from '../utils/currency';
 import { toast } from './ui/ToastNotification';
 import { ConfirmDialogModal } from './ui/ConfirmDialogModal';
 import { isShopFeatureEnabled } from '../utils/featureFlags';
@@ -40,12 +40,19 @@ import {
   EmptyState,
   Button,
   Select,
+  MoneyDisplay,
 } from './ui/DesignSystem';
 import {
   BespokeGarmentSilhouette,
   GarmentVectorType,
 } from './ui/AtelierCraftVectors';
-import clientsBespokeHeroImg from '../assets/images/clients_bespoke_hero_v2_1798130214722.jpg';
+import {
+  ClientCollarMonogramAccent,
+  GarmentMiniGlyph,
+  MeasuringTapeMiniSVG,
+  resolveOrderGarmentKind,
+} from './ui/GhurzahAestheticArt';
+import clientsBespokeHeroImg from '../assets/images/ghurza_clients_salon_4k_1798299657188.jpg';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 
 const LazyWhatsAppTemplateModal = lazyWithRetry(() =>
@@ -208,45 +215,54 @@ const ClientCardItem = React.memo<ClientItemRenderProps>(({
 
   return (
     <article
-      className={`rounded-2xl border border-[#CFC0A5] dark:border-[#2C424D] bg-gradient-to-b from-[#FEFCF7] to-[#F7F1E4] dark:from-[#1B2C35] dark:to-[#15232B] p-4 flex flex-col justify-between gap-3.5 transition-all hover:border-[#CC7233]/65 dark:hover:border-[#E5944D]/55 hover:shadow-md relative group ${
-        isMenuOpen ? 'z-30' : ''
+      className={`rounded-2xl border border-[#DECDA6] dark:border-[#345E67] bg-gradient-to-b from-[#FFFCF5] to-[#FBF3E2] dark:from-[#244951] dark:to-[#141E26] p-4 flex flex-col justify-between gap-3.5 min-w-0 transition-[border-color,box-shadow,transform] duration-150 hover:border-[#E08A3C]/65 dark:hover:border-[#F0A85E]/55 shadow-[0_8px_22px_-16px_rgba(20,30,38,0.22)] hover:shadow-[0_12px_26px_-14px_rgba(20,30,38,0.28)] relative group ${
+        isMenuOpen ? 'z-30' : 'content-visibility-auto'
       }`}
     >
-      <div className="space-y-3">
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 inset-x-5 h-[1.5px] bg-gradient-to-l from-transparent via-[#E08A3C]/65 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"
+      />
+      <div className="space-y-3 min-w-0">
         {/* رأس البطاقة: العميل والتصنيف */}
-        <div className="flex items-start justify-between gap-2.5">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex flex-wrap items-start justify-between gap-x-2.5 gap-y-1.5">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <button
               type="button"
               onClick={() => onViewMeasurements(client)}
-              className={`w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm shrink-0 cursor-pointer border transition-transform group-hover:scale-105 ${
+              className={`relative w-10 h-10 rounded-full flex flex-col items-center justify-center font-black text-sm shrink-0 cursor-pointer border transition-transform group-hover:scale-105 overflow-hidden ${
                 stats?.isVip
-                  ? 'atelier-monogram-seal text-[#F0B173] border-[#E5944D]/55'
-                  : 'bg-[#ECE2CE] dark:bg-[#233742] text-[#154A52] dark:text-[#78D3DC] border-[#C9B99B] dark:border-[#415D67]'
+                  ? 'atelier-monogram-seal text-[#F0A85E] border-[#E08A3C] dark:border-[#F0A85E]'
+                  : 'bg-[#FBF3E2] dark:bg-[#141E26] text-[#1E2B33] dark:text-[#A9B7C0] border-[#E08A3C]/65 dark:border-[#E08A3C]/50'
               }`}
               title="فتح ملف العميل الشامل"
             >
-              {client.name.trim().charAt(0) || 'ع'}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-[2.5px] rounded-full border border-[#E08A3C]/35 dark:border-[#F0A85E]/32"
+              />
+              <ClientCollarMonogramAccent className="relative z-10 w-5 h-2 -mb-0.5 text-[#E08A3C] dark:text-[#F0A85E] opacity-85" />
+              <span className="relative z-10 leading-none">{client.name.trim().charAt(0) || 'ع'}</span>
             </button>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 min-w-0">
                 <button
                   type="button"
                   onClick={() => onViewMeasurements(client)}
-                  className="font-black text-sm text-[#111820] dark:text-white hover:text-[#CC7233] dark:hover:text-[#F0B173] transition-colors cursor-pointer truncate text-right"
+                  className="font-black text-sm text-[#1E2B33] dark:text-[#F2F4F5] hover:text-[#264B53] dark:hover:text-[#F0A85E] transition-colors cursor-pointer line-clamp-2 text-right leading-snug"
                   title={client.name}
                 >
                   {client.name}
                 </button>
                 {stats?.isVip && (
                   <Crown
-                    className="w-3.5 h-3.5 text-[#CC7233] dark:text-[#F0B173] shrink-0"
-                    aria-label="عميل مميز VIP"
+                    className="w-3.5 h-3.5 text-[#A65C1B] dark:text-[#F0A85E] shrink-0"
+                    aria-label="عميل مميز"
                   />
                 )}
               </div>
-              <div className="flex items-center gap-1.5 text-[11px] text-[#666B6E] dark:text-[#98ACB8] mt-0.5 flex-wrap">
-                <span className="font-bold text-[#9E4F1B] dark:text-[#F0B173]">
+              <div className="flex items-center gap-1.5 text-xs text-[#6F6046] dark:text-[#A9B7C0] mt-0.5 flex-wrap">
+                <span className="font-bold text-[#A65C1B] dark:text-[#F0A85E]">
                   {categoryObj?.label || 'ثوب رجالي'}
                 </span>
                 {(client.city || client.address) && (
@@ -259,7 +275,7 @@ const ClientCardItem = React.memo<ClientItemRenderProps>(({
                   </>
                 )}
                 {savedSilhouettes.length > 0 && (
-                  <span className="inline-flex items-center gap-1 text-[#154A52] dark:text-[#78D3DC]">
+                  <span className="inline-flex items-center gap-1 text-[#1E2B33] dark:text-[#A9B7C0]">
                     {savedSilhouettes.map((g) => (
                       <span key={g.type} title={g.label} className="inline-flex items-center">
                         <BespokeGarmentSilhouette type={g.type} className="w-3 h-3 shrink-0" />
@@ -273,18 +289,18 @@ const ClientCardItem = React.memo<ClientItemRenderProps>(({
 
           {/* الجوال */}
           <div className="inline-flex items-center gap-1 font-mono text-xs shrink-0" dir="ltr">
-            <span className="tabular-nums font-semibold text-[#111820] dark:text-[#D5DEE4]">
+            <span className="tabular-nums font-semibold text-[#1E2B33] dark:text-[#F2F4F5]">
               {formatDisplayPhone(client.phone)}
             </span>
             <button
               type="button"
               onClick={(e) => onCopyPhone(client, e)}
-              className="w-7 h-7 inline-flex items-center justify-center rounded-md hover:bg-[#E4D7BF] dark:hover:bg-[#233742] text-[#5F6B75] dark:text-[#A6B6C0] cursor-pointer transition-colors"
+              className="-m-2 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg hover:bg-[#E4D7BF] dark:hover:bg-[#264B53] text-[#6F6046] dark:text-[#A9B7C0] cursor-pointer transition-colors"
               title="نسخ رقم الجوال"
               aria-label="نسخ رقم الجوال"
             >
               {isCopiedPhone ? (
-                <Check className="w-3.5 h-3.5 text-[#1F8F5A] dark:text-[#4CD493]" />
+                <Check className="w-3.5 h-3.5 text-[#264B53] dark:text-[#A9B7C0]" />
               ) : (
                 <Copy className="w-3.5 h-3.5" />
               )}
@@ -293,7 +309,7 @@ const ClientCardItem = React.memo<ClientItemRenderProps>(({
         </div>
 
         {/* المقاسات */}
-        <div className="rounded-xl bg-[#F3EBDA]/80 dark:bg-[#111D24] border border-[#E2D4BA] dark:border-[#253A44] px-3 py-2">
+        <div className="rounded-xl bg-[#FBF3E2]/90 dark:bg-[#141E26] border border-[#DECDA6] dark:border-[#345E67] px-3 py-2">
           {hasMeasurements ? (
             <button
               type="button"
@@ -301,18 +317,18 @@ const ClientCardItem = React.memo<ClientItemRenderProps>(({
               className="w-full text-right cursor-pointer group/meas"
               title="عرض المقاسات"
             >
-              <div className="text-[11.5px] font-bold text-[#171C20] dark:text-[#E2EAEF] tabular-nums flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <div className="text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] tabular-nums flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <MeasuringTapeMiniSVG className="w-5 h-3 shrink-0" />
                 <span>طول: {formatMeasurement(m?.totalLength || m?.thobeFrontLength, m?.unit) || '—'}</span>
-                <span className="text-[#B5A589] dark:text-[#415D67]">·</span>
+                <span className="text-[#A08F6E] dark:text-[#345E67]">·</span>
                 <span>كتف: {formatMeasurement(m?.shoulder, m?.unit) || '—'}</span>
-                <span className="text-[#B5A589] dark:text-[#415D67]">·</span>
+                <span className="text-[#A08F6E] dark:text-[#345E67]">·</span>
                 <span>كم: {formatMeasurement(m?.sleeveLength, m?.unit) || '—'}</span>
-                <span className="text-[#B5A589] dark:text-[#415D67]">·</span>
+                <span className="text-[#A08F6E] dark:text-[#345E67]">·</span>
                 <span>صدر: {formatMeasurement(m?.chest, m?.unit) || '—'}</span>
-                <span className="text-[10px] text-[#6E6557] dark:text-[#8CA0AC]">({unit})</span>
               </div>
               {styleHints.length > 0 && (
-                <div className="text-[10.5px] text-[#5C5346] dark:text-[#96A9B5] truncate mt-1">
+                <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0] mt-1 leading-relaxed">
                   {styleHints.join(' · ')}
                 </div>
               )}
@@ -321,7 +337,7 @@ const ClientCardItem = React.memo<ClientItemRenderProps>(({
             <button
               type="button"
               onClick={() => (canEditClients ? onEditClient(client) : onViewMeasurements(client))}
-              className="text-xs font-bold text-amber-700 dark:text-amber-300 hover:underline cursor-pointer"
+              className="text-xs font-bold text-[#A65C1B] dark:text-[#F0A85E] hover:underline cursor-pointer"
             >
               + إضافة مقاسات العميل
             </button>
@@ -330,24 +346,30 @@ const ClientCardItem = React.memo<ClientItemRenderProps>(({
 
         {/* الطلبات والمالية */}
         <div className="grid grid-cols-2 gap-2.5 pt-1 text-xs tabular-nums">
-          <div className="rounded-xl bg-[#FBF6EB]/85 dark:bg-[#14222A] border border-[#E6DAC4] dark:border-[#243944] px-3 py-2">
-            <div className="flex items-center gap-1.5 font-black text-[#171C20] dark:text-white">
-              <span>{stats?.totalOrders || 0} طلب</span>
+          <div className="rounded-xl bg-[#FFFCF5]/90 dark:bg-[#141E26] border border-[#DECDA6] dark:border-[#345E67] px-2.5 sm:px-3 py-2 min-w-0 overflow-hidden">
+            <div className="flex items-center gap-1.5 flex-wrap font-black text-[#1E2B33] dark:text-[#F2F4F5]">
+              <span className="ghorzah-kpi-num">{stats?.totalOrders || 0} طلب</span>
               {(stats?.activeOrders || 0) > 0 && (
-                <span className="text-[11px] font-bold text-[#154A52] dark:text-[#78D3DC]">
+                <span className="text-xs font-bold text-[#1E2B33] dark:text-[#A9B7C0]">
                   ({stats?.activeOrders} نشط)
                 </span>
               )}
             </div>
-            <div className="text-[11px] text-[#666B6E] dark:text-[#98ACB8] truncate mt-0.5">
+            <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0] mt-0.5 truncate">
               {stats?.lastOrder && onViewOrder ? (
                 <button
                   type="button"
                   onClick={() => onViewOrder(stats.lastOrder!)}
-                  className="hover:text-[#CC7233] dark:hover:text-[#F0B173] cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-1 hover:text-[#A65C1B] dark:hover:text-[#F0A85E] cursor-pointer transition-colors max-w-full"
                 >
-                  #{stats.lastOrder.orderNumber}
-                  {lastOrderStatusLabel ? ` · ${lastOrderStatusLabel}` : ''}
+                  <GarmentMiniGlyph
+                    kind={resolveOrderGarmentKind(stats.lastOrder)}
+                    className="w-3.5 h-3.5 shrink-0"
+                  />
+                  <span className="line-clamp-1 text-right">
+                    #{stats.lastOrder.orderNumber}
+                    {lastOrderStatusLabel ? ` · ${lastOrderStatusLabel}` : ''}
+                  </span>
                 </button>
               ) : lastVisitRel ? (
                 lastVisitRel
@@ -357,27 +379,38 @@ const ClientCardItem = React.memo<ClientItemRenderProps>(({
             </div>
           </div>
 
-          <div className="rounded-xl bg-[#FBF6EB]/85 dark:bg-[#14222A] border border-[#E6DAC4] dark:border-[#243944] px-3 py-2">
-            <div className="font-black text-[#171C20] dark:text-white">
-              {(stats?.totalSpent || 0).toLocaleString('en-US')} {currencySymbol}
+          <div className="rounded-xl bg-[#FFFCF5]/90 dark:bg-[#141E26] border border-[#DECDA6] dark:border-[#345E67] px-2.5 sm:px-3 py-2 min-w-0 overflow-hidden">
+            <div className="font-black ghorzah-kpi-num text-[#1E2B33] dark:text-[#F2F4F5] max-w-full overflow-hidden text-ellipsis">
+              <MoneyDisplay
+                amount={stats?.totalSpent || 0}
+                currency={currencySymbol}
+                amountClassName="text-sm font-black"
+                unitClassName="text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]"
+              />
             </div>
             {dueAmount > 0 ? (
               <div className="mt-0.5 flex items-center gap-1.5 flex-wrap">
-                <span className="text-[11px] font-black text-[#C43448] dark:text-[#F27A8B]">
-                  متبقي {dueAmount.toLocaleString('en-US')} {currencySymbol}
+                <span className="text-xs font-black text-[#9B2F25] dark:text-[#E87E8B] inline-flex items-baseline gap-1">
+                  <span>متبقي</span>
+                  <MoneyDisplay
+                    amount={dueAmount}
+                    currency={currencySymbol}
+                    amountClassName="text-xs font-black"
+                    unitClassName="text-xs font-bold"
+                  />
                 </span>
                 {firstDueOrder && onOpenQuickPos && (
                   <button
                     type="button"
                     onClick={() => onOpenQuickPos(firstDueOrder)}
-                    className="text-[10.5px] font-bold text-[#154A52] dark:text-[#78D3DC] hover:underline cursor-pointer"
+                    className="text-xs font-bold text-[#A65C1B] dark:text-[#F0A85E] hover:underline cursor-pointer"
                   >
                     تحصيل
                   </button>
                 )}
               </div>
             ) : (
-              <div className="text-[11px] font-bold text-[#1F8F5A] dark:text-[#4CD493] mt-0.5">
+              <div className="text-xs font-bold text-[#217860] dark:text-[#5CD1B0] mt-0.5">
                 مسدد بالكامل
               </div>
             )}
@@ -386,15 +419,15 @@ const ClientCardItem = React.memo<ClientItemRenderProps>(({
       </div>
 
       {/* إجراءات */}
-      <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-[#E6DAC4] dark:border-[#243842] relative">
-        <div className="flex items-center gap-1.5 flex-1">
+      <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-[#DECDA6] dark:border-[#345E67] relative">
+        <div className="flex items-center gap-2 flex-1">
           <button
             type="button"
             onClick={() => onViewMeasurements(client)}
-            className="flex-1 h-8 px-2.5 rounded-lg bg-[#ECE2CE] dark:bg-[#233742] hover:bg-[#E1D4BC] dark:hover:bg-[#2B4350] text-[11px] font-bold text-[#171C20] dark:text-[#E2EAEF] inline-flex items-center justify-center gap-1 cursor-pointer transition-colors"
+            className="flex-1 min-h-[44px] px-3 rounded-xl bg-[#FBF3E2] dark:bg-[#264B53] hover:bg-[#F0E2C6] dark:hover:bg-[#134D45] border border-[#D1BC8E] dark:border-[#245C52] text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
             title="عرض ملف ومقاسات العميل"
           >
-            <Ruler className="w-3.5 h-3.5 text-[#154A52] dark:text-[#78D3DC]" />
+            <Ruler className="w-3.5 h-3.5 text-[#1E2B33] dark:text-[#A9B7C0]" />
             <span>المقاسات</span>
           </button>
 
@@ -402,10 +435,10 @@ const ClientCardItem = React.memo<ClientItemRenderProps>(({
             <button
               type="button"
               onClick={() => onCreateOrderForClient(client)}
-              className="flex-1 h-8 px-2.5 rounded-lg bg-[#154A52] hover:bg-[#103940] text-white text-[11px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer transition-colors"
+              className="flex-1 min-h-[44px] px-3 rounded-xl bg-[#1E2B33] hover:bg-[#264B53] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-2xs"
               title="طلب جديد للعميل"
             >
-              <Scissors className="w-3.5 h-3.5 text-[#F0B173]" />
+              <Scissors className="w-3.5 h-3.5 text-[#F0A85E]" />
               <span>تفصيل جديد</span>
             </button>
           )}
@@ -417,7 +450,7 @@ const ClientCardItem = React.memo<ClientItemRenderProps>(({
             onClick={(e) => onToggleMenu(client.id, e)}
             aria-label={`المزيد من خيارات ${client.name}`}
             aria-expanded={isMenuOpen}
-            className="w-8 h-8 rounded-lg border border-[#C9B99B] dark:border-[#364F59] bg-[#FBF6EB] dark:bg-[#132028] hover:bg-[#ECE2CE] dark:hover:bg-[#233742] text-[#4F565B] dark:text-[#D0DBE2] flex items-center justify-center cursor-pointer transition-colors"
+            className="min-w-[44px] min-h-[44px] rounded-xl border border-[#D1BC8E] dark:border-[#245C52] bg-[#FFFCF5] dark:bg-[#141E26] hover:bg-[#FBF3E2] dark:hover:bg-[#264B53] text-[#1E2B33] dark:text-[#DFD5BE] flex items-center justify-center cursor-pointer transition-colors"
           >
             <MoreHorizontal className="w-4 h-4" />
           </button>
@@ -425,7 +458,7 @@ const ClientCardItem = React.memo<ClientItemRenderProps>(({
           {isMenuOpen && (
             <div
               onClick={(e) => e.stopPropagation()}
-              className="absolute left-0 bottom-full mb-1.5 z-30 w-52 rounded-xl border border-[#C9B99B] dark:border-[#364F59] bg-[#FBF6EB] dark:bg-[#132028] shadow-xl py-1.5 text-right"
+              className="absolute left-0 bottom-full mb-1.5 z-30 w-52 rounded-xl border border-[#D1BC8E] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#244951] shadow-xl py-1.5 text-right"
             >
               {onRepeatOrder &&
                 stats?.lastOrder &&
@@ -436,7 +469,7 @@ const ClientCardItem = React.memo<ClientItemRenderProps>(({
                     onCloseMenu();
                     onRepeatOrder(stats.lastOrder!);
                   }}
-                  className="w-full px-3.5 py-2 text-xs font-bold text-[#9E4F1B] dark:text-[#F0B173] hover:bg-[#ECE2CE] dark:hover:bg-[#233742] flex items-center gap-2 cursor-pointer"
+                  className="w-full px-3.5 py-2 text-xs font-bold text-[#A65C1B] dark:text-[#F0A85E] hover:bg-[#FBF3E2] dark:hover:bg-[#264B53] flex items-center gap-2 cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5 shrink-0" />
                   <span>تكرار آخر طلب #{stats.lastOrder.orderNumber}</span>
@@ -448,12 +481,12 @@ const ClientCardItem = React.memo<ClientItemRenderProps>(({
                   onCloseMenu();
                   onCopyMeasurements(client, e);
                 }}
-                className="w-full px-3.5 py-2 text-xs font-bold text-[#171C20] dark:text-[#D5DEE4] hover:bg-[#ECE2CE] dark:hover:bg-[#233742] flex items-center gap-2 cursor-pointer"
+                className="w-full px-3.5 py-2 text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] hover:bg-[#FBF3E2] dark:hover:bg-[#264B53] flex items-center gap-2 cursor-pointer"
               >
                 {isCopiedMeasurements ? (
-                  <Check className="w-3.5 h-3.5 text-[#1F8F5A] shrink-0" />
+                  <Check className="w-3.5 h-3.5 text-[#264B53] dark:text-[#A9B7C0] shrink-0" />
                 ) : (
-                  <Copy className="w-3.5 h-3.5 text-[#154A52] dark:text-[#78D3DC] shrink-0" />
+                  <Copy className="w-3.5 h-3.5 text-[#1E2B33] dark:text-[#A9B7C0] shrink-0" />
                 )}
                 <span>نسخ ملخص المقاسات</span>
               </button>
@@ -461,9 +494,9 @@ const ClientCardItem = React.memo<ClientItemRenderProps>(({
                 <a
                   href={`tel:${client.phone.replace(/\s+/g, '')}`}
                   onClick={onCloseMenu}
-                  className="w-full px-3.5 py-2 text-xs font-bold text-[#171C20] dark:text-[#D5DEE4] hover:bg-[#ECE2CE] dark:hover:bg-[#233742] flex items-center gap-2"
+                  className="w-full px-3.5 py-2 text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] hover:bg-[#FBF3E2] dark:hover:bg-[#264B53] flex items-center gap-2"
                 >
-                  <PhoneCall className="w-3.5 h-3.5 text-[#154A52] dark:text-[#78D3DC] shrink-0" />
+                  <PhoneCall className="w-3.5 h-3.5 text-[#1E2B33] dark:text-[#A9B7C0] shrink-0" />
                   <span>اتصال هاتفي مباشر</span>
                 </a>
               )}
@@ -474,9 +507,9 @@ const ClientCardItem = React.memo<ClientItemRenderProps>(({
                     onCloseMenu();
                     onOpenWhatsAppModal(client, e);
                   }}
-                  className="w-full px-3.5 py-2 text-xs font-bold text-[#171C20] dark:text-[#D5DEE4] hover:bg-[#ECE2CE] dark:hover:bg-[#233742] flex items-center gap-2 cursor-pointer"
+                  className="w-full px-3.5 py-2 text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] hover:bg-[#FBF3E2] dark:hover:bg-[#264B53] flex items-center gap-2 cursor-pointer"
                 >
-                  <MessageCircle className="w-3.5 h-3.5 text-[#1F8F5A] dark:text-[#4CD493] shrink-0" />
+                  <MessageCircle className="w-3.5 h-3.5 text-[#264B53] dark:text-[#A9B7C0] shrink-0" />
                   <span>قوالب الواتساب</span>
                 </button>
               )}
@@ -487,21 +520,21 @@ const ClientCardItem = React.memo<ClientItemRenderProps>(({
                     onCloseMenu();
                     onEditClient(client);
                   }}
-                  className="w-full px-3.5 py-2 text-xs font-bold text-[#171C20] dark:text-[#D5DEE4] hover:bg-[#ECE2CE] dark:hover:bg-[#233742] flex items-center gap-2 cursor-pointer"
+                  className="w-full px-3.5 py-2 text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] hover:bg-[#FBF3E2] dark:hover:bg-[#264B53] flex items-center gap-2 cursor-pointer"
                 >
-                  <Edit className="w-3.5 h-3.5 text-[#4F565B] dark:text-[#A6B6C0] shrink-0" />
+                  <Edit className="w-3.5 h-3.5 text-[#7A6B50] dark:text-[#A9B7C0] shrink-0" />
                   <span>تعديل البيانات والمقاسات</span>
                 </button>
               )}
               {canDeleteClients && (
-                <div className="border-t border-[#D8CAAF] dark:border-[#304750] mt-1 pt-1">
+                <div className="border-t border-[#DECDA6] dark:border-[#345E67] mt-1 pt-1">
                   <button
                     type="button"
                     onClick={() => {
                       onCloseMenu();
                       onRequestDelete(client);
                     }}
-                    className="w-full px-3.5 py-2 text-xs font-bold text-[#D83E53] dark:text-[#EE687B] hover:bg-rose-50 dark:hover:bg-rose-500/10 flex items-center gap-2 cursor-pointer"
+                    className="w-full px-3.5 py-2 text-xs font-bold text-[#9B2F25] dark:text-[#E87E8B] hover:bg-[#F7E7E1] dark:hover:bg-[#3A1A17]/50 flex items-center gap-2 cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5 shrink-0" />
                     <span>حذف العميل</span>
@@ -959,10 +992,10 @@ const ClientsListComponent: React.FC<ClientsListProps> = ({
                 variant="outline"
                 size="md"
                 onClick={handleExportClientsCsv}
-                leftIcon={<Download className="w-4 h-4 text-[#F5C794]" />}
-                className="bg-[#0D2A33]/80! hover:bg-[#153E4A]/95! text-white! border-[#F0B173]/30! backdrop-blur-sm"
+                leftIcon={<Download className="w-4 h-4 text-[#F0A85E]" />}
+                className="bg-[#1E2B33]/90! hover:bg-[#264B53]! text-white! border-[#E08A3C]/65! backdrop-blur-sm"
               >
-                تصدير CSV
+                تصدير الجدول
               </Button>
             )}
             <Button
@@ -980,105 +1013,112 @@ const ClientsListComponent: React.FC<ClientsListProps> = ({
         }
       />
 
-      {/* Unified Calm Summary Strip (Single Source of Truth — Zero Duplication) */}
+      {/* Unified Calm Summary Strip (Separated Cards with 12px Gap) */}
       <section
         aria-label="ملخص العملاء"
-        className="rounded-2xl border border-[#CFC0A5] dark:border-[#2C424D] bg-[#DFD2BA] dark:bg-[#263A44] lg:bg-[#FBF6EB] lg:dark:bg-[#192831] grid grid-cols-2 lg:grid-cols-4 gap-px lg:gap-0 lg:divide-x lg:divide-x-reverse lg:divide-[#DFD2BA] lg:dark:divide-[#263A44] overflow-hidden shadow-2xs"
+        className="grid grid-cols-2 lg:grid-cols-4 gap-3"
       >
         <button
           type="button"
           onClick={() => setSegmentFilter('all')}
-          className={`relative p-3.5 sm:px-5 sm:py-3.5 text-right space-y-1 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#154A52] dark:focus-visible:outline-[#F0B173] ${
+          className={`relative p-4 rounded-2xl border text-right space-y-1 transition-colors motion-reduce:transition-none cursor-pointer overflow-hidden shadow-[0_6px_18px_-14px_rgba(23,35,32,0.18)] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#1E2B33] dark:focus-visible:outline-[#F0A85E] ${
             segmentFilter === 'all'
-              ? 'bg-[#E5EAE4] dark:bg-[#1E444D]/80'
-              : 'bg-[#FBF6EB] dark:bg-[#192831] hover:bg-[#F1E6D2] dark:hover:bg-[#1F313B]'
+              ? 'bg-[#FFFCF5] dark:bg-[#244951] border-[#1E2B33]/40 dark:border-[#345E67]/50'
+              : 'bg-[#FFFCF5] dark:bg-[#244951] border-[#DECDA6] dark:border-[#345E67] hover:bg-[#FBF3E2] dark:hover:bg-[#264B53]'
           }`}
         >
           {segmentFilter === 'all' && (
-            <span aria-hidden="true" className="absolute top-0 inset-x-0 h-[2.5px] bg-[#154A52] dark:bg-[#52BFC9]" />
+            <span aria-hidden="true" className="absolute top-0 inset-x-0 h-[2.5px] bg-[#1E2B33] dark:bg-[#264B53]" />
           )}
-          <div className="flex items-center justify-between gap-2 text-[11.5px] font-bold text-[#61584B] dark:text-[#9CB0BC]">
+          <div className="flex items-center justify-start gap-1.5 text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]">
+            <Users className="w-3.5 h-3.5 text-[#1E2B33] dark:text-[#A9B7C0] shrink-0" />
             <span>إجمالي العملاء</span>
-            <Users className="w-3.5 h-3.5 text-[#154A52] dark:text-[#78D3DC] shrink-0" />
           </div>
-          <div className="text-xl font-black text-[#151B1F] dark:text-white tabular-nums leading-none">
-            {clients.length.toLocaleString()}
+          <div className="text-2xl font-black ghorzah-kpi-num text-[#1E2B33] dark:text-[#F2F4F5] tabular-nums leading-[1.2] py-0.5">
+            {formatCount(clients.length)}
           </div>
-          <div className="text-[11px] text-[#6E6557] dark:text-[#8CA0AC] truncate">
-            {portfolioSummary.withMeasurementsCount} بمقاسات محفوظة
+          <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0]">
+            {formatCount(portfolioSummary.withMeasurementsCount)} بمقاسات محفوظة
           </div>
         </button>
 
         <button
           type="button"
           onClick={() => toggleSegment('active_orders')}
-          className={`relative p-3.5 sm:px-5 sm:py-3.5 text-right space-y-1 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#154A52] dark:focus-visible:outline-[#F0B173] ${
+          className={`relative p-4 rounded-2xl border text-right space-y-1 transition-colors motion-reduce:transition-none cursor-pointer overflow-hidden shadow-[0_6px_18px_-14px_rgba(23,35,32,0.18)] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#1E2B33] dark:focus-visible:outline-[#F0A85E] ${
             segmentFilter === 'active_orders'
-              ? 'bg-[#E5EAE4] dark:bg-[#1E444D]/80'
-              : 'bg-[#FBF6EB] dark:bg-[#192831] hover:bg-[#F1E6D2] dark:hover:bg-[#1F313B]'
+              ? 'bg-[#EDF1F3] dark:bg-[#264B53] border-[#1E2B33]/40 dark:border-[#345E67]/50'
+              : 'bg-[#FFFCF5] dark:bg-[#244951] border-[#DECDA6] dark:border-[#345E67] hover:bg-[#FBF3E2] dark:hover:bg-[#264B53]'
           }`}
         >
           {segmentFilter === 'active_orders' && (
-            <span aria-hidden="true" className="absolute top-0 inset-x-0 h-[2.5px] bg-[#154A52] dark:bg-[#52BFC9]" />
+            <span aria-hidden="true" className="absolute top-0 inset-x-0 h-[2.5px] bg-[#1E2B33] dark:bg-[#264B53]" />
           )}
-          <div className="flex items-center justify-between gap-2 text-[11.5px] font-bold text-[#61584B] dark:text-[#9CB0BC]">
+          <div className="flex items-center justify-start gap-1.5 text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]">
+            <Clock className="w-3.5 h-3.5 text-[#264B53] dark:text-[#A9B7C0] shrink-0" />
             <span>بطلبات نشطة</span>
-            <Clock className="w-3.5 h-3.5 text-[#154A52] dark:text-[#78D3DC] shrink-0" />
           </div>
-          <div className="text-xl font-black text-[#154A52] dark:text-[#78D3DC] tabular-nums leading-none">
-            {portfolioSummary.activeClientsCount.toLocaleString()}
+          <div className="text-2xl font-black ghorzah-kpi-num text-[#1E2B33] dark:text-[#A9B7C0] tabular-nums leading-[1.2] py-0.5">
+            {formatCount(portfolioSummary.activeClientsCount)}
           </div>
-          <div className="text-[11px] text-[#6E6557] dark:text-[#8CA0AC] truncate">
-            {portfolioSummary.totalActiveOrdersCount} طلب قيد التفصيل
+          <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0]">
+            {formatCount(portfolioSummary.totalActiveOrdersCount)} طلب قيد التفصيل
           </div>
         </button>
 
         <button
           type="button"
           onClick={() => toggleSegment('has_due')}
-          className={`relative p-3.5 sm:px-5 sm:py-3.5 text-right space-y-1 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#CC7233] ${
+          className={`relative p-4 rounded-2xl border text-right space-y-1 transition-colors motion-reduce:transition-none cursor-pointer overflow-hidden shadow-[0_6px_18px_-14px_rgba(23,35,32,0.18)] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#B87355] ${
             segmentFilter === 'has_due'
-              ? 'bg-[#F5E4C3] dark:bg-[#2C2C20]'
-              : 'bg-[#FBF6EB] dark:bg-[#192831] hover:bg-[#F1E6D2] dark:hover:bg-[#1F313B]'
+              ? 'bg-[#F8E7D2] dark:bg-[#2B291C] border-[#B87355]/50'
+              : 'bg-[#FFFCF5] dark:bg-[#244951] border-[#DECDA6] dark:border-[#345E67] hover:bg-[#FBF3E2] dark:hover:bg-[#264B53]'
           }`}
         >
           {segmentFilter === 'has_due' && (
-            <span aria-hidden="true" className="absolute top-0 inset-x-0 h-[2.5px] bg-[#CC7233] dark:bg-[#E5944D]" />
+            <span aria-hidden="true" className="absolute top-0 inset-x-0 h-[2.5px] bg-[#B87355] dark:bg-[#B87355]" />
           )}
-          <div className="flex items-center justify-between gap-2 text-[11.5px] font-bold text-[#61584B] dark:text-[#9CB0BC]">
+          <div className="flex items-center justify-start gap-1.5 text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]">
+            <Wallet className="w-3.5 h-3.5 text-[#8E4F37] dark:text-[#E09F84] shrink-0" />
             <span>عليهم متبقي</span>
-            <Wallet className="w-3.5 h-3.5 text-[#CC7233] dark:text-[#E5944D] shrink-0" />
           </div>
-          <div className="text-xl font-black text-[#C86F32] dark:text-[#E5944D] tabular-nums leading-none">
-            {portfolioSummary.dueClientsCount.toLocaleString()}
+          <div className="text-2xl font-black ghorzah-kpi-num text-[#8E4F37] dark:text-[#E09F84] tabular-nums leading-[1.2] py-0.5">
+            {formatCount(portfolioSummary.dueClientsCount)}
           </div>
-          <div className="text-[11px] text-[#6E6557] dark:text-[#8CA0AC] truncate tabular-nums">
-            {portfolioSummary.totalDueAmount > 0
-              ? `${portfolioSummary.totalDueAmount.toLocaleString()} ${currencySymbol}`
-              : 'جميع الحسابات مسددة'}
+          <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0] tabular-nums">
+            {portfolioSummary.totalDueAmount > 0 ? (
+              <MoneyDisplay
+                amount={portfolioSummary.totalDueAmount}
+                currency={currencySymbol}
+                amountClassName="text-xs font-black text-[#8E4F37] dark:text-[#E09F84]"
+                unitClassName="text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]"
+              />
+            ) : (
+              'جميع الحسابات مسددة'
+            )}
           </div>
         </button>
 
         <button
           type="button"
           onClick={() => toggleSegment('vip')}
-          className={`relative p-3.5 sm:px-5 sm:py-3.5 text-right space-y-1 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#1F8F5A] ${
+          className={`relative p-4 rounded-2xl border text-right space-y-1 transition-colors motion-reduce:transition-none cursor-pointer overflow-hidden shadow-[0_6px_18px_-14px_rgba(23,35,32,0.18)] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#264B53] ${
             segmentFilter === 'vip'
-              ? 'bg-emerald-100/75 dark:bg-emerald-950/40'
-              : 'bg-[#FBF6EB] dark:bg-[#192831] hover:bg-[#F1E6D2] dark:hover:bg-[#1F313B]'
+              ? 'bg-[#E3F4EB] dark:bg-[#264B53] border-[#264B53]/45 dark:border-[#345E67]/50'
+              : 'bg-[#FFFCF5] dark:bg-[#244951] border-[#DECDA6] dark:border-[#345E67] hover:bg-[#FBF3E2] dark:hover:bg-[#264B53]'
           }`}
         >
           {segmentFilter === 'vip' && (
-            <span aria-hidden="true" className="absolute top-0 inset-x-0 h-[2.5px] bg-emerald-600" />
+            <span aria-hidden="true" className="absolute top-0 inset-x-0 h-[2.5px] bg-[#264B53] dark:bg-[#264B53]" />
           )}
-          <div className="flex items-center justify-between gap-2 text-[11.5px] font-bold text-[#61584B] dark:text-[#9CB0BC]">
+          <div className="flex items-center justify-start gap-1.5 text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]">
+            <Crown className="w-3.5 h-3.5 text-[#A65C1B] dark:text-[#F0A85E] shrink-0" />
             <span>عملاء مميزون</span>
-            <Crown className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
           </div>
-          <div className="text-xl font-black text-emerald-700 dark:text-emerald-400 tabular-nums leading-none">
-            {portfolioSummary.vipClientsCount.toLocaleString()}
+          <div className="text-2xl font-black ghorzah-kpi-num text-[#264B53] dark:text-[#A9B7C0] tabular-nums leading-[1.2] py-0.5">
+            {formatCount(portfolioSummary.vipClientsCount)}
           </div>
-          <div className="text-[11px] text-[#6E6557] dark:text-[#8CA0AC] truncate">
+          <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0]">
             3 طلبات فأكثر
           </div>
         </button>
@@ -1093,12 +1133,12 @@ const ClientsListComponent: React.FC<ClientsListProps> = ({
         rightSlot={
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <div className="relative flex items-center flex-1 sm:flex-initial">
-              <ArrowUpDown className="w-3.5 h-3.5 text-[#5F6B75] dark:text-[#A6B6C0] absolute right-3 pointer-events-none" />
+              <ArrowUpDown className="w-3.5 h-3.5 text-[#6F6046] dark:text-[#A9B7C0] absolute right-3 pointer-events-none" />
               <Select
                 aria-label="ترتيب العملاء"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as ClientSortKey)}
-                className="min-h-[44px] sm:min-h-[38px] pr-8 pl-3 py-1.5 rounded-xl bg-[#FBF6EB] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-xs font-bold text-[#171C20] dark:text-[#D5DEE4] w-full sm:w-auto min-w-[145px]"
+                className="min-h-[44px] pr-8 pl-3 py-1.5 rounded-xl bg-[#FFFCF5] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] w-full sm:w-auto min-w-[145px]"
               >
                 <option value="newest">الأحدث إضافة</option>
                 <option value="most_orders">الأكثر طلباً</option>
@@ -1111,13 +1151,13 @@ const ClientsListComponent: React.FC<ClientsListProps> = ({
         }
         bottomSlot={
           <div className="space-y-2">
-            {/* Segment & Category Controls (clean without repeating KPI strip counts) */}
-            <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:overflow-x-auto pb-0.5 no-scrollbar">
+            {/* Segment & Category Controls — Single-Row Horizontally Scrollable Strip */}
+            <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
               {[
                 { id: 'all' as const, label: 'الكل' },
                 { id: 'active_orders' as const, label: 'بطلبات نشطة' },
                 { id: 'has_due' as const, label: 'عليهم متبقي' },
-                { id: 'vip' as const, label: 'مميز VIP' },
+                { id: 'vip' as const, label: 'كبار العملاء' },
                 {
                   id: 'missing_measurements' as const,
                   label: `بدون مقاسات (${portfolioSummary.missingMeasurementsCount})`,
@@ -1129,10 +1169,10 @@ const ClientsListComponent: React.FC<ClientsListProps> = ({
                     key={seg.id}
                     type="button"
                     onClick={() => setSegmentFilter(seg.id)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors motion-reduce:transition-none cursor-pointer min-h-[44px] sm:min-h-[38px] flex items-center gap-1.5 border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#154A52] dark:focus-visible:outline-[#F0B173] ${
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors motion-reduce:transition-none cursor-pointer min-h-[44px] flex items-center gap-1.5 border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E2B33] dark:focus-visible:outline-[#F0A85E] ${
                       isActive
-                        ? 'bg-[#154A52] dark:bg-[#CC7233]/25 text-white dark:text-[#F0B173] border-[#154A52] dark:border-[#E5944D]/60 shadow-2xs'
-                        : 'bg-[#ECE2CE] dark:bg-[#0C161D] border-[#C9B99B] dark:border-[#364F59] text-[#4F565B] dark:text-[#D0DBE2] hover:text-[#171C20] dark:hover:text-white hover:bg-[#E4D7BF] dark:hover:bg-[#233742]'
+                        ? 'bg-[#1E2B33] dark:bg-[#E08A3C]/22 text-white dark:text-[#F0A85E] border-[#1E2B33] dark:border-[#E08A3C]/60 shadow-2xs'
+                        : 'bg-[#FBF3E2] dark:bg-[#141E26] border-[#D1BC8E] dark:border-[#345E67] text-[#1E2B33] dark:text-[#DFD5BE] hover:text-[#1E2B33] dark:hover:text-white hover:bg-[#F0E2C6] dark:hover:bg-[#264B53]'
                     }`}
                   >
                     <span>{seg.label}</span>
@@ -1140,16 +1180,15 @@ const ClientsListComponent: React.FC<ClientsListProps> = ({
                 );
               })}
 
-              <span className="w-full h-px bg-[#D8CAAF]/80 dark:bg-[#304750]/70 sm:hidden my-0.5" aria-hidden="true" />
-              <span className="hidden sm:inline-block h-5 w-px bg-[#D8CAAF] dark:bg-[#304750] mx-1 shrink-0" aria-hidden="true" />
+              <span className="inline-block h-5 w-px bg-[#D1BC8E] dark:bg-[#345E67] mx-1 shrink-0" aria-hidden="true" />
 
               <button
                 type="button"
                 onClick={() => setCategoryFilter('all')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors motion-reduce:transition-none cursor-pointer min-h-[44px] sm:min-h-[38px] flex items-center gap-1.5 border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#154A52] dark:focus-visible:outline-[#F0B173] ${
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors motion-reduce:transition-none cursor-pointer min-h-[44px] flex items-center gap-1.5 border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E2B33] dark:focus-visible:outline-[#F0A85E] ${
                   categoryFilter === 'all'
-                    ? 'bg-[#806237] dark:bg-[#154A52] text-white border-[#8A6B3E] dark:border-[#52BFC9]/60 shadow-2xs'
-                    : 'bg-[#FBF6EB] dark:bg-[#1B2B34] border-[#C9B99B] dark:border-[#364F59] text-[#4F565B] dark:text-[#D0DBE2] hover:bg-[#ECE2CE] dark:hover:bg-[#233742]'
+                    ? 'bg-[#A65C1B] dark:bg-[#264B53] text-white border-[#A65C1B] dark:border-[#345E67]/60 shadow-2xs'
+                    : 'bg-[#FFFCF5] dark:bg-[#244951] border-[#D1BC8E] dark:border-[#345E67] text-[#1E2B33] dark:text-[#DFD5BE] hover:bg-[#FBF3E2] dark:hover:bg-[#264B53]'
                 }`}
               >
                 <span>كل الأصناف</span>
@@ -1164,16 +1203,16 @@ const ClientsListComponent: React.FC<ClientsListProps> = ({
                     key={opt.id}
                     type="button"
                     onClick={() => setCategoryFilter(opt.id)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors motion-reduce:transition-none cursor-pointer min-h-[44px] sm:min-h-[38px] flex items-center gap-1.5 border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#154A52] dark:focus-visible:outline-[#F0B173] ${
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors motion-reduce:transition-none cursor-pointer min-h-[44px] flex items-center gap-1.5 border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E2B33] dark:focus-visible:outline-[#F0A85E] ${
                       isActive
-                        ? 'bg-[#806237] dark:bg-[#154A52] text-white border-[#8A6B3E] dark:border-[#52BFC9]/60 shadow-2xs'
-                        : 'bg-[#FBF6EB] dark:bg-[#1B2B34] border-[#C9B99B] dark:border-[#364F59] text-[#4F565B] dark:text-[#D0DBE2] hover:bg-[#ECE2CE] dark:hover:bg-[#233742]'
+                        ? 'bg-[#A65C1B] dark:bg-[#264B53] text-white border-[#A65C1B] dark:border-[#345E67]/60 shadow-2xs'
+                        : 'bg-[#FFFCF5] dark:bg-[#244951] border-[#D1BC8E] dark:border-[#345E67] text-[#1E2B33] dark:text-[#DFD5BE] hover:bg-[#FBF3E2] dark:hover:bg-[#264B53]'
                     }`}
                   >
                     <span>{opt.label}</span>
                     <span
-                      className={`text-[11px] font-bold tabular-nums ${
-                        isActive ? 'text-white/90' : 'text-[#6A7883] dark:text-[#A6B6C0]'
+                      className={`text-xs font-bold tabular-nums ${
+                        isActive ? 'text-white/90' : 'text-[#6F6046] dark:text-[#A9B7C0]'
                       }`}
                     >
                       ({count})

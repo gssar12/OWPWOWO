@@ -53,7 +53,7 @@ import {
   Select,
   StatStrip,
 } from './ui/DesignSystem';
-import necktiesAtelierHeroImg from '../assets/images/neckties_atelier_hero_1798038965884.jpg';
+import necktiesAtelierHeroImg from '../assets/images/ghurza_neckties_couture_4k_1798351348603.jpg';
 import { ConfirmDialogModal } from './ui/ConfirmDialogModal';
 import { AtelierColorPicker } from './ui/AtelierColorPicker';
 import { toast } from './ui/ToastNotification';
@@ -608,7 +608,7 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
       />
 
       {stats.alertCount > 0 && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-4 py-3 rounded-2xl bg-[#D83E53]/10 dark:bg-[#EE687B]/12 border border-[#D83E53]/30 dark:border-[#EE687B]/35 text-xs sm:text-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-4 py-3 rounded-2xl bg-[#B94A58]/10 dark:bg-[#E87E8B]/12 border border-[#B94A58]/30 dark:border-[#E87E8B]/35 text-xs sm:text-sm">
           <div className="flex items-center gap-2.5 text-[#8F1D2C] dark:text-[#F594A1] font-bold">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>
@@ -782,14 +782,14 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
               return (
                 <div
                   key={product.id}
-                  className="bg-[#F3EBD9] dark:bg-[#1B2B34] rounded-2xl border border-[#C9B99B] dark:border-[#304750] p-4 flex flex-col justify-between gap-3.5 atelier-luxe-frame"
+                  className="bg-[#F0E2C6] dark:bg-[#1B2B34] rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] p-4 flex flex-col justify-between gap-3.5 atelier-luxe-frame"
                 >
                   <div className="flex items-start gap-3">
                     <button
                       type="button"
                       onClick={() => setPreviewingProduct(product)}
                       title="فتح المعاينة التفاعلية للكرفتة"
-                      className="w-16 h-16 rounded-xl border border-[#C9B99B] dark:border-[#304750] bg-[#FAF5EA] dark:bg-[#0C161D] p-1.5 flex items-center justify-center shrink-0 cursor-pointer hover:border-[#CC7233]"
+                      className="w-16 h-16 rounded-xl border border-[#D1BC8E] dark:border-[#345E67] bg-[#FBF3E2] dark:bg-[#141E26] p-1.5 flex items-center justify-center shrink-0 cursor-pointer hover:border-[#E08A3C]"
                     >
                       <NecktiePreviewSVG
                         design={{
@@ -808,30 +808,30 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-black text-sm text-[#171C20] dark:text-white truncate">
+                        <h3 className="font-black text-sm text-[#1E2B33] dark:text-white truncate">
                           {product.name}
                         </h3>
-                        <span className="font-black text-sm text-[#154A52] dark:text-[#F0B173] tabular-nums shrink-0">
+                        <span className="font-black text-sm text-[#1B5363] dark:text-[#F0A85E] tabular-nums shrink-0">
                           {product.price.toLocaleString('en-US')}{' '}
                           <span className="text-[11px] font-bold">{currencySymbol}</span>
                         </span>
                       </div>
-                      <div className="text-[11.5px] font-bold text-[#154A52] dark:text-[#F0B173] mt-0.5">
+                      <div className="text-[11.5px] font-bold text-[#1B5363] dark:text-[#F0A85E] mt-0.5">
                         {product.tieTypeLabel}
                       </div>
-                      <div className="text-[11px] text-[#666B6E] dark:text-[#9CB0BC] line-clamp-1 mt-0.5">
+                      <div className="text-[11px] text-[#7A6B50] dark:text-[#A9B7C0] line-clamp-1 mt-0.5">
                         {product.description || getNecktieCategoryMeta(product.tieType).widthNote}
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#E6DBC7]/65 dark:bg-[#0C161D]/70 border border-[#C9B99B]/70 dark:border-[#304750] px-3 py-2 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#E6DBC7]/65 dark:bg-[#141E26]/70 border border-[#D1BC8E]/70 dark:border-[#345E67] px-3 py-2 text-xs">
                     <div className="flex items-center gap-1.5 min-w-0">
                       <span
                         className="w-3 h-3 rounded-full border border-black/20 dark:border-white/25 shrink-0"
                         style={{ backgroundColor: product.colorHex }}
                       />
-                      <span className="font-bold text-[#171C20] dark:text-white truncate">{product.color}</span>
+                      <span className="font-bold text-[#1E2B33] dark:text-white truncate">{product.color}</span>
                       <span className="text-[#5B6368] dark:text-[#A6B6C0]">· {product.material} · {product.patternLabel}</span>
                     </div>
 
@@ -839,29 +839,29 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
                       {(isOut || isLow) && (
                         <span
                           className={`text-[10.5px] font-black ${
-                            isOut ? 'text-[#D83E53] dark:text-[#EE687B]' : 'text-[#B55E24] dark:text-[#E5944D]'
+                            isOut ? 'text-[#B94A58] dark:text-[#E87E8B]' : 'text-[#B55E24] dark:text-[#E08A3C]'
                           }`}
                         >
                           {isOut ? 'نفد' : 'منخفض'}
                         </span>
                       )}
-                      <div className="inline-flex items-center gap-1 bg-[#FAF5EA] dark:bg-[#1B2B34] border border-[#C9B99B] dark:border-[#304750] rounded-lg px-1 py-0.5">
+                      <div className="inline-flex items-center gap-1 bg-[#FBF3E2] dark:bg-[#1B2B34] border border-[#D1BC8E] dark:border-[#345E67] rounded-lg px-1 py-0.5">
                         <button
                           type="button"
                           onClick={() => handleQuickStockAdjust(product, -1)}
                           disabled={product.quantity <= 0}
                           title="إنقاص قطعة واحدة"
-                          className="w-6 h-6 rounded-md flex items-center justify-center text-[#4F565B] dark:text-[#D0DBE2] hover:bg-[#DDD0B8] dark:hover:bg-[#233742] disabled:opacity-35 cursor-pointer"
+                          className="w-6 h-6 rounded-md flex items-center justify-center text-[#7A6B50] dark:text-[#F2F4F5] hover:bg-[#DDD0B8] dark:hover:bg-[#233742] disabled:opacity-35 cursor-pointer"
                         >
                           <Minus className="w-3 h-3" />
                         </button>
                         <span
                           className={`px-1.5 text-xs font-black tabular-nums ${
                             isOut
-                              ? 'text-[#D83E53] dark:text-[#EE687B]'
+                              ? 'text-[#B94A58] dark:text-[#E87E8B]'
                               : isLow
-                                ? 'text-[#B55E24] dark:text-[#E5944D]'
-                                : 'text-[#171C20] dark:text-white'
+                                ? 'text-[#B55E24] dark:text-[#E08A3C]'
+                                : 'text-[#1E2B33] dark:text-white'
                           }`}
                         >
                           {product.quantity}
@@ -870,7 +870,7 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
                           type="button"
                           onClick={() => handleQuickStockAdjust(product, 1)}
                           title="توريد قطعة واحدة"
-                          className="w-6 h-6 rounded-md flex items-center justify-center text-[#154A52] dark:text-[#78D3DC] hover:bg-[#DDD0B8] dark:hover:bg-[#233742] cursor-pointer"
+                          className="w-6 h-6 rounded-md flex items-center justify-center text-[#1B5363] dark:text-[#9AC9D6] hover:bg-[#DDD0B8] dark:hover:bg-[#233742] cursor-pointer"
                         >
                           <Plus className="w-3 h-3" />
                         </button>
@@ -878,7 +878,7 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between gap-1.5 pt-1 border-t border-[#C9B99B]/60 dark:border-[#304750]">
+                  <div className="flex items-center justify-between gap-1.5 pt-1 border-t border-[#D1BC8E]/60 dark:border-[#345E67]">
                     <Button
                       variant={isOut ? 'secondary' : 'primary'}
                       size="sm"
@@ -916,7 +916,7 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
                         onClick={() => setProductToDelete(product)}
                         aria-label={`حذف ${product.name}`}
                         title="حذف"
-                        className="!px-2.5 text-[#D83E53] dark:text-[#EE687B] hover:!border-[#D83E53]"
+                        className="!px-2.5 text-[#B94A58] dark:text-[#E87E8B] hover:!border-[#B94A58]"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </Button>
@@ -954,73 +954,73 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
             return (
               <div
                 key={order.id}
-                className={`bg-[#F3EBD9] dark:bg-[#1B2B34] rounded-2xl border border-[#C9B99B] dark:border-[#304750] p-4 flex flex-col justify-between gap-3 atelier-luxe-frame ${
+                className={`bg-[#F0E2C6] dark:bg-[#1B2B34] rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] p-4 flex flex-col justify-between gap-3 atelier-luxe-frame ${
                   isCancelled ? 'opacity-65' : ''
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-black text-sm text-[#171C20] dark:text-white tabular-nums">
+                      <span className="font-black text-sm text-[#1E2B33] dark:text-white tabular-nums">
                         #{order.orderNumber}
                       </span>
-                      <span className="text-[11px] text-[#666B6E] dark:text-[#A6B6C0] tabular-nums">
+                      <span className="text-[11px] text-[#7A6B50] dark:text-[#A6B6C0] tabular-nums">
                         {order.receivedDate}
                       </span>
                     </div>
-                    <div className="font-bold text-sm text-[#171C20] dark:text-white mt-1 truncate">
+                    <div className="font-bold text-sm text-[#1E2B33] dark:text-white mt-1 truncate">
                       {order.necktieDetails?.productName ||
                         order.inventoryFabricName ||
                         order.garmentType}
                     </div>
-                    <div className="text-[11px] text-[#4F565B] dark:text-[#A6B6C0] truncate">
+                    <div className="text-[11px] text-[#7A6B50] dark:text-[#A6B6C0] truncate">
                       {order.necktieDetails
                         ? `${order.necktieDetails.tieTypeLabel} · ${order.necktieDetails.colorName} · ${order.necktieDetails.material}`
                         : order.fabricDetails}
                     </div>
                   </div>
                   <div className="text-left shrink-0">
-                    <div className="font-bold text-xs text-[#171C20] dark:text-white">
+                    <div className="font-bold text-xs text-[#1E2B33] dark:text-white">
                       {order.clientName}
                     </div>
                     {order.clientPhone && (
-                      <div className="text-[11px] text-[#666B6E] dark:text-[#A6B6C0] tabular-nums">
+                      <div className="text-[11px] text-[#7A6B50] dark:text-[#A6B6C0] tabular-nums">
                         {order.clientPhone}
                       </div>
                     )}
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-xl bg-[#E6DBC7]/65 dark:bg-[#0C161D]/70 border border-[#C9B99B]/70 dark:border-[#304750] p-2.5 text-xs tabular-nums">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-xl bg-[#E6DBC7]/65 dark:bg-[#141E26]/70 border border-[#D1BC8E]/70 dark:border-[#345E67] p-2.5 text-xs tabular-nums">
                   <div>
-                    <div className="text-[10px] text-[#666B6E] dark:text-[#A6B6C0]">الكمية</div>
-                    <div className="font-black text-[#171C20] dark:text-white">{qty} قطعة</div>
+                    <div className="text-[10px] text-[#7A6B50] dark:text-[#A6B6C0]">الكمية</div>
+                    <div className="font-black text-[#1E2B33] dark:text-white">{qty} قطعة</div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-[#666B6E] dark:text-[#A6B6C0]">الخصم</div>
-                    <div className="font-bold text-[#B55E24] dark:text-[#E5944D]">
+                    <div className="text-[10px] text-[#7A6B50] dark:text-[#A6B6C0]">الخصم</div>
+                    <div className="font-bold text-[#B55E24] dark:text-[#E08A3C]">
                       {discount > 0 ? `${discount.toLocaleString('en-US')} ${currencySymbol}` : '—'}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-[#666B6E] dark:text-[#A6B6C0]">الصافي</div>
-                    <div className="font-black text-[#154A52] dark:text-[#F0B173]">
+                    <div className="text-[10px] text-[#7A6B50] dark:text-[#A6B6C0]">الصافي</div>
+                    <div className="font-black text-[#1B5363] dark:text-[#F0A85E]">
                       {fin.totalPrice.toLocaleString('en-US')} {currencySymbol}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-[#666B6E] dark:text-[#A6B6C0]">السداد</div>
+                    <div className="text-[10px] text-[#7A6B50] dark:text-[#A6B6C0]">السداد</div>
                     {isCancelled ? (
-                      <span className="text-[11px] font-bold text-[#D83E53] dark:text-[#EE687B]">
+                      <span className="text-[11px] font-bold text-[#B94A58] dark:text-[#E87E8B]">
                         ملغاة
                       </span>
                     ) : (
                       <div>
-                        <span className="font-bold text-[#1F8F5A] dark:text-[#4CD493]">
+                        <span className="font-bold text-[#264B53] dark:text-[#A9B7C0]">
                           {fin.totalPaid.toLocaleString('en-US')} {currencySymbol}
                         </span>
                         {fin.remainingPrice > 0 && (
-                          <span className="block text-[10.5px] text-[#D83E53] dark:text-[#EE687B] font-bold">
+                          <span className="block text-[10.5px] text-[#B94A58] dark:text-[#E87E8B] font-bold">
                             متبقي: {fin.remainingPrice.toLocaleString('en-US')} {currencySymbol}
                           </span>
                         )}
@@ -1029,7 +1029,7 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
                   </div>
                 </div>
 
-                <div className="flex items-center justify-end gap-1.5 pt-1 border-t border-[#C9B99B]/60 dark:border-[#304750]">
+                <div className="flex items-center justify-end gap-1.5 pt-1 border-t border-[#D1BC8E]/60 dark:border-[#345E67]">
                   <Button
                     variant="outline"
                     size="sm"
@@ -1082,8 +1082,8 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
       >
         <form id="necktie-product-form" onSubmit={handleSaveProduct} className="space-y-3.5 sm:space-y-5">
           {/* Live Interactive Preview + Name + Type */}
-          <div className="grid grid-cols-[92px_1fr] md:grid-cols-12 gap-3 sm:gap-4 items-center p-2.5 sm:p-3.5 rounded-2xl bg-[#F9F3E6]/75 dark:bg-[#0C161D]/70 border border-[#C9B99B] dark:border-[#304750]">
-            <div className="md:col-span-4 md:row-span-2 flex flex-col items-center justify-center rounded-xl bg-[#EFE6D5] dark:bg-[#13222B] border border-[#C9B99B]/80 dark:border-[#304750] p-1.5 sm:p-2.5">
+          <div className="grid grid-cols-[92px_1fr] md:grid-cols-12 gap-3 sm:gap-4 items-center p-2.5 sm:p-3.5 rounded-2xl bg-[#F9F3E6]/75 dark:bg-[#141E26]/70 border border-[#D1BC8E] dark:border-[#345E67]">
+            <div className="md:col-span-4 md:row-span-2 flex flex-col items-center justify-center rounded-xl bg-[#EFE6D5] dark:bg-[#13222B] border border-[#D1BC8E]/80 dark:border-[#345E67] p-1.5 sm:p-2.5">
               <NecktiePreviewSVG
                 design={{
                   tieType: draft.tieType,
@@ -1095,13 +1095,13 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
                 compact
                 className="w-full max-w-[78px] md:max-w-[140px]"
               />
-              <span className="mt-1 text-[10px] font-bold text-[#52585D] dark:text-[#93A1AA] text-center leading-tight">
+              <span className="mt-1 text-[10px] font-bold text-[#52585D] dark:text-[#A9B7C0] text-center leading-tight">
                 معاينة حية
               </span>
             </div>
 
             <div className="md:col-span-8 min-w-0">
-              <label className="block text-xs font-black text-[#171C20] dark:text-white mb-1.5">
+              <label className="block text-xs font-black text-[#1E2B33] dark:text-white mb-1.5">
                 اسم الكرفتة *
               </label>
               <input
@@ -1111,12 +1111,12 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
                 value={draft.name}
                 onChange={(e) => setDraft((p) => ({ ...p, name: e.target.value }))}
                 placeholder="مثال: كرفتة حرير إيطالي كحلي"
-                className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-sm font-bold text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-sm font-bold text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
               />
             </div>
 
             <div className="col-span-2 md:col-span-8 min-w-0">
-              <label className="block text-xs font-black text-[#171C20] dark:text-white mb-1.5">
+              <label className="block text-xs font-black text-[#1E2B33] dark:text-white mb-1.5">
                 نوع الكرفتة *
               </label>
               <Select
@@ -1131,10 +1131,10 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
           </div>
 
           {/* Image Studio Picker + Custom Upload */}
-          <div className="p-3.5 rounded-2xl bg-[#E6DBC7]/65 dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] space-y-3">
+          <div className="p-3.5 rounded-2xl bg-[#E6DBC7]/65 dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-xs font-black text-[#171C20] dark:text-white flex items-center gap-1.5">
-                <ImagePlus className="w-4 h-4 text-[#CC7233] dark:text-[#E5944D]" />
+              <div className="text-xs font-black text-[#1E2B33] dark:text-white flex items-center gap-1.5">
+                <ImagePlus className="w-4 h-4 text-[#E08A3C] dark:text-[#E08A3C]" />
                 <span>صورة المنتج</span>
               </div>
               <div className="flex items-center gap-2">
@@ -1177,8 +1177,8 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
                     }}
                     className={`group relative w-[84px] shrink-0 snap-start sm:w-auto rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
                       isSelected
-                        ? 'border-[#CC7233] ring-2 ring-[#CC7233]/35'
-                        : 'border-[#C9B99B] dark:border-[#304750] opacity-85 hover:opacity-100'
+                        ? 'border-[#E08A3C] ring-2 ring-[#E08A3C]/35'
+                        : 'border-[#D1BC8E] dark:border-[#345E67] opacity-85 hover:opacity-100'
                     }`}
                   >
                     <img
@@ -1186,7 +1186,7 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
                       alt={preset.label}
                       className="w-full aspect-[4/3] object-cover"
                     />
-                    <span className="block py-1 px-1.5 text-[10px] font-bold truncate bg-[#F9F3E6] dark:bg-[#1B2B34] text-[#171C20] dark:text-white">
+                    <span className="block py-1 px-1.5 text-[10px] font-bold truncate bg-[#F9F3E6] dark:bg-[#1B2B34] text-[#1E2B33] dark:text-white">
                       {preset.label.replace('استوديو ', '')}
                     </span>
                   </button>
@@ -1200,9 +1200,9 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
                   <img
                     src={draft.imageUrl}
                     alt="صورة مرفوعة"
-                    className="w-16 h-12 rounded-lg object-cover border border-[#C9B99B]"
+                    className="w-16 h-12 rounded-lg object-cover border border-[#D1BC8E]"
                   />
-                  <span className="font-bold text-[#1F8F5A] dark:text-[#4CD493]">
+                  <span className="font-bold text-[#264B53] dark:text-[#A9B7C0]">
                     تم إرفاق صورة مخصصة
                   </span>
                 </div>
@@ -1225,7 +1225,7 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
           {/* Material + Pattern */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-black text-[#171C20] dark:text-white mb-1.5">
+              <label className="block text-xs font-black text-[#1E2B33] dark:text-white mb-1.5">
                 الخامة *
               </label>
               <input
@@ -1234,7 +1234,7 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
                 value={draft.material}
                 onChange={(e) => setDraft((p) => ({ ...p, material: e.target.value }))}
                 placeholder="مثال: حرير طبيعي، قطن، بوليستر..."
-                className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-sm font-bold text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-sm font-bold text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
               />
               <datalist id="necktie-materials-list">
                 {NECKTIE_MATERIALS.map((mat) => (
@@ -1244,7 +1244,7 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-black text-[#171C20] dark:text-white mb-1.5">
+              <label className="block text-xs font-black text-[#1E2B33] dark:text-white mb-1.5">
                 النقشة *
               </label>
               <Select
@@ -1257,7 +1257,7 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
 
           {/* Color Preset Swatches + Custom Color Name & Hex */}
           <div className="space-y-2">
-            <label className="block text-xs font-black text-[#171C20] dark:text-white">
+            <label className="block text-xs font-black text-[#1E2B33] dark:text-white">
               اللون *
             </label>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -1280,8 +1280,8 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
                     }}
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-bold cursor-pointer transition-colors ${
                       active
-                        ? 'bg-[#154A52] text-white border-[#154A52]'
-                        : 'bg-[#F9F3E6] dark:bg-[#0C161D] text-[#171C20] dark:text-[#D0DBE2] border-[#C9B99B] dark:border-[#304750]'
+                        ? 'bg-[#1B5363] text-white border-[#1B5363]'
+                        : 'bg-[#F9F3E6] dark:bg-[#141E26] text-[#1E2B33] dark:text-[#F2F4F5] border-[#D1BC8E] dark:border-[#345E67]'
                     }`}
                   >
                     <span
@@ -1300,7 +1300,7 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
                   value={draft.color}
                   onChange={(e) => setDraft((p) => ({ ...p, color: e.target.value }))}
                   placeholder="اسم اللون"
-                  className="w-full min-h-[42px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-sm font-bold text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                  className="w-full min-h-[42px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-sm font-bold text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
                 />
               </div>
               <AtelierColorPicker
@@ -1318,7 +1318,7 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
           {/* Price, Quantity, Threshold */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5">
             <div>
-              <label className="block text-xs font-black text-[#171C20] dark:text-white mb-1.5">
+              <label className="block text-xs font-black text-[#1E2B33] dark:text-white mb-1.5">
                 سعر البيع ({currencySymbol}) *
               </label>
               <input
@@ -1328,12 +1328,12 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
                 required
                 value={draft.price}
                 onChange={(e) => setDraft((p) => ({ ...p, price: Number(e.target.value) }))}
-                className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-sm font-black tabular-nums text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-sm font-black tabular-nums text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-black text-[#171C20] dark:text-white mb-1.5">
+              <label className="block text-xs font-black text-[#1E2B33] dark:text-white mb-1.5">
                 الكمية المتوفرة (قطعة) *
               </label>
               <input
@@ -1343,12 +1343,12 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
                 required
                 value={draft.quantity}
                 onChange={(e) => setDraft((p) => ({ ...p, quantity: Number(e.target.value) }))}
-                className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-sm font-black tabular-nums text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-sm font-black tabular-nums text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
               />
             </div>
 
             <div className="col-span-2 sm:col-span-1">
-              <label className="block text-xs font-black text-[#171C20] dark:text-white mb-1.5">
+              <label className="block text-xs font-black text-[#1E2B33] dark:text-white mb-1.5">
                 حد التنبيه لانخفاض الكمية
               </label>
               <input
@@ -1359,14 +1359,14 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
                 onChange={(e) =>
                   setDraft((p) => ({ ...p, minAlertThreshold: Number(e.target.value) }))
                 }
-                className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-sm font-black tabular-nums text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-sm font-black tabular-nums text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
               />
             </div>
           </div>
 
           {/* Brief Description */}
           <div>
-            <label className="block text-xs font-black text-[#171C20] dark:text-white mb-1.5">
+            <label className="block text-xs font-black text-[#1E2B33] dark:text-white mb-1.5">
               وصف مختصر
             </label>
             <textarea
@@ -1375,7 +1375,7 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
               value={draft.description}
               onChange={(e) => setDraft((p) => ({ ...p, description: e.target.value }))}
               placeholder="ملاحظات عن الملمس أو التنسيق المناسب للبدلات والقمصان..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-xs sm:text-sm font-medium text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs sm:text-sm font-medium text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
             />
           </div>
         </form>
@@ -1414,8 +1414,8 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
         {sellingProduct && (
           <form id="necktie-sale-form" onSubmit={handleConfirmSale} className="space-y-4">
             {/* Selected Product Preview */}
-            <div className="flex items-center gap-3.5 p-3 rounded-2xl bg-[#E6DBC7] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750]">
-              <div className="w-20 h-20 rounded-xl bg-[#F4ECE0] dark:bg-[#13222B] border border-[#C9B99B] dark:border-[#304750] p-1 flex items-center justify-center shrink-0">
+            <div className="flex items-center gap-3.5 p-3 rounded-2xl bg-[#E6DBC7] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67]">
+              <div className="w-20 h-20 rounded-xl bg-[#F4ECE0] dark:bg-[#13222B] border border-[#D1BC8E] dark:border-[#345E67] p-1 flex items-center justify-center shrink-0">
                 <NecktiePreviewSVG
                   design={{
                     tieType: sellingProduct.tieType,
@@ -1431,13 +1431,13 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
                 />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="text-sm font-black text-[#171C20] dark:text-white truncate">
+                <div className="text-sm font-black text-[#1E2B33] dark:text-white truncate">
                   {sellingProduct.name}
                 </div>
-                <div className="text-xs text-[#4F565B] dark:text-[#D0DBE2] mt-0.5">
+                <div className="text-xs text-[#7A6B50] dark:text-[#F2F4F5] mt-0.5">
                   {sellingProduct.tieTypeLabel} · {sellingProduct.color} · {sellingProduct.patternLabel} · {sellingProduct.material}
                 </div>
-                <div className="text-xs font-bold text-[#154A52] dark:text-[#78D3DC] mt-1 tabular-nums">
+                <div className="text-xs font-bold text-[#1B5363] dark:text-[#9AC9D6] mt-1 tabular-nums">
                   المخزون الحالي: {sellingProduct.quantity} قطعة
                 </div>
               </div>
@@ -1446,7 +1446,7 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
             {/* Qty, Unit Price, Discount */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-black text-[#171C20] dark:text-white mb-1.5">
+                <label className="block text-xs font-black text-[#1E2B33] dark:text-white mb-1.5">
                   الكمية (أقصى حد {sellingProduct.quantity})
                 </label>
                 <input
@@ -1463,12 +1463,12 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
                     );
                     setSaleQty(next);
                   }}
-                  className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-sm font-black tabular-nums text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-sm font-black tabular-nums text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-black text-[#171C20] dark:text-white mb-1.5">
+                <label className="block text-xs font-black text-[#1E2B33] dark:text-white mb-1.5">
                   سعر القطعة ({currencySymbol})
                 </label>
                 <input
@@ -1478,12 +1478,12 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
                   required
                   value={saleUnitPrice}
                   onChange={(e) => setSaleUnitPrice(Math.max(0, Number(e.target.value) || 0))}
-                  className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-sm font-black tabular-nums text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-sm font-black tabular-nums text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-black text-[#171C20] dark:text-white mb-1.5">
+                <label className="block text-xs font-black text-[#1E2B33] dark:text-white mb-1.5">
                   الخصم ({currencySymbol})
                 </label>
                 <input
@@ -1493,44 +1493,44 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
                   step="0.5"
                   value={saleDiscount}
                   onChange={(e) => setSaleDiscount(Math.max(0, Number(e.target.value) || 0))}
-                  className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-sm font-black tabular-nums text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-sm font-black tabular-nums text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
                 />
               </div>
             </div>
 
             {/* Totals Breakdown */}
-            <div className="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-[#E6DBC7]/75 dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-center">
+            <div className="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-[#E6DBC7]/75 dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-center">
               <div>
-                <div className="text-[11px] font-bold text-[#666B6E] dark:text-[#A6B6C0]">
+                <div className="text-[11px] font-bold text-[#7A6B50] dark:text-[#A6B6C0]">
                   الإجمالي الفرعي
                 </div>
-                <div className="text-sm font-black tabular-nums text-[#171C20] dark:text-white mt-0.5">
+                <div className="text-sm font-black tabular-nums text-[#1E2B33] dark:text-white mt-0.5">
                   {saleSubtotal.toLocaleString('en-US')} {currencySymbol}
                 </div>
               </div>
               <div>
-                <div className="text-[11px] font-bold text-[#666B6E] dark:text-[#A6B6C0]">
+                <div className="text-[11px] font-bold text-[#7A6B50] dark:text-[#A6B6C0]">
                   الخصم
                 </div>
-                <div className="text-sm font-black tabular-nums text-[#B55E24] dark:text-[#E5944D] mt-0.5">
+                <div className="text-sm font-black tabular-nums text-[#B55E24] dark:text-[#E08A3C] mt-0.5">
                   -{effectiveDiscount.toLocaleString('en-US')} {currencySymbol}
                 </div>
               </div>
               <div>
-                <div className="text-[11px] font-bold text-[#666B6E] dark:text-[#A6B6C0]">
+                <div className="text-[11px] font-bold text-[#7A6B50] dark:text-[#A6B6C0]">
                   الصافي المطلوب
                 </div>
-                <div className="text-base font-black tabular-nums text-[#154A52] dark:text-[#4CD493] mt-0.5">
+                <div className="text-base font-black tabular-nums text-[#1B5363] dark:text-[#A9B7C0] mt-0.5">
                   {saleNetTotal.toLocaleString('en-US')} {currencySymbol}
                 </div>
               </div>
             </div>
 
             {/* Client Selection */}
-            <div className="space-y-2.5 p-3.5 rounded-2xl bg-[#E6DBC7]/50 dark:bg-[#0C161D]/70 border border-[#C9B99B] dark:border-[#304750]">
+            <div className="space-y-2.5 p-3.5 rounded-2xl bg-[#E6DBC7]/50 dark:bg-[#141E26]/70 border border-[#D1BC8E] dark:border-[#345E67]">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-black text-[#171C20] dark:text-white flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 text-[#CC7233]" />
+                <span className="text-xs font-black text-[#1E2B33] dark:text-white flex items-center gap-1.5">
+                  <User className="w-3.5 h-3.5 text-[#E08A3C]" />
                   بيانات العميل
                 </span>
                 <SegmentedTabs<'walkin' | 'registered'>
@@ -1560,14 +1560,14 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
                     value={walkinName}
                     onChange={(e) => setWalkinName(e.target.value)}
                     placeholder="اسم العميل"
-                    className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-xs sm:text-sm font-bold text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                    className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs sm:text-sm font-bold text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
                   />
                   <input
                     type="tel"
                     value={walkinPhone}
                     onChange={(e) => setWalkinPhone(e.target.value)}
                     placeholder="رقم الجوال (اختياري)"
-                    className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-xs sm:text-sm font-bold text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                    className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs sm:text-sm font-bold text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
                   />
                 </div>
               )}
@@ -1576,7 +1576,7 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
             {/* Payment Method & Paid Amount */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-black text-[#171C20] dark:text-white mb-1.5">
+                <label className="block text-xs font-black text-[#1E2B33] dark:text-white mb-1.5">
                   طريقة الدفع
                 </label>
                 <div className="grid grid-cols-3 gap-1.5">
@@ -1593,8 +1593,8 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
                       onClick={() => setPaymentMethod(m.id)}
                       className={`min-h-[40px] px-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition-colors ${
                         paymentMethod === m.id
-                          ? 'bg-[#154A52] text-white border-[#154A52]'
-                          : 'bg-[#F9F3E6] dark:bg-[#0C161D] text-[#171C20] dark:text-[#D0DBE2] border-[#C9B99B] dark:border-[#304750]'
+                          ? 'bg-[#1B5363] text-white border-[#1B5363]'
+                          : 'bg-[#F9F3E6] dark:bg-[#141E26] text-[#1E2B33] dark:text-[#F2F4F5] border-[#D1BC8E] dark:border-[#345E67]'
                       }`}
                     >
                       {m.icon}
@@ -1606,7 +1606,7 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-black text-[#171C20] dark:text-white">
+                  <label className="text-xs font-black text-[#1E2B33] dark:text-white">
                     المبلغ المدفوع الآن ({currencySymbol})
                   </label>
                   <button
@@ -1615,7 +1615,7 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
                       setIsPaidEditedManually(false);
                       setPaidAmountInput(String(saleNetTotal));
                     }}
-                    className="text-[11px] font-bold text-[#154A52] dark:text-[#78D3DC] hover:underline cursor-pointer"
+                    className="text-[11px] font-bold text-[#1B5363] dark:text-[#9AC9D6] hover:underline cursor-pointer"
                   >
                     سداد كامل
                   </button>
@@ -1630,7 +1630,7 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
                     setIsPaidEditedManually(true);
                     setPaidAmountInput(e.target.value);
                   }}
-                  className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-sm font-black tabular-nums text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                  className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-sm font-black tabular-nums text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
                 />
                 {saleNetTotal > 0 && (
                   <div className="flex items-center gap-1.5 flex-wrap pt-1.5">
@@ -1640,7 +1640,7 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
                         setIsPaidEditedManually(true);
                         setPaidAmountInput('0');
                       }}
-                      className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#0C161D] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#525E68] dark:text-[#A6B6C0] cursor-pointer"
+                      className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#141E26] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#7A6B50] dark:text-[#A6B6C0] cursor-pointer"
                     >
                       بدون (0)
                     </button>
@@ -1650,7 +1650,7 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
                         setIsPaidEditedManually(true);
                         setPaidAmountInput(String(parseFloat((saleNetTotal * 0.5).toFixed(2))));
                       }}
-                      className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#0C161D] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#154A52] dark:text-[#78D3DC] cursor-pointer"
+                      className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#141E26] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#1B5363] dark:text-[#9AC9D6] cursor-pointer"
                     >
                       نصف (50%)
                     </button>
@@ -1667,7 +1667,7 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
                   </div>
                 )}
                 {saleRemainingAmount > 0 && (
-                  <div className="text-[11px] font-bold text-[#D83E53] dark:text-[#EE687B] mt-1 tabular-nums">
+                  <div className="text-[11px] font-bold text-[#B94A58] dark:text-[#E87E8B] mt-1 tabular-nums">
                     المتبقي على العميل: {saleRemainingAmount.toLocaleString('en-US')} {currencySymbol}
                   </div>
                 )}
@@ -1682,16 +1682,16 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
                 value={saleNotes}
                 onChange={(e) => setSaleNotes(e.target.value)}
                 placeholder="ملاحظات الفاتورة (اختياري)..."
-                className="flex-1 min-h-[38px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-xs font-medium text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                className="flex-1 min-h-[38px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs font-medium text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
               />
-              <label className="inline-flex items-center gap-2 text-xs font-bold text-[#171C20] dark:text-white cursor-pointer shrink-0">
+              <label className="inline-flex items-center gap-2 text-xs font-bold text-[#1E2B33] dark:text-white cursor-pointer shrink-0">
                 <input
                   type="checkbox"
                   checked={openReceiptOnSave}
                   onChange={(e) => setOpenReceiptOnSave(e.target.checked)}
-                  className="w-4 h-4 accent-[#154A52]"
+                  className="w-4 h-4 accent-[#1B5363]"
                 />
-                <FileText className="w-3.5 h-3.5 text-[#CC7233]" />
+                <FileText className="w-3.5 h-3.5 text-[#E08A3C]" />
                 <span>عرض الفاتورة بعد البيع</span>
               </label>
             </div>
@@ -1752,43 +1752,43 @@ export const NecktiesSection: React.FC<NecktiesSectionProps> = ({
               />
             </div>
             <div className="md:col-span-5 space-y-3">
-              <div className="rounded-2xl overflow-hidden bg-[#E8DEC8] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750]">
+              <div className="rounded-2xl overflow-hidden bg-[#E8DEC8] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67]">
                 <img
                   src={previewingProduct.resolvedImageSrc}
                   alt={previewingProduct.name}
                   className="w-full aspect-[4/3] object-cover"
                 />
               </div>
-              <div className="p-3.5 rounded-2xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] space-y-2 text-xs">
+              <div className="p-3.5 rounded-2xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] space-y-2 text-xs">
                 <div className="flex justify-between gap-2">
-                  <span className="text-[#666B6E] dark:text-[#93A1AA]">النوع</span>
-                  <strong className="font-bold text-[#171C20] dark:text-white">{previewingProduct.tieTypeLabel}</strong>
+                  <span className="text-[#7A6B50] dark:text-[#A9B7C0]">النوع</span>
+                  <strong className="font-bold text-[#1E2B33] dark:text-white">{previewingProduct.tieTypeLabel}</strong>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <span className="text-[#666B6E] dark:text-[#93A1AA]">اللون والنقشة</span>
-                  <strong className="inline-flex items-center gap-1.5 font-bold text-[#171C20] dark:text-white">
+                  <span className="text-[#7A6B50] dark:text-[#A9B7C0]">اللون والنقشة</span>
+                  <strong className="inline-flex items-center gap-1.5 font-bold text-[#1E2B33] dark:text-white">
                     <span className="w-3 h-3 rounded-full border border-black/20" style={{ backgroundColor: previewingProduct.colorHex }} />
                     {previewingProduct.color} · {previewingProduct.patternLabel}
                   </strong>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <span className="text-[#666B6E] dark:text-[#93A1AA]">الخامة</span>
-                  <strong className="font-bold text-[#171C20] dark:text-white">{previewingProduct.material}</strong>
+                  <span className="text-[#7A6B50] dark:text-[#A9B7C0]">الخامة</span>
+                  <strong className="font-bold text-[#1E2B33] dark:text-white">{previewingProduct.material}</strong>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <span className="text-[#666B6E] dark:text-[#93A1AA]">السعر</span>
-                  <strong className="font-black text-[#154A52] dark:text-[#F0B173] tabular-nums">
+                  <span className="text-[#7A6B50] dark:text-[#A9B7C0]">السعر</span>
+                  <strong className="font-black text-[#1B5363] dark:text-[#F0A85E] tabular-nums">
                     {previewingProduct.price.toLocaleString('en-US')} {currencySymbol}
                   </strong>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <span className="text-[#666B6E] dark:text-[#93A1AA]">المتوفر بالمخزون</span>
-                  <strong className="font-black tabular-nums text-[#171C20] dark:text-white">
+                  <span className="text-[#7A6B50] dark:text-[#A9B7C0]">المتوفر بالمخزون</span>
+                  <strong className="font-black tabular-nums text-[#1E2B33] dark:text-white">
                     {previewingProduct.quantity} قطعة
                   </strong>
                 </div>
                 {previewingProduct.description && (
-                  <p className="pt-2 border-t border-[#C9B99B]/60 dark:border-[#304750] text-[#4F565B] dark:text-[#A6B6C0] leading-relaxed">
+                  <p className="pt-2 border-t border-[#D1BC8E]/60 dark:border-[#345E67] text-[#7A6B50] dark:text-[#A6B6C0] leading-relaxed">
                     {previewingProduct.description}
                   </p>
                 )}

@@ -265,7 +265,7 @@ export const BespokeGarmentSilhouette: React.FC<{
           {/* Cast shadow of overlapping waistcoat */}
           <path
             d="M23.5 16.2L29 23.2L34.5 16.2L38.2 20L37.5 41L24 41Z"
-            fill="#061015"
+            fill="#141E26"
             fillOpacity="0.14"
             transform="translate(-1, 1)"
           />
@@ -738,7 +738,7 @@ export const AtelierPrecisionDial: React.FC<{
               cy="36"
               r={rInner}
               fill="none"
-              stroke="rgba(76, 212, 147, 0.14)"
+              stroke="rgba(76,212,147,0.14)"
               strokeWidth="2"
             />
             <circle
@@ -920,7 +920,7 @@ export const AtelierQualitySeal: React.FC<{ className?: string }> = ({ className
           <stop offset="100%" stopColor="#5D6E7B" />
         </linearGradient>
       </defs>
-      <ellipse cx="24" cy="43.8" rx="14" ry="2" fill="#061015" fillOpacity="0.24" />
+      <ellipse cx="24" cy="43.8" rx="14" ry="2" fill="#141E26" fillOpacity="0.24" />
       {/* Sculpted Beveled Gold Octagon */}
       <path
         d="M24 3.6L31 6.5L38 9.4L40.9 16.4L43.8 23.4L40.9 30.4L38 37.4L31 40.3L24 43.2L17 40.3L10 37.4L7.1 30.4L4.2 23.4L7.1 16.4L10 9.4L17 6.5Z"
@@ -998,7 +998,7 @@ export const AtelierSpoolMotif: React.FC<{ className?: string }> = ({ className 
           <stop offset="100%" stopColor="#572F10" />
         </linearGradient>
       </defs>
-      <ellipse cx="14" cy="24.6" rx="8.5" ry="1.5" fill="#061015" fillOpacity="0.22" />
+      <ellipse cx="14" cy="24.6" rx="8.5" ry="1.5" fill="#141E26" fillOpacity="0.22" />
       {/* Bottom Wooden Flange */}
       <ellipse cx="13.5" cy="21.5" rx="8" ry="2.6" fill="#4E2A0D" stroke="#311805" strokeWidth="0.7" />
       <ellipse cx="13.5" cy="20.4" rx="8" ry="2.4" fill={`url(#sp-wood-${uid})`} stroke="#45230A" strokeWidth="0.7" />
@@ -1117,22 +1117,22 @@ export const AtelierFabricBolt: React.FC<{
   const isVeryDark = lum < 0.16;
 
   const outlineStroke = isVeryLight
-    ? 'rgba(92, 74, 52, 0.36)'
+    ? 'rgba(92,74,52,0.36)'
     : isVeryDark
-    ? 'rgba(255, 255, 255, 0.25)'
-    : 'rgba(15, 27, 35, 0.3)';
+    ? 'rgba(255,255,255,0.25)'
+    : 'rgba(15,27,35,0.3)';
 
   const spiralGrooveStroke = isVeryLight
-    ? 'rgba(84, 66, 44, 0.36)'
+    ? 'rgba(84,66,44,0.36)'
     : isVeryDark
-    ? 'rgba(0, 0, 0, 0.78)'
-    : 'rgba(15, 27, 35, 0.42)';
+    ? 'rgba(0,0,0,0.78)'
+    : 'rgba(15,27,35,0.42)';
 
   const spiralEdgeHighlight = isVeryLight
-    ? 'rgba(255, 255, 255, 0.95)'
+    ? 'rgba(255,255,255,0.95)'
     : isVeryDark
-    ? 'rgba(255, 255, 255, 0.34)'
-    : 'rgba(255, 255, 255, 0.5)';
+    ? 'rgba(255,255,255,0.34)'
+    : 'rgba(255,255,255,0.5)';
 
   const weaveDarkOpacity = isVeryLight ? 0.08 : isVeryDark ? 0.24 : 0.11;
   const weaveLightOpacity = isVeryLight ? 0.38 : isVeryDark ? 0.2 : 0.18;
@@ -1157,25 +1157,25 @@ export const AtelierFabricBolt: React.FC<{
         <pattern id={`bolt-weave-${uid}`} width="7" height="7" patternUnits="userSpaceOnUse">
           {weave === 'wool' && (
             <>
-              <path d="M0 3.5L3.5 0L7 3.5M0 7L3.5 3.5L7 7" stroke="#0F1B23" strokeOpacity={weaveDarkOpacity} strokeWidth="0.7" />
+              <path d="M0 3.5L3.5 0L7 3.5M0 7L3.5 3.5L7 7" stroke="#1E2B33" strokeOpacity={weaveDarkOpacity} strokeWidth="0.7" />
               <path d="M0 3.5L3.5 0L7 3.5" stroke="#FFFFFF" strokeOpacity={weaveLightOpacity} strokeWidth="0.45" />
             </>
           )}
           {weave === 'linen' && (
             <>
-              <path d="M0 3.5H7M3.5 0V7" stroke="#0F1B23" strokeOpacity={weaveDarkOpacity} strokeWidth="0.6" />
+              <path d="M0 3.5H7M3.5 0V7" stroke="#1E2B33" strokeOpacity={weaveDarkOpacity} strokeWidth="0.6" />
               <path d="M0 1.5H7M1.5 0V7" stroke="#FFFFFF" strokeOpacity={weaveLightOpacity} strokeWidth="0.42" />
             </>
           )}
           {weave === 'silk' && (
             <>
               <path d="M0 7L7 0" stroke="#FFFFFF" strokeOpacity={weaveLightOpacity + 0.08} strokeWidth="0.7" />
-              <path d="M0 3.5L3.5 0M3.5 7L7 3.5" stroke="#0F1B23" strokeOpacity={weaveDarkOpacity * 0.7} strokeWidth="0.45" />
+              <path d="M0 3.5L3.5 0M3.5 7L7 3.5" stroke="#1E2B33" strokeOpacity={weaveDarkOpacity * 0.7} strokeWidth="0.45" />
             </>
           )}
           {weave === 'twill' && (
             <>
-              <path d="M0 7L7 0M-1.5 1.5L1.5 -1.5M5.5 8.5L8.5 5.5" stroke="#0F1B23" strokeOpacity={weaveDarkOpacity} strokeWidth="0.62" />
+              <path d="M0 7L7 0M-1.5 1.5L1.5 -1.5M5.5 8.5L8.5 5.5" stroke="#1E2B33" strokeOpacity={weaveDarkOpacity} strokeWidth="0.62" />
               <path d="M1.5 7L7 1.5" stroke="#FFFFFF" strokeOpacity={weaveLightOpacity} strokeWidth="0.45" />
             </>
           )}
@@ -1186,7 +1186,7 @@ export const AtelierFabricBolt: React.FC<{
           <stop offset="0%" stopColor="#FFFFFF" stopOpacity={isVeryLight ? 0.62 : isVeryDark ? 0.34 : 0.42} />
           <stop offset="22%" stopColor="#FFFFFF" stopOpacity={isVeryLight ? 0.36 : isVeryDark ? 0.24 : 0.26} />
           <stop offset="46%" stopColor="#FFFFFF" stopOpacity="0" />
-          <stop offset="76%" stopColor={isVeryLight ? '#5C4A34' : '#060D12'} stopOpacity={isVeryLight ? 0.15 : 0.24} />
+          <stop offset="76%" stopColor={isVeryLight ? '#5C4A34' : '#141E26'} stopOpacity={isVeryLight ? 0.15 : 0.24} />
           <stop offset="94%" stopColor={isVeryLight ? '#4A3A28' : '#04090D'} stopOpacity={isVeryLight ? 0.24 : 0.38} />
           <stop offset="100%" stopColor="#FFFFFF" stopOpacity={isVeryLight ? 0.16 : 0.12} />
         </linearGradient>
@@ -1201,11 +1201,11 @@ export const AtelierFabricBolt: React.FC<{
 
         {/* Undulating foreground drape fold gradient */}
         <linearGradient id={`bolt-wave-light-${uid}`} x1="26" y1="42" x2="84" y2="60" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor={isVeryLight ? '#5C4A34' : '#060D12'} stopOpacity={isVeryLight ? 0.14 : 0.24} />
+          <stop offset="0%" stopColor={isVeryLight ? '#5C4A34' : '#141E26'} stopOpacity={isVeryLight ? 0.14 : 0.24} />
           <stop offset="26%" stopColor="#FFFFFF" stopOpacity={isVeryLight ? 0.45 : 0.26} />
           <stop offset="52%" stopColor={isVeryLight ? '#64513B' : '#081218'} stopOpacity={isVeryLight ? 0.12 : 0.18} />
           <stop offset="78%" stopColor="#FFFFFF" stopOpacity={isVeryLight ? 0.4 : 0.24} />
-          <stop offset="100%" stopColor={isVeryLight ? '#5C4A34' : '#060D12'} stopOpacity={isVeryLight ? 0.14 : 0.2} />
+          <stop offset="100%" stopColor={isVeryLight ? '#5C4A34' : '#141E26'} stopOpacity={isVeryLight ? 0.14 : 0.2} />
         </linearGradient>
 
         <linearGradient id={`bolt-gold-${uid}`} x1="16" y1="12" x2="84" y2="60" gradientUnits="userSpaceOnUse">
@@ -1227,9 +1227,9 @@ export const AtelierFabricBolt: React.FC<{
         </radialGradient>
 
         <radialGradient id={`bolt-shadow-${uid}`} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#08141A" stopOpacity="0.28" />
-          <stop offset="68%" stopColor="#08141A" stopOpacity="0.1" />
-          <stop offset="100%" stopColor="#08141A" stopOpacity="0" />
+          <stop offset="0%" stopColor="#141E26" stopOpacity="0.28" />
+          <stop offset="68%" stopColor="#141E26" stopOpacity="0.1" />
+          <stop offset="100%" stopColor="#141E26" stopOpacity="0" />
         </radialGradient>
       </defs>
 
@@ -1308,12 +1308,12 @@ export const AtelierFabricBolt: React.FC<{
             fillOpacity={isVeryLight ? 0.18 : 0.36}
           />
 
-          {/* Delicate gold selvedge stitch running along the foreground tailored hem */}
+          {/* Delicate continuous silk-gold trim running along the foreground tailored hem */}
           <path
             d="M82.5 55.2C73 59.5 60 55.4 47 57.6C37 59.3 30 57.8 27.6 54.5"
             stroke={`url(#bolt-gold-${uid})`}
-            strokeWidth="1.05"
-            strokeDasharray="2.4 1.9"
+            strokeWidth="0.95"
+            strokeOpacity="0.82"
             strokeLinecap="round"
           />
         </g>
@@ -1487,25 +1487,25 @@ export const AtelierTextileWeaveLoupe: React.FC<{
         <pattern id={`loupe-pat-${uid}`} width="10" height="10" patternUnits="userSpaceOnUse">
           {weave === 'wool' && (
             <>
-              <path d="M0 5L5 0L10 5M0 10L5 5L10 10" stroke="#0F1B23" strokeOpacity="0.14" strokeWidth="0.9" />
+              <path d="M0 5L5 0L10 5M0 10L5 5L10 10" stroke="#1E2B33" strokeOpacity="0.14" strokeWidth="0.9" />
               <path d="M0 5L5 0L10 5" stroke="#FFFFFF" strokeOpacity="0.22" strokeWidth="0.6" />
             </>
           )}
           {weave === 'linen' && (
             <>
-              <path d="M0 5H10M5 0V10" stroke="#0F1B23" strokeOpacity="0.11" strokeWidth="0.85" />
+              <path d="M0 5H10M5 0V10" stroke="#1E2B33" strokeOpacity="0.11" strokeWidth="0.85" />
               <path d="M0 2H10M2 0V10" stroke="#FFFFFF" strokeOpacity="0.2" strokeWidth="0.55" />
             </>
           )}
           {weave === 'silk' && (
             <>
               <path d="M0 10L10 0" stroke="#FFFFFF" strokeOpacity="0.26" strokeWidth="0.85" />
-              <path d="M0 5L5 0M5 10L10 5" stroke="#0F1B23" strokeOpacity="0.065" strokeWidth="0.6" />
+              <path d="M0 5L5 0M5 10L10 5" stroke="#1E2B33" strokeOpacity="0.065" strokeWidth="0.6" />
             </>
           )}
           {weave === 'twill' && (
             <>
-              <path d="M0 10L10 0M-3 3L3 -3M7 13L13 7" stroke="#0F1B23" strokeOpacity="0.11" strokeWidth="0.8" />
+              <path d="M0 10L10 0M-3 3L3 -3M7 13L13 7" stroke="#1E2B33" strokeOpacity="0.11" strokeWidth="0.8" />
               <path d="M2 10L10 2" stroke="#FFFFFF" strokeOpacity="0.24" strokeWidth="0.55" />
             </>
           )}
@@ -1530,7 +1530,7 @@ export const AtelierTextileWeaveLoupe: React.FC<{
         {/* Natural soft cloth fold highlight */}
         <path
           d="M4 44C26 32 48 52 84 26V68H4V44Z"
-          fill="#0F1B23"
+          fill="#1E2B33"
           fillOpacity="0.08"
         />
         <path
@@ -1543,7 +1543,7 @@ export const AtelierTextileWeaveLoupe: React.FC<{
         <rect x="4" y="4" width="80" height="64" fill={`url(#loupe-drape-${uid})`} />
 
         {/* Gold selvedge woven border on right edge */}
-        <rect x="74" y="4" width="10" height="64" fill="#0F1B23" fillOpacity="0.16" />
+        <rect x="74" y="4" width="10" height="64" fill="#1E2B33" fillOpacity="0.16" />
         <path
           d="M74 6V66"
           stroke={`url(#loupe-gold-${uid})`}

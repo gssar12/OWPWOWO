@@ -344,11 +344,11 @@ export const AdminCommandPalette: React.FC<AdminCommandPaletteProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-70 bg-[#071117]/80 backdrop-blur-[3px] flex items-start justify-center p-3 sm:p-6 pt-12 sm:pt-20 animate-in fade-in duration-150"
+      className="fixed inset-0 z-70 bg-[#141E26]/80 backdrop-blur-[3px] flex items-start justify-center p-3 sm:p-6 pt-12 sm:pt-20 animate-in fade-in duration-150"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-2xl bg-[#132028] border border-[#3B525C] rounded-2xl shadow-[0_24px_64px_rgba(0,0,0,0.55)] overflow-hidden flex flex-col max-h-[78vh]"
+        className="relative w-full max-w-2xl bg-[#1E2B33] border border-[#3B525C] rounded-2xl shadow-[0_24px_64px_rgba(0,0,0,0.55)] overflow-hidden flex flex-col max-h-[78vh]"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -356,12 +356,12 @@ export const AdminCommandPalette: React.FC<AdminCommandPaletteProps> = ({
       >
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] bg-gradient-to-l from-transparent via-[#E5944D]/70 to-transparent z-10"
+          className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] bg-gradient-to-l from-transparent via-[#E08A3C]/70 to-transparent z-10"
         />
 
-        <div className="p-3.5 sm:p-4 border-b border-[#2D424C] focus-within:border-[#E5944D]/45 flex items-center gap-3 bg-[#0D1820] transition-colors">
-          <div className="w-8 h-8 rounded-xl bg-[#154A52]/60 border border-[#E5944D]/35 flex items-center justify-center shrink-0">
-            <Search className="w-4 h-4 text-[#F0B173]" />
+        <div className="p-3.5 sm:p-4 border-b border-[#2D424C] focus-within:border-[#E08A3C]/45 flex items-center gap-3 bg-[#0D1820] transition-colors">
+          <div className="w-8 h-8 rounded-xl bg-[#1B5363]/60 border border-[#E08A3C]/35 flex items-center justify-center shrink-0">
+            <Search className="w-4 h-4 text-[#F0A85E]" />
           </div>
           <input
             ref={inputRef}
@@ -404,7 +404,7 @@ export const AdminCommandPalette: React.FC<AdminCommandPaletteProps> = ({
                 key={group.label}
                 className={`space-y-1 ${gIdx > 0 ? 'pt-2.5 border-t border-[#243740]' : ''}`}
               >
-                <div className="px-2.5 py-0.5 text-[11px] font-bold text-[#E5944D]/90">
+                <div className="px-2.5 py-0.5 text-[11px] font-bold text-[#E08A3C]/90">
                   {group.label}
                 </div>
                 {group.items.map(({ row, flatIndex }) => {
@@ -417,7 +417,7 @@ export const AdminCommandPalette: React.FC<AdminCommandPaletteProps> = ({
                       onClick={row.onSelect}
                       className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border text-right transition-all duration-120 cursor-pointer ${
                         isHighlighted
-                          ? 'bg-[#1D2F39] border-[#E5944D]/45 text-white shadow-[0_4px_14px_rgba(0,0,0,0.2)]'
+                          ? 'bg-[#1D2F39] border-[#E08A3C]/45 text-white shadow-[0_4px_14px_rgba(0,0,0,0.2)]'
                           : 'border-transparent text-[#C5CDD2] hover:bg-[#182730]'
                       }`}
                     >
@@ -425,8 +425,8 @@ export const AdminCommandPalette: React.FC<AdminCommandPaletteProps> = ({
                         <div
                           className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 transition-colors ${
                             isHighlighted
-                              ? 'bg-[#154A52]/70 border-[#E5944D]/45'
-                              : 'bg-[#0C161D] border-[#2C4049]'
+                              ? 'bg-[#1B5363]/70 border-[#E08A3C]/45'
+                              : 'bg-[#141E26] border-[#2C4049]'
                           }`}
                         >
                           {row.icon}
@@ -439,7 +439,7 @@ export const AdminCommandPalette: React.FC<AdminCommandPaletteProps> = ({
                         </div>
                       </div>
                       {row.badge && (
-                        <span className="text-[10px] font-bold text-[#F0B173] bg-[#0C161D] border border-[#304750] px-2 py-0.5 rounded-lg shrink-0">
+                        <span className="text-[10px] font-bold text-[#F0A85E] bg-[#141E26] border border-[#345E67] px-2 py-0.5 rounded-lg shrink-0">
                           {row.badge}
                         </span>
                       )}
@@ -454,15 +454,15 @@ export const AdminCommandPalette: React.FC<AdminCommandPaletteProps> = ({
         <div className="px-4 py-2.5 border-t border-[#2D424C] bg-[#0D1820] flex items-center justify-between text-[10px] text-[#93A1AA]">
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 rounded bg-[#16232B] border border-[#304750] font-mono text-[#D0DBE2]">↑↓</kbd>
+              <kbd className="px-1.5 py-0.5 rounded bg-[#16232B] border border-[#345E67] font-mono text-[#D0DBE2]">↑↓</kbd>
               <span>للتنقل</span>
             </span>
             <span className="inline-flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 rounded bg-[#16232B] border border-[#304750] font-mono text-[#D0DBE2]">Enter</kbd>
+              <kbd className="px-1.5 py-0.5 rounded bg-[#16232B] border border-[#345E67] font-mono text-[#D0DBE2]">Enter</kbd>
               <span>للفتح</span>
             </span>
             <span className="inline-flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 rounded bg-[#16232B] border border-[#304750] font-mono text-[#D0DBE2]">Esc</kbd>
+              <kbd className="px-1.5 py-0.5 rounded bg-[#16232B] border border-[#345E67] font-mono text-[#D0DBE2]">Esc</kbd>
               <span>للإغلاق</span>
             </span>
           </div>

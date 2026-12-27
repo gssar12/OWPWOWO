@@ -1,4 +1,6 @@
-import React, { useState, useEffect, useMemo, useRef, useDeferredValue } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useDeferredValue, useCallback } from 'react';
+import { createPortal } from 'react-dom';
+import { computeFloatingMenuPosition, FloatingMenuPosition } from '../utils/floatingMenuPosition';
 import { 
   Wallet, 
   BarChart3, 
@@ -47,7 +49,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { Order, OrderPaymentRecord, TailorShop, InventoryFabric, Client, WorkshopType, User } from '../types';
-import { getCurrencySymbol, getActiveCurrency, setActiveCurrency, CurrencyCode, CURRENCIES } from '../utils/currency';
+import { getCurrencySymbol, getActiveCurrency, setActiveCurrency, CurrencyCode, CURRENCIES, formatNumber } from '../utils/currency';
 import { calculateOrderFinancials } from '../utils/orderFinancials';
 import {
   getShopProfile,
@@ -63,8 +65,8 @@ import {
 } from '../utils/authStorage';
 import { isShopFeatureEnabled, getEffectivePlanLimits } from '../utils/featureFlags';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
-import accountingLedgerHeroImg from '../assets/images/accounting_ledger_hero_v2_1798130218132.jpg';
-import atelierHeroBgImg from '../assets/images/atelier_hero_bg_v2_1798130219068.jpg';
+import accountingLedgerHeroImg from '../assets/images/ghurza_ledger_reports_4k_1798299660395.jpg';
+import atelierHeroBgImg from '../assets/images/ghurza_petrol_atelier_hero_1798299651870.jpg';
 
 const LazyWorkshopReportsCenter = lazyWithRetry(() =>
   import('./reports/WorkshopReportsCenter').then(m => ({ default: m.WorkshopReportsCenter }))
@@ -72,6 +74,13 @@ const LazyWorkshopReportsCenter = lazyWithRetry(() =>
 const LazyReportPrintPreviewModal = lazyWithRetry(() =>
   import('./reports/ReportPrintPreviewModal').then(m => ({ default: m.ReportPrintPreviewModal }))
 );
+import {
+  AccountsScaleWatermarkSVG,
+  DashboardThemeMiniPreview,
+  GhurzahStitchSpinner,
+  ShopLogoArchFrame,
+  StaffTailorShearsSVG,
+} from './ui/GhurzahAestheticArt';
 import {
   getDateRangeForPreset,
   filterOrdersByDateRange,
@@ -135,6 +144,7 @@ import {
   Button,
   EmptyState,
   ModalShell,
+  MoneyDisplay,
   OptionTile,
   PageHeader,
   SectionCard,
@@ -213,26 +223,56 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
   const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
   const [isPrintPreviewOpen, setIsPrintPreviewOpen] = useState(false);
   const exportMenuRef = useRef<HTMLDivElement | null>(null);
+  const exportDropdownRef = useRef<HTMLDivElement | null>(null);
+  const [exportMenuPos, setExportMenuPos] = useState<FloatingMenuPosition | null>(null);
+
+  const updateExportMenuPosition = useCallback(() => {
+    if (!exportMenuRef.current || typeof window === 'undefined') return;
+    const rect = exportMenuRef.current.getBoundingClientRect();
+    setExportMenuPos(
+      computeFloatingMenuPosition({
+        anchorRect: rect,
+        menuWidth: 256,
+        menuHeight: 400,
+        viewportWidth: window.innerWidth,
+        viewportHeight: window.innerHeight,
+        margin: 12,
+        gap: 8,
+        align: 'left',
+      })
+    );
+  }, []);
 
   useEffect(() => {
-    if (!isExportMenuOpen) return;
+    if (!isExportMenuOpen) {
+      setExportMenuPos(null);
+      return;
+    }
+    updateExportMenuPosition();
     const handlePointerDown = (e: MouseEvent | TouchEvent) => {
-      if (exportMenuRef.current && !exportMenuRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      const inTrigger = exportMenuRef.current?.contains(target);
+      const inMenu = exportDropdownRef.current?.contains(target);
+      if (!inTrigger && !inMenu) {
         setIsExportMenuOpen(false);
       }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setIsExportMenuOpen(false);
     };
+    window.addEventListener('resize', updateExportMenuPosition);
+    window.addEventListener('scroll', updateExportMenuPosition, true);
     document.addEventListener('mousedown', handlePointerDown);
     document.addEventListener('touchstart', handlePointerDown);
     document.addEventListener('keydown', handleKeyDown);
     return () => {
+      window.removeEventListener('resize', updateExportMenuPosition);
+      window.removeEventListener('scroll', updateExportMenuPosition, true);
       document.removeEventListener('mousedown', handlePointerDown);
       document.removeEventListener('touchstart', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isExportMenuOpen]);
+  }, [isExportMenuOpen, updateExportMenuPosition]);
 
   // Operational Expenses State (Workshop-isolated)
   const [expenses, setExpenses] = useState<WorkshopExpense[]>(() => getWorkshopExpenses(resolvedShop?.id));
@@ -755,8 +795,8 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
               variant="outline"
               size="md"
               onClick={openAddSalaryModal}
-              leftIcon={<Users className="w-4 h-4 text-[#4CD493]" />}
-              className="flex-1 sm:flex-initial min-h-[44px] bg-[#0D2A33]/80! hover:bg-[#153E4A]/95! text-white! border-[#F0B173]/30! backdrop-blur-sm"
+              leftIcon={<Users className="w-4 h-4 text-[#A9B7C0]" />}
+              className="flex-1 sm:flex-initial min-h-[44px] bg-[#1E2B33]/85! hover:bg-[#1E2B33]/95! text-white! border-[#F0A85E]/35! backdrop-blur-sm"
             >
               إضافة راتب
             </Button>
@@ -766,129 +806,151 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
                 variant="outline"
                 size="md"
                 onClick={() => setIsExportMenuOpen((v) => !v)}
-                leftIcon={<MoreHorizontal className="w-4 h-4 text-[#F5C794]" />}
+                leftIcon={<MoreHorizontal className="w-4 h-4 text-[#F0A85E]" />}
                 aria-expanded={isExportMenuOpen}
                 aria-label="المزيد من الأدوات"
-                className="min-h-[44px] bg-[#0D2A33]/80! hover:bg-[#153E4A]/95! text-white! border-[#F0B173]/30! backdrop-blur-sm"
+                className="min-h-[44px] bg-[#1E2B33]/85! hover:bg-[#1E2B33]/95! text-white! border-[#F0A85E]/35! backdrop-blur-sm"
               >
                 المزيد
               </Button>
 
-              {isExportMenuOpen && (
-                <div
-                  className="absolute top-full left-0 mt-1.5 w-64 max-w-[calc(100vw-2rem)] bg-[#F9F3E6] dark:bg-[#1B2B34] rounded-2xl border border-[#C9B99B] dark:border-[#304750] shadow-xl p-1.5 z-40 text-xs space-y-1"
-                  onClick={() => setIsExportMenuOpen(false)}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setIsPrintPreviewOpen(true)}
-                    className="w-full text-right p-2.5 min-h-[42px] rounded-xl hover:bg-[#EDE3CE] dark:hover:bg-[#233742] text-stone-800 dark:text-stone-100 font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+              {isExportMenuOpen &&
+                exportMenuPos &&
+                typeof document !== 'undefined' &&
+                createPortal(
+                  <div
+                    ref={exportDropdownRef}
+                    dir="rtl"
+                    role="menu"
+                    aria-label="أدوات تصدير الحسابات"
+                    style={{
+                      position: 'fixed',
+                      top: exportMenuPos.top,
+                      left: exportMenuPos.left,
+                      maxHeight: exportMenuPos.maxHeight,
+                    }}
+                    className="w-64 max-w-[calc(100vw-24px)] z-[140] overflow-y-auto overscroll-contain bg-[#FFFCF5] dark:bg-[#244951] rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] shadow-[0_20px_48px_-12px_rgba(20,30,38,0.45)] dark:shadow-[0_20px_48px_-10px_rgba(0,0,0,0.78)] p-1.5 text-xs space-y-1 animate-in fade-in"
+                    onClick={() => setIsExportMenuOpen(false)}
                   >
-                    <Eye className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-                    <span>معاينة التقرير (A4)</span>
-                  </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => setIsPrintPreviewOpen(true)}
+                      className="w-full text-right px-3 py-2 min-h-[44px] rounded-xl hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] text-[#1E2B33] dark:text-[#F2F4F5] font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
+                    >
+                      <Eye className="w-4 h-4 text-[#A65C1B] dark:text-[#F0A85E] shrink-0" />
+                      <span>معاينة التقرير (A4)</span>
+                    </button>
 
-                  {canExportData && (
-                    <>
-                      <div className="my-1 border-t border-[#D8CAAF] dark:border-[#304750]" />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          exportWorkshopReportExcelXls(exportPayload);
-                          toast.success('تم تصدير التقرير المالي بصيغة Excel (.xls)');
-                        }}
-                        className="w-full text-right p-2.5 rounded-xl hover:bg-emerald-50 dark:hover:bg-emerald-500/10 text-stone-800 dark:text-stone-100 font-bold flex items-center justify-between cursor-pointer"
-                      >
-                        <span className="flex items-center gap-2">
-                          <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
-                          <span>تصدير Excel شامل</span>
-                        </span>
-                        <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-400">.xls</span>
-                      </button>
+                    {canExportData && (
+                      <>
+                        <div className="my-1 border-t border-[#DECDA6] dark:border-[#345E67]" />
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            exportWorkshopReportExcelXls(exportPayload);
+                            toast.success('تم تصدير التقرير المالي بصيغة Excel (.xls)');
+                          }}
+                          className="w-full text-right px-3 py-2 min-h-[44px] rounded-xl hover:bg-[#E6ECEF]/50 dark:hover:bg-[#264B53] text-[#1E2B33] dark:text-[#F2F4F5] font-bold flex items-center justify-between cursor-pointer"
+                        >
+                          <span className="flex items-center gap-2">
+                            <FileSpreadsheet className="w-4 h-4 text-[#264B53] dark:text-[#A9B7C0]" />
+                            <span>تصدير Excel شامل</span>
+                          </span>
+                          <span className="text-xs font-mono text-[#264B53] dark:text-[#A9B7C0]">.xls</span>
+                        </button>
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          exportWorkshopReportHtml(exportPayload);
-                          toast.success('تم تنزيل التقرير كصفحة ويب مستقلة');
-                        }}
-                        className="w-full text-right p-2.5 rounded-xl hover:bg-stone-100 dark:hover:bg-[#283E48] text-stone-800 dark:text-stone-100 font-medium flex items-center justify-between cursor-pointer"
-                      >
-                        <span className="flex items-center gap-2">
-                          <FileCode2 className="w-4 h-4 text-[#154A52] dark:text-[#78D3DC]" />
-                          <span>تقرير ويب للمشاركة</span>
-                        </span>
-                        <span className="text-[10px] font-mono text-stone-400">.html</span>
-                      </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            exportWorkshopReportHtml(exportPayload);
+                            toast.success('تم تنزيل التقرير كصفحة ويب مستقلة');
+                          }}
+                          className="w-full text-right px-3 py-2 min-h-[44px] rounded-xl hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] text-[#1E2B33] dark:text-[#F2F4F5] font-medium flex items-center justify-between cursor-pointer"
+                        >
+                          <span className="flex items-center gap-2">
+                            <FileCode2 className="w-4 h-4 text-[#1E2B33] dark:text-[#A9B7C0]" />
+                            <span>تقرير ويب للمشاركة</span>
+                          </span>
+                          <span className="text-xs font-mono text-[#6F6046] dark:text-[#A9B7C0]">.html</span>
+                        </button>
 
-                      <div className="my-1 border-t border-[#D8CAAF] dark:border-[#304750]" />
+                        <div className="my-1 border-t border-[#DECDA6] dark:border-[#345E67]" />
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          exportPaymentVouchersCSV(filteredOrders, resolvedShop?.name);
-                          toast.success('تم تصدير سندات القبض');
-                        }}
-                        className="w-full text-right p-2 rounded-xl hover:bg-amber-50/80 dark:hover:bg-amber-500/10 text-stone-700 dark:text-stone-200 font-medium flex items-center justify-between cursor-pointer"
-                      >
-                        <span>تصدير سندات القبض</span>
-                        <span className="text-[10px] font-mono text-stone-400">.csv</span>
-                      </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            exportPaymentVouchersCSV(filteredOrders, resolvedShop?.name);
+                            toast.success('تم تصدير سندات القبض');
+                          }}
+                          className="w-full text-right px-3 py-2 min-h-[44px] rounded-xl hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] text-[#1E2B33] dark:text-[#F2F4F5] font-medium flex items-center justify-between cursor-pointer"
+                        >
+                          <span>تصدير سندات القبض</span>
+                          <span className="text-xs font-mono text-[#6F6046] dark:text-[#A9B7C0]">.csv</span>
+                        </button>
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          exportReceivablesDetailedCSV(filteredOrders, resolvedShop?.name);
-                          toast.success('تم تصدير كشف المتبقي عند العملاء');
-                        }}
-                        className="w-full text-right p-2 rounded-xl hover:bg-amber-50/80 dark:hover:bg-amber-500/10 text-stone-700 dark:text-stone-200 font-medium flex items-center justify-between cursor-pointer"
-                      >
-                        <span>تصدير المتبقي عند العملاء</span>
-                        <span className="text-[10px] font-mono text-stone-400">.csv</span>
-                      </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            exportReceivablesDetailedCSV(filteredOrders, resolvedShop?.name);
+                            toast.success('تم تصدير كشف المتبقي عند العملاء');
+                          }}
+                          className="w-full text-right px-3 py-2 min-h-[44px] rounded-xl hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] text-[#1E2B33] dark:text-[#F2F4F5] font-medium flex items-center justify-between cursor-pointer"
+                        >
+                          <span>تصدير المتبقي عند العملاء</span>
+                          <span className="text-xs font-mono text-[#6F6046] dark:text-[#A9B7C0]">.csv</span>
+                        </button>
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          exportExpensesDetailedCSV(filteredExpenses, resolvedShop?.name);
-                          toast.success('تم تصدير دفتر المصروفات');
-                        }}
-                        className="w-full text-right p-2 rounded-xl hover:bg-amber-50/80 dark:hover:bg-amber-500/10 text-stone-700 dark:text-stone-200 font-medium flex items-center justify-between cursor-pointer"
-                      >
-                        <span>تصدير المصروفات</span>
-                        <span className="text-[10px] font-mono text-stone-400">.csv</span>
-                      </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            exportExpensesDetailedCSV(filteredExpenses, resolvedShop?.name);
+                            toast.success('تم تصدير دفتر المصروفات');
+                          }}
+                          className="w-full text-right px-3 py-2 min-h-[44px] rounded-xl hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] text-[#1E2B33] dark:text-[#F2F4F5] font-medium flex items-center justify-between cursor-pointer"
+                        >
+                          <span>تصدير المصروفات</span>
+                          <span className="text-xs font-mono text-[#6F6046] dark:text-[#A9B7C0]">.csv</span>
+                        </button>
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          exportOrdersDetailedCSV(filteredOrders, resolvedShop?.name);
-                          toast.success('تم تصدير كشف الطلبات والمبيعات');
-                        }}
-                        className="w-full text-right p-2 rounded-xl hover:bg-amber-50/80 dark:hover:bg-amber-500/10 text-stone-700 dark:text-stone-200 font-medium flex items-center justify-between cursor-pointer"
-                      >
-                        <span>تصدير كشف الطلبات</span>
-                        <span className="text-[10px] font-mono text-stone-400">.csv</span>
-                      </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            exportOrdersDetailedCSV(filteredOrders, resolvedShop?.name);
+                            toast.success('تم تصدير كشف الطلبات والمبيعات');
+                          }}
+                          className="w-full text-right px-3 py-2 min-h-[44px] rounded-xl hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] text-[#1E2B33] dark:text-[#F2F4F5] font-medium flex items-center justify-between cursor-pointer"
+                        >
+                          <span>تصدير كشف الطلبات</span>
+                          <span className="text-xs font-mono text-[#6F6046] dark:text-[#A9B7C0]">.csv</span>
+                        </button>
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          exportWorkshopReportJson(exportPayload);
-                          toast.success('تم تصدير أرشيف البيانات JSON');
-                        }}
-                        className="w-full text-right p-2 rounded-xl hover:bg-stone-100 dark:hover:bg-[#283E48] text-stone-700 dark:text-stone-200 font-medium flex items-center justify-between cursor-pointer"
-                      >
-                        <span className="flex items-center gap-1.5">
-                          <Braces className="w-3.5 h-3.5 text-amber-600" />
-                          <span>أرشيف بيانات محاسبي</span>
-                        </span>
-                        <span className="text-[10px] font-mono text-stone-400">.json</span>
-                      </button>
-                    </>
-                  )}
-                </div>
-              )}
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            exportWorkshopReportJson(exportPayload);
+                            toast.success('تم تصدير أرشيف البيانات JSON');
+                          }}
+                          className="w-full text-right px-3 py-2 min-h-[44px] rounded-xl hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] text-[#1E2B33] dark:text-[#F2F4F5] font-medium flex items-center justify-between cursor-pointer"
+                        >
+                          <span className="flex items-center gap-1.5">
+                            <Braces className="w-3.5 h-3.5 text-[#A65C1B] dark:text-[#F0A85E]" />
+                            <span>أرشيف بيانات محاسبي</span>
+                          </span>
+                          <span className="text-xs font-mono text-[#6F6046] dark:text-[#A9B7C0]">.json</span>
+                        </button>
+                      </>
+                    )}
+                  </div>,
+                  document.body
+                )}
             </div>
           </div>
         }
@@ -897,14 +959,14 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
             {headerModeTabs && (
               <div className="pb-3 border-b border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 {headerModeTabs}
-                <span className="text-[11px] text-[#E6DDD0]/85 font-medium hidden sm:inline">
+                <span className="text-xs text-[#E6DDD0]/90 font-medium hidden sm:inline">
                   ملخص سريع لحسابات المشغل
                 </span>
               </div>
             )}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs text-[#F5EBD6]">
-                <Calendar className="w-4 h-4 text-[#F0B173] shrink-0" />
+                <Calendar className="w-4 h-4 text-[#F0A85E] shrink-0" />
                 <span className="font-bold">الفترة:</span>
                 <span className="text-[#DCE5EC]">{periodLabel}</span>
               </div>
@@ -943,42 +1005,74 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
         }
       />
 
-      {/* Single Calm Summary Strip: Sales, Collected, Remaining */}
-      <StatStrip
-        columnsClassName="grid-cols-1 sm:grid-cols-3"
-        items={[
-          {
-            label: 'المبيعات',
-            value: (
-              <span className="text-xl sm:text-2xl font-black tabular-nums">
-                {snapshot.totalSales.toLocaleString('en-US')}{' '}
-                <span className="text-xs font-bold text-stone-500 dark:text-[#93A1AA]">{currencySymbol}</span>
-              </span>
-            ),
-            tone: 'default',
-          },
-          {
-            label: 'المحصّل',
-            value: (
-              <span className="text-xl sm:text-2xl font-black tabular-nums">
-                {snapshot.totalCollected.toLocaleString('en-US')}{' '}
-                <span className="text-xs font-bold text-stone-500 dark:text-[#93A1AA]">{currencySymbol}</span>
-              </span>
-            ),
-            tone: 'emerald',
-          },
-          {
-            label: 'المتبقي',
-            value: (
-              <span className="text-xl sm:text-2xl font-black tabular-nums">
-                {snapshot.totalReceivables.toLocaleString('en-US')}{' '}
-                <span className="text-xs font-bold text-stone-500 dark:text-[#93A1AA]">{currencySymbol}</span>
-              </span>
-            ),
-            tone: snapshot.totalReceivables > 0 ? 'amber' : 'default',
-          },
-        ]}
-      />
+      {/* Single Calm Summary Strip: Sales, Collected, Remaining + Gold Scale Watermark & Ratio Bar */}
+      <div className="relative space-y-2.5">
+        <div className="relative">
+          <StatStrip
+            items={[
+              {
+                label: 'المبيعات',
+                value: (
+                  <MoneyDisplay
+                    amount={snapshot.totalSales}
+                    amountClassName="text-xl sm:text-2xl font-black leading-[1.2]"
+                    unitClassName="text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]"
+                  />
+                ),
+                tone: 'default',
+              },
+              {
+                label: 'المحصّل',
+                value: (
+                  <MoneyDisplay
+                    amount={snapshot.totalCollected}
+                    amountClassName="text-xl sm:text-2xl font-black leading-[1.2]"
+                    unitClassName="text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]"
+                  />
+                ),
+                tone: 'emerald',
+              },
+              {
+                label: 'المتبقي',
+                value: (
+                  <MoneyDisplay
+                    amount={snapshot.totalReceivables}
+                    amountClassName="text-xl sm:text-2xl font-black leading-[1.2]"
+                    unitClassName="text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]"
+                  />
+                ),
+                tone: snapshot.totalReceivables > 0 ? 'amber' : 'default',
+              },
+            ]}
+          />
+        </div>
+
+        {/* Collected vs Remaining Visual Ratio Bar */}
+        {(() => {
+          const collectedPct =
+            snapshot.totalSales > 0
+              ? Math.min(100, Math.round((snapshot.totalCollected / snapshot.totalSales) * 100))
+              : 100;
+          return (
+            <div className="rounded-2xl bg-[#FFFCF5] dark:bg-[#244951] border border-[#DECDA6] dark:border-[#345E67] px-4 py-3 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0] whitespace-nowrap">
+                  نسبة التحصيل
+                </span>
+                <span className="text-xs font-black text-[#1E2B33] dark:text-[#F0A85E] tabular-nums whitespace-nowrap">
+                  <bdi dir="ltr">{collectedPct}%</bdi>
+                </span>
+              </div>
+              <div className="flex-1 max-w-2xl h-2.5 rounded-full bg-[#F0E2C6] dark:bg-[#141E26] overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-l from-[#1E2B33] via-[#264B53] to-[#E08A3C] transition-all duration-300"
+                  style={{ width: `${collectedPct}%` }}
+                />
+              </div>
+            </div>
+          );
+        })()}
+      </div>
 
       {/* Financial Ledger Tabs + Search & Filter */}
       <SectionCard padding="md" className="space-y-4">
@@ -1008,7 +1102,7 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="بحث بالعميل أو الرقم أو البيان..."
-                className="kh-input w-full min-h-[42px] pr-9 pl-3 text-xs sm:text-sm focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+                className="kh-input w-full min-h-[44px] pr-9 pl-3 text-xs sm:text-sm focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
               />
             </div>
 
@@ -1052,31 +1146,31 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
                   {visiblePayments.map((p) => (
                     <div
                       key={p.id}
-                      className="rounded-xl border border-[#DDD0B8] dark:border-[#304750] bg-[#F9F3E6] dark:bg-[#0F1B23] p-3.5 flex flex-col justify-between gap-3 hover:border-amber-500/50 transition-colors"
+                      className="rounded-xl border border-[#DDD0B8] dark:border-[#345E67] bg-[#FBF3E2] dark:bg-[#141E26] p-3.5 flex flex-col justify-between gap-3 hover:border-amber-500/50 transition-colors"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <div className="font-black text-sm text-stone-900 dark:text-stone-100 truncate">
                             {p.clientName}
                           </div>
-                          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-mono text-stone-500 dark:text-[#93A1AA] tabular-nums">
+                          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-mono text-stone-500 dark:text-[#A9B7C0] tabular-nums">
                             <span>سند: {p.voucherNumber}</span>
                             <span>·</span>
                             <span className="font-bold text-stone-700 dark:text-stone-300">#{p.orderNumber}</span>
                           </div>
                         </div>
                         <div className="text-left shrink-0 font-black text-sm text-emerald-700 dark:text-emerald-400 tabular-nums">
-                          +{p.amount.toLocaleString('en-US')}{' '}
+                          +{formatNumber(p.amount)}{' '}
                           <span className="text-[11px] font-bold">{currencySymbol}</span>
                         </div>
                       </div>
 
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-2 border-t border-[#E5DAC4]/80 dark:border-[#263B45]">
                         <div className="flex items-center gap-2 text-stone-600 dark:text-[#B3C2CB]">
-                          <span className="font-semibold text-stone-700 dark:text-[#D0DBE2]">
+                          <span className="font-semibold text-stone-700 dark:text-[#F2F4F5]">
                             {normalizePaymentMethodLabel(p.paymentMethod)}
                           </span>
-                          <span className="text-[11px] font-mono text-stone-500 dark:text-[#93A1AA] tabular-nums">
+                          <span className="text-[11px] font-mono text-stone-500 dark:text-[#A9B7C0] tabular-nums">
                             {p.date}
                           </span>
                         </div>
@@ -1105,7 +1199,7 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
                       </div>
 
                       {p.note && (
-                        <div className="text-[11px] text-stone-600 dark:text-[#93A1AA] truncate" title={p.note}>
+                        <div className="text-[11px] text-stone-600 dark:text-[#A9B7C0] truncate" title={p.note}>
                           {p.note}
                         </div>
                       )}
@@ -1143,7 +1237,7 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
                 {visibleReceivables.map(({ order, totalPrice, totalPaid, remainingPrice }) => (
                   <div
                     key={order.id}
-                    className="rounded-xl border border-[#DDD0B8] dark:border-[#304750] bg-[#F9F3E6] dark:bg-[#0F1B23] p-3.5 flex flex-col justify-between gap-3 hover:border-amber-500/50 transition-colors"
+                    className="rounded-xl border border-[#DDD0B8] dark:border-[#345E67] bg-[#FBF3E2] dark:bg-[#141E26] p-3.5 flex flex-col justify-between gap-3 hover:border-amber-500/50 transition-colors"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
@@ -1151,12 +1245,12 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
                           <span className="font-black text-sm text-stone-900 dark:text-stone-100 truncate">
                             {order.clientName}
                           </span>
-                          <span className="font-mono text-[11px] font-bold text-stone-500 dark:text-[#93A1AA] tabular-nums shrink-0">
+                          <span className="font-mono text-[11px] font-bold text-stone-500 dark:text-[#A9B7C0] tabular-nums shrink-0">
                             #{order.orderNumber}
                           </span>
                         </div>
                         {order.clientPhone && (
-                          <div className="font-mono text-[11px] text-stone-500 dark:text-[#93A1AA] tabular-nums mt-0.5 text-right" dir="ltr">
+                          <div className="font-mono text-[11px] text-stone-500 dark:text-[#A9B7C0] tabular-nums mt-0.5 text-right" dir="ltr">
                             {order.clientPhone}
                           </div>
                         )}
@@ -1166,23 +1260,23 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2 rounded-lg bg-[#EFE6D2]/70 dark:bg-[#14222B] p-2 text-center tabular-nums">
+                    <div className="grid grid-cols-3 gap-2 rounded-lg bg-[#EFE6D2]/70 dark:bg-[#244951] p-2 text-center tabular-nums">
                       <div>
-                        <div className="text-[10px] text-stone-500 dark:text-[#93A1AA]">الإجمالي</div>
+                        <div className="text-[10px] text-stone-500 dark:text-[#A9B7C0]">الإجمالي</div>
                         <div className="text-xs font-bold text-stone-900 dark:text-white">
-                          {totalPrice.toLocaleString('en-US')} {currencySymbol}
+                          {formatNumber(totalPrice)} {currencySymbol}
                         </div>
                       </div>
                       <div>
-                        <div className="text-[10px] text-stone-500 dark:text-[#93A1AA]">المدفوع</div>
+                        <div className="text-[10px] text-stone-500 dark:text-[#A9B7C0]">المدفوع</div>
                         <div className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
-                          {totalPaid.toLocaleString('en-US')} {currencySymbol}
+                          {formatNumber(totalPaid)} {currencySymbol}
                         </div>
                       </div>
                       <div>
-                        <div className="text-[10px] text-stone-500 dark:text-[#93A1AA]">المتبقي</div>
+                        <div className="text-[10px] text-stone-500 dark:text-[#A9B7C0]">المتبقي</div>
                         <div className="text-xs font-black text-amber-700 dark:text-amber-400">
-                          {remainingPrice.toLocaleString('en-US')} {currencySymbol}
+                          {formatNumber(remainingPrice)} {currencySymbol}
                         </div>
                       </div>
                     </div>
@@ -1230,7 +1324,7 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
                 {visibleExpenses.map((exp) => (
                   <div
                     key={exp.id}
-                    className="rounded-xl border border-[#DDD0B8] dark:border-[#304750] bg-[#F9F3E6] dark:bg-[#0F1B23] p-3.5 flex flex-col justify-between gap-2.5 hover:border-amber-500/50 transition-colors"
+                    className="rounded-xl border border-[#DDD0B8] dark:border-[#345E67] bg-[#FBF3E2] dark:bg-[#141E26] p-3.5 flex flex-col justify-between gap-2.5 hover:border-amber-500/50 transition-colors"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
@@ -1240,13 +1334,13 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
                         </div>
                       </div>
                       <div className="font-black text-sm text-rose-700 dark:text-rose-400 tabular-nums shrink-0">
-                        -{exp.amount.toLocaleString('en-US')}{' '}
+                        -{formatNumber(exp.amount)}{' '}
                         <span className="text-[11px] font-bold">{currencySymbol}</span>
                       </div>
                     </div>
 
                     {(exp.note || exp.referenceNumber) && (
-                      <div className="text-[11px] text-stone-500 dark:text-[#93A1AA] truncate" title={exp.note || exp.referenceNumber}>
+                      <div className="text-[11px] text-stone-500 dark:text-[#A9B7C0] truncate" title={exp.note || exp.referenceNumber}>
                         {exp.referenceNumber ? `المرجع: ${exp.referenceNumber}` : ''}
                         {exp.referenceNumber && exp.note ? ' · ' : ''}
                         {exp.note || ''}
@@ -1254,7 +1348,7 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
                     )}
 
                     <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E5DAC4]/80 dark:border-[#263B45]">
-                      <span className="text-[11px] font-mono text-stone-600 dark:text-[#93A1AA] tabular-nums">
+                      <span className="text-[11px] font-mono text-stone-600 dark:text-[#A9B7C0] tabular-nums">
                         {exp.date}
                       </span>
                       <div className="flex items-center gap-1">
@@ -1310,7 +1404,7 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
                   <Users className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <span>إجمالي الرواتب في الفترة:</span>
                   <strong className="text-sm font-black tabular-nums text-emerald-700 dark:text-emerald-400">
-                    {totalSalariesAmount.toLocaleString('en-US')} {currencySymbol}
+                    {formatNumber(totalSalariesAmount)} {currencySymbol}
                   </strong>
                 </span>
               </div>
@@ -1321,7 +1415,7 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
                 {visibleSalaries.map((exp) => (
                   <div
                     key={exp.id}
-                    className="rounded-xl border border-[#DDD0B8] dark:border-[#304750] bg-[#F9F3E6] dark:bg-[#0F1B23] p-3.5 flex flex-col justify-between gap-2.5 hover:border-amber-500/50 transition-colors"
+                    className="rounded-xl border border-[#DDD0B8] dark:border-[#345E67] bg-[#FBF3E2] dark:bg-[#141E26] p-3.5 flex flex-col justify-between gap-2.5 hover:border-amber-500/50 transition-colors"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
@@ -1331,13 +1425,13 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
                         </div>
                       </div>
                       <div className="font-black text-sm text-rose-700 dark:text-rose-400 tabular-nums shrink-0">
-                        -{exp.amount.toLocaleString('en-US')}{' '}
+                        -{formatNumber(exp.amount)}{' '}
                         <span className="text-[11px] font-bold">{currencySymbol}</span>
                       </div>
                     </div>
 
                     {(exp.note || exp.referenceNumber) && (
-                      <div className="text-[11px] text-stone-500 dark:text-[#93A1AA] truncate" title={exp.note || exp.referenceNumber}>
+                      <div className="text-[11px] text-stone-500 dark:text-[#A9B7C0] truncate" title={exp.note || exp.referenceNumber}>
                         {exp.referenceNumber ? `المرجع: ${exp.referenceNumber}` : ''}
                         {exp.referenceNumber && exp.note ? ' · ' : ''}
                         {exp.note || ''}
@@ -1345,7 +1439,7 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
                     )}
 
                     <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E5DAC4]/80 dark:border-[#263B45]">
-                      <span className="text-[11px] font-mono text-stone-600 dark:text-[#93A1AA] tabular-nums">
+                      <span className="text-[11px] font-mono text-stone-600 dark:text-[#A9B7C0] tabular-nums">
                         {exp.date}
                       </span>
                       <div className="flex items-center gap-1">
@@ -1457,7 +1551,7 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
                   if (expError) setExpError('');
                 }}
                 placeholder="مثال: فاتورة كهرباء / شراء خيوط وكلف"
-                className="kh-input w-full min-h-[44px] text-sm focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+                className="kh-input w-full min-h-[44px] text-sm focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
               />
             </div>
 
@@ -1474,7 +1568,7 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
                   if (expError) setExpError('');
                 }}
                 placeholder="0.00"
-                className="kh-input w-full min-h-[44px] text-base tabular-nums font-black focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+                className="kh-input w-full min-h-[44px] text-base tabular-nums font-black focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
               />
             </div>
 
@@ -1512,7 +1606,7 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
           <button
             type="button"
             onClick={() => setShowExpOptional((v) => !v)}
-            className="w-full flex items-center justify-between px-3.5 py-2.5 min-h-[42px] rounded-xl border border-dashed border-[#C9B99B] dark:border-[#364F59] text-xs font-bold text-stone-700 dark:text-[#D0DBE2] hover:bg-[#ECE2CE]/60 dark:hover:bg-[#233742]/60 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+            className="w-full flex items-center justify-between px-3.5 py-2.5 min-h-[42px] rounded-xl border border-dashed border-[#D1BC8E] dark:border-[#345E67] text-xs font-bold text-stone-700 dark:text-[#F2F4F5] hover:bg-[#ECE2CE]/60 dark:hover:bg-[#233742]/60 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
           >
             <span>تفاصيل إضافية (اختياري)</span>
             {showExpOptional ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -1576,7 +1670,7 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
             <div className="text-xs font-bold text-stone-700 dark:text-stone-200">
               صافي الراتب:{' '}
               <span className="text-base font-black text-emerald-700 dark:text-emerald-400 tabular-nums">
-                {computedNetSalary > 0 ? computedNetSalary.toLocaleString('en-US') : '0'} {currencySymbol}
+                {computedNetSalary > 0 ? formatNumber(computedNetSalary) : '0'} {currencySymbol}
               </span>
             </div>
             <div className="flex items-center gap-2.5">
@@ -1616,8 +1710,8 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
           )}
 
           {staffAccounts.length > 0 && (
-            <div className="p-3 rounded-xl bg-[#F9F3E6] dark:bg-[#0F1B23] border border-[#DDD0B8] dark:border-[#304750] space-y-2">
-              <div className="text-[11px] font-bold text-stone-600 dark:text-[#C5CDD2]">
+            <div className="p-3 rounded-xl bg-[#FBF3E2] dark:bg-[#141E26] border border-[#DDD0B8] dark:border-[#345E67] space-y-2">
+              <div className="text-[11px] font-bold text-stone-600 dark:text-[#A9B7C0]">
                 اختيار سريع من طاقم المشغل:
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -1638,10 +1732,10 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
                         setSalaryRole(roleLabel);
                         if (salaryError) setSalaryError('');
                       }}
-                      className={`px-3 py-1.5 min-h-[38px] rounded-lg text-xs font-bold border transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#CC7233] ${
+                      className={`px-3 py-1.5 min-h-[38px] rounded-lg text-xs font-bold border transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E08A3C] ${
                         isSelected
                           ? 'bg-emerald-600 text-white border-emerald-600'
-                          : 'bg-white dark:bg-[#1B2B34] text-stone-700 dark:text-stone-200 border-[#C9B99B] dark:border-[#364F59] hover:border-emerald-400'
+                          : 'bg-[#FFFCF5] dark:bg-[#244951] text-stone-700 dark:text-stone-200 border-[#D1BC8E] dark:border-[#345E67] hover:border-emerald-400'
                       }`}
                     >
                       {staff.name}
@@ -1667,7 +1761,7 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
                   if (salaryError) setSalaryError('');
                 }}
                 placeholder="اكتب الاسم أو اختر من الطاقم"
-                className="kh-input w-full min-h-[44px] text-sm focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+                className="kh-input w-full min-h-[44px] text-sm focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
               />
             </div>
 
@@ -1684,7 +1778,7 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
                   if (salaryError) setSalaryError('');
                 }}
                 placeholder="0.00"
-                className="kh-input w-full min-h-[44px] text-base tabular-nums font-black focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+                className="kh-input w-full min-h-[44px] text-base tabular-nums font-black focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
               />
             </div>
 
@@ -1717,7 +1811,7 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
           <button
             type="button"
             onClick={() => setShowSalaryOptional((v) => !v)}
-            className="w-full flex items-center justify-between px-3.5 py-2.5 min-h-[42px] rounded-xl border border-dashed border-[#C9B99B] dark:border-[#364F59] text-xs font-bold text-stone-700 dark:text-[#D0DBE2] hover:bg-[#ECE2CE]/60 dark:hover:bg-[#233742]/60 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+            className="w-full flex items-center justify-between px-3.5 py-2.5 min-h-[42px] rounded-xl border border-dashed border-[#D1BC8E] dark:border-[#345E67] text-xs font-bold text-stone-700 dark:text-[#F2F4F5] hover:bg-[#ECE2CE]/60 dark:hover:bg-[#233742]/60 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
           >
             <span>بدلات، خصم، وتفاصيل إضافية (اختياري)</span>
             {showSalaryOptional ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -1901,10 +1995,10 @@ const ThobeReportsSectionComponent: React.FC<ThobeReportsSectionProps> = ({
     <div className="space-y-6">
       {activeSubTab === 'reports' ? (
         <React.Suspense fallback={
-          <div className="w-full min-h-[260px] bg-[#FBF6EB] dark:bg-[#1B2B34] rounded-2xl border border-[#C9B99B] dark:border-[#304750] p-8 flex items-center justify-center">
-            <div className="flex flex-col items-center gap-2.5 text-center">
-              <div className="w-7 h-7 rounded-full border-2 border-amber-600 border-t-transparent animate-spin motion-reduce:animate-none" />
-              <span className="text-xs font-bold text-[#4F565B] dark:text-[#93A1AA]">جاري تجهيز مركز التقارير...</span>
+          <div className="w-full min-h-[260px] bg-[#FFFCF5] dark:bg-[#244951] rounded-2xl border border-[#DECDA6] dark:border-[#345E67] p-8 flex items-center justify-center">
+            <div className="flex flex-col items-center gap-3 text-center">
+              <GhurzahStitchSpinner size="md" />
+              <span className="text-xs font-bold text-[#7A6B50] dark:text-[#A9B7C0]">جاري تجهيز مركز التقارير...</span>
             </div>
           </div>
         }>
@@ -2277,7 +2371,7 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
               <Building2 className="w-4.5 h-4.5 text-amber-700 dark:text-amber-400" />
             </div>
             <div className="min-w-0">
-              <h3 className="font-black text-[#171C20] dark:text-white text-sm sm:text-base">
+              <h3 className="font-black text-[#1E2B33] dark:text-white text-sm sm:text-base">
                 بيانات المشغل
               </h3>
               <p className="text-xs text-[#52585D] dark:text-[#A6B6C0] mt-0.5">
@@ -2297,24 +2391,33 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-          <div className="p-3 bg-[#ECE2CE]/75 dark:bg-[#0C161D] rounded-xl border border-[#C9B99B] dark:border-[#304750]">
-            <span className="text-[#52585D] dark:text-[#93A1AA] block text-[11px]">اسم المشغل</span>
-            <span className="font-black text-[#171C20] dark:text-white mt-0.5 block break-words">
-              {shop.name || 'غير محدد'}
-            </span>
-          </div>
-          <div className="p-3 bg-[#ECE2CE]/75 dark:bg-[#0C161D] rounded-xl border border-[#C9B99B] dark:border-[#304750]">
-            <span className="text-[#52585D] dark:text-[#93A1AA] block text-[11px]">المدينة</span>
-            <span className="font-black text-[#171C20] dark:text-white mt-0.5 block break-words">
-              {shop.city || 'غير محددة'}
-            </span>
-          </div>
-          <div className="p-3 bg-[#ECE2CE]/75 dark:bg-[#0C161D] rounded-xl border border-[#C9B99B] dark:border-[#304750]">
-            <span className="text-[#52585D] dark:text-[#93A1AA] block text-[11px]">الهاتف</span>
-            <span className="font-black text-[#171C20] dark:text-white mt-0.5 block tabular-nums" dir="ltr">
-              {shop.phone || 'غير محدد'}
-            </span>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          {/* Golden Storefront Arch framing Shop Logo & Name */}
+          <ShopLogoArchFrame
+            shopName={shop.name || 'مشغل الخياطة'}
+            city={shop.city}
+            className="lg:col-span-4"
+          />
+
+          <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs content-center">
+            <div className="p-3.5 bg-[#ECE2CE]/75 dark:bg-[#141E26] rounded-xl border border-[#D1BC8E] dark:border-[#345E67]">
+              <span className="text-[#52585D] dark:text-[#A9B7C0] block text-[11px]">اسم المشغل</span>
+              <span className="font-black text-[#1E2B33] dark:text-white mt-0.5 block break-words">
+                {shop.name || 'غير محدد'}
+              </span>
+            </div>
+            <div className="p-3.5 bg-[#ECE2CE]/75 dark:bg-[#141E26] rounded-xl border border-[#D1BC8E] dark:border-[#345E67]">
+              <span className="text-[#52585D] dark:text-[#A9B7C0] block text-[11px]">المدينة</span>
+              <span className="font-black text-[#1E2B33] dark:text-white mt-0.5 block break-words">
+                {shop.city || 'غير محددة'}
+              </span>
+            </div>
+            <div className="p-3.5 bg-[#ECE2CE]/75 dark:bg-[#141E26] rounded-xl border border-[#D1BC8E] dark:border-[#345E67]">
+              <span className="text-[#52585D] dark:text-[#A9B7C0] block text-[11px]">الهاتف</span>
+              <span className="font-black text-[#1E2B33] dark:text-white mt-0.5 block tabular-nums" dir="ltr">
+                {shop.phone || 'غير محدد'}
+              </span>
+            </div>
           </div>
         </div>
       </SectionCard>
@@ -2327,7 +2430,7 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
               <Moon className="w-4.5 h-4.5 text-amber-700 dark:text-amber-400" />
             </div>
             <div className="min-w-0">
-              <h3 className="font-black text-[#171C20] dark:text-white text-sm sm:text-base">
+              <h3 className="font-black text-[#1E2B33] dark:text-white text-sm sm:text-base">
                 المظهر
               </h3>
               <p className="text-xs text-[#52585D] dark:text-[#A6B6C0] mt-0.5">
@@ -2336,19 +2439,22 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
             <OptionTile
               selected={prefs.theme === 'light'}
               tone="amber"
               onClick={() => handleThemeChange('light')}
-              className="p-3.5 sm:p-4 rounded-2xl flex items-center gap-3 min-h-[64px]"
+              className="p-3 sm:p-3.5 rounded-2xl flex flex-col gap-3 text-right"
             >
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${prefs.theme === 'light' ? 'bg-amber-600 text-white' : 'bg-[#ECE2CE] dark:bg-[#0F1B23] text-[#4F565B] dark:text-stone-300 border border-[#C9B99B] dark:border-[#334448]'}`}>
-                <Sun className="w-5 h-5" />
-              </div>
-              <div className="min-w-0">
-                <span className="block font-black text-xs sm:text-sm text-[#171C20] dark:text-white">الوضع الفاتح</span>
-                <span className="block text-[11px] text-[#52585D] dark:text-[#A6B6C0]">ألوان دافئة ومريحة نهاراً</span>
+              <DashboardThemeMiniPreview mode="light" />
+              <div className="flex items-center gap-2.5 w-full">
+                <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${prefs.theme === 'light' ? 'bg-amber-600 text-white' : 'bg-[#ECE2CE] dark:bg-[#141E26] text-[#7A6B50] dark:text-stone-300 border border-[#D1BC8E] dark:border-[#345E67]'}`}>
+                  <Sun className="w-4.5 h-4.5" />
+                </div>
+                <div className="min-w-0">
+                  <span className="block font-black text-xs sm:text-sm text-[#1E2B33] dark:text-white">الوضع الفاتح</span>
+                  <span className="block text-[11px] text-[#52585D] dark:text-[#A6B6C0]">ألوان دافئة ومريحة نهاراً</span>
+                </div>
               </div>
             </OptionTile>
 
@@ -2356,14 +2462,17 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
               selected={prefs.theme === 'dark'}
               tone="amber"
               onClick={() => handleThemeChange('dark')}
-              className="p-3.5 sm:p-4 rounded-2xl flex items-center gap-3 min-h-[64px]"
+              className="p-3 sm:p-3.5 rounded-2xl flex flex-col gap-3 text-right"
             >
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${prefs.theme === 'dark' ? 'bg-[#0F1B23] text-amber-400 border border-[#B87542]/45' : 'bg-[#ECE2CE] dark:bg-[#0F1B23] text-[#4F565B] dark:text-stone-300 border border-[#C9B99B] dark:border-[#334448]'}`}>
-                <Moon className="w-5 h-5" />
-              </div>
-              <div className="min-w-0">
-                <span className="block font-black text-xs sm:text-sm text-[#171C20] dark:text-white">الوضع الداكن</span>
-                <span className="block text-[11px] text-[#52585D] dark:text-[#A6B6C0]">إضاءة هادئة ومريحة ليلاً</span>
+              <DashboardThemeMiniPreview mode="dark" />
+              <div className="flex items-center gap-2.5 w-full">
+                <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${prefs.theme === 'dark' ? 'bg-[#141E26] text-amber-400 border border-[#E08A3C]/55' : 'bg-[#ECE2CE] dark:bg-[#141E26] text-[#7A6B50] dark:text-stone-300 border border-[#D1BC8E] dark:border-[#345E67]'}`}>
+                  <Moon className="w-4.5 h-4.5" />
+                </div>
+                <div className="min-w-0">
+                  <span className="block font-black text-xs sm:text-sm text-[#1E2B33] dark:text-white">الوضع الداكن</span>
+                  <span className="block text-[11px] text-[#52585D] dark:text-[#A6B6C0]">إضاءة هادئة ومريحة ليلاً</span>
+                </div>
               </div>
             </OptionTile>
 
@@ -2371,25 +2480,28 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
               selected={prefs.theme === 'system'}
               tone="amber"
               onClick={() => handleThemeChange('system')}
-              className="p-3.5 sm:p-4 rounded-2xl flex items-center gap-3 min-h-[64px]"
+              className="p-3 sm:p-3.5 rounded-2xl flex flex-col gap-3 text-right"
             >
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${prefs.theme === 'system' ? 'bg-[#154A52] dark:bg-[#B87542] text-white' : 'bg-[#ECE2CE] dark:bg-[#0F1B23] text-[#4F565B] dark:text-stone-300 border border-[#C9B99B] dark:border-[#334448]'}`}>
-                <Monitor className="w-5 h-5" />
-              </div>
-              <div className="min-w-0">
-                <span className="block font-black text-xs sm:text-sm text-[#171C20] dark:text-white">تلقائي</span>
-                <span className="block text-[11px] text-[#52585D] dark:text-[#A6B6C0]">يتبع مظهر جهازك تلقائياً</span>
+              <DashboardThemeMiniPreview mode="system" />
+              <div className="flex items-center gap-2.5 w-full">
+                <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${prefs.theme === 'system' ? 'bg-[#1E2B33] dark:bg-[#A65C1B] text-white' : 'bg-[#ECE2CE] dark:bg-[#141E26] text-[#7A6B50] dark:text-stone-300 border border-[#D1BC8E] dark:border-[#345E67]'}`}>
+                  <Monitor className="w-4.5 h-4.5" />
+                </div>
+                <div className="min-w-0">
+                  <span className="block font-black text-xs sm:text-sm text-[#1E2B33] dark:text-white">تلقائي</span>
+                  <span className="block text-[11px] text-[#52585D] dark:text-[#A6B6C0]">يتبع مظهر جهازك تلقائياً</span>
+                </div>
               </div>
             </OptionTile>
           </div>
 
-          <div className="flex items-center justify-between gap-3 p-3.5 bg-[#ECE2CE]/70 dark:bg-[#0C161D] rounded-2xl border border-[#C9B99B] dark:border-[#304750]">
+          <div className="flex items-center justify-between gap-3 p-3.5 bg-[#ECE2CE]/70 dark:bg-[#141E26] rounded-2xl border border-[#D1BC8E] dark:border-[#345E67]">
             <div className="flex items-center gap-3 min-w-0 flex-1">
-              <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${prefs.largeFont ? 'bg-amber-600 text-white' : 'bg-[#F9F3E6] dark:bg-[#1B2B34] text-[#4F565B] dark:text-[#D0DBE2] border border-[#C9B99B] dark:border-[#304750]'}`}>
+              <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${prefs.largeFont ? 'bg-amber-600 text-white' : 'bg-[#FFFCF5] dark:bg-[#244951] text-[#7A6B50] dark:text-[#F2F4F5] border border-[#D1BC8E] dark:border-[#345E67]'}`}>
                 <Type className="w-4.5 h-4.5" />
               </div>
               <div className="min-w-0 flex-1">
-                <span className="block font-bold text-xs sm:text-sm text-[#171C20] dark:text-white">خط أكبر للقراءة</span>
+                <span className="block font-bold text-xs sm:text-sm text-[#1E2B33] dark:text-white">خط أكبر للقراءة</span>
                 <span className="block text-[11px] text-[#52585D] dark:text-[#A6B6C0]">يسهّل قراءة الأرقام والمقاسات من مسافة أبعد</span>
               </div>
             </div>
@@ -2399,21 +2511,21 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
               aria-checked={prefs.largeFont}
               onClick={handleLargeFontToggle}
               aria-label="تفعيل الخط الأكبر للقراءة"
-              className="min-h-[44px] min-w-[52px] inline-flex items-center justify-center cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-[#CC7233] rounded-xl"
+              className="min-h-[44px] min-w-[52px] inline-flex items-center justify-center cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-[#E08A3C] rounded-xl"
             >
-              <span className={`w-12 h-6 rounded-full transition-colors motion-reduce:transition-none relative block ${prefs.largeFont ? 'bg-amber-600' : 'bg-[#B2A07F] dark:bg-[#304750]'}`}>
+              <span className={`w-12 h-6 rounded-full transition-colors motion-reduce:transition-none relative block ${prefs.largeFont ? 'bg-amber-600' : 'bg-[#B2A07F] dark:bg-[#345E67]'}`}>
                 <span className={`w-4 h-4 rounded-full bg-white shadow-xs absolute top-1 transition-transform motion-reduce:transition-none ${prefs.largeFont ? 'left-7' : 'left-1'}`} />
               </span>
             </button>
           </div>
 
-          <div className="flex items-center justify-between gap-3 p-3.5 bg-[#ECE2CE]/70 dark:bg-[#0C161D] rounded-2xl border border-[#C9B99B] dark:border-[#304750]">
+          <div className="flex items-center justify-between gap-3 p-3.5 bg-[#ECE2CE]/70 dark:bg-[#141E26] rounded-2xl border border-[#D1BC8E] dark:border-[#345E67]">
             <div className="flex items-center gap-3 min-w-0 flex-1">
-              <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${soundEnabled ? 'bg-[#154A52] text-[#F0B173]' : 'bg-[#F9F3E6] dark:bg-[#1B2B34] text-[#4F565B] dark:text-[#D0DBE2] border border-[#C9B99B] dark:border-[#304750]'}`}>
+              <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${soundEnabled ? 'bg-[#1E2B33] text-[#F0A85E]' : 'bg-[#FFFCF5] dark:bg-[#244951] text-[#7A6B50] dark:text-[#F2F4F5] border border-[#D1BC8E] dark:border-[#345E67]'}`}>
                 {soundEnabled ? <Volume2 className="w-4.5 h-4.5" /> : <VolumeX className="w-4.5 h-4.5" />}
               </div>
               <div className="min-w-0 flex-1">
-                <span className="block font-bold text-xs sm:text-sm text-[#171C20] dark:text-white">المؤثرات الصوتية</span>
+                <span className="block font-bold text-xs sm:text-sm text-[#1E2B33] dark:text-white">المؤثرات الصوتية</span>
                 <span className="block text-[11px] text-[#52585D] dark:text-[#A6B6C0]">تفاعل صوتي هادئ عند إتمام الإجراءات والتنقل</span>
               </div>
             </div>
@@ -2423,9 +2535,9 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
               aria-checked={soundEnabled}
               onClick={handleToggleSound}
               aria-label="تفعيل المؤثرات الصوتية"
-              className="min-h-[44px] min-w-[52px] inline-flex items-center justify-center cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-[#CC7233] rounded-xl"
+              className="min-h-[44px] min-w-[52px] inline-flex items-center justify-center cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-[#E08A3C] rounded-xl"
             >
-              <span className={`w-12 h-6 rounded-full transition-colors motion-reduce:transition-none relative block ${soundEnabled ? 'bg-amber-600' : 'bg-[#B2A07F] dark:bg-[#304750]'}`}>
+              <span className={`w-12 h-6 rounded-full transition-colors motion-reduce:transition-none relative block ${soundEnabled ? 'bg-amber-600' : 'bg-[#B2A07F] dark:bg-[#345E67]'}`}>
                 <span className={`w-4 h-4 rounded-full bg-white shadow-xs absolute top-1 transition-transform motion-reduce:transition-none ${soundEnabled ? 'left-7' : 'left-1'}`} />
               </span>
             </button>
@@ -2439,7 +2551,7 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
               <Printer className="w-4.5 h-4.5" />
             </div>
             <div>
-              <h3 className="font-black text-[#171C20] dark:text-white text-sm sm:text-base">
+              <h3 className="font-black text-[#1E2B33] dark:text-white text-sm sm:text-base">
                 الطباعة والتنبيهات
               </h3>
               <p className="text-xs text-[#52585D] dark:text-[#A6B6C0] mt-0.5">
@@ -2450,7 +2562,7 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
 
           {/* العملة */}
           <div className="space-y-2">
-            <label className="block text-xs font-bold text-[#464D52] dark:text-[#D0DBE2]">
+            <label className="block text-xs font-bold text-[#464D52] dark:text-[#F2F4F5]">
               العملة المعتمدة
             </label>
             <div className="flex items-center gap-2 flex-wrap">
@@ -2470,8 +2582,8 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
 
           {/* وحدة القياس */}
           <div className="space-y-2">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#464D52] dark:text-[#D0DBE2]">
-              <Ruler className="w-3.5 h-3.5 text-[#CC7233] dark:text-[#E5944D]" />
+            <div className="flex items-center gap-1.5 text-xs font-bold text-[#464D52] dark:text-[#F2F4F5]">
+              <Ruler className="w-3.5 h-3.5 text-[#E08A3C] dark:text-[#E08A3C]" />
               <span>وحدة القياس الافتراضية</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -2481,7 +2593,7 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
                 onClick={() => handleUnitChange('inch')}
                 className="p-3.5 min-h-[52px] rounded-2xl flex items-center justify-between gap-2"
               >
-                <span className="font-black text-xs sm:text-sm text-[#171C20] dark:text-white">إنش (بوصة)</span>
+                <span className="font-black text-xs sm:text-sm text-[#1E2B33] dark:text-white">إنش (بوصة)</span>
                 {prefs.measurementUnit === 'inch' && (
                   <Check className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
                 )}
@@ -2492,7 +2604,7 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
                 onClick={() => handleUnitChange('cm')}
                 className="p-3.5 min-h-[52px] rounded-2xl flex items-center justify-between gap-2"
               >
-                <span className="font-black text-xs sm:text-sm text-[#171C20] dark:text-white">سنتيمتر (cm)</span>
+                <span className="font-black text-xs sm:text-sm text-[#1E2B33] dark:text-white">سنتيمتر (cm)</span>
                 {prefs.measurementUnit === 'cm' && (
                   <Check className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
                 )}
@@ -2502,7 +2614,7 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
 
           {/* تنبيهات مواعيد التسليم */}
           <div className="space-y-2">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#464D52] dark:text-[#D0DBE2]">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-[#464D52] dark:text-[#F2F4F5]">
               <Bell className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
               <span>التنبيه قبل موعد التسليم</span>
             </div>
@@ -2529,9 +2641,9 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
           </div>
 
           {/* طباعة الشعار */}
-          <div className="flex items-center justify-between gap-3 p-3.5 bg-[#ECE2CE]/70 dark:bg-[#0C161D] rounded-2xl border border-[#C9B99B] dark:border-[#304750]">
+          <div className="flex items-center justify-between gap-3 p-3.5 bg-[#ECE2CE]/70 dark:bg-[#141E26] rounded-2xl border border-[#D1BC8E] dark:border-[#345E67]">
             <div className="min-w-0 flex-1">
-              <span className="block font-bold text-xs sm:text-sm text-[#171C20] dark:text-white">
+              <span className="block font-bold text-xs sm:text-sm text-[#1E2B33] dark:text-white">
                 طباعة شعار واسم المشغل
               </span>
               <span className="block text-[11px] text-[#52585D] dark:text-[#A6B6C0]">
@@ -2544,9 +2656,9 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
               aria-checked={prefs.printLogo}
               onClick={handleToggleLogo}
               aria-label="طباعة شعار واسم المشغل"
-              className="min-h-[44px] min-w-[52px] inline-flex items-center justify-center cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-[#CC7233] rounded-xl"
+              className="min-h-[44px] min-w-[52px] inline-flex items-center justify-center cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-[#E08A3C] rounded-xl"
             >
-              <span className={`w-12 h-6 rounded-full transition-colors motion-reduce:transition-none relative block ${prefs.printLogo ? 'bg-amber-600' : 'bg-[#B2A07F] dark:bg-[#304750]'}`}>
+              <span className={`w-12 h-6 rounded-full transition-colors motion-reduce:transition-none relative block ${prefs.printLogo ? 'bg-amber-600' : 'bg-[#B2A07F] dark:bg-[#345E67]'}`}>
                 <span className={`w-4 h-4 rounded-full bg-white shadow-xs absolute top-1 transition-transform motion-reduce:transition-none ${prefs.printLogo ? 'left-7' : 'left-1'}`} />
               </span>
             </button>
@@ -2558,7 +2670,7 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
               type="button"
               onClick={() => setShowTermsEditor((v) => !v)}
               aria-expanded={showTermsEditor}
-              className="w-full flex items-center justify-between px-3.5 py-2.5 min-h-[42px] rounded-xl border border-dashed border-[#C9B99B] dark:border-[#364F59] text-xs font-bold text-[#464D52] dark:text-[#D0DBE2] hover:bg-[#ECE2CE]/60 dark:hover:bg-[#233742]/60 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+              className="w-full flex items-center justify-between px-3.5 py-2.5 min-h-[42px] rounded-xl border border-dashed border-[#D1BC8E] dark:border-[#345E67] text-xs font-bold text-[#464D52] dark:text-[#F2F4F5] hover:bg-[#ECE2CE]/60 dark:hover:bg-[#233742]/60 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
             >
               <span>شروط الاستلام المطبوعة على السند (اختياري)</span>
               {showTermsEditor ? (
@@ -2571,7 +2683,7 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
             {showTermsEditor && (
               <form onSubmit={handleSaveTerms} className="space-y-2 pt-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="block text-xs font-bold text-[#464D52] dark:text-[#D0DBE2]">
+                  <label className="block text-xs font-bold text-[#464D52] dark:text-[#F2F4F5]">
                     النص المطبوع أسفل سند الاستلام
                   </label>
                   {termsSaved && (
@@ -2615,7 +2727,7 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
                   <Users className="w-4.5 h-4.5" />
                 </div>
                 <div>
-                  <h3 className="font-black text-[#171C20] dark:text-white text-sm sm:text-base">
+                  <h3 className="font-black text-[#1E2B33] dark:text-white text-sm sm:text-base">
                     الطاقم
                   </h3>
                   <p className="text-xs text-[#52585D] dark:text-[#A6B6C0] mt-0.5">
@@ -2647,10 +2759,10 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
             </div>
 
             {currentUser && (
-              <div className="p-3 rounded-2xl bg-[#ECE2CE]/70 dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-xs text-[#171C20] dark:text-stone-200 flex flex-wrap items-center justify-between gap-2">
+              <div className="p-3 rounded-2xl bg-[#ECE2CE]/70 dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs text-[#1E2B33] dark:text-stone-200 flex flex-wrap items-center justify-between gap-2">
                 <span>
                   المالك الحالي: <strong>{currentUser.name}</strong>{' '}
-                  <span className="text-[#52585D] dark:text-[#93A1AA]">(خارج عدّاد الموظفين)</span>
+                  <span className="text-[#52585D] dark:text-[#A9B7C0]">(خارج عدّاد الموظفين)</span>
                 </span>
                 <StatusBadge
                   tone={
@@ -2690,9 +2802,9 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
                 {showAddStaffForm && staffSyncStatus === 'synced' && (
                   <form
                     onSubmit={handleCreateStaffSubmit}
-                    className="p-4 rounded-2xl bg-[#F9F3E6] dark:bg-[#16232B] border border-[#C9B99B] dark:border-[#304750] space-y-3 text-xs"
+                    className="p-4 rounded-2xl bg-[#F9F3E6] dark:bg-[#16232B] border border-[#D1BC8E] dark:border-[#345E67] space-y-3 text-xs"
                   >
-                    <div className="font-black text-[#171C20] dark:text-white text-sm">إضافة موظف جديد</div>
+                    <div className="font-black text-[#1E2B33] dark:text-white text-sm">إضافة موظف جديد</div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
                         <label className="block font-bold text-[#464D52] dark:text-stone-200 mb-1">اسم الموظف *</label>
@@ -2768,8 +2880,38 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
                 )}
 
                 {staffAccounts.length === 0 ? (
-                  <div className="p-5 rounded-2xl bg-[#ECE2CE]/55 dark:bg-[#0C161D] border border-dashed border-[#C9B99B] dark:border-[#304750] text-center text-xs text-[#52585D] dark:text-[#A6B6C0]">
-                    لا يوجد موظفون إضافيون مسجّلون في هذا المشغل حالياً.
+                  <div className="p-5 sm:p-6 rounded-2xl bg-[#FBF3E2]/80 dark:bg-[#141E26]/75 border border-dashed border-[#E08A3C]/55 dark:border-[#345E67] space-y-4">
+                    <div className="flex flex-col items-center text-center gap-2.5">
+                      <div className="w-20 h-20 rounded-t-[40px] rounded-b-2xl bg-white dark:bg-[#13252C] border border-[#E08A3C]/35 shadow-sm flex items-center justify-center">
+                        <StaffTailorShearsSVG className="w-[68px] h-[68px]" />
+                      </div>
+                      <p className="text-xs sm:text-sm font-black text-[#1E2B33] dark:text-white">
+                        لا يوجد موظفون إضافيون مسجّلون في هذا المشغل حالياً
+                      </p>
+                      <p className="text-[11px] text-[#52585D] dark:text-[#B0C4CD] max-w-md leading-relaxed">
+                        أضف حسابات للخياطين أو موظفي الاستقبال لمتابعة تنفيذ الطلبات بصلاحيات مستقلة وآمنة.
+                      </p>
+                    </div>
+
+                    {/* معاينة شفافة لمظهر بطاقة الموظف بعد الإضافة */}
+                    <div
+                      aria-hidden="true"
+                      className="max-w-lg mx-auto p-3.5 rounded-2xl bg-white/75 dark:bg-[#13232A]/75 border border-dashed border-[#D1BC8E] dark:border-[#2E4650] opacity-60 pointer-events-none select-none flex items-center justify-between gap-3 text-xs"
+                    >
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-black text-[#1E2B33] dark:text-white">مثال: أحمد السعيد</span>
+                          <StatusBadge tone="amber" size="xs">خياط / قصاص</StatusBadge>
+                          <StatusBadge tone="emerald" size="xs">نشط</StatusBadge>
+                        </div>
+                        <div className="text-[11px] text-[#6E6557] dark:text-[#A6BAC4] font-mono" dir="ltr">
+                          @ahmed_tailor · 05x xxx xxxx
+                        </div>
+                      </div>
+                      <span className="text-[10px] font-bold px-2 py-1 rounded-lg bg-[#FBF3E2] dark:bg-[#1B2F37] text-[#8A611C] dark:text-[#F0A85E] border border-[#DECDA6] dark:border-[#345E67] shrink-0">
+                        معاينة توضيحية
+                      </span>
+                    </div>
                   </div>
                 ) : (
                   <div id="guide-settings-staff-list" className="space-y-2.5">
@@ -2778,12 +2920,12 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
                       return (
                         <div
                           key={acc.id}
-                          className="p-3.5 rounded-2xl bg-[#ECE2CE]/70 dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] space-y-2.5 text-xs"
+                          className="p-3.5 rounded-2xl bg-[#ECE2CE]/70 dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] space-y-2.5 text-xs"
                         >
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                             <div className="min-w-0 space-y-1">
                               <div className="flex flex-wrap items-center gap-2">
-                                <span className="font-black text-[#171C20] dark:text-white">{acc.name}</span>
+                                <span className="font-black text-[#1E2B33] dark:text-white">{acc.name}</span>
                                 <StatusBadge tone={acc.role === 'receptionist' ? 'sky' : 'amber'} size="xs">
                                   {acc.role === 'receptionist' ? 'استقبال' : 'خياط'}
                                 </StatusBadge>
@@ -2791,7 +2933,7 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
                                   {isActiveAcc ? 'نشط' : 'معطّل'}
                                 </StatusBadge>
                               </div>
-                              <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#52585D] dark:text-[#93A1AA]">
+                              <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#52585D] dark:text-[#A9B7C0]">
                                 <span className="font-mono" dir="ltr">@{acc.username}</span>
                                 {acc.phone && <span className="font-mono tabular-nums" dir="ltr">{acc.phone}</span>}
                               </div>
@@ -2846,7 +2988,7 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
                           </div>
 
                           {resettingPasswordId === acc.id && (
-                            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#C9B99B]/60 dark:border-[#334448]">
+                            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#D1BC8E]/60 dark:border-[#334448]">
                               <input
                                 type="password"
                                 dir="ltr"
@@ -2905,21 +3047,25 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
         <SectionCard padding="lg" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-[#154A52]/12 dark:bg-[#1E616B]/40 border border-[#154A52]/25 dark:border-[#52BFC9]/35 text-[#154A52] dark:text-[#78D3DC] flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-[#264B53]/12 dark:bg-[#141E26] border border-[#264B53]/25 dark:border-[#345E67] text-[#264B53] dark:text-[#A9B7C0] flex items-center justify-center shrink-0">
                 <Cloud className="w-4.5 h-4.5" />
               </div>
               <div>
-                <h3 className="font-black text-[#171C20] dark:text-white text-sm sm:text-base">
+                <h3 className="font-black text-[#1E2B33] dark:text-[#F2F4F5] text-sm sm:text-base">
                   المزامنة
                 </h3>
-                <p className="text-xs text-[#52585D] dark:text-[#A6B6C0] mt-0.5">
+                <p className="text-xs text-[#7A6B50] dark:text-[#A9B7C0] mt-0.5">
                   حالة الحفظ السحابي والنسخة الاحتياطية على جهازك
                 </p>
               </div>
             </div>
             {firebaseUser?.emailVerified ? (
-              <StatusBadge tone="emerald" size="xs">
-                متصل: {firebaseUser.email}
+              <StatusBadge tone="emerald" size="xs" className="inline-flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className="inline-block w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.55)] shrink-0"
+                />
+                <span>متصل: {firebaseUser.email}</span>
               </StatusBadge>
             ) : firebaseUser ? (
               <StatusBadge tone="amber" size="xs">
@@ -2932,9 +3078,9 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
             )}
           </div>
 
-          <div className="p-3.5 bg-[#ECE2CE]/70 dark:bg-[#0C161D] rounded-2xl border border-[#C9B99B] dark:border-[#304750] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="p-3.5 bg-[#FBF3E2] dark:bg-[#141E26] rounded-2xl border border-[#DECDA6] dark:border-[#345E67] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <div className="space-y-1 min-w-0">
-              <div className="font-bold text-[#171C20] dark:text-white">
+              <div className="font-bold text-[#1E2B33] dark:text-[#F2F4F5]">
                 {firebaseUser?.emailVerified
                   ? cloudSyncInfo.state === 'syncing'
                     ? 'جاري مزامنة بيانات المشغل...'
@@ -2946,7 +3092,7 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
                   : 'البيانات محفوظة على هذا الجهاز الآن. اربط حساب جوجل عند الرغبة في المزامنة السحابية.'}
               </div>
               {firebaseUser?.emailVerified && (
-                <p className="text-[11px] text-[#52585D] dark:text-[#A6B6C0] tabular-nums">
+                <p className="text-[11px] text-[#7A6B50] dark:text-[#A9B7C0] tabular-nums">
                   المتزامن: {cloudSyncInfo.syncedOrdersCount} طلب · {cloudSyncInfo.syncedClientsCount} عميل · {cloudSyncInfo.syncedFabricsCount} صنف قماش
                 </p>
               )}
@@ -2975,7 +3121,7 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
                     onClick={handleManualCloudSync}
                     leftIcon={
                       <RefreshCw
-                        className={`w-3.5 h-3.5 text-[#154A52] dark:text-[#78D3DC] ${
+                        className={`w-3.5 h-3.5 text-[#264B53] dark:text-[#A9B7C0] ${
                           isConnectingGoogle || cloudSyncInfo.state === 'syncing' ? 'animate-spin' : ''
                         }`}
                       />
@@ -3000,20 +3146,20 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
           </div>
 
           {googleSyncError && (
-            <div role="alert" className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-500/35 text-xs text-rose-900 dark:text-rose-200 font-bold leading-relaxed">
+            <div role="alert" className="p-3 rounded-xl bg-[#F7E7E1] dark:bg-[#B94A58]/15 border border-[#DFB1A6] dark:border-[#B94A58]/40 text-xs text-[#9B2F25] dark:text-[#E87E8B] font-bold leading-relaxed">
               {googleSyncError}
             </div>
           )}
 
           {/* النسخ الاحتياطي المحلي داخل نفس مجموعة المزامنة */}
           {onOpenBackup && (
-            <div className="p-3.5 bg-[#ECE2CE]/55 dark:bg-[#0C161D]/75 rounded-2xl border border-[#C9B99B] dark:border-[#304750] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div className="p-3.5 bg-[#FBF3E2]/75 dark:bg-[#141E26]/85 rounded-2xl border border-[#DECDA6] dark:border-[#345E67] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
               <div className="space-y-0.5 min-w-0">
-                <div className="font-black text-[#171C20] dark:text-white flex items-center gap-1.5">
-                  <HardDriveDownload className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-                  <span>نسخة احتياطية على جهازك (JSON)</span>
+                <div className="font-black text-[#1E2B33] dark:text-[#F2F4F5] flex items-center gap-1.5">
+                  <HardDriveDownload className="w-4 h-4 text-[#A65C1B] dark:text-[#F0A85E] shrink-0" />
+                  <span>نسخة احتياطية على جهازك</span>
                 </div>
-                <p className="text-[11px] text-[#52585D] dark:text-[#A6B6C0]">
+                <p className="text-[11px] text-[#7A6B50] dark:text-[#A9B7C0]">
                   {canExportData
                     ? 'احفظ نسخة من بيانات مشغلك أو استعدها من ملف سابق عند الحاجة.'
                     : 'التصدير مقيّد حالياً، ويمكنك الاستعادة من ملف نسخة احتياطية سابقة فقط.'}
@@ -3024,7 +3170,7 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
                 variant="outline"
                 size="sm"
                 onClick={onOpenBackup}
-                leftIcon={<HardDriveDownload className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />}
+                leftIcon={<HardDriveDownload className="w-3.5 h-3.5 text-[#A65C1B] dark:text-[#F0A85E]" />}
                 className="shrink-0 min-h-[42px]"
               >
                 {canExportData ? 'تصدير / استعادة' : 'استعادة نسخة'}
@@ -3039,7 +3185,7 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
                 type="button"
                 onClick={() => setShowGoogleSetupHelp((v) => !v)}
                 aria-expanded={showGoogleSetupHelp}
-                className="w-full flex items-center justify-between px-3.5 py-2.5 min-h-[42px] rounded-xl border border-dashed border-[#C9B99B] dark:border-[#364F59] text-xs font-bold text-[#464D52] dark:text-[#D0DBE2] hover:bg-[#ECE2CE]/60 dark:hover:bg-[#233742]/60 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#CC7233]"
+                className="w-full flex items-center justify-between px-3.5 py-2.5 min-h-[42px] rounded-xl border border-dashed border-[#D1BC8E] dark:border-[#345E67] text-xs font-bold text-[#1E2B33] dark:text-[#DFD5BE] hover:bg-[#F0E2C6]/60 dark:hover:bg-[#264B53]/60 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
               >
                 <span>متطلبات ربط جوجل (عند تعذّر الاتصال)</span>
                 {showGoogleSetupHelp ? (
@@ -3050,12 +3196,12 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
               </button>
 
               {showGoogleSetupHelp && (
-                <div className="p-3 rounded-xl bg-amber-50/60 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/30 text-[11px] text-amber-950 dark:text-amber-200 space-y-1 leading-relaxed">
+                <div className="p-3 rounded-xl bg-[#F5DCBB]/30 dark:bg-[#141E26] border border-[#E08A3C]/35 dark:border-[#345E67] text-[11px] text-[#A65C1B] dark:text-[#F0A85E] space-y-1 leading-relaxed">
                   <div>1. السماح بالنوافذ المنبثقة (Pop-ups) في المتصفح.</div>
                   <div>2. تفعيل تسجيل الدخول بجوجل (Google Sign-In) في إعدادات الربط.</div>
                   <div>
                     3. التأكد من إضافة النطاق{' '}
-                    <code dir="ltr" className="px-1 py-0.5 rounded bg-white/80 dark:bg-[#0C161D] font-mono">
+                    <code dir="ltr" className="px-1 py-0.5 rounded bg-[#FFFCF5] dark:bg-[#244951] font-mono">
                       {typeof window !== 'undefined' ? window.location.hostname : 'domain'}
                     </code>{' '}
                     ضمن النطاقات المصرّح بها.

@@ -5,12 +5,11 @@ import {
   Ruler,
   Palette,
   Layers,
-  DollarSign,
   Plus,
   Check,
   AlertCircle,
   Shirt,
-  Flame,
+  Clock,
   Sparkles,
   CheckCircle2,
   ClipboardCheck,
@@ -18,6 +17,7 @@ import {
   ChevronRight,
   RotateCcw,
   SlidersHorizontal,
+  Wallet,
   X,
 } from 'lucide-react';
 import {
@@ -43,6 +43,7 @@ import {
   saveCustomYalakModel,
 } from '../data/yalakModels';
 import { normalizeYalakDesign } from '../utils/yalakGeometry';
+import { formatNumber } from '../utils/currency';
 import {
   findFabricColorMatch,
   getSelectableFabricColors,
@@ -872,7 +873,7 @@ export const YalakOrderModal: React.FC<YalakOrderModalProps> = ({
         closeOnBackdropClick={false}
         headerTone="navy"
         ariaLabelledBy="yalak-modal-title"
-        icon={<Shirt className="w-5 h-5 text-[#F0B173]" />}
+        icon={<Shirt className="w-5 h-5 text-[#F0A85E]" />}
         title={
           isEditing
             ? `تعديل طلب يلق #${editingOrder?.orderNumber}`
@@ -882,7 +883,7 @@ export const YalakOrderModal: React.FC<YalakOrderModalProps> = ({
         }
         badge={
           isUrgent ? (
-            <StatusBadge tone="rose" size="xs" icon={<Flame className="w-3 h-3" />}>
+            <StatusBadge tone="rose" size="xs" icon={<Clock className="w-3 h-3" />}>
               مستعجل VIP
             </StatusBadge>
           ) : undefined
@@ -922,16 +923,16 @@ export const YalakOrderModal: React.FC<YalakOrderModalProps> = ({
         {/* Scrollable Step Content */}
         <div className={ORDER_MODAL_VIEWPORT_CLASS}>
           {isRepeating && repeatOrder && (
-            <div className="p-3.5 rounded-2xl border border-[#154A52]/25 dark:border-[#52BFC9]/35 bg-[#154A52]/8 dark:bg-[#1E616B]/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="p-3.5 rounded-2xl border border-[#1E2B33]/25 dark:border-[#345E67]/35 bg-[#1E2B33]/8 dark:bg-[#264B53]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-xl bg-[#154A52] text-[#F0B173] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-8 h-8 rounded-xl bg-[#1E2B33] text-[#F0A85E] flex items-center justify-center shrink-0 mt-0.5">
                   <RotateCcw className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-black text-[#171C20] dark:text-white">
+                  <p className="text-xs font-black text-[#1E2B33] dark:text-white">
                     إعادة تفصيل سريعة من الطلب #{repeatOrder.orderNumber}
                   </p>
-                  <p className="text-[11px] text-[#154A52] dark:text-[#78D3DC] mt-0.5 truncate">
+                  <p className="text-[11px] text-[#1E2B33] dark:text-[#A9B7C0] mt-0.5 truncate">
                     {selectedModel?.name} · {faceOneColorName} · {fabricDetails}
                   </p>
                 </div>
@@ -969,13 +970,13 @@ export const YalakOrderModal: React.FC<YalakOrderModalProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start animate-in fade-in duration-150">
               {/* Client Details */}
               <section className={`lg:col-span-5 ${ORDER_MODAL_CARD_CLASS} space-y-4`}>
-                <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[#E6EDF2] dark:border-[#243842]">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[#E7DEC8] dark:border-[#345E67]">
                   <div className="min-w-0">
                     <h3 className="text-base font-extrabold text-stone-900 dark:text-white flex items-center gap-2">
-                      <User className="w-4 h-4 text-[#154A52] dark:text-[#78D3DC]" />
+                      <User className="w-4 h-4 text-[#1E2B33] dark:text-[#A9B7C0]" />
                       <span>الخطوة 1: بيانات العميل ومقاسات اليلق</span>
                     </h3>
-                    <p className="text-xs text-stone-500 dark:text-[#93A1AA] mt-0.5">
+                    <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5">
                       حدد العميل وأدخل مقاسات اليلق الأساسية أولاً ثم انتقل لاختيار الموديل والألوان
                     </p>
                   </div>
@@ -1024,7 +1025,7 @@ export const YalakOrderModal: React.FC<YalakOrderModalProps> = ({
                               <div className="text-xs font-black text-stone-900 dark:text-white truncate">
                                 {c.name}
                               </div>
-                              <div className="text-[11px] text-stone-500 dark:text-[#93A1AA] tabular-nums" dir="ltr">
+                              <div className="text-[11px] text-stone-500 dark:text-[#A9B7C0] tabular-nums" dir="ltr">
                                 {c.phone}
                               </div>
                             </div>
@@ -1037,7 +1038,7 @@ export const YalakOrderModal: React.FC<YalakOrderModalProps> = ({
                         );
                       })}
                       {filteredClients.length === 0 && (
-                        <div className="sm:col-span-2 lg:col-span-3 text-center py-4 text-xs text-stone-500 dark:text-[#93A1AA]">
+                        <div className="sm:col-span-2 lg:col-span-3 text-center py-4 text-xs text-stone-500 dark:text-[#A9B7C0]">
                           لا يوجد عملاء مطابقون — يمكنك التحويل إلى "عميل جديد +"
                         </div>
                       )}
@@ -1060,7 +1061,7 @@ export const YalakOrderModal: React.FC<YalakOrderModalProps> = ({
                   </div>
                   <div className="space-y-1.5">
                     <label className="flex items-center gap-1.5 text-xs font-bold text-stone-700 dark:text-stone-300">
-                      <Phone className="w-3.5 h-3.5 text-stone-400 dark:text-[#93A1AA] shrink-0" />
+                      <Phone className="w-3.5 h-3.5 text-stone-400 dark:text-[#A9B7C0] shrink-0" />
                       <span>
                         رقم الجوال <span className="text-rose-600">*</span>
                       </span>
@@ -1100,13 +1101,13 @@ export const YalakOrderModal: React.FC<YalakOrderModalProps> = ({
 
               {/* Yalak Measurements Right in Step 1 */}
               <section className={`lg:col-span-7 ${ORDER_MODAL_CARD_CLASS} space-y-4`}>
-                <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[#E6EDF2] dark:border-[#243842]">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[#E7DEC8] dark:border-[#345E67]">
                   <div className="min-w-0">
                     <h4 className="text-sm sm:text-base font-extrabold text-stone-900 dark:text-white flex items-center gap-2">
-                      <Ruler className="w-4 h-4 text-[#154A52] dark:text-[#78D3DC]" />
+                      <Ruler className="w-4 h-4 text-[#1E2B33] dark:text-[#A9B7C0]" />
                       <span>مقاسات اليلق ({unitLabel})</span>
                     </h4>
-                    <p className="text-xs text-stone-500 dark:text-[#93A1AA] mt-0.5">
+                    <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5">
                       القياسات المعتمدة للسديري الرجالي وتنعكس مباشرة في المعاينة
                     </p>
                   </div>
@@ -1157,12 +1158,12 @@ export const YalakOrderModal: React.FC<YalakOrderModalProps> = ({
 
                   return (
                     <div className="space-y-4">
-                      <div className="rounded-2xl bg-[#FBF6EB]/70 dark:bg-[#101F21] border border-[#E2D4BA] dark:border-[#263E40] p-3.5 space-y-3">
+                      <div className="rounded-2xl bg-[#FBF6EB]/70 dark:bg-[#141E26] border border-[#E2D4BA] dark:border-[#345E67] p-3.5 space-y-3">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-black text-[#143C42] dark:text-[#98C8C4]">
+                          <span className="text-[11px] font-black text-[#1E2B33] dark:text-[#A9B7C0]">
                             الأبعاد الأساسية
                           </span>
-                          <span className="text-[10.5px] font-bold tabular-nums px-2 py-0.5 rounded-md bg-[#EAE0CE]/80 dark:bg-[#1A3033] text-[#7C5623] dark:text-[#DFC48C]">
+                          <span className="text-[10.5px] font-bold tabular-nums px-2 py-0.5 rounded-md bg-[#EAE0CE]/80 dark:bg-[#244951] text-[#7C5623] dark:text-[#F0A85E]">
                             {filledCount} / {YALAK_MEASUREMENT_FIELDS.length} مقاس
                           </span>
                         </div>
@@ -1171,7 +1172,7 @@ export const YalakOrderModal: React.FC<YalakOrderModalProps> = ({
                         </div>
                       </div>
 
-                      <div className="rounded-2xl bg-[#F6EFE2]/55 dark:bg-[#0D1A1C] border border-[#E6DAC4] dark:border-[#23393B] p-3.5 space-y-3">
+                      <div className="rounded-2xl bg-[#F6EFE2]/55 dark:bg-[#141E26] border border-[#E6DAC4] dark:border-[#345E67] p-3.5 space-y-3">
                         <span className="block text-[11px] font-black text-[#6A6050] dark:text-[#B1BFBC]">
                           تفاصيل القصة والرقبة
                         </span>
@@ -1224,7 +1225,7 @@ export const YalakOrderModal: React.FC<YalakOrderModalProps> = ({
                 <div className="lg:col-span-7 space-y-4">
                   <div className="flex items-center justify-between gap-2 px-1">
                     <h3 className="text-sm font-extrabold text-stone-900 dark:text-white flex items-center gap-1.5">
-                      <Palette className="w-4 h-4 text-[#154A52] dark:text-[#78D3DC]" />
+                      <Palette className="w-4 h-4 text-[#1E2B33] dark:text-[#A9B7C0]" />
                       <span>موديل وتفاصيل اليلق</span>
                     </h3>
                     <Button
@@ -1237,8 +1238,8 @@ export const YalakOrderModal: React.FC<YalakOrderModalProps> = ({
                     </Button>
                   </div>
                   {showAddModelForm && (
-                    <div className="p-3.5 rounded-2xl bg-[#154A52]/8 dark:bg-[#1E616B]/25 border border-[#154A52]/25 dark:border-[#52BFC9]/35 space-y-3">
-                      <div className="text-xs font-black text-[#154A52] dark:text-[#78D3DC]">
+                    <div className="p-3.5 rounded-2xl bg-[#1E2B33]/8 dark:bg-[#264B53]/30 border border-[#1E2B33]/25 dark:border-[#345E67]/35 space-y-3">
+                      <div className="text-xs font-black text-[#1E2B33] dark:text-[#A9B7C0]">
                         تسجيل موديل يلق إضافي للمشغل
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1263,7 +1264,7 @@ export const YalakOrderModal: React.FC<YalakOrderModalProps> = ({
                             type="checkbox"
                             checked={customModelReversible}
                             onChange={(e) => setCustomModelReversible(e.target.checked)}
-                            className="w-4 h-4 rounded accent-sky-600"
+                            className="w-4 h-4 rounded accent-[#1E2B33] dark:accent-[#E08A3C]"
                           />
                           <span>موديل بوجهين (يتطلب تحديد لون الوجه الثاني)</span>
                         </label>
@@ -1313,13 +1314,13 @@ export const YalakOrderModal: React.FC<YalakOrderModalProps> = ({
           {/* STEP 3: القماش */}
           {currentStep === 3 && (
             <div className={`${ORDER_MODAL_CARD_CLASS} space-y-4 animate-in fade-in duration-150`}>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E6EDF2] dark:border-[#243842]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E7DEC8] dark:border-[#345E67]">
                 <div>
                   <h3 className="text-base font-extrabold text-stone-900 dark:text-white flex items-center gap-2">
-                    <Layers className="w-4 h-4 text-[#154A52] dark:text-[#78D3DC]" />
+                    <Layers className="w-4 h-4 text-[#1E2B33] dark:text-[#A9B7C0]" />
                     <span>الخطوة 3: القماش والمصدر</span>
                   </h3>
-                  <p className="text-xs text-stone-500 dark:text-[#93A1AA] mt-0.5">
+                  <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5">
                     تحديد مصدر القماش وخصم أمتاره من مخزون المشغل تلقائياً
                   </p>
                 </div>
@@ -1363,12 +1364,12 @@ export const YalakOrderModal: React.FC<YalakOrderModalProps> = ({
                   </div>
 
                   {selectedInventoryFabric && (
-                    <div className="p-3.5 bg-[#154A52]/8 dark:bg-[#1E616B]/25 border border-[#154A52]/25 dark:border-[#52BFC9]/35 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs text-[#171C20] dark:text-[#D0DBE2]">
+                    <div className="p-3.5 bg-[#1E2B33]/8 dark:bg-[#264B53]/30 border border-[#1E2B33]/25 dark:border-[#345E67]/35 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs text-[#1E2B33] dark:text-[#E5EADF]">
                       <div className="min-w-0 flex-1">
                         <span className="font-black block text-sm break-words">
                           القماش المحدد: {selectedInventoryFabric.name}
                         </span>
-                        <span className="text-[#154A52] dark:text-[#78D3DC] text-xs">
+                        <span className="text-[#1E2B33] dark:text-[#A9B7C0] text-xs">
                           اللون: {(hasRegisteredInventoryColors && selectedFabricColorName) || selectedInventoryFabric.color || '—'} · المكان:{' '}
                           {selectedInventoryFabric.location || 'المستودع الرئيسي'}
                         </span>
@@ -1397,7 +1398,7 @@ export const YalakOrderModal: React.FC<YalakOrderModalProps> = ({
                           عدد الأمتار المستهلكة لليلق
                         </label>
                         {!isMetersManual && !isEditing ? (
-                          <span className="text-[11px] font-bold text-[#154A52] dark:text-[#78D3DC] tabular-nums">
+                          <span className="text-[11px] font-bold text-[#1E2B33] dark:text-[#A9B7C0] tabular-nums">
                             تلقائي ({autoYalakMeters} م)
                           </span>
                         ) : (
@@ -1407,7 +1408,7 @@ export const YalakOrderModal: React.FC<YalakOrderModalProps> = ({
                               setIsMetersManual(false);
                               setFabricMeters(autoYalakMeters);
                             }}
-                            className="text-[11px] font-black text-[#CC7233] hover:underline cursor-pointer tabular-nums"
+                            className="text-[11px] font-black text-[#E08A3C] hover:underline cursor-pointer tabular-nums"
                           >
                             حساب تلقائي ({autoYalakMeters} م)
                           </button>
@@ -1489,7 +1490,7 @@ export const YalakOrderModal: React.FC<YalakOrderModalProps> = ({
                           أمتار قطعة العميل
                         </label>
                         {!isMetersManual && !isEditing ? (
-                          <span className="text-[11px] font-bold text-[#154A52] dark:text-[#78D3DC] tabular-nums">
+                          <span className="text-[11px] font-bold text-[#1E2B33] dark:text-[#A9B7C0] tabular-nums">
                             تلقائي ({autoYalakMeters} م)
                           </span>
                         ) : (
@@ -1499,7 +1500,7 @@ export const YalakOrderModal: React.FC<YalakOrderModalProps> = ({
                               setIsMetersManual(false);
                               setFabricMeters(autoYalakMeters);
                             }}
-                            className="text-[11px] font-black text-[#CC7233] hover:underline cursor-pointer tabular-nums"
+                            className="text-[11px] font-black text-[#E08A3C] hover:underline cursor-pointer tabular-nums"
                           >
                             حساب تلقائي ({autoYalakMeters} م)
                           </button>
@@ -1544,12 +1545,12 @@ export const YalakOrderModal: React.FC<YalakOrderModalProps> = ({
           {/* STEP 4: السعر والدفع والمواعيد */}
           {currentStep === 4 && (
             <div className={`${ORDER_MODAL_CARD_CLASS} space-y-4 animate-in fade-in duration-150`}>
-              <div className="pb-3 border-b border-[#E6EDF2] dark:border-[#243842]">
+              <div className="pb-3 border-b border-[#E6EDF2] dark:border-[#345E67]">
                 <h3 className="text-base font-extrabold text-stone-900 dark:text-white flex items-center gap-2">
-                  <DollarSign className="w-4 h-4 text-[#154A52] dark:text-[#78D3DC]" />
+                  <Wallet className="w-4 h-4 text-[#1E2B33] dark:text-[#A9B7C0]" />
                   <span>الخطوة 4: السعر، الدفع، والمواعيد</span>
                 </h3>
-                <p className="text-xs text-stone-500 dark:text-[#93A1AA] mt-0.5">
+                <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5">
                   إدارة المبالغ المالية والعربون ومواعيد الاستلام والتسليم وحالة التنفيذ
                 </p>
               </div>
@@ -1571,7 +1572,7 @@ export const YalakOrderModal: React.FC<YalakOrderModalProps> = ({
                       }
                       className="kh-input pl-11 text-base font-black tabular-nums"
                     />
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-[#93A1AA] font-bold">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-[#A9B7C0] font-bold">
                       {currencySymbol}
                     </span>
                   </div>
@@ -1598,7 +1599,7 @@ export const YalakOrderModal: React.FC<YalakOrderModalProps> = ({
                         hasExistingRecordedPayments ? 'opacity-70 cursor-not-allowed' : ''
                       }`}
                     />
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-[#93A1AA] font-bold">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-[#A9B7C0] font-bold">
                       {currencySymbol}
                     </span>
                   </div>
@@ -1607,14 +1608,14 @@ export const YalakOrderModal: React.FC<YalakOrderModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setDeposit(0)}
-                        className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#0C161D] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#525E68] dark:text-[#A6B6C0] cursor-pointer"
+                        className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#F0E2C6] dark:bg-[#141E26] hover:bg-[#E5D4B0] text-[11px] font-bold text-[#7A6B50] dark:text-[#A9B7C0] cursor-pointer"
                       >
                         بدون (0)
                       </button>
                       <button
                         type="button"
                         onClick={() => setDeposit(parseFloat((numericTotal * 0.5).toFixed(2)))}
-                        className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#0C161D] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#154A52] dark:text-[#78D3DC] cursor-pointer"
+                        className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#F0E2C6] dark:bg-[#141E26] hover:bg-[#E5D4B0] text-[11px] font-bold text-[#1E2B33] dark:text-[#A9B7C0] cursor-pointer"
                       >
                         نصف (50%)
                       </button>
@@ -1639,7 +1640,7 @@ export const YalakOrderModal: React.FC<YalakOrderModalProps> = ({
                     المبلغ المتبقي
                   </label>
                   <div className="min-h-[44px] px-4 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-500/35 rounded-xl flex items-center justify-between text-base font-black text-amber-900 dark:text-amber-300 tabular-nums">
-                    <span>{remainingAmount.toLocaleString()}</span>
+                    <span>{formatNumber(remainingAmount)}</span>
                     <span className="text-xs font-bold text-amber-700 dark:text-amber-400">
                       {currencySymbol}
                     </span>
@@ -1670,7 +1671,7 @@ export const YalakOrderModal: React.FC<YalakOrderModalProps> = ({
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-[#E6EDF2] dark:border-[#243842] space-y-3.5">
+              <div className="pt-2 border-t border-[#E6EDF2] dark:border-[#345E67] space-y-3.5">
                 <OrderDatesFieldGroup
                   receivedDate={receivedDate}
                   deliveryDate={deliveryDate}
@@ -1715,12 +1716,12 @@ export const YalakOrderModal: React.FC<YalakOrderModalProps> = ({
           {/* STEP 5: مراجعة الطلب وتأكيده */}
           {currentStep === 5 && (
             <div className={`${ORDER_MODAL_CARD_CLASS} space-y-4 animate-in fade-in duration-150`}>
-              <div className="pb-3 border-b border-[#E6EDF2] dark:border-[#243842]">
+              <div className="pb-3 border-b border-[#E6EDF2] dark:border-[#345E67]">
                 <h3 className="text-base font-extrabold text-stone-900 dark:text-white flex items-center gap-2">
                   <ClipboardCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                   <span>الخطوة 5: مراجعة الطلب وتأكيده</span>
                 </h3>
-                <p className="text-xs text-stone-500 dark:text-[#93A1AA] mt-0.5">
+                <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5">
                   تأكد من صحة كافة بيانات ومواصفات طلب اليلق قبل الاعتماد والحفظ
                 </p>
               </div>
@@ -1780,11 +1781,11 @@ export const YalakOrderModal: React.FC<YalakOrderModalProps> = ({
 
                   <div className={`p-3 ${ORDER_MODAL_INSET_CLASS} space-y-1`}>
                     <div className="flex items-center justify-between">
-                      <span className="text-stone-500 dark:text-[#93A1AA] font-bold">العميل:</span>
+                      <span className="text-stone-500 dark:text-[#A9B7C0] font-bold">العميل:</span>
                       <strong className="text-stone-900 dark:text-white text-sm">{clientName}</strong>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-stone-500 dark:text-[#93A1AA] font-bold">الجوال:</span>
+                      <span className="text-stone-500 dark:text-[#A9B7C0] font-bold">الجوال:</span>
                       <span dir="ltr" className="font-semibold text-stone-900 dark:text-white tabular-nums">
                         {clientPhone}
                       </span>
@@ -1830,24 +1831,24 @@ export const YalakOrderModal: React.FC<YalakOrderModalProps> = ({
                     </div>
                   </div>
 
-                  <div className="p-3.5 bg-[#154A52]/8 dark:bg-[#1E616B]/25 rounded-xl border border-[#154A52]/25 dark:border-[#52BFC9]/35 flex flex-wrap items-center justify-between gap-2">
+                  <div className="p-3.5 bg-[#1E2B33]/8 dark:bg-[#1E2B33]/35 rounded-xl border border-[#1E2B33]/25 dark:border-[#345E67]/35 flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <span className="text-stone-600 dark:text-stone-300 block text-[11px]">
                         الإجمالي / العربون:
                       </span>
                       <strong className="text-stone-900 dark:text-white text-base tabular-nums">
-                        {numericTotal.toLocaleString()} {currencySymbol}
+                        {formatNumber(numericTotal)} {currencySymbol}
                       </strong>
                       <span className="text-emerald-700 dark:text-emerald-400 text-xs font-bold mr-2 tabular-nums">
-                        (عربون: {numericDeposit.toLocaleString()} {currencySymbol})
+                        (عربون: {formatNumber(numericDeposit)} {currencySymbol})
                       </span>
                     </div>
                     <div className="text-left">
-                      <span className="text-stone-500 dark:text-[#93A1AA] block text-[11px]">
+                      <span className="text-stone-500 dark:text-[#A9B7C0] block text-[11px]">
                         المتبقي:
                       </span>
-                      <strong className="text-[#154A52] dark:text-[#78D3DC] text-base tabular-nums">
-                        {remainingAmount.toLocaleString()} {currencySymbol}
+                      <strong className="text-[#1E2B33] dark:text-[#A9B7C0] text-base tabular-nums">
+                        {formatNumber(remainingAmount)} {currencySymbol}
                       </strong>
                     </div>
                   </div>

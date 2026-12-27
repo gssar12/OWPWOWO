@@ -312,7 +312,7 @@ const YalakDefs = React.memo<YalakDefsProps>(
           />
           <stop
             offset="100%"
-            stopColor={isReversible ? oppositeFaceColor : '#090e1a'}
+            stopColor={isReversible ? oppositeFaceColor : '#141E26'}
             stopOpacity="0.96"
           />
         </linearGradient>
@@ -2401,15 +2401,15 @@ const YalakPreviewStudioComponent: React.FC<YalakPreviewStudioProps> = ({
 
   const backdropSpotlight = useMemo(() => {
     if (localLighting === 'warm') {
-      return 'radial-gradient(circle at 50% 34%, rgba(217, 165, 92, 0.16) 0%, rgba(180, 122, 58, 0.06) 44%, transparent 74%)';
+      return 'radial-gradient(circle at 50% 34%, rgba(217,165,92,0.16) 0%, rgba(180,122,58,0.06) 44%, transparent 74%)';
     }
     if (localLighting === 'bright') {
-      return 'radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.38) 0%, rgba(235, 224, 202, 0.13) 48%, transparent 76%)';
+      return 'radial-gradient(circle at 50% 34%, rgba(255,255,255,0.38) 0%, rgba(235,224,202,0.13) 48%, transparent 76%)';
     }
     if (localLighting === 'dim') {
-      return 'radial-gradient(circle at 50% 34%, rgba(200, 169, 110, 0.12) 0%, rgba(20, 60, 66, 0.16) 46%, transparent 74%)';
+      return 'radial-gradient(circle at 50% 34%, rgba(200,169,110,0.12) 0%, rgba(20,60,66,0.16) 46%, transparent 74%)';
     }
-    return 'radial-gradient(circle at 50% 34%, rgba(255, 252, 245, 0.3) 0%, rgba(200, 169, 110, 0.06) 48%, transparent 76%)';
+    return 'radial-gradient(circle at 50% 34%, rgba(255,252,245,0.3) 0%, rgba(200,169,110,0.06) 48%, transparent 76%)';
   }, [localLighting]);
 
   const svgContent = (

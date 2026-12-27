@@ -70,15 +70,15 @@ export const ShelfLabelsPreviewModal: React.FC<ShelfLabelsPreviewModalProps> = (
       }
     >
       {/* Preview Controls */}
-      <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-[#C9B99B] dark:border-[#2B414C] bg-[#FBF6EB] dark:bg-[#182730] p-3.5 text-xs">
-        <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#ECE2CE] dark:bg-[#0E1A22] border border-[#D4C3A3] dark:border-[#293E48]">
+      <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] bg-[#FBF6EB] dark:bg-[#182730] p-3.5 text-xs">
+        <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#ECE2CE] dark:bg-[#1E2B33] border border-[#D4C3A3] dark:border-[#293E48]">
           <button
             type="button"
             onClick={() => setLayout('shelf')}
             className={`px-3 py-1.5 rounded-lg font-bold cursor-pointer transition-colors min-h-[34px] ${
               layout === 'shelf'
-                ? 'bg-[#154A52] text-white'
-                : 'text-[#5C5447] dark:text-[#9CB0BC] hover:text-[#151B1F] dark:hover:text-white'
+                ? 'bg-[#1B5363] text-white'
+                : 'text-[#5C5447] dark:text-[#A9B7C0] hover:text-[#1E2B33] dark:hover:text-white'
             }`}
           >
             بطاقات رف عريضة
@@ -88,8 +88,8 @@ export const ShelfLabelsPreviewModal: React.FC<ShelfLabelsPreviewModalProps> = (
             onClick={() => setLayout('compact')}
             className={`px-3 py-1.5 rounded-lg font-bold cursor-pointer transition-colors min-h-[34px] ${
               layout === 'compact'
-                ? 'bg-[#154A52] text-white'
-                : 'text-[#5C5447] dark:text-[#9CB0BC] hover:text-[#151B1F] dark:hover:text-white'
+                ? 'bg-[#1B5363] text-white'
+                : 'text-[#5C5447] dark:text-[#A9B7C0] hover:text-[#1E2B33] dark:hover:text-white'
             }`}
           >
             ملصقات طاقة مدمجة
@@ -109,8 +109,8 @@ export const ShelfLabelsPreviewModal: React.FC<ShelfLabelsPreviewModalProps> = (
               aria-pressed={opt.active}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] cursor-pointer transition-colors min-h-[34px] ${
                 opt.active
-                  ? 'bg-[#CC7233]/15 border-[#CC7233]/60 text-[#8F4716] dark:text-[#F0B173]'
-                  : 'bg-transparent border-[#CFC0A5] dark:border-[#304750] text-[#6E6557] dark:text-[#8CA0AC]'
+                  ? 'bg-[#E08A3C]/15 border-[#E08A3C]/60 text-[#8F4716] dark:text-[#F0A85E]'
+                  : 'bg-transparent border-[#CFC0A5] dark:border-[#345E67] text-[#6E6557] dark:text-[#8CA0AC]'
               }`}
             >
               {opt.active && <Check className="w-3 h-3 shrink-0" />}
@@ -149,25 +149,25 @@ export const ShelfLabelsPreviewModal: React.FC<ShelfLabelsPreviewModalProps> = (
             return (
               <div
                 key={fab.id}
-                className={`print-avoid-break relative overflow-hidden rounded-xl border-2 border-[#B89B6D] bg-[#FFFDF8] text-[#171C20] shadow-[0_6px_16px_-10px_rgba(23,28,32,0.22)] ${
+                className={`print-avoid-break relative overflow-hidden rounded-xl border-2 border-[#B89B6D] bg-[#FFFDF8] text-[#1E2B33] shadow-[0_6px_16px_-10px_rgba(23,28,32,0.22)] ${
                   layout === 'compact' ? 'p-3.5' : 'p-4 sm:p-5'
                 }`}
               >
                 {/* Brushed brass top edge */}
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-0 inset-x-0 h-[3px] bg-gradient-to-l from-[#154A52] via-[#CC7233] to-[#154A52]"
+                  className="pointer-events-none absolute top-0 inset-x-0 h-[3px] bg-gradient-to-l from-[#1B5363] via-[#E08A3C] to-[#1B5363]"
                 />
 
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 space-y-1">
                     {workshopName && (
-                      <div className="text-[10px] font-black tracking-wide text-[#9E4F1B]">
+                      <div className="text-[10px] font-black tracking-wide text-[#A65C1B]">
                         {workshopName}
                       </div>
                     )}
                     <h3
-                      className={`font-black leading-snug text-[#151B1F] truncate ${
+                      className={`font-black leading-snug text-[#1E2B33] truncate ${
                         layout === 'compact' ? 'text-sm' : 'text-base'
                       }`}
                     >
@@ -196,10 +196,10 @@ export const ShelfLabelsPreviewModal: React.FC<ShelfLabelsPreviewModalProps> = (
                   />
                 </div>
 
-                <div className="mt-3 pt-2.5 border-t border-dashed border-[#C9B99B] flex flex-wrap items-center justify-between gap-2 text-[11px] tabular-nums">
+                <div className="mt-3 pt-2.5 border-t border-dashed border-[#D1BC8E] flex flex-wrap items-center justify-between gap-2 text-[11px] tabular-nums">
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                     {fab.location && (
-                      <span className="inline-flex items-center gap-1 font-black text-[#154A52]">
+                      <span className="inline-flex items-center gap-1 font-black text-[#1B5363]">
                         <MapPin className="w-3 h-3 shrink-0" />
                         <span>رف {fab.location}</span>
                       </span>
@@ -223,7 +223,7 @@ export const ShelfLabelsPreviewModal: React.FC<ShelfLabelsPreviewModalProps> = (
                       </span>
                     )}
                     {showPrice && displayPrice !== null && (
-                      <span className="font-black text-sm text-[#9E4F1B]">
+                      <span className="font-black text-sm text-[#A65C1B]">
                         {displayPrice} {currencySymbol}/{unitShort}
                         <span className="sr-only"> ({priceKind})</span>
                       </span>

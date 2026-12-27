@@ -29,10 +29,12 @@ import { SHIRT_MEASUREMENT_FIELDS } from '../data/shirtOptions';
 import { PANTS_MEASUREMENT_FIELDS } from '../data/pantsOptions';
 import { cmToInch, inchToCm } from '../utils/unitConverter';
 import { normalizePhoneDigits } from '../utils/phoneUtils';
+import { formatCount } from '../utils/currency';
 import { getEnabledProductTypes, isProductTypeEnabled } from '../utils/productTypes';
 import { reportSmartUiError, clearSmartUiError, reportSmartUiScreen } from '../utils/smartUiContext';
 import { ConfirmDialogModal } from './ui/ConfirmDialogModal';
 import { Button, ModalShell, SectionHeading, SegmentedTabs, Select } from './ui/DesignSystem';
+import { StitchedSectionDivider, ThobeMeasurementGuideSVG } from './ui/GhurzahAestheticArt';
 
 interface ClientModalProps {
   isOpen: boolean;
@@ -493,11 +495,11 @@ export const ClientModal: React.FC<ClientModalProps> = ({
         headerTone="navy"
         size="3xl"
         mobileFullScreen
-        bodyClassName="p-3.5 sm:p-6 space-y-5 bg-[#F4F7F9] dark:bg-[#131F26]"
+        bodyClassName="p-3.5 sm:p-6 space-y-5 bg-[#FBF3E2] dark:bg-[#141E26]"
         footer={
           <div className="w-full flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 pb-[env(safe-area-inset-bottom)]">
-            <span className="text-[11px] sm:text-xs font-bold text-[#525E68] dark:text-[#A6B6C0] tabular-nums text-center sm:text-right">
-              تم إدخال {recordedCoreCount} من 6 مقاسات أساسية (اختيارية)
+            <span className="text-xs font-bold text-[#7A6B50] dark:text-[#A9B7C0] tabular-nums text-center sm:text-right">
+              تم إدخال <strong className="font-black text-[#1E2B33] dark:text-[#F0A85E]">{formatCount(recordedCoreCount)}</strong> من 6 مقاسات أساسية (اختيارية)
             </span>
             <div className="flex items-center gap-2 sm:gap-2.5 w-full sm:w-auto sm:mr-auto justify-end">
               <Button variant="secondary" size="md" onClick={handleAttemptClose} disabled={isSubmitting} className="flex-1 sm:flex-none">
@@ -523,7 +525,7 @@ export const ClientModal: React.FC<ClientModalProps> = ({
           {formError && (
             <div
               role="alert"
-              className="p-3 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 text-rose-800 dark:text-rose-200 rounded-xl text-xs font-bold flex items-center gap-2"
+              className="atelier-field-shake p-3 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 text-rose-800 dark:text-rose-200 rounded-xl text-xs font-bold flex items-center gap-2"
             >
               <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
               <span>{formError}</span>
@@ -531,11 +533,11 @@ export const ClientModal: React.FC<ClientModalProps> = ({
           )}
 
         {/* 1. Contact Info */}
-        <div id="guide-client-form-fields" className="bg-[#F3EBD9] dark:bg-[#1B2B34] p-4 sm:p-5 rounded-2xl border border-[#C9B99B] dark:border-[#304750] shadow-xs space-y-4">
+        <div id="guide-client-form-fields" className="bg-[#FFFCF5] dark:bg-[#244951] p-4 sm:p-5 rounded-2xl border border-[#DECDA6] dark:border-[#345E67] shadow-xs space-y-4">
           <SectionHeading title="بيانات العميل والتواصل" icon={<User className="w-4 h-4" />} />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-bold text-[#111820] dark:text-[#D5DEE4] mb-1">
+              <label className="block text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] mb-1">
                 اسم العميل بالكامل <span className="text-rose-600">*</span>
               </label>
               <input
@@ -553,7 +555,7 @@ export const ClientModal: React.FC<ClientModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#111820] dark:text-[#D5DEE4] mb-1">
+              <label className="block text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] mb-1">
                 رقم الهاتف (الواتساب) <span className="text-rose-600">*</span>
               </label>
               <input
@@ -561,7 +563,7 @@ export const ClientModal: React.FC<ClientModalProps> = ({
                 type="tel"
                 inputMode="tel"
                 required
-                placeholder="05xxxxxxxx أو 7xxxxxxxx"
+                placeholder="05xxxxxxxx / 7xxxxxxxx"
                 value={phone}
                 onChange={(e) => {
                   setPhone(normalizePhoneDigits(e.target.value));
@@ -577,7 +579,7 @@ export const ClientModal: React.FC<ClientModalProps> = ({
                 type="button"
                 onClick={() => setShowOptionalDetails((v) => !v)}
                 aria-expanded={showOptionalDetails}
-                className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-dashed border-[#C9B99B] dark:border-[#364F59] bg-[#F9F3E6] dark:bg-[#132028] hover:bg-[#ECE2CE] dark:hover:bg-[#1B2B34] text-xs font-bold text-[#154A52] dark:text-[#78D3DC] flex items-center justify-between gap-2 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#154A52] dark:focus-visible:outline-[#F0B173]"
+                className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-dashed border-[#D1BC8E] dark:border-[#345E67] bg-[#FBF3E2] dark:bg-[#141E26] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] text-xs font-bold text-[#1E2B33] dark:text-[#A9B7C0] flex items-center justify-between gap-2 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#264B53] dark:focus-visible:outline-[#F0A85E]"
               >
                 <span>
                   {showOptionalDetails
@@ -634,9 +636,9 @@ export const ClientModal: React.FC<ClientModalProps> = ({
                 </div>
 
                 {guardianCandidates.length > 0 && (
-                  <div className="sm:col-span-2 p-3 rounded-xl bg-[#ECE2CE]/75 dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] space-y-2.5">
+                  <div className="sm:col-span-2 p-3 rounded-xl bg-[#FBF3E2] dark:bg-[#141E26] border border-[#DECDA6] dark:border-[#345E67] space-y-2.5">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <label className="inline-flex items-center gap-1.5 text-xs font-black text-[#154A52] dark:text-[#78D3DC]">
+                      <label className="inline-flex items-center gap-1.5 text-xs font-black text-[#1E2B33] dark:text-[#A9B7C0]">
                         <Users className="w-3.5 h-3.5 shrink-0" />
                         <span>ربط تحت ولي أمر / رقم عائلة (للأبناء والتابعين)</span>
                       </label>
@@ -647,7 +649,7 @@ export const ClientModal: React.FC<ClientModalProps> = ({
                             setPhone(normalizePhoneDigits(selectedGuardian.phone));
                             if (!city && selectedGuardian.city) setCity(selectedGuardian.city);
                           }}
-                          className="text-[11px] font-black text-[#9E4F1B] dark:text-[#F0B173] hover:underline cursor-pointer"
+                          className="text-[11px] font-black text-[#A65C1B] dark:text-[#F0A85E] hover:underline cursor-pointer"
                         >
                           نسخ رقم ولي الأمر ({selectedGuardian.phone})
                         </button>
@@ -704,8 +706,10 @@ export const ClientModal: React.FC<ClientModalProps> = ({
           </div>
         </div>
 
+        <StitchedSectionDivider />
+
         {/* 2. Category, Unit & Style Preferences */}
-        <div className="p-4 sm:p-5 bg-white dark:bg-[#1B2B34] rounded-2xl border border-[#CC7233]/35 dark:border-[#E5944D]/35 shadow-xs space-y-4">
+        <div className="p-4 sm:p-5 bg-[#FFFCF5] dark:bg-[#244951] rounded-2xl border border-[#E08A3C]/35 dark:border-[#E08A3C]/35 shadow-xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex-1">
               <label className="block text-xs font-bold text-[#111820] dark:text-stone-100 mb-1">
@@ -746,12 +750,12 @@ export const ClientModal: React.FC<ClientModalProps> = ({
             </div>
           </div>
 
-          <div className="pt-2 border-t border-[#CC7233]/20 dark:border-[#E5944D]/25 space-y-3">
+          <div className="pt-2 border-t border-[#E08A3C]/20 dark:border-[#E08A3C]/25 space-y-3">
             <button
               type="button"
               onClick={() => setShowStylePrefs((v) => !v)}
               aria-expanded={showStylePrefs}
-              className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[#ECE2CE]/80 dark:bg-[#0C161D] hover:bg-[#DDD0B8] dark:hover:bg-[#132028] text-xs font-bold text-[#4F565B] dark:text-[#D0DBE2] flex items-center justify-between gap-2 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#154A52] dark:focus-visible:outline-[#F0B173]"
+              className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[#FBF3E2] dark:bg-[#141E26] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] text-xs font-bold text-[#7A6B50] dark:text-[#A9B7C0] flex items-center justify-between gap-2 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#264B53] dark:focus-visible:outline-[#F0A85E]"
             >
               <span>تفضيلات التفصيل الاختيارية (الياقة، الكبك، الجيب)</span>
               {showStylePrefs ? (
@@ -764,7 +768,7 @@ export const ClientModal: React.FC<ClientModalProps> = ({
             {showStylePrefs && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#525E68] dark:text-[#D0DBE2] mb-1">
+                  <label className="block text-[11px] font-bold text-[#7A6B50] dark:text-[#F2F4F5] mb-1">
                     الياقة المفضلة
                   </label>
                   <Select
@@ -783,7 +787,7 @@ export const ClientModal: React.FC<ClientModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-[#525E68] dark:text-[#D0DBE2] mb-1">
+                  <label className="block text-[11px] font-bold text-[#7A6B50] dark:text-[#F2F4F5] mb-1">
                     الكبك المفضل
                   </label>
                   <Select
@@ -802,7 +806,7 @@ export const ClientModal: React.FC<ClientModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-[#525E68] dark:text-[#D0DBE2] mb-1">
+                  <label className="block text-[11px] font-bold text-[#7A6B50] dark:text-[#F2F4F5] mb-1">
                     الجيب المفضل
                   </label>
                   <Select
@@ -824,9 +828,11 @@ export const ClientModal: React.FC<ClientModalProps> = ({
           </div>
         </div>
 
+        <StitchedSectionDivider />
+
         {/* 3. Main Thobe / Garment Measurements */}
-        <div id="guide-client-measurements-section" className="bg-[#F3EBD9] dark:bg-[#1B2B34] p-4 sm:p-5 rounded-2xl border border-[#C9B99B] dark:border-[#304750] shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 bg-[#ECE2CE]/80 dark:bg-[#0C161D] rounded-2xl border border-[#C9B99B] dark:border-[#304750]">
+        <div id="guide-client-measurements-section" className="bg-[#FFFCF5] dark:bg-[#244951] p-4 sm:p-5 rounded-2xl border border-[#DECDA6] dark:border-[#345E67] shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 bg-[#FBF3E2] dark:bg-[#141E26] rounded-2xl border border-[#DECDA6] dark:border-[#345E67]">
             <SegmentedTabs
               size="sm"
               value={isSimplifiedMode ? 'simple' : 'full'}
@@ -836,20 +842,28 @@ export const ClientModal: React.FC<ClientModalProps> = ({
                 { id: 'full', label: 'الوضع الكامل التفصيلي', icon: <Sliders className="w-3.5 h-3.5" /> },
               ]}
             />
-            <span className="text-xs text-[#525E68] dark:text-[#A6B6C0] font-medium">
+            <span className="text-xs text-[#7A6B50] dark:text-[#A9B7C0] font-medium">
               الوحدة المعتمدة:{' '}
-              <strong className="text-[#111820] dark:text-white">
+              <strong className="text-[#1E2B33] dark:text-white">
                 {unit === 'inch' ? 'إنش (بوصة)' : 'سنتيمتر (سم)'}
               </strong>
             </span>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-[#4F565B] dark:text-[#A6B6C0] bg-[#F9F3E6] dark:bg-[#132028] px-3 py-2 rounded-xl border border-[#DACDB5] dark:border-[#2A3F49]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-[#7A6B50] dark:text-[#A9B7C0] bg-[#FBF3E2] dark:bg-[#141E26] px-3 py-2 rounded-xl border border-[#DECDA6] dark:border-[#345E67]">
             <span>القياسات اختيارية عند التسجيل السريع — ويفضل إكمال القياسات الأساسية قبل القص.</span>
-            <span className="font-bold text-[#154A52] dark:text-[#78D3DC] shrink-0">التبديل بين الإنش والسم يحوّل الأرقام تلقائياً</span>
+            <span className="font-bold text-[#1E2B33] dark:text-[#A9B7C0] shrink-0">التبديل بين الإنش والسم يحوّل الأرقام تلقائياً</span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
+          <div className="grid grid-cols-1 lg:grid-cols-[175px_1fr] gap-4 items-center">
+            <div className="rounded-2xl border border-dashed border-[#E08A3C]/50 dark:border-[#345E67] bg-[#FBF3E2]/90 dark:bg-[#141E26]/85 p-3 flex flex-col items-center justify-center">
+              <ThobeMeasurementGuideSVG
+                unitLabel={unit === 'inch' ? 'إنش' : 'سم'}
+                className="w-[152px] h-auto"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
             {[
               {
                 field: 'totalLength' as const,
@@ -902,12 +916,12 @@ export const ClientModal: React.FC<ClientModalProps> = ({
             ].map((item) => (
               <div
                 key={item.field}
-                className="p-2.5 sm:p-3 bg-[#F9F3E6] dark:bg-[#0C161D] rounded-2xl border border-[#C9B99B] dark:border-[#304750] focus-within:border-[#CC7233] dark:focus-within:border-[#E5944D] transition-colors"
+                className="p-2.5 sm:p-3 bg-[#F9F3E6] dark:bg-[#141E26] rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] focus-within:border-[#E08A3C] dark:focus-within:border-[#E08A3C] transition-colors"
               >
-                <label className="flex flex-wrap items-center justify-between gap-1 text-[11px] sm:text-xs font-bold text-[#111820] dark:text-[#F0B173] mb-1">
+                <label className="flex flex-wrap items-center justify-between gap-1 text-[11px] sm:text-xs font-bold text-[#111820] dark:text-[#F0A85E] mb-1">
                   <span>{item.label}</span>
                   {item.recommended && (
-                    <span className="text-[10px] font-semibold text-[#9E4F1B] dark:text-[#E5944D]">أساسي</span>
+                    <span className="text-[10px] font-semibold text-[#A65C1B] dark:text-[#E08A3C]">أساسي</span>
                   )}
                 </label>
                 <input
@@ -919,15 +933,16 @@ export const ClientModal: React.FC<ClientModalProps> = ({
                   onChange={(e) => handleNumberChange(item.field, e.target.value)}
                   className="kh-input w-full px-2.5 sm:px-3 py-2 text-base text-center font-black tabular-nums"
                 />
-                <span className="text-[10px] text-[#5F6B75] dark:text-[#9DB0BA] block text-center mt-1 leading-tight">
+                <span className="text-[10px] text-[#5F6B75] dark:text-[#A9B7C0] block text-center mt-1 leading-tight">
                   {item.hint}
                 </span>
               </div>
             ))}
+            </div>
           </div>
 
           {(!isSimplifiedMode || showAllMeasurements) && (
-            <div className="space-y-4 pt-3 border-t border-[#C9B99B] dark:border-[#304750]">
+            <div className="space-y-4 pt-3 border-t border-[#D1BC8E] dark:border-[#345E67]">
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                 {[
                   { field: 'thobeBackLength' as const, label: 'طول الخلف', ph: unit === 'inch' ? '59' : '150' },
@@ -991,7 +1006,7 @@ export const ClientModal: React.FC<ClientModalProps> = ({
               </Button>
               {(isProductTypeEnabled(shop, 'yalak') || showYalakSection) && (
                 <Button
-                  variant={showYalakSection ? 'sky' : 'outline'}
+                  variant={showYalakSection ? 'primary' : 'outline'}
                   size="md"
                   onClick={() => setShowYalakSection((v) => !v)}
                   leftIcon={<Shirt className="w-4 h-4" />}
@@ -1026,7 +1041,7 @@ export const ClientModal: React.FC<ClientModalProps> = ({
             <div className="pt-1 flex flex-wrap items-center gap-2">
               {(isProductTypeEnabled(shop, 'yalak') || showYalakSection) && (
                 <Button
-                  variant={showYalakSection ? 'sky' : 'outline'}
+                  variant={showYalakSection ? 'primary' : 'outline'}
                   size="sm"
                   onClick={() => setShowYalakSection((v) => !v)}
                   leftIcon={<Shirt className="w-4 h-4" />}
@@ -1066,11 +1081,11 @@ export const ClientModal: React.FC<ClientModalProps> = ({
 
         {/* 4. Optional Independent Yalak Measurements */}
         {showYalakSection && (
-          <div className="p-4 sm:p-5 bg-white dark:bg-[#1B2B34] rounded-2xl border border-[#154A52]/30 dark:border-[#52BFC9]/35 shadow-xs space-y-4">
+          <div className="p-4 sm:p-5 bg-[#FFFCF5] dark:bg-[#244951] rounded-2xl border border-[#264B53]/30 dark:border-[#345E67]/35 shadow-xs space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#154A52] dark:text-[#78D3DC]" />
-                <span className="text-xs sm:text-sm font-black text-[#111820] dark:text-white">
+                <Sparkles className="w-4 h-4 text-[#1E2B33] dark:text-[#A9B7C0]" />
+                <span className="text-xs sm:text-sm font-black text-[#1E2B33] dark:text-white">
                   مقاسات اليلق (السديري) المستقلة
                 </span>
               </div>
@@ -1122,11 +1137,11 @@ export const ClientModal: React.FC<ClientModalProps> = ({
 
         {/* 5. Optional Independent Shirt Measurements */}
         {showShirtSection && (
-          <div className="p-4 sm:p-5 bg-white dark:bg-[#1B2B34] rounded-2xl border border-[#1F8F5A]/30 dark:border-[#4CD493]/35 shadow-xs space-y-4">
+          <div className="p-4 sm:p-5 bg-[#FFFCF5] dark:bg-[#244951] rounded-2xl border border-[#264B53]/30 dark:border-[#345E67]/35 shadow-xs space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Shirt className="w-4 h-4 text-[#1F8F5A] dark:text-[#4CD493]" />
-                <span className="text-xs sm:text-sm font-black text-[#111820] dark:text-white">
+                <Shirt className="w-4 h-4 text-[#264B53] dark:text-[#A9B7C0]" />
+                <span className="text-xs sm:text-sm font-black text-[#1E2B33] dark:text-white">
                   مقاسات القميص الرجالي المستقلة
                 </span>
               </div>
@@ -1178,10 +1193,10 @@ export const ClientModal: React.FC<ClientModalProps> = ({
 
         {/* 6. Optional Independent Men's Pants Measurements */}
         {showPantsSection && (
-          <div className="p-4 sm:p-5 bg-white dark:bg-[#1B2B34] rounded-2xl border border-[#CC7233]/30 dark:border-[#E5944D]/35 shadow-xs space-y-4">
+          <div className="p-4 sm:p-5 bg-[#FFFCF5] dark:bg-[#244951] rounded-2xl border border-[#E08A3C]/30 dark:border-[#E08A3C]/35 shadow-xs space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Ruler className="w-4 h-4 text-[#CC7233] dark:text-[#F0B173]" />
+                <Ruler className="w-4 h-4 text-[#E08A3C] dark:text-[#F0A85E]" />
                 <span className="text-xs sm:text-sm font-black text-[#111820] dark:text-white">
                   مقاسات البنطال الرجالي المستقلة
                 </span>
@@ -1242,6 +1257,7 @@ export const ClientModal: React.FC<ClientModalProps> = ({
         confirmLabel="نعم، أغلق بدون حفظ"
         cancelLabel="متابعة التعديل"
         variant="warning"
+        emphasizeCancel
         onConfirm={() => {
           setShowExitConfirm(false);
           onClose();

@@ -165,7 +165,7 @@ export const ShirtCustomizationControls: React.FC<ShirtCustomizationControlsProp
               </div>
 
               <div className="space-y-2 pt-2.5">
-                <span className="block text-[11px] font-black text-stone-700 dark:text-[#C5CDD2]">
+                <span className="block text-[11px] font-black text-stone-700 dark:text-[#A9B7C0]">
                   إغلاق الأسورة
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 sm:gap-2">

@@ -8,13 +8,12 @@ import {
   Ruler,
   Layers,
   Scissors,
-  DollarSign,
   ClipboardCheck,
   AlertCircle,
   Plus,
   Trash2,
   Tag,
-  Flame,
+  Clock,
   Phone,
   MapPin,
   RotateCcw,
@@ -29,6 +28,7 @@ import {
   CreditCard,
   Edit3,
   Users,
+  Wallet,
 } from 'lucide-react';
 import {
   Order,
@@ -76,6 +76,8 @@ import {
 import { InventoryFabricColorPicker } from './InventoryFabricColorPicker';
 import { ConfirmDialogModal } from './ui/ConfirmDialogModal';
 import { AtelierColorPicker } from './ui/AtelierColorPicker';
+import { ThobeMeasurementGuideSVG } from './ui/GhurzahAestheticArt';
+import { FabricWeaveTextureOverlay, resolveFabricWeaveKind } from '../utils/fabricTextureAssets';
 import {
   OptionalAccessorySection,
   normalizeOrderAccessory,
@@ -114,6 +116,15 @@ import {
   OrderDatesFieldGroup,
   validateOrderDates,
 } from './ui/OrderDatesFieldGroup';
+
+const formatFabricUnitAr = (unit?: string): string => {
+  if (!unit) return 'متر';
+  if (unit === 'meter') return 'متر';
+  if (unit === 'yard') return 'ياردة';
+  if (unit === 'roll') return 'لفة';
+  if (unit === 'piece') return 'قطعة';
+  return unit;
+};
 
 export interface ThobeAssistantPrefill {
   clientId?: string;
@@ -1676,7 +1687,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
         }
         badge={
           isUrgent ? (
-            <StatusBadge tone="rose" size="xs" icon={<Flame className="w-3 h-3" />}>
+            <StatusBadge tone="rose" size="xs" icon={<Clock className="w-3 h-3" />}>
               مستعجل VIP
             </StatusBadge>
           ) : undefined
@@ -1716,7 +1727,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
             </div>
 
             {familyGroups.length > 0 && (
-              <div className="inline-flex items-center gap-1 px-2 py-1 min-h-[36px] rounded-xl border border-white/20 bg-white/10 text-[#F0B173] shrink-0">
+              <div className="inline-flex items-center gap-1 px-2 py-1 min-h-[36px] rounded-xl border border-white/20 bg-white/10 text-[#F0A85E] shrink-0">
                 <Users className="w-3.5 h-3.5 shrink-0" />
                 <select
                   aria-label="ربط بمجموعة عائلية"
@@ -1724,11 +1735,11 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                   onChange={(e) => setSelectedFamilyGroupId(e.target.value)}
                   className="bg-transparent text-[11px] sm:text-xs font-black text-white focus:outline-none cursor-pointer max-w-[120px] sm:max-w-[160px]"
                 >
-                  <option value="" className="bg-[#1B2B34] text-white">
+                  <option value="" className="bg-[#244951] text-white">
                     بدون مجموعة عائلية
                   </option>
                   {familyGroups.map((g) => (
-                    <option key={g.id} value={g.id} className="bg-[#1B2B34] text-white">
+                    <option key={g.id} value={g.id} className="bg-[#244951] text-white">
                       مجموعة: {g.name}
                     </option>
                   ))}
@@ -1745,17 +1756,17 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
             <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center justify-between sm:justify-start gap-3 text-sm tabular-nums">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-[#525E68] dark:text-[#A6B6C0] font-bold">
+                  <span className="text-xs text-[#7A6B50] dark:text-[#A6B6C0] font-bold">
                     {pieces.length > 1 ? `${pieces.length} قطع · ` : ''}الإجمالي:
                   </span>
-                  <strong className="text-base sm:text-lg font-black text-[#0F171F] dark:text-white">
+                  <strong className="text-base sm:text-lg font-black text-[#1E2B33] dark:text-white">
                     {combinedTotalPrice} {currencySymbol}
                   </strong>
                 </div>
-                <span className="text-[#CFDCE4] dark:text-[#364F59]" aria-hidden="true">·</span>
+                <span className="text-[#CFDCE4] dark:text-[#345E67]" aria-hidden="true">·</span>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs text-[#525E68] dark:text-[#A6B6C0] font-bold">المتبقي:</span>
-                  <strong className={`text-base font-black ${remainingTotal > 0 ? 'text-[#B55E24] dark:text-[#F0B173]' : 'text-[#177247] dark:text-[#4CD493]'}`}>
+                  <span className="text-xs text-[#7A6B50] dark:text-[#A6B6C0] font-bold">المتبقي:</span>
+                  <strong className={`text-base font-black ${remainingTotal > 0 ? 'text-[#B55E24] dark:text-[#F0A85E]' : 'text-[#264B53] dark:text-[#A9B7C0]'}`}>
                     {remainingTotal} {currencySymbol}
                   </strong>
                 </div>
@@ -1817,7 +1828,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
               extraFinalActions={
                 onSaveOrderBatch ? (
                   <Button
-                    variant="luxury"
+                    variant="outline"
                     size="md"
                     loading={isSaving}
                     onClick={() => handleSave(true)}
@@ -1847,14 +1858,14 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
         {/* Main Scrollable Viewport */}
         <div ref={viewportRef} className={ORDER_MODAL_VIEWPORT_CLASS}>
           {pendingDraft && (
-            <div className="p-3.5 rounded-xl border border-[#154A52]/30 dark:border-[#52BFC9]/35 bg-[#154A52]/8 dark:bg-[#154A52]/25 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="p-3.5 rounded-xl border border-[#1E2B33]/30 dark:border-[#345E67]/35 bg-[#1E2B33]/8 dark:bg-[#264B53]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div className="flex items-start gap-2.5 min-w-0">
-                <RotateCcw className="w-4 h-4 text-[#154A52] dark:text-[#78D3DC] shrink-0 mt-0.5" />
+                <RotateCcw className="w-4 h-4 text-[#1E2B33] dark:text-[#A9B7C0] shrink-0 mt-0.5" />
                 <div className="min-w-0">
-                  <p className="text-xs font-black text-[#0F171F] dark:text-white">
+                  <p className="text-xs font-black text-[#1E2B33] dark:text-white">
                     توجد مسودة طلب غير محفوظة{pendingDraft.newClientName ? ` للعميل «${pendingDraft.newClientName}»` : ''}
                   </p>
-                  <p className="text-[11px] text-[#525E68] dark:text-[#A6B6C0]">
+                  <p className="text-[11px] text-[#7A6B50] dark:text-[#A6B6C0]">
                     هل تريد استكمال إدخال البيانات السابقة أو البدء بطلب جديد؟
                   </p>
                 </div>
@@ -1899,13 +1910,13 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
           )}
 
           {assistantPrefill && (
-            <div className="p-3 rounded-xl border border-[#CC7233]/35 bg-[#FFF8F1] dark:bg-[#1E2E36] text-xs font-bold text-[#763913] dark:text-[#F0B173] flex items-center justify-between gap-2">
+            <div className="p-3 rounded-xl border border-[#E08A3C]/35 bg-[#FFF8F1] dark:bg-[#1E2E36] text-xs font-bold text-[#763913] dark:text-[#F0A85E] flex items-center justify-between gap-2">
               <span>تم تجهيز هذه المسودة عبر مساعد غُرزة الذكي — راجع التفاصيل والمقاسات ثم اضغط «حفظ الطلب».</span>
             </div>
           )}
 
           {validationError && (
-            <div id="guide-thobe-validation-alert" className="p-3.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-500/40 rounded-xl text-rose-800 dark:text-rose-200 text-xs font-bold flex items-center justify-between gap-2">
+            <div id="guide-thobe-validation-alert" className="atelier-field-shake p-3.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-500/40 rounded-xl text-rose-800 dark:text-rose-200 text-xs font-bold flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
                 <span>{validationError}</span>
@@ -1933,12 +1944,12 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
               <div className="lg:col-span-7 xl:col-span-8 space-y-4 sm:space-y-5">
                 {/* 1. Client Section */}
                 <section id="guide-thobe-client-section" className={`${ORDER_MODAL_CARD_CLASS} p-4 sm:p-5 space-y-3.5`}>
-                  <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2.5 border-b border-[#E6EDF2] dark:border-[#243842]">
+                  <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2.5 border-b border-[#E6EDF2] dark:border-[#345E67]">
                     <div className="flex items-center gap-2">
-                      <span className="w-7 h-7 rounded-lg bg-[#CC7233]/14 text-[#B55E24] dark:text-[#F0B173] flex items-center justify-center shrink-0">
+                      <span className="w-7 h-7 rounded-lg bg-[#E08A3C]/14 text-[#B55E24] dark:text-[#F0A85E] flex items-center justify-center shrink-0">
                         <User className="w-4 h-4" />
                       </span>
-                      <h3 className="text-sm sm:text-base font-black text-[#0F171F] dark:text-white">
+                      <h3 className="text-sm sm:text-base font-black text-[#1E2B33] dark:text-white">
                         1. العميل
                       </h3>
                     </div>
@@ -1948,7 +1959,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                         <button
                           type="button"
                           onClick={handleApplyLastClientOrderSpecs}
-                          className="min-h-[40px] px-3 py-1.5 rounded-xl border border-[#154A52]/25 dark:border-[#4CD493]/35 bg-[#154A52]/8 dark:bg-[#154A52]/30 text-[#154A52] dark:text-[#78D3DC] text-xs font-black flex items-center gap-1.5 hover:bg-[#154A52]/14 transition-colors cursor-pointer"
+                          className="min-h-[40px] px-3 py-1.5 rounded-xl border border-[#1E2B33]/25 dark:border-[#345E67]/35 bg-[#1E2B33]/8 dark:bg-[#264B53]/35 text-[#1E2B33] dark:text-[#A9B7C0] text-xs font-black flex items-center gap-1.5 hover:bg-[#1E2B33]/14 transition-colors cursor-pointer"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
                           <span>استنساخ آخر طلب (#{lastClientThobeOrder.orderNumber})</span>
@@ -1994,9 +2005,9 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                       </div>
 
                       {isClientDropdownOpen && (
-                        <div className="absolute right-0 left-0 top-full mt-1.5 z-30 max-h-64 overflow-y-auto rounded-2xl border border-[#CFDCE4] dark:border-[#364F59] bg-white dark:bg-[#16242C] shadow-xl divide-y divide-[#EDF2F6] dark:divide-[#243842]">
+                        <div className="absolute right-0 left-0 top-full mt-1.5 z-30 max-h-64 overflow-y-auto rounded-2xl border border-[#CFDCE4] dark:border-[#345E67] bg-white dark:bg-[#244951] shadow-xl divide-y divide-[#EDF2F6] dark:divide-[#345E67]">
                           {filteredClients.length === 0 ? (
-                            <div className="p-4 text-center text-xs sm:text-sm text-[#525E68] dark:text-[#A6B6C0]">
+                            <div className="p-4 text-center text-xs sm:text-sm text-[#7A6B50] dark:text-[#A6B6C0]">
                               لا يوجد عميل مطابق لـ "{clientQuery}"
                             </div>
                           ) : (
@@ -2013,10 +2024,10 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                                 }`}
                               >
                                 <div className="min-w-0">
-                                  <div className="text-sm font-black text-[#0F171F] dark:text-white truncate">
+                                  <div className="text-sm font-black text-[#1E2B33] dark:text-white truncate">
                                     {c.name}
                                   </div>
-                                  <div className="text-xs text-[#525E68] dark:text-[#A6B6C0] flex items-center gap-1.5 mt-0.5">
+                                  <div className="text-xs text-[#7A6B50] dark:text-[#A6B6C0] flex items-center gap-1.5 mt-0.5">
                                     <span dir="ltr" className="tabular-nums">{c.phone || 'بدون جوال'}</span>
                                     {c.city && (
                                       <>
@@ -2026,7 +2037,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                                     )}
                                   </div>
                                 </div>
-                                <span className="text-xs font-bold text-[#154A52] dark:text-[#78D3DC] shrink-0">
+                                <span className="text-xs font-bold text-[#1E2B33] dark:text-[#A9B7C0] shrink-0">
                                   {c.measurements?.thobeFrontLength || c.measurements?.totalLength
                                     ? 'مقاسات محفوظة'
                                     : 'اختيار'}
@@ -2043,10 +2054,10 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                   {!isNewClient && selectedClientId && newClientName.trim() && !showExpressClientEdit ? (
                     <div className={`p-3.5 ${ORDER_MODAL_INSET_CLASS} flex items-center justify-between gap-3`}>
                       <div className="min-w-0 space-y-0.5">
-                        <div className="text-sm sm:text-base font-black text-[#0F171F] dark:text-white truncate">
+                        <div className="text-sm sm:text-base font-black text-[#1E2B33] dark:text-white truncate">
                           {newClientName}
                         </div>
-                        <div className="text-xs text-[#525E68] dark:text-[#A6B6C0] flex flex-wrap items-center gap-2">
+                        <div className="text-xs text-[#7A6B50] dark:text-[#A6B6C0] flex flex-wrap items-center gap-2">
                           <span dir="ltr" className="tabular-nums font-bold">
                             {newClientPhone || 'بدون جوال'}
                           </span>
@@ -2061,7 +2072,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setShowExpressClientEdit(true)}
-                        className="min-h-[40px] px-3 py-1.5 rounded-xl border border-[#CFDCE4] dark:border-[#364F59] bg-white dark:bg-[#1B2B34] text-xs font-bold text-[#154A52] dark:text-[#78D3DC] hover:border-[#8A6B3E] flex items-center gap-1.5 shrink-0 cursor-pointer"
+                        className="min-h-[40px] px-3 py-1.5 rounded-xl border border-[#D1BC8E] dark:border-[#345E67] bg-white dark:bg-[#244951] text-xs font-bold text-[#1E2B33] dark:text-[#A9B7C0] hover:border-[#8A6B3E] flex items-center gap-1.5 shrink-0 cursor-pointer"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                         <span>تعديل</span>
@@ -2071,7 +2082,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                     <div className="space-y-3">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="space-y-1.5">
-                          <label className="block text-xs font-black text-[#171C20] dark:text-stone-200">
+                          <label className="block text-xs font-black text-[#1E2B33] dark:text-stone-200">
                             اسم العميل <span className="text-rose-600">*</span>
                           </label>
                           <input
@@ -2083,7 +2094,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                           />
                         </div>
                         <div className="space-y-1.5">
-                          <label className="block text-xs font-black text-[#171C20] dark:text-stone-200">
+                          <label className="block text-xs font-black text-[#1E2B33] dark:text-stone-200">
                             رقم الجوال
                           </label>
                           <input
@@ -2099,7 +2110,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
 
                       {showExpressCityInput || newClientCity ? (
                         <div className="space-y-1.5">
-                          <label className="block text-xs font-bold text-[#525E68] dark:text-[#A6B6C0]">
+                          <label className="block text-xs font-bold text-[#7A6B50] dark:text-[#A6B6C0]">
                             المدينة (اختياري)
                           </label>
                           <input
@@ -2114,7 +2125,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                         <button
                           type="button"
                           onClick={() => setShowExpressCityInput(true)}
-                          className="text-xs font-bold text-[#525E68] dark:text-[#A6B6C0] hover:text-[#154A52] dark:hover:text-white inline-flex items-center gap-1 cursor-pointer py-1"
+                          className="text-xs font-bold text-[#7A6B50] dark:text-[#A6B6C0] hover:text-[#1E2B33] dark:hover:text-white inline-flex items-center gap-1 cursor-pointer py-1"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>إضافة المدينة (اختياري)</span>
@@ -2126,12 +2137,12 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
 
                 {/* 2. Thobe Pieces & Pricing Section (Large, Clean Rows) */}
                 <section id="guide-thobe-fabric-section" className={`${ORDER_MODAL_CARD_CLASS} p-4 sm:p-5 space-y-4`}>
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#E6EDF2] dark:border-[#243842]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#E6EDF2] dark:border-[#345E67]">
                     <div className="flex items-center gap-2">
-                      <span className="w-7 h-7 rounded-lg bg-[#CC7233]/14 text-[#B55E24] dark:text-[#F0B173] flex items-center justify-center shrink-0">
+                      <span className="w-7 h-7 rounded-lg bg-[#E08A3C]/14 text-[#B55E24] dark:text-[#F0A85E] flex items-center justify-center shrink-0">
                         <Scissors className="w-4 h-4" />
                       </span>
-                      <h3 className="text-sm sm:text-base font-black text-[#0F171F] dark:text-white">
+                      <h3 className="text-sm sm:text-base font-black text-[#1E2B33] dark:text-white">
                         2. القماش والسعر {pieces.length > 1 ? `(${pieces.length})` : ''}
                       </h3>
                     </div>
@@ -2139,13 +2150,13 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                     <button
                       type="button"
                       onClick={() => handleChangeEntryMode('wizard')}
-                      className="min-h-[38px] px-3 rounded-xl text-xs font-black text-[#154A52] dark:text-[#78D3DC] hover:bg-[#EDF2F6] dark:hover:bg-[#1E313B] cursor-pointer transition-colors"
+                      className="min-h-[38px] px-3 rounded-xl text-xs font-black text-[#1E2B33] dark:text-[#A9B7C0] hover:bg-[#F5E9D0] dark:hover:bg-[#264B53] cursor-pointer transition-colors"
                     >
                       فتح المعاينة 2D ←
                     </button>
                   </div>
 
-                  <div className="divide-y divide-[#E6EDF2] dark:divide-[#243842]">
+                  <div className="divide-y divide-[#E6EDF2] dark:divide-[#345E67]">
                     {pieces.map((piece, idx) => {
                       const isSpecsOpen = Boolean(expandedExpressPieceUids[piece.uid]);
                       const pieceCollar = COLLAR_STYLES.find(
@@ -2173,7 +2184,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                         <div key={piece.uid} className={idx > 0 ? 'pt-5 mt-5 space-y-4' : 'space-y-4'}>
                           {pieces.length > 1 && (
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-sm font-black text-[#154A52] dark:text-[#F0B173] tabular-nums">
+                              <span className="text-sm font-black text-[#1E2B33] dark:text-[#F0A85E] tabular-nums">
                                 قطعة #{idx + 1} · {piece.garmentType}
                               </span>
                               <div className="flex items-center gap-2">
@@ -2181,7 +2192,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => handleAddPiece(piece.uid)}
-                                    className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[#CFDCE4] dark:border-[#364F59] text-xs font-bold text-[#525E68] dark:text-[#D0DBE2] hover:bg-[#EDF2F6] dark:hover:bg-[#1E313B] flex items-center gap-1.5 cursor-pointer"
+                                    className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[#CFDCE4] dark:border-[#345E67] text-xs font-bold text-[#7A6B50] dark:text-[#F2F4F5] hover:bg-[#EDF2F6] dark:hover:bg-[#1E313B] flex items-center gap-1.5 cursor-pointer"
                                   >
                                     <Copy className="w-3.5 h-3.5" />
                                     <span>تكرار</span>
@@ -2190,7 +2201,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => handleRemovePiece(piece.uid)}
-                                  className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[#D83E53]/30 text-xs font-bold text-[#BD2B3F] dark:text-[#EE687B] hover:bg-[#D83E53]/10 flex items-center gap-1.5 cursor-pointer"
+                                  className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[#B94A58]/30 text-xs font-bold text-[#B94A58] dark:text-[#E87E8B] hover:bg-[#B94A58]/10 flex items-center gap-1.5 cursor-pointer"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                   <span>حذف</span>
@@ -2202,10 +2213,10 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                           {/* Row A: Fabric Source + Fabric Select (Spacious, Full Labels) */}
                           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
                             <div className="sm:col-span-4 space-y-1.5">
-                              <label className="block text-xs font-black text-[#171C20] dark:text-stone-200">
+                              <label className="block text-xs font-black text-[#1E2B33] dark:text-stone-200">
                                 مصدر القماش
                               </label>
-                              <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#EDF2F6] dark:bg-[#0C161D] border border-[#CFDCE4] dark:border-[#304750]">
+                              <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#EDF2F6] dark:bg-[#141E26] border border-[#CFDCE4] dark:border-[#345E67]">
                                 {[
                                   { id: 'inventory' as const, label: 'المخزون' },
                                   { id: 'client_provided' as const, label: 'من العميل' },
@@ -2227,8 +2238,8 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                                       }}
                                       className={`min-h-[40px] px-2 rounded-lg text-xs font-black transition-colors cursor-pointer ${
                                         active
-                                          ? 'bg-[#154A52] text-white shadow-2xs'
-                                          : 'text-[#525E68] dark:text-[#A6B6C0] hover:text-[#0F171F] dark:hover:text-white'
+                                          ? 'bg-[#1E2B33] text-white shadow-2xs'
+                                          : 'text-[#7A6B50] dark:text-[#A6B6C0] hover:text-[#1E2B33] dark:hover:text-white'
                                       }`}
                                     >
                                       {src.label}
@@ -2239,7 +2250,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                             </div>
 
                             <div className="sm:col-span-8 space-y-1.5">
-                              <label className="block text-xs font-black text-[#171C20] dark:text-stone-200">
+                              <label className="block text-xs font-black text-[#1E2B33] dark:text-stone-200">
                                 {piece.fabricSource === 'inventory' ? 'صنف القماش من المخزون' : 'وصف قماش العميل'}
                               </label>
                               {piece.fabricSource === 'inventory' ? (
@@ -2278,7 +2289,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                           {/* Row B: Price & Meters — Prominent Large Inputs + Comfortable Touch Presets */}
                           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
                             <div className="sm:col-span-6 space-y-1.5">
-                              <label className="block text-xs font-black text-[#171C20] dark:text-stone-200">
+                              <label className="block text-xs font-black text-[#1E2B33] dark:text-stone-200">
                                 سعر التفصيل ({currencySymbol}) <span className="text-rose-600">*</span>
                               </label>
                               <div className="relative">
@@ -2295,7 +2306,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                                   }}
                                   className="kh-input w-full min-h-[52px] pl-14 pr-3.5 text-xl font-black tabular-nums text-center"
                                 />
-                                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#525E68] dark:text-[#A6B6C0] pointer-events-none">
+                                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#7A6B50] dark:text-[#A6B6C0] pointer-events-none">
                                   {currencySymbol}
                                 </span>
                               </div>
@@ -2326,11 +2337,11 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                                 return (
                                   <>
                                     <div className="flex items-center justify-between gap-2">
-                                      <label className="block text-xs font-black text-[#171C20] dark:text-stone-200">
+                                      <label className="block text-xs font-black text-[#1E2B33] dark:text-stone-200">
                                         الأمتار المستهلكة
                                       </label>
                                       {!piece.isMetersManual ? (
-                                        <span className="text-[11px] font-bold text-[#154A52] dark:text-[#78D3DC] tabular-nums">
+                                        <span className="text-[11px] font-bold text-[#1E2B33] dark:text-[#A9B7C0] tabular-nums">
                                           تلقائي حسب المقاس ({autoPieceMeters} م)
                                         </span>
                                       ) : (
@@ -2343,7 +2354,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                                               isMetersManual: false,
                                             }))
                                           }
-                                          className="text-[11px] font-black text-[#CC7233] hover:underline cursor-pointer tabular-nums"
+                                          className="text-[11px] font-black text-[#E08A3C] hover:underline cursor-pointer tabular-nums"
                                         >
                                           تلقائي: {autoPieceMeters} م
                                         </button>
@@ -2392,8 +2403,8 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                                             }
                                             className={`min-h-[46px] min-w-[46px] px-2.5 rounded-xl border text-xs font-black cursor-pointer tabular-nums transition-colors ${
                                               Number(piece.fabricMeters) === mVal
-                                                ? 'bg-[#154A52] text-white border-[#154A52] shadow-2xs'
-                                                : 'bg-[#EDF2F6] dark:bg-[#0C161D] text-[#525E68] dark:text-[#D0DBE2] border-[#CFDCE4] dark:border-[#304750] hover:border-[#8A6B3E]'
+                                                ? 'bg-[#1E2B33] text-white border-[#1E2B33] shadow-2xs'
+                                                : 'bg-[#F0E2C6] dark:bg-[#141E26] text-[#7A6B50] dark:text-[#F2F4F5] border-[#D1BC8E] dark:border-[#345E67] hover:border-[#8A6B3E]'
                                             }`}
                                           >
                                             {mVal}م
@@ -2410,8 +2421,8 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                                         }`}
                                       >
                                         {projectedBalance.isShortage
-                                          ? `عجز بالمخزون: متاح ${projectedBalance.effectiveAvailable} ${projectedBalance.unit}`
-                                          : `المتبقي بالمخزون بعد الخصم: ${projectedBalance.remainingAfterSave} ${projectedBalance.unit}`}
+                                          ? `عجز بالمخزون: متاح ${projectedBalance.effectiveAvailable} ${formatFabricUnitAr(projectedBalance.unit)}`
+                                          : `المتبقي بالمخزون بعد الخصم: ${projectedBalance.remainingAfterSave} ${formatFabricUnitAr(projectedBalance.unit)}`}
                                       </p>
                                     )}
                                   </>
@@ -2455,8 +2466,8 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                                       }
                                       className={`w-9 h-9 rounded-full border transition-transform cursor-pointer flex items-center justify-center ${
                                         isSel
-                                          ? 'ring-2 ring-[#CC7233] ring-offset-2 dark:ring-offset-[#0F1B23] border-stone-600 scale-110'
-                                          : 'border-stone-300 dark:border-[#3E5358] hover:scale-105'
+                                          ? 'ring-2 ring-[#E08A3C] ring-offset-2 dark:ring-offset-[#141E26] border-stone-600 scale-110'
+                                          : 'border-stone-300 dark:border-[#345E67] hover:scale-105'
                                       }`}
                                       style={{ backgroundColor: clr.id }}
                                     />
@@ -2473,7 +2484,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                                   [piece.uid]: !prev[piece.uid],
                                 }))
                               }
-                              className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#CFDCE4] dark:border-[#304750] bg-[#FAFBFD] dark:bg-[#0C161D] hover:border-[#8A6B3E] text-xs font-bold text-[#154A52] dark:text-[#78D3DC] flex items-center justify-between sm:justify-start gap-2 cursor-pointer transition-colors"
+                              className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D1BC8E] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#141E26] hover:border-[#8A6B3E] text-xs font-bold text-[#1E2B33] dark:text-[#A9B7C0] flex items-center justify-between sm:justify-start gap-2 cursor-pointer transition-colors"
                             >
                               <span className="truncate">
                                 {hasRegisteredColors && (piece.selectedColorName || piece.thobeDesign.thobeColorName)
@@ -2489,9 +2500,9 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                           </div>
 
                           {isSpecsOpen && (
-                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-3 border-t border-[#E6EDF2] dark:border-[#243842] animate-in fade-in duration-150">
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-3 border-t border-[#E6EDF2] dark:border-[#345E67] animate-in fade-in duration-150">
                               <div className="space-y-1">
-                                <label className="block text-xs font-bold text-[#525E68] dark:text-[#A6B6C0]">
+                                <label className="block text-xs font-bold text-[#7A6B50] dark:text-[#A6B6C0]">
                                   الياقة
                                 </label>
                                 <Select
@@ -2519,7 +2530,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                               </div>
 
                               <div className="space-y-1">
-                                <label className="block text-xs font-bold text-[#525E68] dark:text-[#A6B6C0]">
+                                <label className="block text-xs font-bold text-[#7A6B50] dark:text-[#A6B6C0]">
                                   الكبك
                                 </label>
                                 <Select
@@ -2543,7 +2554,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                               </div>
 
                               <div className="space-y-1">
-                                <label className="block text-xs font-bold text-[#525E68] dark:text-[#A6B6C0]">
+                                <label className="block text-xs font-bold text-[#7A6B50] dark:text-[#A6B6C0]">
                                   الجيب
                                 </label>
                                 <Select
@@ -2567,7 +2578,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                               </div>
 
                               <div className="space-y-1">
-                                <label className="block text-xs font-bold text-[#525E68] dark:text-[#A6B6C0]">
+                                <label className="block text-xs font-bold text-[#7A6B50] dark:text-[#A6B6C0]">
                                   الجبزور
                                 </label>
                                 <Select
@@ -2592,7 +2603,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
 
                               {!hasRegisteredColors && (
                                 <div className="space-y-1">
-                                  <label className="block text-xs font-bold text-[#525E68] dark:text-[#A6B6C0]">
+                                  <label className="block text-xs font-bold text-[#7A6B50] dark:text-[#A6B6C0]">
                                     اللون
                                   </label>
                                   <Select
@@ -2626,7 +2637,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                               )}
 
                               <div className="space-y-1 col-span-2 sm:col-span-1">
-                                <label className="block text-xs font-bold text-[#525E68] dark:text-[#A6B6C0]">
+                                <label className="block text-xs font-bold text-[#7A6B50] dark:text-[#A6B6C0]">
                                   ملاحظة للخياط
                                 </label>
                                 <input
@@ -2651,7 +2662,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                       type="button"
                       id="btn-add-extra-thobe-piece"
                       onClick={() => handleAddPiece()}
-                      className="w-full min-h-[46px] px-4 py-2 rounded-xl border border-dashed border-[#154A52]/35 dark:border-[#78D3DC]/35 hover:bg-[#EDF2F6] dark:hover:bg-[#13222B] text-[#154A52] dark:text-[#78D3DC] text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                      className="w-full min-h-[46px] px-4 py-2 rounded-xl border border-dashed border-[#1E2B33]/35 dark:border-[#345E67]/35 hover:bg-[#F5E9D0] dark:hover:bg-[#264B53] text-[#1E2B33] dark:text-[#A9B7C0] text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition-colors cursor-pointer"
                     >
                       <Plus className="w-4 h-4" />
                       <span>إضافة ثوب آخر بنفس المقاسات</span>
@@ -2661,15 +2672,18 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
 
                 {/* 3. Measurements Section (2-Col Touch-Friendly on Mobile, Core 6 + Expandable Secondary) */}
                 <section id="guide-thobe-measurements-section" className={`${ORDER_MODAL_CARD_CLASS} p-4 sm:p-5 space-y-3.5`}>
-                  <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2.5 border-b border-[#E6EDF2] dark:border-[#243842]">
+                  <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2.5 border-b border-[#E6EDF2] dark:border-[#345E67]">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="w-7 h-7 rounded-lg bg-[#CC7233]/14 text-[#B55E24] dark:text-[#F0B173] flex items-center justify-center shrink-0">
+                      <span className="w-7 h-7 rounded-lg bg-[#E08A3C]/14 text-[#B55E24] dark:text-[#F0A85E] flex items-center justify-center shrink-0">
                         <Ruler className="w-4 h-4" />
                       </span>
-                      <h3 className="text-sm sm:text-base font-black text-[#0F171F] dark:text-white">
+                      <h3 className="text-sm sm:text-base font-black text-[#1E2B33] dark:text-white">
                         3. المقاسات
                       </h3>
-                      <span className="text-xs font-bold text-[#525E68] dark:text-[#A6B6C0]">
+                      <span className="px-2 py-0.5 rounded-md bg-[#FBF3E2] dark:bg-[#141E26] border border-[#DECDA6] dark:border-[#345E67] text-[10.5px] font-black text-[#7E5514] dark:text-[#F4DC9F]">
+                        القياس بـ: {unit === 'cm' ? 'سم' : 'إنش'}
+                      </span>
+                      <span className="text-xs font-bold text-[#7A6B50] dark:text-[#A9B7C0]">
                         ·{' '}
                         {measurementSource === 'client'
                           ? 'من ملف العميل'
@@ -2689,7 +2703,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                             ? handleRestoreDefaultMeasurements
                             : handleClearMeasurements
                         }
-                        className="min-h-[40px] px-3 rounded-xl border border-[#CFDCE4] dark:border-[#364F59] text-xs font-bold text-[#525E68] dark:text-[#D0DBE2] hover:text-[#154A52] dark:hover:text-white cursor-pointer"
+                        className="min-h-[40px] px-3 rounded-xl border border-[#D1BC8E] dark:border-[#345E67] text-xs font-bold text-[#7A6B50] dark:text-[#F2F4F5] hover:text-[#1E2B33] dark:hover:text-white cursor-pointer"
                       >
                         {measurementSource === 'cleared' ? 'تعبئة افتراضية' : 'تفريغ'}
                       </button>
@@ -2716,7 +2730,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                       { label: 'الكبك', val: wrist, setVal: setWrist },
                     ].map((f, i) => (
                       <div key={i} className="space-y-1.5">
-                        <label className="block text-xs font-black text-[#171C20] dark:text-stone-200 truncate">
+                        <label className="block text-xs font-black text-[#1E2B33] dark:text-stone-200 truncate">
                           {f.label}
                         </label>
                         <input
@@ -2738,7 +2752,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowSecondaryMeasurements((prev) => !prev)}
-                      className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#CFDCE4] dark:border-[#304750] bg-[#FAFBFD] dark:bg-[#0C161D] hover:border-[#8A6B3E] text-xs font-bold text-[#154A52] dark:text-[#78D3DC] flex items-center justify-between gap-2 cursor-pointer transition-colors"
+                      className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D1BC8E] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#141E26] hover:border-[#8A6B3E] text-xs font-bold text-[#1E2B33] dark:text-[#A9B7C0] flex items-center justify-between gap-2 cursor-pointer transition-colors"
                     >
                       <span className="truncate tabular-nums">
                         {showSecondaryMeasurements
@@ -2758,7 +2772,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                     </button>
 
                     {showSecondaryMeasurements && (
-                      <div className="mt-3 pt-3 border-t border-[#E6EDF2] dark:border-[#243842] space-y-3 animate-in fade-in duration-150">
+                      <div className="mt-3 pt-3 border-t border-[#E6EDF2] dark:border-[#345E67] space-y-3 animate-in fade-in duration-150">
                         <div className="grid grid-cols-3 gap-2.5">
                           {[
                             { label: 'طول خلف', val: thobeBackLength, setVal: setThobeBackLength },
@@ -2766,7 +2780,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                             { label: 'وسع الجلوة', val: thobeBottomWidth, setVal: setThobeBottomWidth },
                           ].map((f, i) => (
                             <div key={i} className="space-y-1">
-                              <label className="block text-xs font-bold text-[#525E68] dark:text-[#A6B6C0] truncate">
+                              <label className="block text-xs font-bold text-[#7A6B50] dark:text-[#A6B6C0] truncate">
                                 {f.label}
                               </label>
                               <input
@@ -2793,7 +2807,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
 
                         <div className="space-y-2">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-[#525E68] dark:text-[#A6B6C0]">
+                            <span className="text-xs font-bold text-[#7A6B50] dark:text-[#A6B6C0]">
                               قياسات مخصصة
                             </span>
                             <Button
@@ -2831,7 +2845,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handleRemoveCustomField(field.id)}
-                                className="min-h-[42px] min-w-[42px] flex items-center justify-center text-[#D83E53] hover:bg-[#D83E53]/10 rounded-xl cursor-pointer"
+                                className="min-h-[42px] min-w-[42px] flex items-center justify-center text-[#B94A58] hover:bg-[#B94A58]/10 rounded-xl cursor-pointer"
                                 aria-label="حذف"
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -2848,11 +2862,11 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
               {/* Side / Checkout Column: Payment & Delivery Date */}
               <div className="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-1">
                 <section id="guide-thobe-payment-section" className={`${ORDER_MODAL_CARD_CLASS} p-4 sm:p-5 space-y-4`}>
-                  <div className="flex items-center gap-2 pb-2.5 border-b border-[#E6EDF2] dark:border-[#243842]">
-                    <span className="w-7 h-7 rounded-lg bg-[#CC7233]/14 text-[#B55E24] dark:text-[#F0B173] flex items-center justify-center shrink-0">
-                      <DollarSign className="w-4 h-4" />
+                  <div className="flex items-center gap-2 pb-2.5 border-b border-[#E6EDF2] dark:border-[#345E67]">
+                    <span className="w-7 h-7 rounded-lg bg-[#E08A3C]/14 text-[#B55E24] dark:text-[#F0A85E] flex items-center justify-center shrink-0">
+                      <Wallet className="w-4 h-4" />
                     </span>
-                    <h3 className="text-sm sm:text-base font-black text-[#0F171F] dark:text-white">
+                    <h3 className="text-sm sm:text-base font-black text-[#1E2B33] dark:text-white">
                       4. الدفع والتسليم
                     </h3>
                   </div>
@@ -2860,18 +2874,18 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                   {/* High-Contrast Total & Remaining Display */}
                   <div className={`p-3.5 ${ORDER_MODAL_INSET_CLASS} grid grid-cols-2 gap-3 tabular-nums`}>
                     <div>
-                      <span className="text-[11px] text-[#525E68] dark:text-[#A6B6C0] font-bold block">
+                      <span className="text-[11px] text-[#7A6B50] dark:text-[#A6B6C0] font-bold block">
                         الإجمالي ({pieces.length} {pieces.length === 1 ? 'قطعة' : 'قطع'})
                       </span>
-                      <strong className="text-xl font-black text-[#0F171F] dark:text-white">
+                      <strong className="text-xl font-black text-[#1E2B33] dark:text-white">
                         {combinedTotalPrice} <span className="text-xs font-bold">{currencySymbol}</span>
                       </strong>
                     </div>
                     <div className="text-left border-r border-[#CFDCE4] dark:border-[#2A3F4B] pr-3">
-                      <span className="text-[11px] text-[#525E68] dark:text-[#A6B6C0] font-bold block">
+                      <span className="text-[11px] text-[#7A6B50] dark:text-[#A6B6C0] font-bold block">
                         المتبقي
                       </span>
-                      <strong className={`text-xl font-black ${remainingTotal > 0 ? 'text-[#B55E24] dark:text-[#F0B173]' : 'text-[#177247] dark:text-[#4CD493]'}`}>
+                      <strong className={`text-xl font-black ${remainingTotal > 0 ? 'text-[#B55E24] dark:text-[#F0A85E]' : 'text-[#264B53] dark:text-[#A9B7C0]'}`}>
                         {remainingTotal} <span className="text-xs font-bold">{currencySymbol}</span>
                       </strong>
                     </div>
@@ -2879,7 +2893,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
 
                   {/* Deposit Input + Large Quick-Select Buttons */}
                   <div className="space-y-2.5">
-                    <label className="block text-xs font-black text-[#171C20] dark:text-stone-200">
+                    <label className="block text-xs font-black text-[#1E2B33] dark:text-stone-200">
                       العربون المستلم ({currencySymbol})
                     </label>
                     <input
@@ -2900,7 +2914,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                           setDeposit(isNaN(parsed) ? '' : Math.max(0, parsed));
                         }
                       }}
-                      className={`kh-input w-full min-h-[52px] px-3.5 text-xl font-black text-center text-[#177247] dark:text-[#4CD493] tabular-nums ${
+                      className={`kh-input w-full min-h-[52px] px-3.5 text-xl font-black text-center text-[#264B53] dark:text-[#A9B7C0] tabular-nums ${
                         hasExistingRecordedPayments ? 'opacity-70 cursor-not-allowed' : ''
                       }`}
                     />
@@ -2911,8 +2925,8 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                           onClick={() => setDeposit(0)}
                           className={`min-h-[42px] px-2 rounded-xl border text-xs font-black transition-colors cursor-pointer ${
                             Number(deposit) === 0 || deposit === ''
-                              ? 'bg-[#154A52] text-white border-[#154A52]'
-                              : 'bg-[#EDF2F6] dark:bg-[#0C161D] border-[#CFDCE4] dark:border-[#304750] text-[#525E68] dark:text-[#D0DBE2]'
+                              ? 'bg-[#1E2B33] text-white border-[#1E2B33]'
+                              : 'bg-[#F0E2C6] dark:bg-[#141E26] border-[#D1BC8E] dark:border-[#345E67] text-[#7A6B50] dark:text-[#F2F4F5]'
                           }`}
                         >
                           بدون (0)
@@ -2922,8 +2936,8 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                           onClick={() => setDeposit(parseFloat((combinedTotalPrice * 0.5).toFixed(2)))}
                           className={`min-h-[42px] px-2 rounded-xl border text-xs font-black transition-colors cursor-pointer ${
                             Math.abs((Number(deposit) || 0) - combinedTotalPrice * 0.5) < 0.05
-                              ? 'bg-[#154A52] text-white border-[#154A52]'
-                              : 'bg-[#EDF2F6] dark:bg-[#0C161D] border-[#CFDCE4] dark:border-[#304750] text-[#154A52] dark:text-[#78D3DC]'
+                              ? 'bg-[#1E2B33] text-white border-[#1E2B33]'
+                              : 'bg-[#F0E2C6] dark:bg-[#141E26] border-[#D1BC8E] dark:border-[#345E67] text-[#1E2B33] dark:text-[#A9B7C0]'
                           }`}
                         >
                           نصف (50%)
@@ -2933,7 +2947,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                           onClick={() => setDeposit(combinedTotalPrice)}
                           className={`min-h-[42px] px-2 rounded-xl border text-xs font-black transition-colors cursor-pointer ${
                             Math.abs((Number(deposit) || 0) - combinedTotalPrice) < 0.05
-                              ? 'bg-[#1F8F5A] text-white border-[#1F8F5A]'
+                              ? 'bg-[#264B53] text-white border-[#264B53]'
                               : 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/35 text-emerald-800 dark:text-emerald-300'
                           }`}
                         >
@@ -2962,8 +2976,8 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                             onClick={() => setPaymentMethod(m.id as any)}
                             className={`min-h-[46px] px-2.5 rounded-xl border text-xs font-black flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                               active
-                                ? 'bg-[#154A52] text-white border-[#154A52] shadow-2xs'
-                                : 'bg-[#EDF2F6]/70 dark:bg-[#0C161D] text-[#374151] dark:text-stone-300 border-[#CFDCE4] dark:border-[#304750] hover:border-[#8A6B3E]'
+                                ? 'bg-[#1E2B33] text-white border-[#1E2B33] shadow-2xs'
+                                : 'bg-[#F0E2C6]/70 dark:bg-[#141E26] text-[#374151] dark:text-stone-300 border-[#D1BC8E] dark:border-[#345E67] hover:border-[#8A6B3E]'
                             }`}
                           >
                             <m.Icon className="w-4 h-4 shrink-0" />
@@ -2975,7 +2989,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                   </div>
 
                   {/* Received & Delivery Dates — Side-by-Side Clear Inputs with Duration & Validation */}
-                  <div className="space-y-2.5 pt-3 border-t border-[#E6EDF2] dark:border-[#243842]">
+                  <div className="space-y-2.5 pt-3 border-t border-[#E6EDF2] dark:border-[#345E67]">
                     <OrderDatesFieldGroup
                       receivedDate={receivedDate}
                       deliveryDate={deliveryDate}
@@ -2991,7 +3005,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowExtraDates((prev) => !prev)}
-                      className="min-h-[36px] text-xs font-bold text-[#525E68] dark:text-[#A6B6C0] hover:text-[#0F171F] dark:hover:text-white flex items-center gap-1.5 cursor-pointer"
+                      className="min-h-[36px] text-xs font-bold text-[#7A6B50] dark:text-[#A6B6C0] hover:text-[#1E2B33] dark:hover:text-white flex items-center gap-1.5 cursor-pointer"
                     >
                       {showExtraDates ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                       <span>{showExtraDates ? 'إخفاء موعد البروفة' : 'تعديل موعد البروفة (اختياري)'}</span>
@@ -3011,13 +3025,13 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
               {currentStep === 1 && (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start animate-in fade-in duration-150">
                   <section id="guide-thobe-wizard-client-step" className={`lg:col-span-5 ${ORDER_MODAL_CARD_CLASS} space-y-4`}>
-                    <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[#E6EDF2] dark:border-[#243842]">
+                    <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[#E6EDF2] dark:border-[#345E67]">
                       <div className="min-w-0">
                         <h3 className="text-base font-extrabold text-stone-900 dark:text-white flex items-center gap-2">
                           <User className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                           <span>الخطوة 1: بيانات العميل</span>
                         </h3>
-                        <p className="text-xs text-stone-500 dark:text-[#93A1AA] mt-0.5">
+                        <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5">
                           ابحث بالاسم أو الجوال لجلب المقاسات السابقة، أو سجّل عميلاً جديداً
                         </p>
                       </div>
@@ -3059,7 +3073,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                             className="kh-input pr-9 font-bold"
                           />
                           {isClientDropdownOpen && (
-                            <div className="absolute right-0 left-0 top-full mt-1.5 z-30 max-h-60 overflow-y-auto rounded-xl border border-[#CFDCE4] dark:border-[#364F59] bg-white dark:bg-[#16242C] shadow-xl divide-y divide-[#EDF2F6] dark:divide-[#243842]">
+                            <div className="absolute right-0 left-0 top-full mt-1.5 z-30 max-h-60 overflow-y-auto rounded-xl border border-[#CFDCE4] dark:border-[#345E67] bg-white dark:bg-[#244951] shadow-xl divide-y divide-[#EDF2F6] dark:divide-[#345E67]">
                               {filteredClients.map((c) => (
                                 <button
                                   key={c.id}
@@ -3067,10 +3081,10 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                                   onClick={() => handleSelectClient(c.id)}
                                   className="w-full px-3.5 py-2.5 text-right flex items-center justify-between gap-2 hover:bg-[#EDF2F6] dark:hover:bg-[#1E313B] cursor-pointer"
                                 >
-                                  <span className="text-xs font-black text-[#0F171F] dark:text-white">
+                                  <span className="text-xs font-black text-[#1E2B33] dark:text-white">
                                     {c.name} — <span dir="ltr" className="tabular-nums">{c.phone}</span>
                                   </span>
-                                  <span className="text-[11px] font-bold text-[#154A52] dark:text-[#78D3DC]">
+                                  <span className="text-[11px] font-bold text-[#1E2B33] dark:text-[#A9B7C0]">
                                     اختيار
                                   </span>
                                 </button>
@@ -3083,12 +3097,12 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                           <div className="space-y-2 pt-1">
                             <div className="flex items-center gap-3 text-xs text-stone-600 dark:text-stone-300">
                               <span className="flex items-center gap-1 font-semibold">
-                                <Phone className="w-3.5 h-3.5 text-stone-400 dark:text-[#93A1AA]" />
+                                <Phone className="w-3.5 h-3.5 text-stone-400 dark:text-[#A9B7C0]" />
                                 <span dir="ltr" className="tabular-nums">{newClientPhone || 'بدون هاتف'}</span>
                               </span>
                               {newClientCity && (
                                 <span className="flex items-center gap-1 font-semibold">
-                                  <MapPin className="w-3.5 h-3.5 text-stone-400 dark:text-[#93A1AA]" />
+                                  <MapPin className="w-3.5 h-3.5 text-stone-400 dark:text-[#A9B7C0]" />
                                   <span>{newClientCity}</span>
                                 </span>
                               )}
@@ -3098,10 +3112,10 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                                 <button
                                   type="button"
                                   onClick={handleApplyLastClientOrderSpecs}
-                                  className="min-h-[38px] px-3 py-1 rounded-xl border border-[#154A52]/30 bg-[#154A52]/10 dark:bg-[#154A52]/30 text-[#154A52] dark:text-[#78D3DC] text-xs font-black flex items-center gap-1.5 hover:bg-[#154A52]/20 transition-colors cursor-pointer"
+                                  className="min-h-[38px] px-3 py-1 rounded-xl border border-[#264B53]/30 bg-[#264B53]/10 dark:bg-[#264B53]/30 text-[#1E2B33] dark:text-[#A9B7C0] text-xs font-black flex items-center gap-1.5 hover:bg-[#264B53]/20 transition-colors cursor-pointer"
                                 >
                                   <RotateCcw className="w-3.5 h-3.5" />
-                                  <span>⚡ استنساخ آخر طلب (#{lastClientThobeOrder.orderNumber})</span>
+                                  <span>استنساخ آخر طلب (#{lastClientThobeOrder.orderNumber})</span>
                                 </button>
                               )}
                             </div>
@@ -3159,17 +3173,20 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                   </section>
 
                   <section id="guide-thobe-wizard-measurements-step" className={`lg:col-span-7 ${ORDER_MODAL_CARD_CLASS} space-y-4`}>
-                    <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[#E6EDF2] dark:border-[#243842]">
+                    <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[#E6EDF2] dark:border-[#345E67]">
                       <div className="min-w-0">
                         <h3 className="text-base font-extrabold text-stone-900 dark:text-white flex flex-wrap items-center gap-2">
                           <Ruler className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                           <span>مقاسات الثوب</span>
+                          <span className="px-2 py-0.5 rounded-md bg-[#FBF3E2] dark:bg-[#141E26] border border-[#DECDA6] dark:border-[#345E67] text-[10.5px] font-black text-[#7E5514] dark:text-[#F4DC9F]">
+                            القياس بـ: {unit === 'cm' ? 'سم' : 'إنش'}
+                          </span>
                         <span
                           className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
                             measurementSource === 'client'
                               ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                               : measurementSource === 'order'
-                              ? 'bg-[#154A52]/10 dark:bg-[#1E616B]/30 text-[#154A52] dark:text-[#78D3DC]'
+                              ? 'bg-[#1E2B33]/10 dark:bg-[#264B53]/40 text-[#1E2B33] dark:text-[#A9B7C0]'
                               : measurementSource === 'cleared'
                               ? 'bg-stone-100 dark:bg-[#22353E] text-stone-600 dark:text-stone-300'
                               : 'bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300'
@@ -3184,7 +3201,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                             : 'قياسات افتراضية مقترحة'}
                         </span>
                       </h3>
-                      <p className="text-xs text-stone-500 dark:text-[#93A1AA] mt-0.5">
+                      <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5">
                         القياسات الأساسية المعتمدة بالدقة لضمان ملاءمة الثوب — التحويل بين الإنش والسم يتم تلقائياً
                       </p>
                     </div>
@@ -3197,7 +3214,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                             ? handleRestoreDefaultMeasurements
                             : handleClearMeasurements
                         }
-                        className="text-xs font-bold text-[#525E68] dark:text-[#A6B6C0] hover:text-[#154A52] dark:hover:text-white underline cursor-pointer whitespace-nowrap"
+                        className="text-xs font-bold text-[#7A6B50] dark:text-[#A6B6C0] hover:text-[#1E2B33] dark:hover:text-white underline cursor-pointer whitespace-nowrap"
                       >
                         {measurementSource === 'cleared' ? 'تعبئة افتراضية' : 'تفريغ الكل'}
                       </button>
@@ -3213,36 +3230,41 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-3.5">
-                    {[
-                      { label: 'طول الثوب (الأمام)', val: thobeFrontLength, setVal: setThobeFrontLength },
-                      { label: 'طول الثوب (الخلف)', val: thobeBackLength, setVal: setThobeBackLength },
-                      { label: 'الكتف', val: shoulder, setVal: setShoulder },
-                      { label: 'طول الكم', val: sleeveLength, setVal: setSleeveLength },
-                      { label: 'محيط الصدر', val: chest, setVal: setChest },
-                      { label: 'الوسط / الخصر', val: waist, setVal: setWaist },
-                      { label: 'دوران الرقبة', val: neck, setVal: setNeck },
-                      { label: 'المعصم / الكبك', val: wrist, setVal: setWrist },
-                      { label: 'وسع الجلوة (الأسفل)', val: thobeBottomWidth, setVal: setThobeBottomWidth },
-                    ].map((f, i) => (
-                      <div key={i} className="space-y-1.5">
-                        <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">{f.label}</label>
-                        <div className="relative">
+                  <div className="grid grid-cols-1 lg:grid-cols-[175px_1fr] gap-4 items-center">
+                    <div className="rounded-2xl border border-dashed border-[#E08A3C]/50 dark:border-[#345E67] bg-[#FBF3E2]/90 dark:bg-[#0F1B22]/80 p-3 flex flex-col items-center justify-center">
+                      <ThobeMeasurementGuideSVG
+                        unitLabel={unit === 'inch' ? 'إنش' : 'سم'}
+                        className="w-[152px] h-auto"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-3.5">
+                      {[
+                        { label: 'طول الثوب (الأمام)', val: thobeFrontLength, setVal: setThobeFrontLength },
+                        { label: 'طول الثوب (الخلف)', val: thobeBackLength, setVal: setThobeBackLength },
+                        { label: 'الكتف', val: shoulder, setVal: setShoulder },
+                        { label: 'طول الكم', val: sleeveLength, setVal: setSleeveLength },
+                        { label: 'محيط الصدر', val: chest, setVal: setChest },
+                        { label: 'الوسط / الخصر', val: waist, setVal: setWaist },
+                        { label: 'دوران الرقبة', val: neck, setVal: setNeck },
+                        { label: 'المعصم / الكبك', val: wrist, setVal: setWrist },
+                        { label: 'وسع الجلوة (الأسفل)', val: thobeBottomWidth, setVal: setThobeBottomWidth },
+                      ].map((f, i) => (
+                        <div key={i} className="space-y-1.5">
+                          <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">{f.label}</label>
                           <input
                             type="number"
+                            inputMode="decimal"
                             step="0.5"
                             value={f.val}
                             onChange={(e) =>
                               f.setVal(e.target.value === '' ? '' : parseFloat(e.target.value))
                             }
-                            className="kh-input pl-11 font-black tabular-nums"
+                            className="kh-input min-h-[44px] text-center font-black tabular-nums"
                           />
-                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-[#93A1AA] font-bold pointer-events-none">
-                            {unit === 'inch' ? 'إنش' : 'سم'}
-                          </span>
                         </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </div>
 
                   <div className="pt-3 border-t border-stone-100 dark:border-[#334448]">
@@ -3309,13 +3331,13 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
               {/* STEP 3: القماش */}
               {currentStep === 3 && (
                 <div id="guide-thobe-wizard-fabric-step" className={`${ORDER_MODAL_CARD_CLASS} space-y-4 animate-in fade-in duration-150`}>
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E6EDF2] dark:border-[#243842]">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E6EDF2] dark:border-[#345E67]">
                     <div>
                       <h3 className="text-base font-extrabold text-stone-900 dark:text-white flex items-center gap-2">
                         <Layers className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                         <span>الخطوة 3: القماش والمصدر</span>
                       </h3>
-                      <p className="text-xs text-stone-500 dark:text-[#93A1AA] mt-0.5">
+                      <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5">
                         تحديد مصدر القماش وخصم أمتاره من مخزون المشغل تلقائياً
                       </p>
                     </div>
@@ -3350,22 +3372,38 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                         >
                           {fabrics.map((f) => (
                             <option key={f.id} value={f.id}>
-                              {f.name} ({f.color}) — المتوفر: {f.quantity} {f.unit}
+                              {f.name} ({f.color}) — المتوفر: {f.quantity} {formatFabricUnitAr(f.unit)}
                             </option>
                           ))}
                         </Select>
                       </div>
 
                       {currentFabricObj && (
-                        <div className="p-3.5 bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-500/35 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950 dark:text-amber-200">
-                          <div className="min-w-0 flex-1">
-                            <span className="font-black block text-sm break-words">القماش المحدد: {currentFabricObj.name}</span>
-                            <span className="text-amber-800 dark:text-amber-300 text-xs">
-                              اللون: {primaryPiece.selectedColorName || currentFabricObj.color} · المكان: {currentFabricObj.location || 'المستودع الرئيسي'}
+                        <div className="p-3.5 bg-amber-50/75 dark:bg-amber-950/25 border border-[#E08A3C]/45 dark:border-amber-500/35 rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs text-amber-950 dark:text-amber-200">
+                          <div className="flex items-center gap-3 min-w-0 flex-1">
+                            <span
+                              className="relative w-8 h-8 rounded-lg border border-[#E08A3C]/65 shadow-xs overflow-hidden shrink-0"
+                              style={{ backgroundColor: primaryPiece.selectedColorHex || currentFabricObj.colorHex || '#FBF3E2' }}
+                              aria-hidden="true"
+                            >
+                              <FabricWeaveTextureOverlay
+                                kind={resolveFabricWeaveKind({
+                                  name: currentFabricObj.name,
+                                  category: currentFabricObj.category,
+                                  composition: currentFabricObj.composition,
+                                })}
+                                opacity={0.34}
+                              />
                             </span>
+                            <div className="min-w-0 flex-1">
+                              <span className="font-black block text-sm break-words">القماش المحدد: {currentFabricObj.name}</span>
+                              <span className="text-amber-800 dark:text-amber-300 text-xs">
+                                اللون: {primaryPiece.selectedColorName || currentFabricObj.color} · المكان: {currentFabricObj.location || 'المستودع الرئيسي'}
+                              </span>
+                            </div>
                           </div>
                           <div className="text-left font-black text-sm text-stone-900 dark:text-white shrink-0 tabular-nums">
-                            {currentFabricObj.quantity} {currentFabricObj.unit} متوفرة
+                            {currentFabricObj.quantity} {formatFabricUnitAr(currentFabricObj.unit)} متوفرة
                           </div>
                         </div>
                       )}
@@ -3413,14 +3451,14 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                                     عدد الأمتار المستهلكة
                                   </label>
                                   {!primaryPiece.isMetersManual ? (
-                                    <span className="text-[11px] font-bold text-[#154A52] dark:text-[#78D3DC] tabular-nums">
+                                    <span className="text-[11px] font-bold text-[#1B5363] dark:text-[#9AC9D6] tabular-nums">
                                       تلقائي ({wizardAutoMeters} م)
                                     </span>
                                   ) : (
                                     <button
                                       type="button"
                                       onClick={() => setFabricMeters(wizardAutoMeters, false)}
-                                      className="text-[11px] font-black text-[#CC7233] hover:underline cursor-pointer tabular-nums"
+                                      className="text-[11px] font-black text-[#E08A3C] hover:underline cursor-pointer tabular-nums"
                                     >
                                       حساب تلقائي ({wizardAutoMeters} م)
                                     </button>
@@ -3451,8 +3489,8 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                                       onClick={() => setFabricMeters(mVal, true)}
                                       className={`px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg text-[11px] font-bold cursor-pointer tabular-nums transition-colors ${
                                         Number(fabricMeters) === mVal
-                                          ? 'bg-[#154A52] text-white'
-                                          : 'bg-[#EDF2F6] dark:bg-[#0C161D] text-[#525E68] dark:text-[#A6B6C0] hover:bg-[#DCE5EC]'
+                                          ? 'bg-[#1B5363] text-white'
+                                          : 'bg-[#EDF2F6] dark:bg-[#141E26] text-[#7A6B50] dark:text-[#A6B6C0] hover:bg-[#DCE5EC]'
                                       }`}
                                     >
                                       {mVal} م
@@ -3468,8 +3506,8 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                                     }`}
                                   >
                                     {wizardProjected.isShortage
-                                      ? `عجز بالمخزون: المتاح ${wizardProjected.effectiveAvailable} ${wizardProjected.unit}`
-                                      : `المتبقي بالمخزون بعد الحفظ: ${wizardProjected.remainingAfterSave} ${wizardProjected.unit}`}
+                                      ? `عجز بالمخزون: المتاح ${wizardProjected.effectiveAvailable} ${formatFabricUnitAr(wizardProjected.unit)}`
+                                      : `المتبقي بالمخزون بعد الحفظ: ${wizardProjected.remainingAfterSave} ${formatFabricUnitAr(wizardProjected.unit)}`}
                                   </p>
                                 )}
                               </>
@@ -3681,7 +3719,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => setShowExtendedDesignOptions(true)}
-                                    className="text-[11px] font-bold text-[#B87542] dark:text-[#F0B173] hover:underline cursor-pointer"
+                                    className="text-[11px] font-bold text-[#B87542] dark:text-[#F0A85E] hover:underline cursor-pointer"
                                   >
                                     +{wCollars.hiddenCount} إضافية
                                   </button>
@@ -3714,7 +3752,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => setShowExtendedDesignOptions(true)}
-                                    className="text-[11px] font-bold text-[#B87542] dark:text-[#F0B173] hover:underline cursor-pointer"
+                                    className="text-[11px] font-bold text-[#B87542] dark:text-[#F0A85E] hover:underline cursor-pointer"
                                   >
                                     +{wPlackets.hiddenCount} إضافي
                                   </button>
@@ -3739,7 +3777,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                         )}
 
                         {isWizardGroupVisible('sleeves_pocket') && (
-                          <div className={`space-y-4 ${wizardShowAllDesign ? 'pt-3.5 border-t border-[#E6EDF2] dark:border-[#243842]' : ''}`}>
+                          <div className={`space-y-4 ${wizardShowAllDesign ? 'pt-3.5 border-t border-[#E6EDF2] dark:border-[#345E67]' : ''}`}>
                             <CustomizationSection
                               id="section-sleeve"
                               index={3}
@@ -3750,7 +3788,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => setShowExtendedDesignOptions(true)}
-                                    className="text-[11px] font-bold text-[#B87542] dark:text-[#F0B173] hover:underline cursor-pointer"
+                                    className="text-[11px] font-bold text-[#B87542] dark:text-[#F0A85E] hover:underline cursor-pointer"
                                   >
                                     +{wSleeves.hiddenCount} إضافية
                                   </button>
@@ -3783,7 +3821,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => setShowExtendedDesignOptions(true)}
-                                    className="text-[11px] font-bold text-[#B87542] dark:text-[#F0B173] hover:underline cursor-pointer"
+                                    className="text-[11px] font-bold text-[#B87542] dark:text-[#F0A85E] hover:underline cursor-pointer"
                                   >
                                     +{wCuffs.hiddenCount} إضافي
                                   </button>
@@ -3816,7 +3854,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => setShowExtendedDesignOptions(true)}
-                                    className="text-[11px] font-bold text-[#B87542] dark:text-[#F0B173] hover:underline cursor-pointer"
+                                    className="text-[11px] font-bold text-[#B87542] dark:text-[#F0A85E] hover:underline cursor-pointer"
                                   >
                                     +{wPockets.hiddenCount} إضافي
                                   </button>
@@ -3841,7 +3879,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                         )}
 
                         {isWizardGroupVisible('fabric_color') && (
-                          <div className={`space-y-4 ${wizardShowAllDesign ? 'pt-3.5 border-t border-[#E6EDF2] dark:border-[#243842]' : ''}`}>
+                          <div className={`space-y-4 ${wizardShowAllDesign ? 'pt-3.5 border-t border-[#E6EDF2] dark:border-[#345E67]' : ''}`}>
                             <CustomizationSection
                               id="section-color"
                               index={6}
@@ -3868,8 +3906,8 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                                       onClick={() => setWizardColorCategory('popular')}
                                       className={`px-2.5 min-h-[36px] sm:min-h-[30px] rounded-lg text-[11px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                                         wizardColorCategory === 'popular'
-                                          ? 'bg-[#143C42] dark:bg-[#B87542] text-white'
-                                          : 'bg-white dark:bg-[#1B2B34] border border-stone-200 dark:border-[#364F59] text-stone-700 dark:text-stone-200 hover:border-[#B87542]'
+                                          ? 'bg-[#1E2B33] dark:bg-[#E08A3C] text-white dark:text-[#141E26]'
+                                          : 'bg-white dark:bg-[#141E26] border border-stone-200 dark:border-[#345E67] text-stone-700 dark:text-stone-200 hover:border-[#E08A3C]'
                                       }`}
                                     >
                                       الأساسية ({THOBE_POPULAR_COLORS.length})
@@ -3881,8 +3919,8 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                                         onClick={() => setWizardColorCategory(cat.id)}
                                         className={`px-2.5 min-h-[36px] sm:min-h-[30px] rounded-lg text-[11px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                                           wizardColorCategory === cat.id
-                                            ? 'bg-[#143C42] dark:bg-[#B87542] text-white'
-                                            : 'bg-white dark:bg-[#1B2B34] border border-stone-200 dark:border-[#364F59] text-stone-700 dark:text-stone-200 hover:border-[#B87542]'
+                                            ? 'bg-[#1E2B33] dark:bg-[#E08A3C] text-white dark:text-[#141E26]'
+                                            : 'bg-white dark:bg-[#141E26] border border-stone-200 dark:border-[#345E67] text-stone-700 dark:text-stone-200 hover:border-[#E08A3C]'
                                         }`}
                                       >
                                         {cat.id === 'all' ? `الكل (${THOBE_COLORS.length})` : cat.name}
@@ -3944,7 +3982,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                           </div>
                         )}
                         {isWizardGroupVisible('details') && (
-                          <div className={`space-y-4 ${wizardShowAllDesign ? 'pt-3.5 border-t border-[#E6EDF2] dark:border-[#243842]' : ''}`}>
+                          <div className={`space-y-4 ${wizardShowAllDesign ? 'pt-3.5 border-t border-[#E6EDF2] dark:border-[#345E67]' : ''}`}>
                             <div className={`p-3.5 ${ORDER_MODAL_INSET_CLASS} rounded-2xl space-y-3`}>
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <span className="text-xs font-black text-stone-900 dark:text-white flex items-center gap-1.5">
@@ -4051,12 +4089,12 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
               {/* STEP 4: السعر والمواعيد */}
               {currentStep === 4 && (
                 <div id="guide-thobe-wizard-payment-step" className={`${ORDER_MODAL_CARD_CLASS} space-y-4 animate-in fade-in duration-150`}>
-                  <div className="pb-3 border-b border-[#E6EDF2] dark:border-[#243842]">
+                  <div className="pb-3 border-b border-[#E6EDF2] dark:border-[#345E67]">
                     <h3 className="text-base font-extrabold text-stone-900 dark:text-white flex items-center gap-2">
-                      <DollarSign className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                      <Wallet className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                       <span>الخطوة 4: السعر، الدفع، والمواعيد</span>
                     </h3>
-                    <p className="text-xs text-stone-500 dark:text-[#93A1AA] mt-0.5">
+                    <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5">
                       حدد إجمالي السعر والعربون وطريقة الدفع ومواعيد التسليم
                     </p>
                   </div>
@@ -4080,7 +4118,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                           }}
                           className="kh-input pl-11 text-base font-black tabular-nums"
                         />
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-[#93A1AA] font-bold">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-[#A9B7C0] font-bold">
                           {currencySymbol}
                         </span>
                       </div>
@@ -4111,7 +4149,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                             hasExistingRecordedPayments ? 'opacity-70 cursor-not-allowed' : ''
                           }`}
                         />
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-[#93A1AA] font-bold">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-[#A9B7C0] font-bold">
                           {currencySymbol}
                         </span>
                       </div>
@@ -4120,14 +4158,14 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                           <button
                             type="button"
                             onClick={() => setDeposit(0)}
-                            className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#0C161D] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#525E68] dark:text-[#A6B6C0] cursor-pointer"
+                            className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#F0E2C6] dark:bg-[#141E26] hover:bg-[#E5D4B0] text-[11px] font-bold text-[#7A6B50] dark:text-[#A9B7C0] cursor-pointer"
                           >
                             بدون (0)
                           </button>
                           <button
                             type="button"
                             onClick={() => setDeposit(parseFloat((combinedTotalPrice * 0.5).toFixed(2)))}
-                            className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#0C161D] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#154A52] dark:text-[#78D3DC] cursor-pointer"
+                            className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#F0E2C6] dark:bg-[#141E26] hover:bg-[#E5D4B0] text-[11px] font-bold text-[#1E2B33] dark:text-[#A9B7C0] cursor-pointer"
                           >
                             نصف (50%)
                           </button>
@@ -4177,7 +4215,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-[#E6EDF2] dark:border-[#243842]">
+                  <div className="pt-3 border-t border-[#E6EDF2] dark:border-[#345E67]">
                     <OrderDatesFieldGroup
                       receivedDate={receivedDate}
                       deliveryDate={deliveryDate}
@@ -4213,12 +4251,12 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
               {/* STEP 5: مراجعة الطلب */}
               {currentStep === 5 && (
                 <div className={`${ORDER_MODAL_CARD_CLASS} space-y-4 animate-in fade-in duration-150`}>
-                  <div className="pb-3 border-b border-[#E6EDF2] dark:border-[#243842]">
+                  <div className="pb-3 border-b border-[#E6EDF2] dark:border-[#345E67]">
                     <h3 className="text-base font-extrabold text-stone-900 dark:text-white flex items-center gap-2">
                       <ClipboardCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                       <span>الخطوة 5: مراجعة الطلب وتأكيده</span>
                     </h3>
-                    <p className="text-xs text-stone-500 dark:text-[#93A1AA] mt-0.5">
+                    <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5">
                       تأكد من صحة المقاسات والتصميم والحسابات قبل الاعتماد النهائي
                     </p>
                   </div>
@@ -4248,13 +4286,29 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                     </div>
 
                     <div className="md:col-span-2 space-y-3 text-xs flex flex-col justify-between">
-                      <div className={`p-3 ${ORDER_MODAL_INSET_CLASS} space-y-1.5`}>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-stone-500 dark:text-[#93A1AA] font-bold">العميل:</span>
-                          <strong className="text-stone-900 dark:text-white text-sm">{newClientName}</strong>
+                      <div className={`p-3.5 ${ORDER_MODAL_INSET_CLASS} space-y-2`}>
+                        <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-dashed border-[#E08A3C]/40">
+                          <span className="inline-flex items-center gap-1.5 text-stone-500 dark:text-[#A9B7C0] font-bold">
+                            <User className="w-3.5 h-3.5 text-[#A07424] dark:text-[#F0A85E]" />
+                            <span>العميل:</span>
+                          </span>
+                          <div className="flex items-center gap-2.5">
+                            <strong className="text-stone-900 dark:text-white text-sm">{newClientName}</strong>
+                            <button
+                              type="button"
+                              onClick={() => setCurrentStep(1)}
+                              className="inline-flex items-center gap-1 text-[11px] font-bold text-[#A65C1B] dark:text-[#F0A85E] hover:underline cursor-pointer"
+                            >
+                              <Edit3 className="w-3 h-3" />
+                              تعديل
+                            </button>
+                          </div>
                         </div>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-stone-500 dark:text-[#93A1AA] font-bold">الجوال:</span>
+                          <span className="inline-flex items-center gap-1.5 text-stone-500 dark:text-[#A9B7C0] font-bold">
+                            <Phone className="w-3.5 h-3.5 text-[#A07424] dark:text-[#F0A85E]" />
+                            <span>الجوال:</span>
+                          </span>
                           <span dir="ltr" className="font-semibold text-stone-900 dark:text-white tabular-nums">{newClientPhone}</span>
                         </div>
                       </div>
@@ -4262,42 +4316,117 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
                       {(() => {
                         const unitLabelAr = unit === 'cm' ? 'سم' : 'إنش';
                         return (
-                          <div className={`p-3 ${ORDER_MODAL_INSET_CLASS} grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-stone-700 dark:text-stone-300 tabular-nums`}>
-                            <div>الطول: <strong className="text-stone-900 dark:text-white">{thobeFrontLength || '—'} {thobeFrontLength ? unitLabelAr : ''}</strong></div>
-                            <div>الكتف: <strong className="text-stone-900 dark:text-white">{shoulder || '—'} {shoulder ? unitLabelAr : ''}</strong></div>
-                            <div>الكم: <strong className="text-stone-900 dark:text-white">{sleeveLength || '—'} {sleeveLength ? unitLabelAr : ''}</strong></div>
-                            <div>الصدر: <strong className="text-stone-900 dark:text-white">{chest || '—'} {chest ? unitLabelAr : ''}</strong></div>
-                            <div>الرقبة: <strong className="text-stone-900 dark:text-white">{neck || '—'} {neck ? unitLabelAr : ''}</strong></div>
-                            <div>الكبك: <strong className="text-stone-900 dark:text-white">{wrist || '—'} {wrist ? unitLabelAr : ''}</strong></div>
+                          <div className={`p-3.5 ${ORDER_MODAL_INSET_CLASS} space-y-2`}>
+                            <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-dashed border-[#E08A3C]/40">
+                              <span className="inline-flex items-center gap-1.5 text-stone-600 dark:text-[#DCE8EC] font-black">
+                                <Ruler className="w-3.5 h-3.5 text-[#A07424] dark:text-[#F0A85E]" />
+                                <span>المقاسات المعتمدة</span>
+                              </span>
+                              <div className="flex items-center gap-2">
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#FBF3E2] dark:bg-[#14252C] border border-[#DECDA6] dark:border-[#2B434E] text-[#7E5514] dark:text-[#F4DC9F]">
+                                  {unitLabelAr}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => setCurrentStep(1)}
+                                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#A65C1B] dark:text-[#F0A85E] hover:underline cursor-pointer"
+                                >
+                                  <Edit3 className="w-3 h-3" />
+                                  تعديل
+                                </button>
+                              </div>
+                            </div>
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-stone-700 dark:text-stone-300 tabular-nums">
+                              <div>الطول: <strong className="text-stone-900 dark:text-white">{thobeFrontLength || '—'}</strong></div>
+                              <div>الكتف: <strong className="text-stone-900 dark:text-white">{shoulder || '—'}</strong></div>
+                              <div>الكم: <strong className="text-stone-900 dark:text-white">{sleeveLength || '—'}</strong></div>
+                              <div>الصدر: <strong className="text-stone-900 dark:text-white">{chest || '—'}</strong></div>
+                              <div>الرقبة: <strong className="text-stone-900 dark:text-white">{neck || '—'}</strong></div>
+                              <div>الكبك: <strong className="text-stone-900 dark:text-white">{wrist || '—'}</strong></div>
+                            </div>
                           </div>
                         );
                       })()}
 
-                      <div className={`p-3 ${ORDER_MODAL_INSET_CLASS} space-y-1 text-stone-700 dark:text-stone-300`}>
-                        <div>عدد القطع: <strong className="text-stone-900 dark:text-white tabular-nums">{pieces.length}</strong></div>
-                        <div>القماش: <strong className="text-stone-900 dark:text-white">{fabricSource === 'inventory' ? currentFabricObj?.name : fabricDetails} ({fabricMeters} متر)</strong></div>
-                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-0.5 tabular-nums">
-                          <span>تاريخ الاستلام: <strong className="text-stone-900 dark:text-white">{receivedDate}</strong></span>
-                          {fittingDate && (
-                            <>
-                              <span className="text-[#D4DEE5] dark:text-[#3E5358]" aria-hidden="true">·</span>
-                              <span>البروفة: <strong className="text-amber-700 dark:text-amber-400">{fittingDate}</strong></span>
-                            </>
-                          )}
-                          <span className="text-[#D4DEE5] dark:text-[#3E5358]" aria-hidden="true">·</span>
-                          <span>تاريخ التسليم: <strong className="text-[#154A52] dark:text-[#E5944D]">{deliveryDate}</strong></span>
+                      <div className={`p-3.5 ${ORDER_MODAL_INSET_CLASS} space-y-2 text-stone-700 dark:text-stone-300`}>
+                        <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-dashed border-[#E08A3C]/40">
+                          <span className="inline-flex items-center gap-1.5 font-bold text-stone-500 dark:text-[#A9B7C0]">
+                            <Scissors className="w-3.5 h-3.5 text-[#A07424] dark:text-[#F0A85E]" />
+                            <span>القطع والقماش والمواعيد</span>
+                          </span>
+                          <div className="flex items-center gap-2.5">
+                            <button
+                              type="button"
+                              onClick={() => setCurrentStep(2)}
+                              className="inline-flex items-center gap-1 text-[11px] font-bold text-[#A65C1B] dark:text-[#F0A85E] hover:underline cursor-pointer"
+                            >
+                              <Edit3 className="w-3 h-3" />
+                              تعديل التصميم
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setCurrentStep(3)}
+                              className="inline-flex items-center gap-1 text-[11px] font-bold text-[#A65C1B] dark:text-[#F0A85E] hover:underline cursor-pointer"
+                            >
+                              <Edit3 className="w-3 h-3" />
+                              تعديل القماش
+                            </button>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 pb-1 border-b border-dashed border-[#E08A3C]/25">
+                          <span className="font-bold text-stone-500 dark:text-[#A9B7C0]">عدد القطع:</span>
+                          <strong className="text-stone-900 dark:text-white tabular-nums">{pieces.length}</strong>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 pb-1 border-b border-dashed border-[#E08A3C]/25">
+                          <span className="inline-flex items-center gap-1.5 font-bold text-stone-500 dark:text-[#A9B7C0]">
+                            <Layers className="w-3.5 h-3.5 text-[#A07424] dark:text-[#F0A85E]" />
+                            <span>القماش:</span>
+                          </span>
+                          <strong className="text-stone-900 dark:text-white text-left">
+                            {fabricSource === 'inventory' ? currentFabricObj?.name : fabricDetails} ({fabricMeters} متر)
+                          </strong>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 tabular-nums">
+                          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                            <span>تاريخ الاستلام: <strong className="text-stone-900 dark:text-white">{receivedDate}</strong></span>
+                            {fittingDate && (
+                              <>
+                                <span className="text-[#D4DEE5] dark:text-[#3E5358]" aria-hidden="true">·</span>
+                                <span>البروفة: <strong className="text-amber-700 dark:text-amber-400">{fittingDate}</strong></span>
+                              </>
+                            )}
+                            <span className="text-[#D4DEE5] dark:text-[#3E5358]" aria-hidden="true">·</span>
+                            <span>تاريخ التسليم: <strong className="text-[#1E2B33] dark:text-[#E08A3C]">{deliveryDate}</strong></span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setCurrentStep(4)}
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-[#A65C1B] dark:text-[#F0A85E] hover:underline cursor-pointer shrink-0"
+                          >
+                            <Edit3 className="w-3 h-3" />
+                            تعديل المواعيد والسداد
+                          </button>
                         </div>
                       </div>
 
-                      <div className="p-3.5 bg-amber-50 dark:bg-amber-950/30 rounded-xl border border-amber-200 dark:border-amber-500/35 flex flex-wrap items-center justify-between gap-2 tabular-nums">
-                        <div>
-                          <span className="text-stone-600 dark:text-stone-300 block text-[11px]">الإجمالي / العربون:</span>
-                          <strong className="text-stone-900 dark:text-white text-base">{combinedTotalPrice} {currencySymbol}</strong>
-                          <span className="text-emerald-700 dark:text-emerald-400 text-xs font-bold mr-2">(عربون: {Number(deposit) || 0} {currencySymbol})</span>
+                      <div className="p-4 bg-gradient-to-l from-[#FBF3E2] to-[#F2E6CF] dark:from-[#244951] dark:to-[#141E26] rounded-2xl border-2 border-[#E08A3C]/65 dark:border-[#E08A3C]/50 shadow-sm grid grid-cols-3 gap-2 text-center tabular-nums">
+                        <div className="px-2 py-1 border-l border-dashed border-[#E08A3C]/45">
+                          <span className="text-[#6E6557] dark:text-[#A6BAC4] block text-[11px] font-bold">الإجمالي</span>
+                          <strong className="text-[#1E2B33] dark:text-white text-sm sm:text-base font-black">
+                            {combinedTotalPrice} <span className="text-[11px]">{currencySymbol}</span>
+                          </strong>
                         </div>
-                        <div className="text-left">
-                          <span className="text-stone-500 dark:text-[#93A1AA] block text-[11px]">المتبقي:</span>
-                          <strong className="text-amber-900 dark:text-amber-300 text-base">{remainingTotal} {currencySymbol}</strong>
+                        <div className="px-2 py-1 border-l border-dashed border-[#E08A3C]/45">
+                          <span className="text-[#6E6557] dark:text-[#A6BAC4] block text-[11px] font-bold">المدفوع</span>
+                          <strong className="text-emerald-700 dark:text-emerald-400 text-sm sm:text-base font-black">
+                            {Number(deposit) || 0} <span className="text-[11px]">{currencySymbol}</span>
+                          </strong>
+                        </div>
+                        <div className="px-2 py-1">
+                          <span className="text-[#6E6557] dark:text-[#A6BAC4] block text-[11px] font-bold">المتبقي</span>
+                          <strong className="text-[#A65C1B] dark:text-[#F4DC9F] text-sm sm:text-base font-black">
+                            {remainingTotal} <span className="text-[11px]">{currencySymbol}</span>
+                          </strong>
                         </div>
                       </div>
                     </div>
@@ -4320,6 +4449,7 @@ export const ThobeOrderWizardModal: React.FC<ThobeOrderWizardModalProps> = ({
         confirmLabel="خروج وحذف المسودة"
         cancelLabel="متابعة إنشاء الطلب"
         variant="warning"
+        emphasizeCancel
         onConfirm={() => {
           setShowExitConfirm(false);
           if (canUseDraft) {

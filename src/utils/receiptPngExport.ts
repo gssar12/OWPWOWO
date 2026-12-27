@@ -326,7 +326,7 @@ export async function generateOrderReceiptPng(
   drawSummaryRow('المدفوع / العربون', `${formatMoney(fin.totalPaid)} ${currency}`, y + 104, false, '#15803D');
   drawSummaryRow(
     fin.remainingPrice > 0 ? 'المتبقي عند الاستلام' : 'حالة السداد',
-    fin.remainingPrice > 0 ? `${formatMoney(fin.remainingPrice)} ${currency}` : 'مسدّد بالكامل ✓',
+    fin.remainingPrice > 0 ? `${formatMoney(fin.remainingPrice)} ${currency}` : 'مسدّد بالكامل',
     y + 160,
     true,
     fin.remainingPrice > 0 ? '#B91C1C' : '#15803D'

@@ -301,7 +301,7 @@ export const SupportCenterTab: React.FC<SupportCenterTabProps> = ({
               icon={<LifeBuoy className="w-6 h-6 text-amber-400" />}
               title="لا توجد تذاكر دعم مطابقة"
               description="أنشئ تذكرة جديدة لمتابعة استفسارات أو مشكلات المشاغل."
-              className="!bg-[#0F1B23]"
+              className="!bg-[#1E2B33]"
             />
           ) : (
             filteredTickets.map((t) => {
@@ -316,7 +316,7 @@ export const SupportCenterTab: React.FC<SupportCenterTabProps> = ({
                   className={`w-full text-right p-3.5 rounded-xl border transition-colors cursor-pointer space-y-1.5 ${
                     isSelected
                       ? 'bg-[#22353E] border-amber-500/60'
-                      : 'bg-[#0F1B23] border-[#334448] hover:border-[#4A626A]'
+                      : 'bg-[#1E2B33] border-[#334448] hover:border-[#4A626A]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 text-[11px]">
@@ -342,7 +342,7 @@ export const SupportCenterTab: React.FC<SupportCenterTabProps> = ({
             <EmptyState
               icon={<MessageSquare className="w-6 h-6 text-amber-400" />}
               title="اختر تذكرة لعرض التفاصيل والردود"
-              className="!bg-[#0F1B23]"
+              className="!bg-[#1E2B33]"
             />
           ) : (
             <>
@@ -378,7 +378,7 @@ export const SupportCenterTab: React.FC<SupportCenterTabProps> = ({
               </div>
 
               {activeTicket.description && (
-                <div className="p-3.5 rounded-xl bg-[#0F1B23] border border-[#334448] text-xs text-[#C5CDD2] leading-relaxed whitespace-pre-wrap">
+                <div className="p-3.5 rounded-xl bg-[#1E2B33] border border-[#334448] text-xs text-[#C5CDD2] leading-relaxed whitespace-pre-wrap">
                   {activeTicket.description}
                 </div>
               )}
@@ -436,7 +436,7 @@ export const SupportCenterTab: React.FC<SupportCenterTabProps> = ({
 
               <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
                 {activeTicket.replies.length === 0 ? (
-                  <div className="p-3 rounded-xl bg-[#0F1B23] border border-[#334448] text-xs text-[#93A1AA]">
+                  <div className="p-3 rounded-xl bg-[#1E2B33] border border-[#334448] text-xs text-[#93A1AA]">
                     لا توجد ردود أو ملاحظات داخلية بعد.
                   </div>
                 ) : (
@@ -446,7 +446,7 @@ export const SupportCenterTab: React.FC<SupportCenterTabProps> = ({
                       className={`p-3 rounded-xl border text-xs space-y-1.5 ${
                         rep.isInternalNote
                           ? 'bg-amber-950/30 border-amber-500/40'
-                          : 'bg-[#0F1B23] border-[#334448]'
+                          : 'bg-[#1E2B33] border-[#334448]'
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">

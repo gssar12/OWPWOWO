@@ -20,7 +20,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { Order, OrderStatus, TailorShop, User, WorkshopType } from '../types';
-import { getCurrencySymbol } from '../utils/currency';
+import { getCurrencySymbol, formatCount, formatNumber } from '../utils/currency';
 import { normalizeArabicText, prepareSearchMatcher } from '../utils/searchUtils';
 import { calculateOrderFinancials } from '../utils/orderFinancials';
 import { getOrdersTabState, setOrdersTabState } from '../utils/tabViewStateStore';
@@ -67,13 +67,15 @@ import {
   Select,
   Button,
   EmptyState,
+  MoneyDisplay,
 } from './ui/DesignSystem';
 import {
   AtelierSilkThreadArc,
   AtelierTextileCrest,
 } from './ui/AtelierCraftVectors';
-import ordersTailoringHeroImg from '../assets/images/orders_tailoring_hero_v2_1798130217626.jpg';
-import fabricEmptyAtelierImg from '../assets/images/fabric_empty_atelier_1797713273428.jpg';
+import { SearchNoResultsSVG } from './ui/GhurzahAestheticArt';
+import ordersTailoringHeroImg from '../assets/images/ghurza_orders_craft_4k_1798299654514.jpg';
+import fabricEmptyAtelierImg from '../assets/images/ghurza_empty_atelier_4k_1798351353380.jpg';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 
 const LazyScrapFabricModal = lazyWithRetry(() =>
@@ -928,7 +930,7 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
       {/* 1. Serene Luxury Atelier Orders Header */}
       <section
         aria-label="إدارة الطلبات والتفصيل"
-        className="relative rounded-[24px] overflow-hidden bg-gradient-to-l from-[#133A42] via-[#0E2830] to-[#08151B] border border-[#E5944D]/40 px-5 py-6 sm:px-7 sm:py-7 text-white shadow-[0_14px_34px_-18px_rgba(8,21,27,0.65)] min-h-[144px] sm:min-h-[160px] flex items-center"
+        className="ghorzah-hero-depth relative rounded-[20px] sm:rounded-[24px] overflow-hidden bg-gradient-to-l from-[#1E2B33] via-[#1E2B33] to-[#141E26] border border-[#F0A85E]/42 px-4 py-4 sm:px-7 sm:py-6 text-white min-h-[120px] sm:min-h-[156px] flex items-center"
       >
         <img
           src={ordersTailoringHeroImg}
@@ -936,47 +938,52 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
           loading="eager"
           decoding="sync"
           referrerPolicy="no-referrer"
-          className="pointer-events-none absolute inset-0 w-full h-full object-cover object-left opacity-88 sm:opacity-95"
+          className="pointer-events-none absolute inset-0 w-full h-full object-cover object-left opacity-92 sm:opacity-100 brightness-[1.03] contrast-[1.05]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#0A2027]/90 via-[#0A2027]/66 to-[#0A2027]/14"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#141E26]/92 via-[#1E2B33]/68 to-[#244951]/22"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#07181E]/28 via-transparent to-[#07181E]/42"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#141E26]/24 via-transparent to-[#141E26]/46"
         />
-        <AtelierSilkThreadArc className="pointer-events-none absolute inset-x-0 bottom-0 h-20 opacity-45" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-20 left-4 w-72 h-72 rounded-full"
+          style={{ background: 'radial-gradient(circle, rgba(224,138,60,0.16) 0%, transparent 70%)' }}
+        />
+        <AtelierSilkThreadArc className="pointer-events-none absolute inset-x-0 bottom-0 h-20 opacity-40" />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] bg-gradient-to-l from-transparent via-[#F5C794]/70 to-transparent"
+          className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] bg-gradient-to-l from-transparent via-[#F0A85E]/85 to-transparent"
         />
 
-        <div className="relative z-10 w-full flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5">
-          <div className="flex items-center gap-4 min-w-0">
-            <div className="w-12 h-12 sm:w-[52px] sm:h-[52px] rounded-2xl bg-[#0A1E25]/85 border border-[#F0B173]/35 shadow-[inset_0_1px_0_rgba(245,199,148,0.22),0_8px_20px_-8px_rgba(0,0,0,0.45)] flex items-center justify-center shrink-0 text-[#F5C794]">
+        <div className="relative z-10 w-full flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 sm:gap-5">
+          <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
+            <div className="w-11 h-11 sm:w-[52px] sm:h-[52px] rounded-2xl bg-[#141E26]/90 border border-[#F0A85E]/45 shadow-[inset_0_1px_0_rgba(245,199,148,0.28),0_8px_20px_-8px_rgba(0,0,0,0.48)] flex items-center justify-center shrink-0 text-[#F0A85E]">
               <AtelierTextileCrest className="w-6 h-6 sm:w-7 sm:h-7" />
             </div>
 
             <div className="min-w-0 space-y-1">
-              <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight leading-snug">
+              <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight leading-snug drop-shadow-[0_2px_6px_rgba(20,30,38,0.72)]">
                 الطلبات والتفصيل
               </h1>
-              <p className="text-xs sm:text-[13.5px] text-[#CFE0E6]/88 leading-relaxed">
+              <p className="text-xs sm:text-[14px] font-semibold text-[#E4EAEF] leading-relaxed drop-shadow-[0_1px_3px_rgba(20,30,38,0.68)]">
                 متابعة هادئة لمراحل التفصيل، مواعيد التسليم، والمدفوعات من لوحة واحدة
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 w-full lg:w-auto shrink-0">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 w-full lg:w-auto shrink-0">
             <Button
               id="btn-new-order-main"
               type="button"
               variant="luxury"
-              size="md"
+              size="lg"
               onClick={onOpenNewOrder}
               leftIcon={<Plus className="w-4 h-4 stroke-[2.5] shrink-0" />}
-              className="col-span-2 sm:order-3 sm:w-auto min-h-[44px] px-5 atelier-gold-sheen border border-amber-200/35 shadow-[0_8px_18px_-8px_rgba(130,92,42,0.34)] whitespace-nowrap motion-reduce:transition-none"
+              className="col-span-2 sm:order-3 sm:w-auto min-h-[46px] px-5 atelier-gold-sheen border border-amber-200/45 shadow-[0_8px_18px_-8px_rgba(130,92,42,0.42)] whitespace-nowrap motion-reduce:transition-none"
             >
               <span>طلب جديد</span>
             </Button>
@@ -984,26 +991,26 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
             <Button
               id="btn-orders-scan-barcode"
               type="button"
-              variant="secondary"
+              variant="primary"
               size="md"
               onClick={() => setIsScanLookupOpen(true)}
-              leftIcon={<ScanLine className="w-4 h-4 text-[#F5C794] shrink-0" />}
+              leftIcon={<ScanLine className="w-4 h-4 text-[#F0A85E] shrink-0" />}
               title="قراءة باركود أو رمز QR للطلب"
-              className="sm:order-2 min-h-[44px] whitespace-nowrap bg-white/10! hover:bg-white/16! text-white! border-white/15! backdrop-blur-xs motion-reduce:transition-none"
+              className="sm:order-2 min-w-0 min-h-[44px] px-2.5 sm:px-4 !bg-[#1E2B33] hover:!bg-[#264B53] !text-[#FFFCF5] !border-[#E08A3C]/75 shadow-[inset_0_1px_0_rgba(255,250,232,0.22),0_6px_16px_-6px_rgba(20,30,38,0.6)] font-extrabold motion-reduce:transition-none"
             >
-              <span>فحص باركود</span>
+              <span className="truncate">فحص باركود</span>
             </Button>
 
             <Button
               type="button"
-              variant="outline"
+              variant="primary"
               size="md"
               onClick={handleExportOrdersCsv}
-              leftIcon={<Download className="w-4 h-4 text-[#F5C794]/90 shrink-0" />}
+              leftIcon={<Download className="w-4 h-4 text-[#F0A85E] shrink-0" />}
               title="تصدير الطلبات الظاهرة إلى ملف Excel / CSV"
-              className="sm:order-1 min-h-[44px] whitespace-nowrap bg-[#081920]/65! hover:bg-[#12303B]/90! text-[#E5EFF3]! border-[#F0B173]/25! motion-reduce:transition-none"
+              className="sm:order-1 min-w-0 min-h-[44px] px-2.5 sm:px-4 !bg-[#1E2B33] hover:!bg-[#264B53] !text-[#FFFCF5] !border-[#E08A3C]/75 shadow-[inset_0_1px_0_rgba(255,250,232,0.22),0_6px_16px_-6px_rgba(20,30,38,0.6)] font-extrabold motion-reduce:transition-none"
             >
-              <span>تصدير CSV</span>
+              <span className="truncate">تصدير الجدول</span>
             </Button>
           </div>
         </div>
@@ -1025,37 +1032,39 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
               setStageFilter((prev) => (prev === 'active' ? 'all' : 'active'));
             });
           }}
-          className={`group relative rounded-2xl p-4 sm:px-5 sm:py-4.5 text-right border transition-all duration-200 motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#154A52] dark:focus-visible:outline-[#78D3DC] ${
+          className={`group relative overflow-hidden min-w-0 rounded-2xl p-3.5 sm:px-5 sm:py-4.5 text-right border transition-all duration-200 motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#264B53] dark:focus-visible:outline-[#F0A85E] ${
             stageFilter === 'active'
-              ? 'bg-[#EEF5F4] dark:bg-[#16363F] border-[#154A52]/55 dark:border-[#52BFC9]/55 shadow-[0_8px_22px_-12px_rgba(21,74,82,0.28)]'
-              : 'bg-gradient-to-b from-[#FEFCF7] to-[#F7F1E4] dark:from-[#1A2A33] dark:to-[#15232B] border-[#DFD2BA]/90 dark:border-[#283D47] hover:border-[#154A52]/40 dark:hover:border-[#52BFC9]/40 hover:-translate-y-0.5 shadow-[0_2px_10px_-6px_rgba(21,27,31,0.08)] dark:shadow-[0_4px_14px_-8px_rgba(0,0,0,0.4)]'
+              ? 'bg-[#E6ECEF]/45 dark:bg-[#264B53] border-[#264B53] dark:border-[#E08A3C]/65 shadow-[0_8px_22px_-12px_rgba(30,43,51,0.32)]'
+              : 'bg-gradient-to-b from-[#FFFCF5] to-[#FBF3E2] dark:from-[#244951] dark:to-[#141E26] border-[#DECDA6] dark:border-[#345E67] hover:border-[#E08A3C]/65 dark:hover:border-[#F0A85E]/50 hover:-translate-y-0.5 shadow-[0_2px_10px_-6px_rgba(30,43,51,0.1)] dark:shadow-[0_4px_14px_-8px_rgba(0,0,0,0.4)]'
           }`}
         >
-          {stageFilter === 'active' && (
-            <span aria-hidden="true" className="absolute top-0 inset-x-5 h-[2.5px] rounded-b-full bg-[#154A52] dark:bg-[#52BFC9]" />
+          {stageFilter === 'active' ? (
+            <span aria-hidden="true" className="absolute top-0 inset-x-5 h-[2.5px] rounded-b-full bg-[#E08A3C] dark:bg-[#F0A85E]" />
+          ) : (
+            <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-5 h-[1.5px] bg-gradient-to-l from-transparent via-[#E08A3C]/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
           )}
-          <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#61584B] dark:text-[#9CB0BC]">
-            <span className="truncate">قيد التفصيل النشطة</span>
-            <span className="w-8 h-8 rounded-xl bg-[#154A52]/10 dark:bg-[#78D3DC]/12 border border-[#154A52]/12 dark:border-[#78D3DC]/15 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
-              <Sparkles className="w-4 h-4 text-[#154A52] dark:text-[#78D3DC]" />
+          <div className="flex items-center justify-between gap-2 text-xs sm:text-[13px] font-extrabold text-[#1E2B33] dark:text-[#F2F4F5] leading-snug">
+            <span className="line-clamp-2">قيد التفصيل النشطة</span>
+            <span className="w-8 h-8 rounded-xl bg-[#E6ECEF]/60 dark:bg-[#264B53]/40 border border-[#264B53]/20 dark:border-[#345E67]/25 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
+              <Sparkles className="w-4 h-4 text-[#264B53] dark:text-[#F0A85E]" />
             </span>
           </div>
-          <div className="mt-2.5 flex items-baseline justify-between gap-2">
-            <span className="text-2xl sm:text-[26px] font-black text-[#121920] dark:text-white tabular-nums leading-none">
-              {summaryStats.active.toLocaleString()}
+          <div className="mt-2.5 flex items-baseline justify-between gap-2 min-w-0">
+            <span className="text-[22px] sm:text-[30px] font-black ghorzah-kpi-num text-[#1E2B33] dark:text-[#F2F4F5] tabular-nums leading-[1.2] py-0.5 truncate">
+              {formatCount(summaryStats.active)}
             </span>
             {stageFilter === 'active' && (
-              <span className="text-[10.5px] font-black text-[#154A52] dark:text-[#78D3DC]">مصفّى</span>
+              <span className="text-xs font-black text-[#A65C1B] dark:text-[#F0A85E] shrink-0">مصفّى</span>
             )}
           </div>
           <div className="mt-2.5 space-y-1.5">
-            <div className="h-[3px] w-full rounded-full bg-[#E6DAC4]/80 dark:bg-[#233742] overflow-hidden">
+            <div className="h-[3px] w-full rounded-full bg-[#F0E2C6] dark:bg-[#141E26] overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-l from-[#154A52] to-[#2B7B85] dark:from-[#52BFC9] dark:to-[#78D3DC] transition-[width] duration-300"
+                className="h-full rounded-full bg-gradient-to-l from-[#1E2B33] to-[#264B53] dark:from-[#264B53] dark:to-[#E08A3C] transition-[width] duration-300"
                 style={{ width: `${activeSharePct}%` }}
               />
             </div>
-            <div className="text-[11px] text-[#6E6557] dark:text-[#8CA0AC] truncate">
+            <div className="text-xs font-semibold text-[#6F6046] dark:text-[#A9B7C0] leading-snug">
               {activeGarmentHint}
             </div>
           </div>
@@ -1071,59 +1080,61 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
               setDueAttentionOnly((v) => !v);
             });
           }}
-          className={`group relative rounded-2xl p-4 sm:px-5 sm:py-4.5 text-right border transition-all duration-200 motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 ${
+          className={`group relative overflow-hidden min-w-0 rounded-2xl p-3.5 sm:px-5 sm:py-4.5 text-right border transition-all duration-200 motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B94A58] ${
             dueAttentionOnly
-              ? 'bg-rose-50/90 dark:bg-rose-950/35 border-rose-400/70 dark:border-rose-500/50 shadow-[0_8px_22px_-12px_rgba(216,62,83,0.28)]'
-              : 'bg-gradient-to-b from-[#FEFCF7] to-[#F7F1E4] dark:from-[#1A2A33] dark:to-[#15232B] border-[#DFD2BA]/90 dark:border-[#283D47] hover:border-rose-400/45 dark:hover:border-rose-500/40 hover:-translate-y-0.5 shadow-[0_2px_10px_-6px_rgba(21,27,31,0.08)] dark:shadow-[0_4px_14px_-8px_rgba(0,0,0,0.4)]'
+              ? 'bg-[#F7E7E1] dark:bg-[#B94A58]/20 border-[#B94A58] dark:border-[#E87E8B] shadow-[0_8px_22px_-12px_rgba(185,74,88,0.28)]'
+              : summaryStats.overdue > 0
+              ? 'bg-gradient-to-b from-[#FFFCF5] to-[#F7E7E1]/55 dark:from-[#244951] dark:to-[#1C2122] border-[#DFB1A6] dark:border-[#B94A58]/45 hover:border-[#B94A58] hover:-translate-y-0.5 shadow-[0_2px_10px_-6px_rgba(185,74,88,0.12)]'
+              : 'bg-gradient-to-b from-[#FFFCF5] to-[#FBF3E2] dark:from-[#244951] dark:to-[#141E26] border-[#DECDA6] dark:border-[#345E67] hover:border-[#B87355]/60 hover:-translate-y-0.5 shadow-[0_2px_10px_-6px_rgba(30,43,51,0.1)] dark:shadow-[0_4px_14px_-8px_rgba(0,0,0,0.4)]'
           }`}
         >
           {dueAttentionOnly && (
-            <span aria-hidden="true" className="absolute top-0 inset-x-5 h-[2.5px] rounded-b-full bg-rose-500" />
+            <span aria-hidden="true" className="absolute top-0 inset-x-5 h-[2.5px] rounded-b-full bg-[#B94A58]" />
           )}
-          <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#61584B] dark:text-[#9CB0BC]">
-            <span className="truncate">تسليم اليوم والمتأخر</span>
+          <div className="flex items-center justify-between gap-2 text-xs sm:text-[13px] font-extrabold text-[#1E2B33] dark:text-[#F2F4F5] leading-snug">
+            <span className="line-clamp-2">تسليم اليوم والمتأخر</span>
             <span
               className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${
                 summaryStats.overdue > 0
-                  ? 'bg-rose-500/10 dark:bg-rose-500/15 border-rose-500/15'
-                  : 'bg-amber-500/10 dark:bg-amber-500/15 border-amber-500/15'
+                  ? 'bg-[#F7E7E1] dark:bg-[#B94A58]/20 border-[#DFB1A6] dark:border-[#B94A58]/35'
+                  : 'bg-[#F5DCBB]/50 dark:bg-[#B87355]/20 border-[#E08A3C]/35'
               }`}
             >
               <Clock
                 className={`w-4 h-4 ${
                   summaryStats.overdue > 0
-                    ? 'text-rose-600 dark:text-rose-400'
-                    : 'text-amber-700 dark:text-amber-400'
+                    ? 'text-[#B94A58] dark:text-[#E87E8B]'
+                    : 'text-[#8E4F37] dark:text-[#E09F84]'
                 }`}
               />
             </span>
           </div>
-          <div className="mt-2.5 flex items-baseline justify-between gap-2">
+          <div className="mt-2.5 flex items-baseline justify-between gap-2 min-w-0">
             <span
-              className={`text-2xl sm:text-[26px] font-black tabular-nums leading-none ${
+              className={`text-[22px] sm:text-[30px] font-black ghorzah-kpi-num tabular-nums leading-[1.2] py-0.5 truncate ${
                 summaryStats.overdue > 0
-                  ? 'text-rose-600 dark:text-rose-400'
-                  : 'text-[#121920] dark:text-white'
+                  ? 'text-[#B94A58] dark:text-[#E87E8B]'
+                  : 'text-[#1E2B33] dark:text-[#F2F4F5]'
               }`}
             >
-              {summaryStats.dueTodayOrOverdue.toLocaleString()}
+              {formatCount(summaryStats.dueTodayOrOverdue)}
             </span>
             {dueAttentionOnly && (
-              <span className="text-[10.5px] font-black text-rose-600 dark:text-rose-400">مصفّى</span>
+              <span className="text-xs font-black text-[#B94A58] dark:text-[#E87E8B] shrink-0">مصفّى</span>
             )}
           </div>
           <div className="mt-2.5 space-y-1.5">
-            <div className="h-[3px] w-full rounded-full bg-[#E6DAC4]/80 dark:bg-[#233742] overflow-hidden">
+            <div className="h-[3px] w-full rounded-full bg-[#F0E2C6] dark:bg-[#141E26] overflow-hidden">
               <div
                 className={`h-full rounded-full transition-[width] duration-300 ${
                   summaryStats.overdue > 0
-                    ? 'bg-gradient-to-l from-rose-500 to-rose-400'
-                    : 'bg-gradient-to-l from-amber-500 to-amber-400'
+                    ? 'bg-gradient-to-l from-[#B94A58] to-[#DFB1A6]'
+                    : 'bg-gradient-to-l from-[#B87355] to-[#E08A3C]'
                 }`}
                 style={{ width: `${dueOrdersSharePct}%` }}
               />
             </div>
-            <div className="text-[11px] text-[#6E6557] dark:text-[#8CA0AC] truncate tabular-nums">
+            <div className="text-xs font-semibold text-[#6F6046] dark:text-[#A9B7C0] leading-snug tabular-nums">
               {summaryStats.dueTodayOrOverdue > 0
                 ? `متأخر ${summaryStats.overdue} · اليوم ${summaryStats.dueToday}`
                 : 'كل الطلبات ضمن الموعد'}
@@ -1141,37 +1152,37 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
               setStageFilter((prev) => (prev === 'ready' ? 'all' : 'ready'));
             });
           }}
-          className={`group relative rounded-2xl p-4 sm:px-5 sm:py-4.5 text-right border transition-all duration-200 motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 ${
+          className={`group relative overflow-hidden min-w-0 rounded-2xl p-3.5 sm:px-5 sm:py-4.5 text-right border transition-all duration-200 motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#264B53] ${
             stageFilter === 'ready'
-              ? 'bg-emerald-50/90 dark:bg-emerald-950/35 border-emerald-500/60 dark:border-emerald-500/45 shadow-[0_8px_22px_-12px_rgba(31,143,90,0.28)]'
-              : 'bg-gradient-to-b from-[#FEFCF7] to-[#F7F1E4] dark:from-[#1A2A33] dark:to-[#15232B] border-[#DFD2BA]/90 dark:border-[#283D47] hover:border-emerald-500/45 dark:hover:border-emerald-400/40 hover:-translate-y-0.5 shadow-[0_2px_10px_-6px_rgba(21,27,31,0.08)] dark:shadow-[0_4px_14px_-8px_rgba(0,0,0,0.4)]'
+              ? 'bg-[#E6ECEF]/55 dark:bg-[#264B53]/80 border-[#264B53]/65 dark:border-[#E08A3C]/60 shadow-[0_8px_22px_-12px_rgba(30,43,51,0.3)]'
+              : 'bg-gradient-to-b from-[#FFFCF5] to-[#FBF3E2] dark:from-[#244951] dark:to-[#141E26] border-[#DECDA6] dark:border-[#345E67] hover:border-[#E08A3C]/60 dark:hover:border-[#F0A85E]/50 hover:-translate-y-0.5 shadow-[0_2px_10px_-6px_rgba(30,43,51,0.08)] dark:shadow-[0_4px_14px_-8px_rgba(0,0,0,0.45)]'
           }`}
         >
           {stageFilter === 'ready' && (
-            <span aria-hidden="true" className="absolute top-0 inset-x-5 h-[2.5px] rounded-b-full bg-emerald-600 dark:bg-emerald-400" />
+            <span aria-hidden="true" className="absolute top-0 inset-x-5 h-[2.5px] rounded-b-full bg-[#E08A3C] dark:bg-[#F0A85E]" />
           )}
-          <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#61584B] dark:text-[#9CB0BC]">
-            <span className="truncate">جاهز للاستلام</span>
-            <span className="w-8 h-8 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/14 border border-emerald-500/15 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
-              <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+          <div className="flex items-center justify-between gap-2 text-xs sm:text-[13px] font-extrabold text-[#1E2B33] dark:text-[#F2F4F5]">
+            <span className="line-clamp-2">جاهز للاستلام</span>
+            <span className="w-8 h-8 rounded-xl bg-[#E6ECEF]/70 dark:bg-[#264B53]/35 border border-[#264B53]/25 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
+              <CheckCircle2 className="w-4 h-4 text-[#217860] dark:text-[#5CD1B0]" />
             </span>
           </div>
-          <div className="mt-2.5 flex items-baseline justify-between gap-2">
-            <span className="text-2xl sm:text-[26px] font-black text-emerald-700 dark:text-emerald-400 tabular-nums leading-none">
-              {summaryStats.ready.toLocaleString()}
+          <div className="mt-2.5 flex items-baseline justify-between gap-2 min-w-0">
+            <span className="text-[22px] sm:text-[30px] font-black ghorzah-kpi-num text-[#217860] dark:text-[#5CD1B0] tabular-nums leading-[1.2] py-0.5 truncate">
+              {formatCount(summaryStats.ready)}
             </span>
             {stageFilter === 'ready' && (
-              <span className="text-[10.5px] font-black text-emerald-700 dark:text-emerald-400">مصفّى</span>
+              <span className="text-xs font-black text-[#A65C1B] dark:text-[#F0A85E] shrink-0">مصفّى</span>
             )}
           </div>
           <div className="mt-2.5 space-y-1.5">
-            <div className="h-[3px] w-full rounded-full bg-[#E6DAC4]/80 dark:bg-[#233742] overflow-hidden">
+            <div className="h-[3px] w-full rounded-full bg-[#F0E2C6] dark:bg-[#141E26] overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-l from-emerald-600 to-emerald-400 transition-[width] duration-300"
+                className="h-full rounded-full bg-gradient-to-l from-[#264B53] to-[#E08A3C] transition-[width] duration-300"
                 style={{ width: `${readySharePct}%` }}
               />
             </div>
-            <div className="text-[11px] text-[#6E6557] dark:text-[#8CA0AC] truncate">
+            <div className="text-xs font-semibold text-[#6F6046] dark:text-[#A9B7C0] leading-snug">
               {summaryStats.ready > 0 ? 'اضغط لعرض الجاهز للتسليم' : 'لا توجد طلبات جاهزة'}
             </div>
           </div>
@@ -1185,38 +1196,40 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
               setPaymentFilter((prev) => (prev === 'due_balance' ? 'all' : 'due_balance'));
             });
           }}
-          className={`group relative rounded-2xl p-4 sm:px-5 sm:py-4.5 text-right border transition-all duration-200 motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#CC7233] ${
+          className={`group relative overflow-hidden min-w-0 rounded-2xl p-3.5 sm:px-5 sm:py-4.5 text-right border transition-all duration-200 motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B87355] ${
             paymentFilter === 'due_balance'
-              ? 'bg-[#F8ECD5] dark:bg-[#2A291F] border-[#CC7233]/65 dark:border-[#E5944D]/55 shadow-[0_8px_22px_-12px_rgba(154,121,69,0.26)]'
-              : 'bg-gradient-to-b from-[#FEFCF7] to-[#F7F1E4] dark:from-[#1A2A33] dark:to-[#15232B] border-[#DFD2BA]/90 dark:border-[#283D47] hover:border-[#CC7233]/45 dark:hover:border-[#E5944D]/45 hover:-translate-y-0.5 shadow-[0_2px_10px_-6px_rgba(21,27,31,0.08)] dark:shadow-[0_4px_14px_-8px_rgba(0,0,0,0.4)]'
+              ? 'bg-[#F5DCBB]/45 dark:bg-[#2B2418] border-[#E08A3C]/75 dark:border-[#F0A85E]/55 shadow-[0_8px_22px_-12px_rgba(224,138,60,0.28)]'
+              : 'bg-gradient-to-b from-[#FFFCF5] to-[#FBF3E2] dark:from-[#244951] dark:to-[#141E26] border-[#DECDA6] dark:border-[#345E67] hover:border-[#E08A3C]/65 dark:hover:border-[#F0A85E]/50 hover:-translate-y-0.5 shadow-[0_2px_10px_-6px_rgba(30,43,51,0.08)] dark:shadow-[0_4px_14px_-8px_rgba(0,0,0,0.45)]'
           }`}
         >
           {paymentFilter === 'due_balance' && (
-            <span aria-hidden="true" className="absolute top-0 inset-x-5 h-[2.5px] rounded-b-full bg-[#CC7233] dark:bg-[#E5944D]" />
+            <span aria-hidden="true" className="absolute top-0 inset-x-5 h-[2.5px] rounded-b-full bg-[#B87355] dark:bg-[#F0A85E]" />
           )}
-          <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#61584B] dark:text-[#9CB0BC]">
-            <span className="truncate">متبقي للتحصيل</span>
-            <span className="w-8 h-8 rounded-xl bg-[#CC7233]/10 dark:bg-[#E5944D]/14 border border-[#CC7233]/15 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
-              <Wallet className="w-4 h-4 text-[#CC7233] dark:text-[#E5944D]" />
+          <div className="flex items-center justify-between gap-2 text-xs sm:text-[13px] font-extrabold text-[#1E2B33] dark:text-[#F2F4F5]">
+            <span className="line-clamp-2">متبقي للتحصيل</span>
+            <span className="w-8 h-8 rounded-xl bg-[#F5DCBB]/65 dark:bg-[#F0A85E]/16 border border-[#E08A3C]/35 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
+              <Wallet className="w-4 h-4 text-[#A65C1B] dark:text-[#F0A85E]" />
             </span>
           </div>
-          <div className="mt-2.5 flex items-baseline justify-between gap-2">
-            <span className="text-2xl sm:text-[26px] font-black text-[#B85E22] dark:text-[#F0B173] tabular-nums leading-none truncate">
-              {summaryStats.totalRemaining.toLocaleString()}{' '}
-              <span className="text-xs font-bold text-[#61584B] dark:text-[#9CB0BC]">{currencySymbol}</span>
-            </span>
+          <div className="mt-2.5 flex items-baseline justify-between gap-1.5 min-w-0">
+            <MoneyDisplay
+              amount={summaryStats.totalRemaining}
+              currency={currencySymbol}
+              className="text-[20px] sm:text-[28px] lg:text-[30px] font-black ghorzah-kpi-num text-[#8E4F37] dark:text-[#E09F84] leading-[1.2] py-0.5 max-w-full overflow-hidden text-ellipsis"
+              unitClassName="text-xs font-extrabold text-[#6F6046] dark:text-[#A9B7C0]"
+            />
             {paymentFilter === 'due_balance' && (
-              <span className="text-[10.5px] font-black text-[#B85E22] dark:text-[#F0B173] shrink-0">مصفّى</span>
+              <span className="text-xs font-black text-[#8E4F37] dark:text-[#E09F84] shrink-0">مصفّى</span>
             )}
           </div>
           <div className="mt-2.5 space-y-1.5">
-            <div className="h-[3px] w-full rounded-full bg-[#E6DAC4]/80 dark:bg-[#233742] overflow-hidden">
+            <div className="h-[3px] w-full rounded-full bg-[#F0E2C6] dark:bg-[#141E26] overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-l from-[#CC7233] to-[#F0B173] transition-[width] duration-300"
+                className="h-full rounded-full bg-gradient-to-l from-[#B87355] to-[#E08A3C] transition-[width] duration-300"
                 style={{ width: `${unpaidOrdersSharePct}%` }}
               />
             </div>
-            <div className="text-[11px] text-[#6E6557] dark:text-[#8CA0AC] truncate tabular-nums">
+            <div className="text-xs font-semibold text-[#6F6046] dark:text-[#A9B7C0] leading-snug tabular-nums">
               {summaryStats.dueOrdersCount > 0
                 ? `${summaryStats.dueOrdersCount} طلب متبقي عليه دفعة`
                 : 'جميع الطلبات مسددة'}
@@ -1228,7 +1241,7 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
       {/* 3. Calm Search, Stage Tabs & View Switcher Command Surface */}
       <section
         aria-label="تصفية وعرض الطلبات"
-        className="bg-gradient-to-b from-[#FEFCF7] to-[#F6EFE1] dark:from-[#1A2A33] dark:to-[#15232B] rounded-2xl border border-[#DFD2BA]/95 dark:border-[#283D47] divide-y divide-[#E7DCC7]/80 dark:divide-[#233640] shadow-[0_3px_14px_-8px_rgba(21,27,31,0.08)] dark:shadow-[0_6px_18px_-10px_rgba(0,0,0,0.45)]"
+        className="bg-gradient-to-b from-[#FFFCF5] to-[#FBF3E2] dark:from-[#244951] dark:to-[#141E26] rounded-2xl border border-[#DECDA6] dark:border-[#345E67] divide-y divide-[#F0E2C6] dark:divide-[#345E67]/75 shadow-[0_3px_14px_-8px_rgba(30,43,51,0.08)] dark:shadow-[0_6px_18px_-10px_rgba(0,0,0,0.45)]"
       >
         {/* الصف 1: تبويبات المراحل + محول العرض */}
         <div className="px-4 py-3 sm:px-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -1241,18 +1254,18 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
                     key={tab.id}
                     type="button"
                     onClick={() => startTransition(() => setStageFilter(tab.id))}
-                    className={`min-h-[38px] sm:min-h-[36px] px-3 sm:px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all duration-150 motion-reduce:transition-none cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#154A52] dark:focus-visible:outline-[#F0B173] ${
+                    className={`min-h-[44px] sm:min-h-[38px] px-3 sm:px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all duration-150 motion-reduce:transition-none cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#264B53] dark:focus-visible:outline-[#F0A85E] ${
                       isActive
-                        ? 'bg-[#154A52] dark:bg-[#85673B] text-white font-black shadow-[0_4px_12px_-4px_rgba(21,74,82,0.45)] dark:shadow-[0_4px_12px_-4px_rgba(204,114,51,0.45)]'
-                        : 'text-[#4C555C] dark:text-[#C8D6DF] hover:bg-[#ECE2CE]/80 dark:hover:bg-[#223540]'
+                        ? 'bg-[#264B53] dark:bg-[#F0A85E] text-white dark:text-[#141E26] font-black shadow-[0_4px_12px_-4px_rgba(30,43,51,0.42)] dark:shadow-[0_4px_12px_-4px_rgba(240,168,94,0.4)]'
+                        : 'text-[#1E2B33] dark:text-[#F2F4F5]/85 hover:bg-[#F0E2C6] dark:hover:bg-[#264B53]'
                     }`}
                   >
                     <span>{tab.label}</span>
                     <span
-                      className={`text-[10.5px] font-black tabular-nums px-1.5 py-0.5 rounded-md leading-none ${
+                      className={`text-xs font-black tabular-nums px-1.5 py-0.5 rounded-md leading-none ${
                         isActive
-                          ? 'bg-white/18 text-white'
-                          : 'bg-[#E8DEC9]/80 dark:bg-[#0F1B23]/75 text-[#665E52] dark:text-[#8FA4B0]'
+                          ? 'bg-white/20 dark:bg-[#141E26]/15 text-white dark:text-[#141E26]'
+                          : 'bg-[#F0E2C6] dark:bg-[#141E26] text-[#6F6046] dark:text-[#A9B7C0]'
                       }`}
                     >
                       {tab.count}
@@ -1268,7 +1281,7 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
         <div className="px-4 py-3 sm:px-5 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <div id="guide-orders-search-bar" className="relative w-full sm:w-auto sm:flex-1 sm:min-w-[220px]">
-              <Search className="w-4 h-4 text-[#857A69] dark:text-[#8EA2AE] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-[#6F6046] dark:text-[#A9B7C0] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 data-atelier-search="true"
@@ -1281,21 +1294,21 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
                     setSearchTerm('');
                   }
                 }}
-                className="kh-input w-full pl-12 pr-10 py-2 text-xs sm:text-[13px] min-h-[42px] bg-[#FAF5EA]/90! dark:bg-[#0E1A22]/90! border-[#DACDB5]! dark:border-[#2C424E]! focus:border-[#154A52]! dark:focus:border-[#E5944D]!"
+                className="kh-input w-full pl-12 pr-10 py-2 text-xs sm:text-[13px] min-h-[44px] bg-[#FFFCF5]! dark:bg-[#141E26]! border-[#D1BC8E]! dark:border-[#345E67]! focus:border-[#264B53]! dark:focus:border-[#F0A85E]!"
               />
               {searchTerm ? (
                 <button
                   type="button"
                   onClick={() => setSearchTerm('')}
                   aria-label="مسح البحث"
-                  className="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-stone-400 hover:text-stone-700 dark:text-[#93A1AA] dark:hover:text-white hover:bg-stone-200/70 dark:hover:bg-[#22353E] flex items-center justify-center cursor-pointer transition-colors"
+                  className="absolute left-0 top-1/2 -translate-y-1/2 w-11 h-11 rounded-lg text-[#6F6046] hover:text-[#1E2B33] dark:text-[#A9B7C0] dark:hover:text-white hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] flex items-center justify-center cursor-pointer transition-colors"
                 >
-                  <X className="w-3.5 h-3.5" />
+                  <X className="w-4 h-4" />
                 </button>
               ) : (
                 <kbd
                   aria-hidden="true"
-                  className="hidden sm:inline-flex items-center justify-center absolute left-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-md bg-[#EAE0CC]/80 dark:bg-[#1E313B] text-[10px] font-black text-[#6E6456] dark:text-[#93A1AA] border border-[#D4C5AA] dark:border-[#324954] pointer-events-none"
+                  className="hidden sm:inline-flex items-center justify-center absolute left-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-md bg-[#F0E2C6] dark:bg-[#264B53] text-xs font-black text-[#6F6046] dark:text-[#A9B7C0] border border-[#D1BC8E] dark:border-[#345E67] pointer-events-none"
                 >
                   /
                 </kbd>
@@ -1307,10 +1320,10 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
                 type="button"
                 onClick={handleToggleSelectionMode}
                 aria-pressed={selectionMode}
-                className={`min-h-[42px] px-3.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`min-h-[44px] px-3.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   selectionMode
-                    ? 'bg-[#154A52] dark:bg-[#85673B] text-white border-[#154A52] dark:border-[#B69458]'
-                    : 'bg-[#FAF5EA]/85 dark:bg-[#0E1A22] text-[#2B3338] dark:text-[#D0DBE2] border-[#DACDB5] dark:border-[#2C424E] hover:bg-[#ECE2CE] dark:hover:bg-[#223540]'
+                    ? 'bg-[#264B53] dark:bg-[#F0A85E] text-white dark:text-[#141E26] border-[#264B53] dark:border-[#F0A85E]'
+                    : 'bg-[#FFFCF5] dark:bg-[#141E26] text-[#1E2B33] dark:text-[#F2F4F5] border-[#D1BC8E] dark:border-[#345E67] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53]'
                 }`}
                 title="تحديد عدة طلبات لنقل مرحلتها دفعة واحدة"
               >
@@ -1323,32 +1336,32 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
               <button
                 type="button"
                 onClick={() => startTransition(() => setUrgentOnly((v) => !v))}
-                className={`min-h-[42px] px-3.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`min-h-[44px] px-3.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   urgentOnly
-                    ? 'bg-rose-500/14 text-rose-700 dark:text-rose-300 border-rose-400/75 dark:border-rose-500/50'
-                    : 'bg-[#FAF5EA]/85 dark:bg-[#0E1A22] text-[#2B3338] dark:text-[#D0DBE2] border-[#DACDB5] dark:border-[#2C424E] hover:bg-[#ECE2CE] dark:hover:bg-[#223540]'
+                    ? 'bg-[#F7E7E1] dark:bg-[#3B1815] text-[#B94A58] dark:text-[#E87E8B] border-[#DFB1A6] dark:border-[#B94A58]/50'
+                    : 'bg-[#FFFCF5] dark:bg-[#141E26] text-[#1E2B33] dark:text-[#F2F4F5] border-[#D1BC8E] dark:border-[#345E67] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53]'
                 }`}
               >
-                <Flame className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
+                <Clock className="w-3.5 h-3.5 text-[#8E4F37] dark:text-[#E09F84] shrink-0" />
                 <span>مستعجل</span>
-                <span className="tabular-nums text-[11px] font-black">({summaryStats.urgent})</span>
+                <span className="tabular-nums text-xs font-black">({summaryStats.urgent})</span>
               </button>
             )}
 
             <button
               type="button"
               onClick={() => setShowFiltersPanel((v) => !v)}
-              className={`min-h-[42px] px-3.5 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`min-h-[44px] px-3.5 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 showFiltersPanel || activeAdvancedCount > 0
-                  ? 'bg-[#154A52] dark:bg-[#85673B] text-white border-[#154A52] dark:border-[#B69458]'
-                  : 'bg-[#FAF5EA]/85 dark:bg-[#0E1A22] text-[#2B3338] dark:text-[#D0DBE2] border-[#DACDB5] dark:border-[#2C424E] hover:bg-[#ECE2CE] dark:hover:bg-[#223540]'
+                  ? 'bg-[#264B53] dark:bg-[#F0A85E] text-white dark:text-[#141E26] border-[#264B53] dark:border-[#F0A85E]'
+                  : 'bg-[#FFFCF5] dark:bg-[#141E26] text-[#1E2B33] dark:text-[#F2F4F5] border-[#D1BC8E] dark:border-[#345E67] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53]'
               }`}
               aria-expanded={showFiltersPanel || activeAdvancedCount > 0}
             >
               <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
               <span>تصفية وترتيب</span>
               {activeAdvancedCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded-md bg-amber-300 dark:bg-[#0A151C] text-stone-950 dark:text-[#F0B173] text-[10px] font-black tabular-nums leading-none">
+                <span className="px-1.5 py-0.5 rounded-md bg-[#F0A85E] dark:bg-[#141E26] text-[#1E2B33] dark:text-[#F0A85E] text-xs font-black tabular-nums leading-none">
                   {activeAdvancedCount}
                 </span>
               )}
@@ -1363,7 +1376,7 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
               <button
                 type="button"
                 onClick={resetAllFilters}
-                className="min-h-[42px] px-3 rounded-xl text-xs font-bold text-[#9E4F1B] dark:text-[#F0B173] bg-[#CC7233]/10 dark:bg-[#E5944D]/14 border border-[#CC7233]/30 hover:bg-[#CC7233]/18 cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0"
+                className="min-h-[44px] px-3.5 rounded-xl text-xs font-bold text-[#8E4F37] dark:text-[#E09F84] bg-[#F5DCBB]/35 dark:bg-[#B87355]/14 border border-[#E08A3C]/45 hover:bg-[#F5DCBB]/55 cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>مسح</span>
@@ -1373,7 +1386,7 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
 
           {/* درج الخيارات المنظم (النوع + الترتيب والتجميع + الدفع والمواعيد) */}
           {(showFiltersPanel || activeAdvancedCount > 0) && (
-            <div className="atelier-view-enter pt-3.5 border-t border-[#E7DCC7]/80 dark:border-[#233640] space-y-3">
+            <div className="atelier-view-enter pt-3.5 border-t border-[#F0E2C6] dark:border-[#345E67]/75 space-y-3">
               <div className="flex flex-wrap items-center gap-2">
                 <SegmentedTabs<ProductFilterKey>
                   size="sm"
@@ -1385,14 +1398,14 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
 
               <div className="flex flex-wrap items-center gap-2">
                 {/* الترتيب */}
-                <div className="flex items-center min-h-[38px] bg-[#FAF5EA]/90 dark:bg-[#0E1A22] border border-[#DACDB5] dark:border-[#2C424E] rounded-xl divide-x divide-x-reverse divide-[#E2D6BF] dark:divide-[#273B45] overflow-hidden">
+                <div className="flex items-center min-h-[44px] bg-[#FFFCF5] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] rounded-xl divide-x divide-x-reverse divide-[#F0E2C6] dark:divide-[#345E67] overflow-hidden">
                   <div className="flex items-center pr-2.5 pl-1">
-                    <ArrowUpDown className="w-3.5 h-3.5 text-[#154A52] dark:text-[#E5944D] shrink-0 ml-1" />
+                    <ArrowUpDown className="w-3.5 h-3.5 text-[#264B53] dark:text-[#F0A85E] shrink-0 ml-1" />
                     <Select
                       aria-label="ترتيب الطلبات"
                       value={sortBy}
                       onChange={(e) => setSortBy(e.target.value as SortOrderKey)}
-                      className="bg-transparent text-xs font-bold text-[#171C20] dark:text-stone-100 focus:outline-none py-1.5 px-1 rounded-lg min-w-[115px]"
+                      className="bg-transparent text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] focus:outline-none py-2 px-1 rounded-lg min-w-[115px]"
                     >
                       <option value="smart_priority">الأولوية الذكية</option>
                       <option value="newest">الأحدث تسجيلاً</option>
@@ -1407,24 +1420,24 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
                     onClick={toggleSortDirection}
                     title={sortDirection === 'asc' ? 'الترتيب: تصاعدي (اضغط للعكس)' : 'الترتيب: تنازلي (اضغط للعكس)'}
                     aria-label="عكس اتجاه الترتيب"
-                    className="min-h-[38px] px-2.5 shrink-0 text-stone-600 dark:text-[#D0DBE2] hover:bg-[#ECE2CE] dark:hover:bg-[#1E313B] flex items-center justify-center transition-colors cursor-pointer"
+                    className="min-w-[44px] min-h-[44px] px-2.5 shrink-0 text-[#6F6046] dark:text-[#F2F4F5] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] flex items-center justify-center transition-colors cursor-pointer"
                   >
                     {sortDirection === 'asc' ? (
-                      <ArrowUp className="w-3.5 h-3.5" />
+                      <ArrowUp className="w-4 h-4" />
                     ) : (
-                      <ArrowDown className="w-3.5 h-3.5" />
+                      <ArrowDown className="w-4 h-4" />
                     )}
                   </button>
                 </div>
 
                 {/* السداد */}
-                <div className="flex items-center min-h-[38px] bg-[#FAF5EA]/90 dark:bg-[#0E1A22] border border-[#DACDB5] dark:border-[#2C424E] rounded-xl px-2.5">
-                  <Wallet className="w-3.5 h-3.5 text-[#666B6E] dark:text-[#93A1AA] shrink-0 ml-1.5" />
+                <div className="flex items-center min-h-[44px] bg-[#FFFCF5] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] rounded-xl px-2.5">
+                  <Wallet className="w-3.5 h-3.5 text-[#6F6046] dark:text-[#A9B7C0] shrink-0 ml-1.5" />
                   <Select
                     aria-label="تصفية حسب حالة السداد"
                     value={paymentFilter}
                     onChange={(e) => startTransition(() => setPaymentFilter(e.target.value as PaymentFilterKey))}
-                    className="bg-transparent text-xs font-bold text-[#171C20] dark:text-stone-200 focus:outline-none py-1 px-1.5 rounded-lg min-w-[130px]"
+                    className="bg-transparent text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] focus:outline-none py-2 px-1.5 rounded-lg min-w-[130px]"
                   >
                     <option value="all">كل حالات السداد</option>
                     <option value="due_balance">متبقي للتحصيل</option>
@@ -1442,16 +1455,16 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
                       setOverdueOnly((v) => !v);
                     });
                   }}
-                  className={`min-h-[38px] px-3 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`min-h-[44px] px-3.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     overdueOnly
-                      ? 'bg-rose-500/14 text-rose-700 dark:text-rose-300 border-rose-400/75 dark:border-rose-500/50'
-                      : 'bg-[#FAF5EA]/90 dark:bg-[#0E1A22] text-[#2B3338] dark:text-[#D0DBE2] border-[#DACDB5] dark:border-[#2C424E] hover:bg-[#ECE2CE] dark:hover:bg-[#223540]'
+                      ? 'bg-[#F7E7E1] dark:bg-[#3B1815] text-[#B94A58] dark:text-[#E87E8B] border-[#DFB1A6] dark:border-[#B94A58]/50'
+                      : 'bg-[#FFFCF5] dark:bg-[#141E26] text-[#1E2B33] dark:text-[#F2F4F5] border-[#D1BC8E] dark:border-[#345E67] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53]'
                   }`}
                 >
-                  <AlertTriangle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
+                  <AlertTriangle className="w-3.5 h-3.5 text-[#B94A58] dark:text-[#E87E8B] shrink-0" />
                   <span>متأخر فقط</span>
                   {summaryStats.overdue > 0 && (
-                    <span className="tabular-nums text-[11px] font-black">({summaryStats.overdue})</span>
+                    <span className="tabular-nums text-xs font-black">({summaryStats.overdue})</span>
                   )}
                 </button>
               </div>
@@ -1459,14 +1472,14 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
           )}
 
           {hasActiveFilters && (
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6B6254] dark:text-[#93A1AA] font-medium tabular-nums">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6F6046] dark:text-[#A9B7C0] font-medium tabular-nums">
               <span>
                 عرض{' '}
-                <strong className="text-[#121920] dark:text-white font-black">
+                <strong className="text-[#1E2B33] dark:text-white font-black">
                   {filteredOrders.length}
                 </strong>{' '}
                 من أصل{' '}
-                <strong className="text-[#121920] dark:text-white font-black">
+                <strong className="text-[#1E2B33] dark:text-white font-black">
                   {orders.length}
                 </strong>{' '}
                 طلب
@@ -1480,21 +1493,21 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
       {selectionMode && filteredOrders.length > 0 && (
         <section
           aria-label="إجراءات التحديث الجماعي"
-          className="atelier-view-enter rounded-2xl bg-gradient-to-l from-[#143F47] to-[#0D272F] text-white border border-[#E5944D]/35 px-4 py-3.5 sm:px-5 flex flex-wrap items-center justify-between gap-3 shadow-[0_10px_26px_-12px_rgba(8,22,28,0.5)]"
+          className="atelier-view-enter rounded-2xl bg-gradient-to-l from-[#1E2B33] to-[#264B53] text-white border border-[#E08A3C]/45 px-4 py-3.5 sm:px-5 flex flex-wrap items-center justify-between gap-3 shadow-[0_10px_26px_-12px_rgba(30,43,51,0.5)]"
         >
           <div className="flex flex-wrap items-center gap-3 text-xs">
             <button
               type="button"
               onClick={handleSelectAllFiltered}
-              className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/18 border border-white/15 font-black cursor-pointer transition-colors whitespace-nowrap"
+              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-white/12 hover:bg-white/20 border border-white/20 font-black cursor-pointer transition-colors whitespace-nowrap"
             >
               {filteredOrders.every((o) => selectedIdSet.has(o.id))
                 ? 'إلغاء تحديد الكل'
                 : `تحديد الكل (${filteredOrders.length})`}
             </button>
-            <span className="font-bold text-[#D6E2E8] tabular-nums">
+            <span className="font-bold text-[#F5ECD7] tabular-nums">
               تم تحديد{' '}
-              <strong className="text-[#F5C794] font-black">{selectedOrderIds.length}</strong>{' '}
+              <strong className="text-[#F0A85E] font-black">{selectedOrderIds.length}</strong>{' '}
               طلب
             </span>
           </div>
@@ -1514,7 +1527,7 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
                 type="button"
                 disabled={selectedOrderIds.length === 0}
                 onClick={() => handleBatchStatusChange(step.status)}
-                className="px-3 py-2 rounded-xl text-[11px] font-black transition-colors whitespace-nowrap bg-white/10 hover:bg-[#826438] text-white border border-white/15 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-black transition-colors whitespace-nowrap bg-white/12 hover:bg-[#E08A3C] hover:text-[#141E26] text-white border border-white/20 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
                 {step.label}
               </button>
@@ -1527,9 +1540,15 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
       <div id="guide-orders-list-area" className={isPendingTransition ? 'opacity-85 transition-opacity duration-150' : ''}>
         {filteredOrders.length === 0 ? (
           <EmptyState
-            icon={<ClipboardList className="w-6 h-6" />}
-            backdropImage={fabricEmptyAtelierImg}
-            backdropAlt="طاولة تفصيل فاخرة جاهزة لاستقبال الطلبات"
+            icon={
+              orders.length === 0 ? (
+                <ClipboardList className="w-6 h-6" />
+              ) : (
+                <SearchNoResultsSVG className="w-12 h-12 text-[#1E2B33] dark:text-[#F0A85E]" />
+              )
+            }
+            backdropImage={orders.length === 0 ? fabricEmptyAtelierImg : undefined}
+            backdropAlt={orders.length === 0 ? 'طاولة تفصيل فاخرة جاهزة لاستقبال الطلبات' : undefined}
             title={
               orders.length === 0
                 ? 'لا توجد طلبات مسجلة حتى الآن'
@@ -1606,7 +1625,7 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
                 <button
                   type="button"
                   onClick={() => setTableVisibleCount((c) => c + 40)}
-                  className="px-6 py-2.5 rounded-xl bg-[#FEFCF7] dark:bg-[#16262F] hover:bg-[#EFE5D2] dark:hover:bg-[#223540] border border-[#DACDB5] dark:border-[#304750] text-xs font-black text-[#154A52] dark:text-[#F0B173] transition-colors motion-reduce:transition-none cursor-pointer shadow-2xs"
+                  className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#FFFCF5] dark:bg-[#244951] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] border border-[#D1BC8E] dark:border-[#345E67] text-xs font-black text-[#264B53] dark:text-[#F0A85E] transition-colors motion-reduce:transition-none cursor-pointer shadow-2xs"
                 >
                   عرض المزيد ({filteredOrders.length - visibleTableOrders.length} طلب متبقي)
                 </button>

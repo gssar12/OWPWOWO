@@ -7,8 +7,7 @@ import {
   ChevronRight,
   ClipboardCheck,
   CopyCheck,
-  DollarSign,
-  Flame,
+  Clock,
   Layers,
   Phone,
   Plus,
@@ -18,6 +17,7 @@ import {
   SlidersHorizontal,
   Sparkles,
   User,
+  Wallet,
   X,
 } from 'lucide-react';
 import {
@@ -57,7 +57,7 @@ import {
 } from '../data/suitOptions';
 import { findMatchingClient } from '../data/yalakModels';
 import { ORDER_STATUS_CONFIG } from '../data/mockData';
-import { getCurrencySymbol } from '../utils/currency';
+import { getCurrencySymbol, formatNumber } from '../utils/currency';
 import { cmToInch, inchToCm } from '../utils/unitConverter';
 import {
   findFabricColorMatch,
@@ -69,6 +69,7 @@ import { InventoryFabricColorPicker } from './InventoryFabricColorPicker';
 import { PantsPreviewSVG } from './PantsPreviewSVG';
 import { PantsCustomizationControls } from './PantsCustomizationControls';
 import { SuitJacketPreviewSVG } from './SuitJacketPreviewSVG';
+import { FabricWeaveTextureOverlay } from '../utils/fabricTextureAssets';
 import { SuitVestPreviewSVG } from './SuitVestPreviewSVG';
 import {
   SuitJacketCustomizationControls,
@@ -1023,11 +1024,11 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
             : 'طلب تفصيل بدلة رجالية جديد'
         }
         subtitle="خطوات مرتبة لتسجيل العميل والمقاسات أولاً ثم الموديل والقماش والسعر"
-        icon={<Scissors className="w-5 h-5 text-[#F0B173]" />}
+        icon={<Scissors className="w-5 h-5 text-[#F0A85E]" />}
         headerTone="navy"
         badge={
           isUrgent ? (
-            <StatusBadge tone="rose" size="xs" icon={<Flame className="w-3 h-3" />}>
+            <StatusBadge tone="rose" size="xs" icon={<Clock className="w-3 h-3" />}>
               مستعجل VIP
             </StatusBadge>
           ) : undefined
@@ -1112,13 +1113,13 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start animate-in fade-in duration-150">
               {/* Card 1: Client + Composition */}
               <section className={`lg:col-span-5 ${ORDER_MODAL_CARD_CLASS} space-y-4`}>
-                <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[#E6EDF2] dark:border-[#243842]">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[#E6EDF2] dark:border-[#345E67]">
                   <div className="min-w-0">
                     <h3 className="text-base font-extrabold text-stone-900 dark:text-white flex items-center gap-2">
-                      <User className="w-4 h-4 text-[#CC7233] dark:text-[#E5944D]" />
+                      <User className="w-4 h-4 text-[#E08A3C] dark:text-[#E08A3C]" />
                       <span>الخطوة 1: بيانات العميل وتكوين البدلة</span>
                     </h3>
-                    <p className="text-xs text-stone-500 dark:text-[#93A1AA] mt-0.5">
+                    <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5">
                       اختر عميلاً مسجلاً لاستيراد مقاسات الجاكيت والبنطال تلقائياً، أو أدخل بيانات عميل جديد
                     </p>
                   </div>
@@ -1152,15 +1153,15 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                             onClick={() => handleSelectExistingClient(c)}
                             className={`text-right p-2.5 rounded-xl border transition-all flex items-center justify-between gap-2 cursor-pointer ${
                               active
-                                ? 'bg-amber-50/90 dark:bg-[#CC7233]/20 border-[#CC7233] dark:border-[#E5944D]'
-                                : 'bg-white dark:bg-[#1B2B34] border-[#CFDCE4] dark:border-[#304750] hover:border-[#8D9FA9]'
+                                ? 'bg-amber-50/90 dark:bg-[#E08A3C]/20 border-[#E08A3C] dark:border-[#E08A3C]'
+                                : 'bg-white dark:bg-[#141E26] border-[#D1BC8E] dark:border-[#345E67] hover:border-[#E08A3C]'
                             }`}
                           >
                             <div className="min-w-0">
                               <div className="text-xs font-black text-stone-900 dark:text-white truncate">
                                 {c.name}
                               </div>
-                              <div className="text-[11px] text-stone-500 dark:text-[#93A1AA] font-mono tabular-nums">
+                              <div className="text-[11px] text-stone-500 dark:text-[#A9B7C0] font-mono tabular-nums">
                                 {c.phone}
                               </div>
                             </div>
@@ -1171,13 +1172,13 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                               {c.pantsMeasurements && (
                                 <StatusBadge tone="emerald" size="xs">بنطال</StatusBadge>
                               )}
-                              {active && <CheckCircle2 className="w-4 h-4 text-[#CC7233] dark:text-[#E5944D]" />}
+                              {active && <CheckCircle2 className="w-4 h-4 text-[#E08A3C] dark:text-[#E08A3C]" />}
                             </div>
                           </button>
                         );
                       })}
                       {filteredClients.length === 0 && (
-                        <div className="sm:col-span-2 text-center py-3 text-xs text-stone-500 dark:text-[#93A1AA]">
+                        <div className="sm:col-span-2 text-center py-3 text-xs text-stone-500 dark:text-[#A9B7C0]">
                           لا توجد نتائج مطابقة — يمكنك التحويل إلى «عميل جديد»
                         </div>
                       )}
@@ -1235,9 +1236,9 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                 )}
 
                 {/* Compact Suit Composition Row */}
-                <div className="pt-3 border-t border-[#E6EDF2] dark:border-[#243842] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="pt-3 border-t border-[#E6EDF2] dark:border-[#345E67] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <Layers className="w-4 h-4 text-[#154A52] dark:text-[#78D3DC] shrink-0" />
+                    <Layers className="w-4 h-4 text-[#1E2B33] dark:text-[#A9B7C0] shrink-0" />
                     <span className="font-black text-stone-900 dark:text-white">مكوّنات البدلة:</span>
                     <StatusBadge tone="sky" size="xs">جاكيت رسمي</StatusBadge>
                     <StatusBadge tone="sky" size="xs">بنطال رجالي</StatusBadge>
@@ -1250,7 +1251,7 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                     className={`px-3.5 py-2 rounded-xl border text-xs font-black flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                       suitDetails.hasVest
                         ? 'bg-amber-50 dark:bg-amber-500/15 border-amber-400/60 text-amber-800 dark:text-amber-300'
-                        : 'bg-[#EDF2F6] dark:bg-[#0C161D] border-[#CFDCE4] dark:border-[#304750] text-stone-700 dark:text-[#D0DBE2] hover:border-[#CC7233]'
+                        : 'bg-[#EDF2F6] dark:bg-[#141E26] border-[#CFDCE4] dark:border-[#345E67] text-stone-700 dark:text-[#F2F4F5] hover:border-[#E08A3C]'
                     }`}
                   >
                     <Plus className="w-3.5 h-3.5" />
@@ -1261,13 +1262,13 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
 
               {/* Card 2: Suit Piece Measurements */}
               <section className={`lg:col-span-7 ${ORDER_MODAL_CARD_CLASS} space-y-4`}>
-                <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[#E6EDF2] dark:border-[#243842]">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[#E6EDF2] dark:border-[#345E67]">
                   <div className="min-w-0">
                     <h3 className="text-base font-extrabold text-stone-900 dark:text-white flex items-center gap-2">
-                      <Ruler className="w-4 h-4 text-[#CC7233] dark:text-[#E5944D]" />
+                      <Ruler className="w-4 h-4 text-[#E08A3C] dark:text-[#E08A3C]" />
                       <span>مقاسات قطع البدلة</span>
                     </h3>
-                    <p className="text-xs text-stone-500 dark:text-[#93A1AA] mt-0.5">
+                    <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5">
                       تنقّل بين مقاسات الجاكيت والبنطال{suitDetails.hasVest ? ' والصديري' : ''} بسهولة
                     </p>
                   </div>
@@ -1336,7 +1337,7 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                             }
                             className="kh-input pl-11 font-black tabular-nums"
                           />
-                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-[#93A1AA] font-bold pointer-events-none">
+                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-[#A9B7C0] font-bold pointer-events-none">
                             {suitDetails.jacket.measurements.unit === 'cm' ? 'سم' : 'إنش'}
                           </span>
                         </div>
@@ -1375,7 +1376,7 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                             }
                             className="kh-input pl-11 font-black tabular-nums"
                           />
-                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-[#93A1AA] font-bold pointer-events-none">
+                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-[#A9B7C0] font-bold pointer-events-none">
                             {suitDetails.pants.measurements.unit === 'cm' ? 'سم' : 'إنش'}
                           </span>
                         </div>
@@ -1416,7 +1417,7 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                             }
                             className="kh-input pl-11 font-black tabular-nums"
                           />
-                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-[#93A1AA] font-bold pointer-events-none">
+                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-[#A9B7C0] font-bold pointer-events-none">
                             {suitDetails.vest?.measurements.unit === 'cm' ? 'سم' : 'إنش'}
                           </span>
                         </div>
@@ -1466,8 +1467,21 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                         {jacketDesignNorm.collarName}
                       </StatusBadge>
                     </div>
-                    <div className="studio-svg-stage rounded-2xl bg-[radial-gradient(ellipse_at_top,_#F8FAFC_0%,_#E6ECF2_65%,_#DCE4EC_100%)] dark:bg-[radial-gradient(ellipse_at_top,_#162630_0%,_#0D1820_75%,_#091117_100%)] border border-[#CFDCE4] dark:border-[#304750] p-3.5 sm:p-4 flex items-center justify-center min-h-[240px] sm:min-h-[340px]">
+                    <div className="studio-svg-stage rounded-2xl bg-[radial-gradient(ellipse_at_top,_#FAF5EA_0%,_#F1E7D4_65%,_#E6D9C0_100%)] dark:bg-[radial-gradient(ellipse_at_top,_#162630_0%,_#0D1820_75%,_#091117_100%)] border border-[#DFD2BA] dark:border-[#345E67] p-3.5 sm:p-4 flex items-center justify-center min-h-[240px] sm:min-h-[340px]">
                       <SuitJacketPreviewSVG design={deferredJacketDesign} showStudioControls />
+                    </div>
+                    {/* 24px Textured Suiting Fabric Strip linking selected color & weave */}
+                    <div
+                      className="relative h-6 w-full rounded-lg overflow-hidden border border-[#D1BC8E] dark:border-[#E08A3C]/45 flex items-center justify-between px-2.5 shadow-inner"
+                      style={{ backgroundColor: deferredJacketDesign.fabricColor }}
+                    >
+                      <FabricWeaveTextureOverlay kind="wool" opacity={0.38} />
+                      <span className="relative z-10 text-[10px] font-black text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)] truncate">
+                        {deferredJacketDesign.fabricColorName}
+                      </span>
+                      <span className="relative z-10 text-[9.5px] font-bold text-[#F6E2B3] drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)] truncate">
+                        {deferredJacketDesign.fabricTypeName}
+                      </span>
                     </div>
                     <GarmentDesignSummary
                       title="مواصفات الجاكيت"
@@ -1514,14 +1528,14 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                         {pantsDesignNorm.cutName}
                       </StatusBadge>
                     </div>
-                    <div className="studio-svg-stage rounded-2xl bg-[radial-gradient(ellipse_at_top,_#F8FAFC_0%,_#E6ECF2_65%,_#DCE4EC_100%)] dark:bg-[radial-gradient(ellipse_at_top,_#162630_0%,_#0D1820_75%,_#091117_100%)] border border-[#CFDCE4] dark:border-[#304750] p-3 grid grid-cols-2 gap-2 items-center justify-items-center min-h-[210px] sm:min-h-[290px]">
+                    <div className="studio-svg-stage rounded-2xl bg-[radial-gradient(ellipse_at_top,_#F8FAFC_0%,_#E6ECF2_65%,_#DCE4EC_100%)] dark:bg-[radial-gradient(ellipse_at_top,_#162630_0%,_#0D1820_75%,_#091117_100%)] border border-[#CFDCE4] dark:border-[#345E67] p-3 grid grid-cols-2 gap-2 items-center justify-items-center min-h-[210px] sm:min-h-[290px]">
                       <div className="flex flex-col items-center gap-1 w-full">
                         <SuitJacketPreviewSVG design={deferredJacketDesign} compact className="w-full max-w-[140px]" />
-                        <span className="text-[10px] font-bold text-stone-500 dark:text-[#93A1AA]">الجاكيت</span>
+                        <span className="text-[10px] font-bold text-stone-500 dark:text-[#A9B7C0]">الجاكيت</span>
                       </div>
                       <div className="flex flex-col items-center gap-1 w-full">
                         <PantsPreviewSVG design={deferredPantsDesign} compact className="w-full max-w-[140px]" />
-                        <span className="text-[10px] font-bold text-stone-500 dark:text-[#93A1AA]">البنطال</span>
+                        <span className="text-[10px] font-bold text-stone-500 dark:text-[#A9B7C0]">البنطال</span>
                       </div>
                     </div>
                     <GarmentDesignSummary
@@ -1532,14 +1546,14 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                   </div>
 
                   <div className={`lg:col-span-7 ${ORDER_MODAL_CARD_CLASS} space-y-4`}>
-                    <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E6EDF2] dark:border-[#243842]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E6EDF2] dark:border-[#345E67]">
                       <span className="text-xs font-black text-stone-900 dark:text-white">تخصيص البنطال</span>
                       <Button
                         type="button"
                         size="sm"
                         variant="outline"
                         onClick={handleSyncPantsToJacketCloth}
-                        leftIcon={<CopyCheck className="w-3.5 h-3.5 text-[#154A52] dark:text-[#78D3DC]" />}
+                        leftIcon={<CopyCheck className="w-3.5 h-3.5 text-[#1E2B33] dark:text-[#A9B7C0]" />}
                       >
                         مطابقة قماش ولون الجاكيت
                       </Button>
@@ -1581,7 +1595,7 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                         {vestDesignNorm.collarName}
                       </StatusBadge>
                     </div>
-                    <div className="studio-svg-stage rounded-2xl bg-[radial-gradient(ellipse_at_top,_#F8FAFC_0%,_#E6ECF2_65%,_#DCE4EC_100%)] dark:bg-[radial-gradient(ellipse_at_top,_#162630_0%,_#0D1820_75%,_#091117_100%)] border border-[#CFDCE4] dark:border-[#304750] p-3.5 sm:p-4 flex items-center justify-center">
+                    <div className="studio-svg-stage rounded-2xl bg-[radial-gradient(ellipse_at_top,_#F8FAFC_0%,_#E6ECF2_65%,_#DCE4EC_100%)] dark:bg-[radial-gradient(ellipse_at_top,_#162630_0%,_#0D1820_75%,_#091117_100%)] border border-[#CFDCE4] dark:border-[#345E67] p-3.5 sm:p-4 flex items-center justify-center">
                       <SuitVestPreviewSVG design={deferredVestDesign} showStudioControls />
                     </div>
                     <GarmentDesignSummary
@@ -1592,14 +1606,14 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                   </div>
 
                   <div className={`lg:col-span-7 ${ORDER_MODAL_CARD_CLASS} space-y-4`}>
-                    <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E6EDF2] dark:border-[#243842]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E6EDF2] dark:border-[#345E67]">
                       <span className="text-xs font-black text-stone-900 dark:text-white">تخصيص الصديري</span>
                       <Button
                         type="button"
                         size="sm"
                         variant="outline"
                         onClick={handleSyncVestToJacketCloth}
-                        leftIcon={<CopyCheck className="w-3.5 h-3.5 text-[#154A52] dark:text-[#78D3DC]" />}
+                        leftIcon={<CopyCheck className="w-3.5 h-3.5 text-[#1E2B33] dark:text-[#A9B7C0]" />}
                       >
                         مطابقة قماش الجاكيت
                       </Button>
@@ -1636,13 +1650,13 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
           {currentStep === 3 && (
             <div className="space-y-4 animate-in fade-in duration-150">
               <div className={`${ORDER_MODAL_CARD_CLASS} space-y-4`}>
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E6EDF2] dark:border-[#243842]">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E6EDF2] dark:border-[#345E67]">
                   <div>
                     <h3 className="text-base font-extrabold text-stone-900 dark:text-white flex items-center gap-2">
-                      <Layers className="w-4 h-4 text-[#154A52] dark:text-[#78D3DC]" />
+                      <Layers className="w-4 h-4 text-[#1E2B33] dark:text-[#A9B7C0]" />
                       <span>الخطوة 3: القماش والمصدر</span>
                     </h3>
-                    <p className="text-xs text-stone-500 dark:text-[#93A1AA] mt-0.5">
+                    <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5">
                       اختر القماش من مخزون المشغل لخصم الأمتار تلقائياً، أو أدخل تفاصيل قماش العميل
                     </p>
                   </div>
@@ -1661,7 +1675,7 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                   <div className="space-y-3">
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                       <div className="sm:col-span-2 space-y-1">
-                        <label className="font-bold text-stone-700 dark:text-[#C5CDD2] block">
+                        <label className="font-bold text-stone-700 dark:text-[#A9B7C0] block">
                           اختر القماش من المخزون
                         </label>
                         <Select
@@ -1678,11 +1692,11 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                       </div>
                       <div className="space-y-1">
                         <div className="flex items-center justify-between gap-2">
-                          <label className="font-bold text-stone-700 dark:text-[#C5CDD2] block">
+                          <label className="font-bold text-stone-700 dark:text-[#A9B7C0] block">
                             الأمتار المطلوبة للبدلة
                           </label>
                           {!isMetersManual && !isEditing ? (
-                            <span className="text-[11px] font-bold text-[#154A52] dark:text-[#78D3DC] tabular-nums">
+                            <span className="text-[11px] font-bold text-[#1E2B33] dark:text-[#A9B7C0] tabular-nums">
                               تلقائي ({autoSuitMeters} م)
                             </span>
                           ) : (
@@ -1692,7 +1706,7 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                                 setIsMetersManual(false);
                                 setFabricMeters(autoSuitMeters);
                               }}
-                              className="text-[11px] font-black text-[#CC7233] hover:underline cursor-pointer tabular-nums"
+                              className="text-[11px] font-black text-[#E08A3C] hover:underline cursor-pointer tabular-nums"
                             >
                               حساب تلقائي ({autoSuitMeters} م)
                             </button>
@@ -1755,7 +1769,7 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                     <div className="sm:col-span-2 space-y-1">
-                      <label className="font-bold text-stone-700 dark:text-[#C5CDD2] block">
+                      <label className="font-bold text-stone-700 dark:text-[#A9B7C0] block">
                         وصف القماش الذي أحضره العميل
                       </label>
                       <input
@@ -1767,7 +1781,7 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="font-bold text-stone-700 dark:text-[#C5CDD2] block">
+                      <label className="font-bold text-stone-700 dark:text-[#A9B7C0] block">
                         الأمتار / الرف
                       </label>
                       <div className="grid grid-cols-2 gap-2">
@@ -1807,13 +1821,13 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
             <div className="space-y-4 animate-in fade-in duration-150">
               {/* Piece-by-piece Pricing & Independent Execution Status */}
               <div className={`${ORDER_MODAL_CARD_CLASS} space-y-4`}>
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E6EDF2] dark:border-[#243842]">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E6EDF2] dark:border-[#345E67]">
                   <div>
                     <h3 className="text-base font-extrabold text-stone-900 dark:text-white flex items-center gap-2">
-                      <DollarSign className="w-4 h-4 text-[#CC7233] dark:text-[#E5944D]" />
+                      <Wallet className="w-4 h-4 text-[#E08A3C] dark:text-[#F0A85E]" />
                       <span>الخطوة 4: السعر، الدفع، والمواعيد</span>
                     </h3>
-                    <p className="text-xs text-stone-500 dark:text-[#93A1AA] mt-0.5">
+                    <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5">
                       حدد سعر وحالة تنفيذ كل قطعة على حدة، أو فعّل سعر باقة موحّد للبدلة
                     </p>
                   </div>
@@ -1847,7 +1861,7 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                       <StatusBadge tone="sky" size="xs">{jacketDesignNorm.collarName}</StatusBadge>
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-stone-500 dark:text-[#93A1AA] block">
+                      <label className="text-[11px] font-bold text-stone-500 dark:text-[#A9B7C0] block">
                         سعر الجاكيت ({currencySymbol})
                       </label>
                       <input
@@ -1878,7 +1892,7 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-stone-500 dark:text-[#93A1AA] block">
+                      <label className="text-[11px] font-bold text-stone-500 dark:text-[#A9B7C0] block">
                         حالة تنفيذ الجاكيت
                       </label>
                       <Select
@@ -1903,7 +1917,7 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                       <StatusBadge tone="amber" size="xs">{pantsDesignNorm.cutName}</StatusBadge>
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-stone-500 dark:text-[#93A1AA] block">
+                      <label className="text-[11px] font-bold text-stone-500 dark:text-[#A9B7C0] block">
                         سعر البنطال ({currencySymbol})
                       </label>
                       <input
@@ -1934,7 +1948,7 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-stone-500 dark:text-[#93A1AA] block">
+                      <label className="text-[11px] font-bold text-stone-500 dark:text-[#A9B7C0] block">
                         حالة تنفيذ البنطال
                       </label>
                       <Select
@@ -1954,13 +1968,13 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
 
                   {/* Optional Vest Piece */}
                   {suitDetails.hasVest && suitDetails.vest ? (
-                    <div className="p-3.5 rounded-2xl bg-[#EDF2F6]/70 dark:bg-[#0C161D] border border-amber-300/70 dark:border-amber-500/40 space-y-2.5">
+                    <div className="p-3.5 rounded-2xl bg-[#EDF2F6]/70 dark:bg-[#141E26] border border-amber-300/70 dark:border-amber-500/40 space-y-2.5">
                       <div className="flex items-center justify-between">
                         <span className="font-black text-stone-900 dark:text-white">3. الصديري</span>
                         <StatusBadge tone="amber" size="xs">{vestDesignNorm.collarName}</StatusBadge>
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-stone-500 dark:text-[#93A1AA] block">
+                        <label className="text-[11px] font-bold text-stone-500 dark:text-[#A9B7C0] block">
                           سعر الصديري ({currencySymbol})
                         </label>
                         <input
@@ -1991,7 +2005,7 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-stone-500 dark:text-[#93A1AA] block">
+                        <label className="text-[11px] font-bold text-stone-500 dark:text-[#A9B7C0] block">
                           حالة تنفيذ الصديري
                         </label>
                         <Select
@@ -2009,8 +2023,8 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                       </div>
                     </div>
                   ) : (
-                    <div className="p-3.5 rounded-2xl border border-dashed border-[#CFDCE4] dark:border-[#304750] flex flex-col items-center justify-center text-center gap-2">
-                      <span className="text-[11px] font-bold text-stone-500 dark:text-[#93A1AA]">
+                    <div className="p-3.5 rounded-2xl border border-dashed border-[#CFDCE4] dark:border-[#345E67] flex flex-col items-center justify-center text-center gap-2">
+                      <span className="text-[11px] font-bold text-stone-500 dark:text-[#A9B7C0]">
                         الصديري غير مضاف في هذا الطلب (بدلة من قطعتين)
                       </span>
                       <Button
@@ -2034,7 +2048,7 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                       </strong>
                       <span className="text-[11px] text-amber-800 dark:text-amber-300">
                         يعتمد هذا المبلغ كإجمالي نهائي للبدلة بدلاً من جمع أسعار القطع (مجموع القطع المنفردة:{' '}
-                        {pricingSummary.componentsSubtotal.toLocaleString()} {currencySymbol})
+                        {formatNumber(pricingSummary.componentsSubtotal)} {currencySymbol})
                       </span>
                     </div>
                     <input
@@ -2070,9 +2084,9 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
 
                   <div className="grid grid-cols-1 xs:grid-cols-3 gap-2 sm:gap-2.5">
                     <div className={`p-3 ${ORDER_MODAL_INSET_CLASS}`}>
-                      <span className="text-[10px] text-stone-500 dark:text-[#93A1AA] block">إجمالي البدلة</span>
+                      <span className="text-[10px] text-stone-500 dark:text-[#A9B7C0] block">إجمالي البدلة</span>
                       <strong className="text-sm font-black text-stone-900 dark:text-white tabular-nums">
-                        {numTotalPrice.toLocaleString()} {currencySymbol}
+                        {formatNumber(numTotalPrice)} {currencySymbol}
                       </strong>
                     </div>
                     <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-500/35">
@@ -2080,25 +2094,25 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                         العربون / المدفوع
                       </span>
                       <strong className="text-sm font-black text-emerald-800 dark:text-emerald-300 tabular-nums">
-                        {numDeposit.toLocaleString()} {currencySymbol}
+                        {formatNumber(numDeposit)} {currencySymbol}
                       </strong>
                     </div>
                     <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-500/35">
                       <span className="text-[10px] text-amber-800 dark:text-amber-300 block">المتبقي</span>
                       <strong className="text-sm font-black text-amber-900 dark:text-amber-300 tabular-nums">
-                        {remainingPreview.toLocaleString()} {currencySymbol}
+                        {formatNumber(remainingPreview)} {currencySymbol}
                       </strong>
                     </div>
                   </div>
 
                   {isEditing && Array.isArray(editingOrder?.payments) && editingOrder.payments.length > 0 ? (
-                    <div className="p-3 rounded-xl bg-[#154A52]/8 dark:bg-[#1E616B]/25 border border-[#154A52]/25 dark:border-[#52BFC9]/35 text-[11px] font-bold text-[#154A52] dark:text-[#D0DBE2]">
-                      تم حفظ سجل الدفعات ({editingOrder.payments.length} دفعة بإجمالي {numDeposit} {currencySymbol}). لإضافة دفعة جديدة استخدم سجل الدفعات في شاشة تفاصيل الطلب.
+                    <div className="p-3 rounded-xl bg-[#1E2B33]/8 dark:bg-[#1E2B33]/35 border border-[#1E2B33]/25 dark:border-[#345E67]/35 text-[11px] font-bold text-[#1E2B33] dark:text-[#F2F4F5]">
+                      تم حفظ سجل الدفعات ({editingOrder.payments.length} دفعة بإجمالي {formatNumber(numDeposit)} {currencySymbol}). لإضافة دفعة جديدة استخدم سجل الدفعات في شاشة تفاصيل الطلب.
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <label className="font-bold text-stone-700 dark:text-[#C5CDD2] block">
+                        <label className="font-bold text-stone-700 dark:text-[#A9B7C0] block">
                           العربون المدفوع ({currencySymbol})
                         </label>
                         <input
@@ -2116,14 +2130,14 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                             <button
                               type="button"
                               onClick={() => setDeposit(0)}
-                              className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#0C161D] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#525E68] dark:text-[#A6B6C0] cursor-pointer"
+                              className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#F0E2C6] dark:bg-[#141E26] hover:bg-[#E5D4B0] text-[11px] font-bold text-[#7A6B50] dark:text-[#A9B7C0] cursor-pointer"
                             >
                               بدون (0)
                             </button>
                             <button
                               type="button"
                               onClick={() => setDeposit(parseFloat((numTotalPrice * 0.5).toFixed(2)))}
-                              className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#0C161D] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#154A52] dark:text-[#78D3DC] cursor-pointer"
+                              className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#F0E2C6] dark:bg-[#141E26] hover:bg-[#E5D4B0] text-[11px] font-bold text-[#1E2B33] dark:text-[#A9B7C0] cursor-pointer"
                             >
                               نصف (50%)
                             </button>
@@ -2138,7 +2152,7 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                         )}
                       </div>
                       <div className="space-y-1">
-                        <label className="font-bold text-stone-700 dark:text-[#C5CDD2] block">
+                        <label className="font-bold text-stone-700 dark:text-[#A9B7C0] block">
                           طريقة الدفع
                         </label>
                         <Select
@@ -2171,7 +2185,7 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                   />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1">
-                      <label className="font-bold text-stone-600 dark:text-[#93A1AA] block">
+                      <label className="font-bold text-stone-600 dark:text-[#A9B7C0] block">
                         الحالة الإجمالية للطلب
                       </label>
                       <Select
@@ -2187,7 +2201,7 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                       </Select>
                     </div>
                     <div className="space-y-1">
-                      <label className="font-bold text-stone-600 dark:text-[#93A1AA] block">
+                      <label className="font-bold text-stone-600 dark:text-[#A9B7C0] block">
                         ملاحظات عامة للطلب
                       </label>
                       <input
@@ -2209,13 +2223,13 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
             <div className="space-y-4 animate-in fade-in duration-150">
               {/* Side-by-side Live SVG Previews */}
               <div className={`${ORDER_MODAL_CARD_CLASS} space-y-4`}>
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E6EDF2] dark:border-[#243842]">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E6EDF2] dark:border-[#345E67]">
                   <div>
                     <h3 className="text-base font-extrabold text-stone-900 dark:text-white flex items-center gap-2">
                       <ClipboardCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                       <span>الخطوة 5: مراجعة الطلب وتأكيده</span>
                     </h3>
-                    <p className="text-xs text-stone-500 dark:text-[#93A1AA] mt-0.5">
+                    <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5">
                       تأكد من صحة المقاسات وتصميم القطع والحسابات قبل الاعتماد النهائي
                     </p>
                   </div>
@@ -2234,13 +2248,13 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                     <SuitJacketPreviewSVG design={jacketDesignNorm} className="w-full max-w-[175px]" />
                     <div className="text-center text-xs space-y-0.5">
                       <strong className="text-stone-900 dark:text-white block">الجاكيت</strong>
-                      <span className="text-[11px] text-stone-500 dark:text-[#93A1AA] block">
+                      <span className="text-[11px] text-stone-500 dark:text-[#A9B7C0] block">
                         {jacketDesignNorm.collarName} · {jacketDesignNorm.frontOpeningName} · {jacketDesignNorm.buttonName}
                       </span>
-                      <span className="text-[11px] text-stone-500 dark:text-[#93A1AA] block">
+                      <span className="text-[11px] text-stone-500 dark:text-[#A9B7C0] block">
                         {jacketDesignNorm.sleeveName} · {jacketDesignNorm.pocketName}
                       </span>
-                      <span className="inline-flex items-center justify-center gap-1.5 text-[11px] font-bold text-stone-700 dark:text-[#C5CDD2] pt-0.5">
+                      <span className="inline-flex items-center justify-center gap-1.5 text-[11px] font-bold text-stone-700 dark:text-[#A9B7C0] pt-0.5">
                         <span
                           className="w-2.5 h-2.5 rounded-sm border border-black/20 shrink-0"
                           style={{ backgroundColor: jacketDesignNorm.fabricColor }}
@@ -2259,13 +2273,13 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                     />
                     <div className="text-center text-xs space-y-0.5">
                       <strong className="text-stone-900 dark:text-white block">البنطال</strong>
-                      <span className="text-[11px] text-stone-500 dark:text-[#93A1AA] block">
+                      <span className="text-[11px] text-stone-500 dark:text-[#A9B7C0] block">
                         {pantsDesignNorm.cutName} · {pantsDesignNorm.riseName} · {pantsDesignNorm.pleatName}
                       </span>
-                      <span className="text-[11px] text-stone-500 dark:text-[#93A1AA] block">
+                      <span className="text-[11px] text-stone-500 dark:text-[#A9B7C0] block">
                         {pantsDesignNorm.hemName} · {pantsDesignNorm.pocketName} · {pantsDesignNorm.creaseName} · {pantsDesignNorm.closureName}
                       </span>
-                      <span className="inline-flex items-center justify-center gap-1.5 text-[11px] font-bold text-stone-700 dark:text-[#C5CDD2] pt-0.5">
+                      <span className="inline-flex items-center justify-center gap-1.5 text-[11px] font-bold text-stone-700 dark:text-[#A9B7C0] pt-0.5">
                         <span
                           className="w-2.5 h-2.5 rounded-sm border border-black/20 shrink-0"
                           style={{ backgroundColor: pantsDesignNorm.fabricColor }}
@@ -2277,14 +2291,14 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
 
                   {/* Optional Vest Preview Card */}
                   {suitDetails.hasVest && suitDetails.vest && (
-                    <div className="rounded-2xl bg-[#EDF2F6]/70 dark:bg-[#0C161D] border border-amber-300/70 dark:border-amber-500/40 p-4 flex flex-col items-center gap-2">
+                    <div className="rounded-2xl bg-[#EDF2F6]/70 dark:bg-[#141E26] border border-amber-300/70 dark:border-amber-500/40 p-4 flex flex-col items-center gap-2">
                       <SuitVestPreviewSVG design={vestDesignNorm} className="w-full max-w-[165px]" />
                       <div className="text-center text-xs space-y-0.5">
                         <strong className="text-stone-900 dark:text-white block">الصديري</strong>
-                        <span className="text-[11px] text-stone-500 dark:text-[#93A1AA] block">
+                        <span className="text-[11px] text-stone-500 dark:text-[#A9B7C0] block">
                           {vestDesignNorm.collarName} · {vestDesignNorm.buttonName} · {vestDesignNorm.pocketName}
                         </span>
-                        <span className="inline-flex items-center justify-center gap-1.5 text-[11px] font-bold text-stone-700 dark:text-[#C5CDD2] pt-0.5">
+                        <span className="inline-flex items-center justify-center gap-1.5 text-[11px] font-bold text-stone-700 dark:text-[#A9B7C0] pt-0.5">
                           <span
                             className="w-2.5 h-2.5 rounded-sm border border-black/20 shrink-0"
                             style={{ backgroundColor: vestDesignNorm.fabricColor }}
@@ -2305,9 +2319,9 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                     <div className={`p-2.5 ${ORDER_MODAL_INSET_CLASS}`}>
                       <div className="flex justify-between font-bold text-stone-900 dark:text-white">
                         <span>الجاكيت ({ORDER_STATUS_CONFIG[suitDetails.jacket.status]?.label})</span>
-                        <span>{pricingSummary.jacketPrice.toLocaleString()} {currencySymbol}</span>
+                        <span>{formatNumber(pricingSummary.jacketPrice)} {currencySymbol}</span>
                       </div>
-                      <div className="text-[11px] text-stone-500 dark:text-[#93A1AA] mt-1">
+                      <div className="text-[11px] text-stone-500 dark:text-[#A9B7C0] mt-1">
                         الصدر: {suitDetails.jacket.measurements.chest ?? '—'} · الكتف:{' '}
                         {suitDetails.jacket.measurements.shoulder ?? '—'} · الخصر:{' '}
                         {suitDetails.jacket.measurements.waist ?? '—'} · الكم:{' '}
@@ -2319,9 +2333,9 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                     <div className={`p-2.5 ${ORDER_MODAL_INSET_CLASS}`}>
                       <div className="flex justify-between font-bold text-stone-900 dark:text-white">
                         <span>البنطال ({ORDER_STATUS_CONFIG[suitDetails.pants.status]?.label})</span>
-                        <span>{pricingSummary.pantsPrice.toLocaleString()} {currencySymbol}</span>
+                        <span>{formatNumber(pricingSummary.pantsPrice)} {currencySymbol}</span>
                       </div>
-                      <div className="text-[11px] text-stone-500 dark:text-[#93A1AA] mt-1">
+                      <div className="text-[11px] text-stone-500 dark:text-[#A9B7C0] mt-1">
                         الخصر: {suitDetails.pants.measurements.waist ?? '—'} · الأرداف:{' '}
                         {suitDetails.pants.measurements.hips ?? '—'} · الفخذ:{' '}
                         {suitDetails.pants.measurements.thigh ?? '—'} · الركبة:{' '}
@@ -2332,12 +2346,12 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                     </div>
 
                     {suitDetails.hasVest && suitDetails.vest && (
-                      <div className="p-2.5 rounded-xl bg-[#EDF2F6]/70 dark:bg-[#0C161D] border border-amber-200/80 dark:border-amber-500/35">
+                      <div className="p-2.5 rounded-xl bg-[#EDF2F6]/70 dark:bg-[#141E26] border border-amber-200/80 dark:border-amber-500/35">
                         <div className="flex justify-between font-bold text-stone-900 dark:text-white">
                           <span>الصديري ({ORDER_STATUS_CONFIG[suitDetails.vest.status]?.label})</span>
-                          <span>{pricingSummary.vestPrice.toLocaleString()} {currencySymbol}</span>
+                          <span>{formatNumber(pricingSummary.vestPrice)} {currencySymbol}</span>
                         </div>
-                        <div className="text-[11px] text-stone-500 dark:text-[#93A1AA] mt-1">
+                        <div className="text-[11px] text-stone-500 dark:text-[#A9B7C0] mt-1">
                           الصدر: {suitDetails.vest.measurements.chest ?? '—'} · الكتف:{' '}
                           {suitDetails.vest.measurements.shoulder ?? '—'} · الخصر:{' '}
                           {suitDetails.vest.measurements.waist ?? '—'} · الطول:{' '}
@@ -2350,7 +2364,7 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
 
                 <div className={`${ORDER_MODAL_CARD_CLASS} !p-4 space-y-2.5`}>
                   <h4 className="font-black text-stone-900 dark:text-white">الملخص المالي والتسليم</h4>
-                  <div className="space-y-1.5 text-stone-700 dark:text-[#D0DBE2]">
+                  <div className="space-y-1.5 text-stone-700 dark:text-[#F2F4F5]">
                     <div className="flex flex-wrap justify-between gap-1">
                       <span>العميل:</span>
                       <strong className="text-stone-900 dark:text-white break-words">{clientName} ({clientPhone})</strong>
@@ -2364,26 +2378,26 @@ export const SuitOrderModal: React.FC<SuitOrderModalProps> = ({
                       </strong>
                     </div>
                     {pricingSummary.isPackagePricing && (
-                      <div className="flex justify-between text-[11px] text-stone-500 dark:text-[#93A1AA]">
+                      <div className="flex justify-between text-[11px] text-stone-500 dark:text-[#A9B7C0]">
                         <span>مجموع القطع قبل الباقة:</span>
-                        <span>{pricingSummary.componentsSubtotal.toLocaleString()} {currencySymbol}</span>
+                        <span>{formatNumber(pricingSummary.componentsSubtotal)} {currencySymbol}</span>
                       </div>
                     )}
-                    <div className="flex justify-between pt-2 border-t border-[#CFDCE4] dark:border-[#304750] text-sm">
+                    <div className="flex justify-between pt-2 border-t border-[#CFDCE4] dark:border-[#345E67] text-sm">
                       <span className="font-black text-stone-900 dark:text-white">الإجمالي المعتمد:</span>
                       <strong className="font-black text-stone-900 dark:text-white tabular-nums">
-                        {numTotalPrice.toLocaleString()} {currencySymbol}
+                        {formatNumber(numTotalPrice)} {currencySymbol}
                       </strong>
                     </div>
                     <div className="flex justify-between text-emerald-700 dark:text-emerald-400">
                       <span>العربون / المدفوع:</span>
-                      <strong className="tabular-nums">{numDeposit.toLocaleString()} {currencySymbol}</strong>
+                      <strong className="tabular-nums">{formatNumber(numDeposit)} {currencySymbol}</strong>
                     </div>
                     <div className="flex justify-between text-amber-800 dark:text-amber-300">
                       <span>المتبقي عند التسليم:</span>
-                      <strong className="tabular-nums">{remainingPreview.toLocaleString()} {currencySymbol}</strong>
+                      <strong className="tabular-nums">{formatNumber(remainingPreview)} {currencySymbol}</strong>
                     </div>
-                    <div className="space-y-1 pt-2 border-t border-[#CFDCE4] dark:border-[#304750] tabular-nums">
+                    <div className="space-y-1 pt-2 border-t border-[#CFDCE4] dark:border-[#345E67] tabular-nums">
                       <div className="flex justify-between">
                         <span>تاريخ الاستلام:</span>
                         <strong className="font-mono">{receivedDate}</strong>

@@ -452,12 +452,12 @@ export const NecktieOrderModal: React.FC<NecktieOrderModalProps> = ({
           {/* Live SVG Preview Column */}
           <div className="lg:col-span-5 lg:sticky lg:top-2 space-y-3">
             <div className={ORDER_MODAL_CARD_CLASS}>
-              <div className="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-[#C9B99B]/70 dark:border-[#304750]">
-                <span className="text-xs font-black text-[#171C20] dark:text-white flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#CC7233]" />
+              <div className="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-[#D1BC8E]/70 dark:border-[#345E67]">
+                <span className="text-xs font-black text-[#1E2B33] dark:text-white flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-[#E08A3C]" />
                   <span>المعاينة الحية للكرفتة</span>
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#4F565B] dark:text-[#D0DBE2]">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#7A6B50] dark:text-[#F2F4F5]">
                   <span
                     className="w-3 h-3 rounded-full border border-black/20"
                     style={{ backgroundColor: activePreviewInput.colorHex }}
@@ -466,7 +466,7 @@ export const NecktieOrderModal: React.FC<NecktieOrderModalProps> = ({
                 </span>
               </div>
 
-              <div className="rounded-2xl bg-[radial-gradient(ellipse_at_top,_#F9F3E6_0%,_#EFE5D1_65%,_#E4D7BF_100%)] dark:bg-[radial-gradient(ellipse_at_top,_#182A35_0%,_#0E1A22_75%,_#091117_100%)] border border-[#C9B99B] dark:border-[#304750] p-3 flex items-center justify-center min-h-[210px] sm:min-h-[280px]">
+              <div className="rounded-2xl bg-[radial-gradient(ellipse_at_top,_#F9F3E6_0%,_#EFE5D1_65%,_#E4D7BF_100%)] dark:bg-[radial-gradient(ellipse_at_top,_#182A35_0%,_#0E1A22_75%,_#091117_100%)] border border-[#D1BC8E] dark:border-[#345E67] p-3 flex items-center justify-center min-h-[210px] sm:min-h-[280px]">
                 <NecktiePreviewSVG design={activePreviewInput} showStudioControls />
               </div>
             </div>
@@ -477,7 +477,7 @@ export const NecktieOrderModal: React.FC<NecktieOrderModalProps> = ({
             {/* Source Mode Switch */}
             <div className={ORDER_MODAL_CARD_CLASS + ' space-y-3.5'}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-black text-[#171C20] dark:text-white">
+                <span className="text-xs font-black text-[#1E2B33] dark:text-white">
                   1. اختيار الكرفتة أو التصميم
                 </span>
                 <SegmentedTabs<OrderSourceMode>
@@ -502,8 +502,8 @@ export const NecktieOrderModal: React.FC<NecktieOrderModalProps> = ({
 
               {sourceMode === 'inventory' ? (
                 availableProducts.length === 0 ? (
-                  <div className="p-4 rounded-xl bg-[#E6DBC7] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-center space-y-2">
-                    <p className="text-xs font-bold text-[#4F565B] dark:text-[#D0DBE2]">
+                  <div className="p-4 rounded-xl bg-[#E6DBC7] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-center space-y-2">
+                    <p className="text-xs font-bold text-[#7A6B50] dark:text-[#F2F4F5]">
                       لا توجد كرفتات متوفرة حالياً في المخزون.
                     </p>
                     <Button
@@ -525,17 +525,17 @@ export const NecktieOrderModal: React.FC<NecktieOrderModalProps> = ({
                       }))}
                     />
                     {selectedProduct && (
-                      <div className="flex items-center gap-3 p-2.5 rounded-xl bg-[#E6DBC7]/75 dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-xs">
+                      <div className="flex items-center gap-3 p-2.5 rounded-xl bg-[#E6DBC7]/75 dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs">
                         <img
                           src={selectedProduct.resolvedImageSrc}
                           alt={selectedProduct.name}
-                          className="w-14 h-11 rounded-lg object-cover border border-[#C9B99B] shrink-0"
+                          className="w-14 h-11 rounded-lg object-cover border border-[#D1BC8E] shrink-0"
                         />
                         <div className="min-w-0 flex-1">
-                          <div className="font-black text-[#171C20] dark:text-white truncate">
+                          <div className="font-black text-[#1E2B33] dark:text-white truncate">
                             {selectedProduct.name}
                           </div>
-                          <div className="text-[11px] text-[#4F565B] dark:text-[#D0DBE2]">
+                          <div className="text-[11px] text-[#7A6B50] dark:text-[#F2F4F5]">
                             {selectedProduct.material} · {selectedProduct.patternLabel} · المتوفر:{' '}
                             <strong className="tabular-nums">{selectedProduct.quantity}</strong> قطعة
                           </div>
@@ -548,7 +548,7 @@ export const NecktieOrderModal: React.FC<NecktieOrderModalProps> = ({
                 <div className="space-y-3">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
-                      <label className="block text-[11px] font-black text-[#4F565B] dark:text-[#D0DBE2] mb-1">
+                      <label className="block text-[11px] font-black text-[#7A6B50] dark:text-[#F2F4F5] mb-1">
                         مسمى الكرفتة *
                       </label>
                       <input
@@ -557,11 +557,11 @@ export const NecktieOrderModal: React.FC<NecktieOrderModalProps> = ({
                         value={customName}
                         onChange={(e) => setCustomName(e.target.value)}
                         placeholder="مثال: كرفتة مفصّلة خاصة"
-                        className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-xs sm:text-sm font-bold text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                        className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs sm:text-sm font-bold text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-black text-[#4F565B] dark:text-[#D0DBE2] mb-1">
+                      <label className="block text-[11px] font-black text-[#7A6B50] dark:text-[#F2F4F5] mb-1">
                         النوع
                       </label>
                       <Select
@@ -582,7 +582,7 @@ export const NecktieOrderModal: React.FC<NecktieOrderModalProps> = ({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
-                      <label className="block text-[11px] font-black text-[#4F565B] dark:text-[#D0DBE2] mb-1">
+                      <label className="block text-[11px] font-black text-[#7A6B50] dark:text-[#F2F4F5] mb-1">
                         النقشة
                       </label>
                       <Select
@@ -600,7 +600,7 @@ export const NecktieOrderModal: React.FC<NecktieOrderModalProps> = ({
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-black text-[#4F565B] dark:text-[#D0DBE2] mb-1">
+                      <label className="block text-[11px] font-black text-[#7A6B50] dark:text-[#F2F4F5] mb-1">
                         الخامة
                       </label>
                       <Select
@@ -630,8 +630,8 @@ export const NecktieOrderModal: React.FC<NecktieOrderModalProps> = ({
                         }
                         className={`inline-flex items-center gap-1 px-2.5 sm:px-2 py-1.5 sm:py-1 min-h-[34px] sm:min-h-0 rounded-lg border text-[11px] font-bold cursor-pointer ${
                           customDesign.colorName === preset.name
-                            ? 'bg-[#154A52] text-white border-[#154A52]'
-                            : 'bg-[#F9F3E6] dark:bg-[#0C161D] text-[#171C20] dark:text-[#D0DBE2] border-[#C9B99B] dark:border-[#304750]'
+                            ? 'bg-[#1E2B33] text-white border-[#1E2B33]'
+                            : 'bg-[#F9F3E6] dark:bg-[#141E26] text-[#1E2B33] dark:text-[#F2F4F5] border-[#D1BC8E] dark:border-[#345E67]'
                         }`}
                       >
                         <span
@@ -662,8 +662,8 @@ export const NecktieOrderModal: React.FC<NecktieOrderModalProps> = ({
             {/* Client Selection */}
             <div className={ORDER_MODAL_CARD_CLASS + ' space-y-2.5'}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-black text-[#171C20] dark:text-white flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 text-[#CC7233]" />
+                <span className="text-xs font-black text-[#1E2B33] dark:text-white flex items-center gap-1.5">
+                  <User className="w-3.5 h-3.5 text-[#E08A3C]" />
                   <span>2. بيانات العميل</span>
                 </span>
                 <SegmentedTabs<'registered' | 'walkin'>
@@ -693,14 +693,14 @@ export const NecktieOrderModal: React.FC<NecktieOrderModalProps> = ({
                     value={walkinName}
                     onChange={(e) => setWalkinName(e.target.value)}
                     placeholder="اسم العميل"
-                    className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-xs sm:text-sm font-bold text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                    className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs sm:text-sm font-bold text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
                   />
                   <input
                     type="tel"
                     value={walkinPhone}
                     onChange={(e) => setWalkinPhone(e.target.value)}
                     placeholder="رقم الجوال (اختياري)"
-                    className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-xs sm:text-sm font-bold text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                    className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs sm:text-sm font-bold text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
                   />
                 </div>
               )}
@@ -708,13 +708,13 @@ export const NecktieOrderModal: React.FC<NecktieOrderModalProps> = ({
 
             {/* Qty, Price, Discount, Delivery & Payment */}
             <div className={ORDER_MODAL_CARD_CLASS + ' space-y-3.5'}>
-              <span className="block text-xs font-black text-[#171C20] dark:text-white">
+              <span className="block text-xs font-black text-[#1E2B33] dark:text-white">
                 3. الكمية والتسعير والسداد
               </span>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4F565B] dark:text-[#D0DBE2] mb-1">
+                  <label className="block text-[11px] font-bold text-[#7A6B50] dark:text-[#F2F4F5] mb-1">
                     الكمية
                   </label>
                   <input
@@ -730,11 +730,11 @@ export const NecktieOrderModal: React.FC<NecktieOrderModalProps> = ({
                           : 500;
                       setQuantity(Math.max(1, Math.min(maxQty, Math.round(Number(e.target.value) || 1))));
                     }}
-                    className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-sm font-black tabular-nums text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                    className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-sm font-black tabular-nums text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4F565B] dark:text-[#D0DBE2] mb-1">
+                  <label className="block text-[11px] font-bold text-[#7A6B50] dark:text-[#F2F4F5] mb-1">
                     سعر القطعة ({currencySymbol})
                   </label>
                   <input
@@ -743,11 +743,11 @@ export const NecktieOrderModal: React.FC<NecktieOrderModalProps> = ({
                     step="0.5"
                     value={unitPrice}
                     onChange={(e) => setUnitPrice(Math.max(0, Number(e.target.value) || 0))}
-                    className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-sm font-black tabular-nums text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                    className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-sm font-black tabular-nums text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
                   />
                 </div>
                 <div className="col-span-2 sm:col-span-1">
-                  <label className="block text-[11px] font-bold text-[#4F565B] dark:text-[#D0DBE2] mb-1">
+                  <label className="block text-[11px] font-bold text-[#7A6B50] dark:text-[#F2F4F5] mb-1">
                     الخصم ({currencySymbol})
                   </label>
                   <input
@@ -757,14 +757,14 @@ export const NecktieOrderModal: React.FC<NecktieOrderModalProps> = ({
                     step="0.5"
                     value={discount}
                     onChange={(e) => setDiscount(Math.max(0, Number(e.target.value) || 0))}
-                    className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-sm font-black tabular-nums text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                    className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-sm font-black tabular-nums text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4F565B] dark:text-[#D0DBE2] mb-1">
+                  <label className="block text-[11px] font-bold text-[#7A6B50] dark:text-[#F2F4F5] mb-1">
                     حالة التسليم
                   </label>
                   <SegmentedTabs<OrderStatus>
@@ -779,21 +779,21 @@ export const NecktieOrderModal: React.FC<NecktieOrderModalProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4F565B] dark:text-[#D0DBE2] mb-1">
+                  <label className="block text-[11px] font-bold text-[#7A6B50] dark:text-[#F2F4F5] mb-1">
                     تاريخ التسليم
                   </label>
                   <input
                     type="date"
                     value={deliveryDate}
                     onChange={(e) => setDeliveryDate(e.target.value)}
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-xs font-bold tabular-nums text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs font-bold tabular-nums text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4F565B] dark:text-[#D0DBE2] mb-1">
+                  <label className="block text-[11px] font-bold text-[#7A6B50] dark:text-[#F2F4F5] mb-1">
                     طريقة الدفع
                   </label>
                   <div className="grid grid-cols-3 gap-1.5">
@@ -810,8 +810,8 @@ export const NecktieOrderModal: React.FC<NecktieOrderModalProps> = ({
                         onClick={() => setPaymentMethod(m.id)}
                         className={`min-h-[42px] sm:min-h-[38px] px-2 rounded-xl border text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition-colors ${
                           paymentMethod === m.id
-                            ? 'bg-[#154A52] text-white border-[#154A52]'
-                            : 'bg-[#F9F3E6] dark:bg-[#0C161D] text-[#171C20] dark:text-[#D0DBE2] border-[#C9B99B] dark:border-[#304750]'
+                            ? 'bg-[#1E2B33] text-white border-[#1E2B33]'
+                            : 'bg-[#F9F3E6] dark:bg-[#141E26] text-[#1E2B33] dark:text-[#F2F4F5] border-[#D1BC8E] dark:border-[#345E67]'
                         }`}
                       >
                         {m.icon}
@@ -823,7 +823,7 @@ export const NecktieOrderModal: React.FC<NecktieOrderModalProps> = ({
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="text-[11px] font-bold text-[#4F565B] dark:text-[#D0DBE2]">
+                    <label className="text-[11px] font-bold text-[#7A6B50] dark:text-[#F2F4F5]">
                       المدفوع ({currencySymbol})
                     </label>
                     <button
@@ -832,7 +832,7 @@ export const NecktieOrderModal: React.FC<NecktieOrderModalProps> = ({
                         setIsPaidManual(false);
                         setPaidInput(String(netTotal));
                       }}
-                      className="text-[11px] font-bold text-[#154A52] dark:text-[#78D3DC] hover:underline cursor-pointer"
+                      className="text-[11px] font-bold text-[#1E2B33] dark:text-[#A9B7C0] hover:underline cursor-pointer"
                     >
                       الصافي: {netTotal.toLocaleString('en-US')}
                     </button>
@@ -847,7 +847,7 @@ export const NecktieOrderModal: React.FC<NecktieOrderModalProps> = ({
                       setIsPaidManual(true);
                       setPaidInput(e.target.value);
                     }}
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-sm font-black tabular-nums text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-sm font-black tabular-nums text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
                   />
                   {netTotal > 0 && (
                     <div className="flex items-center gap-1.5 flex-wrap pt-1.5">
@@ -857,7 +857,7 @@ export const NecktieOrderModal: React.FC<NecktieOrderModalProps> = ({
                           setIsPaidManual(true);
                           setPaidInput('0');
                         }}
-                        className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#0C161D] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#525E68] dark:text-[#A6B6C0] cursor-pointer"
+                        className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#141E26] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#7A6B50] dark:text-[#A6B6C0] cursor-pointer"
                       >
                         بدون (0)
                       </button>
@@ -867,7 +867,7 @@ export const NecktieOrderModal: React.FC<NecktieOrderModalProps> = ({
                           setIsPaidManual(true);
                           setPaidInput(String(parseFloat((netTotal * 0.5).toFixed(2))));
                         }}
-                        className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#0C161D] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#154A52] dark:text-[#78D3DC] cursor-pointer"
+                        className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#F0E2C6] dark:bg-[#141E26] hover:bg-[#E5D3AF] text-[11px] font-bold text-[#1E2B33] dark:text-[#A9B7C0] cursor-pointer"
                       >
                         نصف (50%)
                       </button>
@@ -893,16 +893,16 @@ export const NecktieOrderModal: React.FC<NecktieOrderModalProps> = ({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="ملاحظات الطلب (اختياري)..."
-                  className="flex-1 min-h-[38px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#0C161D] border border-[#C9B99B] dark:border-[#304750] text-xs font-medium text-[#171C20] dark:text-white focus:outline-none focus:border-[#CC7233]"
+                  className="flex-1 min-h-[38px] px-3 py-1.5 rounded-xl bg-[#F9F3E6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs font-medium text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#E08A3C]"
                 />
-                <label className="inline-flex items-center gap-2 min-h-[40px] sm:min-h-0 text-xs font-bold text-[#171C20] dark:text-white cursor-pointer shrink-0">
+                <label className="inline-flex items-center gap-2 min-h-[40px] sm:min-h-0 text-xs font-bold text-[#1E2B33] dark:text-white cursor-pointer shrink-0">
                   <input
                     type="checkbox"
                     checked={openReceipt}
                     onChange={(e) => setOpenReceipt(e.target.checked)}
-                    className="w-4 h-4 accent-[#154A52]"
+                    className="w-4 h-4 accent-[#1E2B33] dark:accent-[#E08A3C]"
                   />
-                  <FileText className="w-3.5 h-3.5 text-[#CC7233]" />
+                  <FileText className="w-3.5 h-3.5 text-[#E08A3C]" />
                   <span>عرض الفاتورة بعد الحفظ</span>
                 </label>
               </div>

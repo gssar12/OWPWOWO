@@ -244,18 +244,18 @@ export const SensitiveActionConfirmModal: React.FC<SensitiveActionConfirmModalPr
       }
     >
       {request.targetName && (
-        <div className="bg-[#ECE2CE] dark:bg-[#0F1B23] border border-[#C9B99B] dark:border-[#304750] rounded-xl p-3.5 flex items-center justify-between text-xs">
-          <span className="text-[#4F565B] dark:text-[#93A1AA] font-bold">العنصر المستهدف:</span>
-          <span className="font-black text-[#171C20] dark:text-white">{request.targetName}</span>
+        <div className="bg-[#ECE2CE] dark:bg-[#1E2B33] border border-[#D1BC8E] dark:border-[#345E67] rounded-xl p-3.5 flex items-center justify-between text-xs">
+          <span className="text-[#7A6B50] dark:text-[#A9B7C0] font-bold">العنصر المستهدف:</span>
+          <span className="font-black text-[#1E2B33] dark:text-white">{request.targetName}</span>
         </div>
       )}
 
-      <p className="text-[#171C20] dark:text-[#C5CDD2] leading-relaxed text-sm font-medium">
+      <p className="text-[#1E2B33] dark:text-[#A9B7C0] leading-relaxed text-sm font-medium">
         {request.description}
       </p>
 
       {request.details && (
-        <div className="text-xs text-[#4F565B] dark:text-[#93A1AA] bg-[#ECE2CE] dark:bg-[#0F1B23] p-3 rounded-xl border border-[#C9B99B] dark:border-[#304750] leading-normal">
+        <div className="text-xs text-[#7A6B50] dark:text-[#A9B7C0] bg-[#ECE2CE] dark:bg-[#1E2B33] p-3 rounded-xl border border-[#D1BC8E] dark:border-[#345E67] leading-normal">
           {request.details}
         </div>
       )}
@@ -273,7 +273,7 @@ export const SensitiveActionConfirmModal: React.FC<SensitiveActionConfirmModalPr
             <ShieldX className="w-5 h-5 text-[#C44B5C] dark:text-[#E28592] shrink-0" />
             <span>إجراء محجوب أمنياً: حسابك غير مصرح له بتنفيذ هذه العملية</span>
           </div>
-          <p className="text-[#171C20] dark:text-[#C5CDD2] leading-relaxed">
+          <p className="text-[#1E2B33] dark:text-[#A9B7C0] leading-relaxed">
             يتطلب تنفيذ هذا الإجراء امتلاك تصريح{' '}
             <strong className="text-[#8B5128] dark:text-[#C0AA96] font-bold">
               [{PERMISSION_LABELS[request.requiredPermission]?.title || request.requiredPermission}]
@@ -284,7 +284,7 @@ export const SensitiveActionConfirmModal: React.FC<SensitiveActionConfirmModalPr
       ) : requiresPin ? (
         <div className="pt-1 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <label className="block text-xs font-bold text-[#171C20] dark:text-[#C5CDD2]">
+            <label className="block text-xs font-bold text-[#1E2B33] dark:text-[#A9B7C0]">
               أدخل رمز PIN الأمان السري (6 أرقام) لتأكيد العملية:
             </label>
             <button
@@ -310,7 +310,7 @@ export const SensitiveActionConfirmModal: React.FC<SensitiveActionConfirmModalPr
                       ? 'border-[#B87542] bg-[#B87542]/12 dark:bg-[#B87542]/20 text-[#8B5128] dark:text-[#C0AA96] shadow-2xs'
                       : isCurrent
                       ? 'border-[#B87542] bg-[#F9F3E6] dark:bg-[#1B2B34] ring-1 ring-[#B87542]/30'
-                      : 'border-[#C9B99B] dark:border-[#304750] bg-[#ECE2CE] dark:bg-[#0F1B23] text-[#666B6E]'
+                      : 'border-[#D1BC8E] dark:border-[#345E67] bg-[#ECE2CE] dark:bg-[#1E2B33] text-[#7A6B50]'
                   }`}
                 >
                   {isFilled ? (showPin ? digit : '●') : ''}
@@ -320,7 +320,7 @@ export const SensitiveActionConfirmModal: React.FC<SensitiveActionConfirmModalPr
           </div>
 
           <div className="relative">
-            <Lock className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-[#666B6E] dark:text-[#93A1AA] pointer-events-none" />
+            <Lock className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-[#7A6B50] dark:text-[#A9B7C0] pointer-events-none" />
             <input
               type={showPin ? 'text' : 'password'}
               inputMode="numeric"
@@ -351,7 +351,7 @@ export const SensitiveActionConfirmModal: React.FC<SensitiveActionConfirmModalPr
                     if (errorMsg) setErrorMsg('');
                   }
                 }}
-                className="min-h-[44px] py-2 bg-[#F9F3E6] hover:bg-[#DDD0B8] active:bg-[#B87542] active:text-white dark:bg-[#1B2B34] dark:hover:bg-[#22353E] border border-[#C9B99B] dark:border-[#304750] rounded-xl text-[#171C20] dark:text-white transition-colors cursor-pointer text-sm disabled:opacity-50"
+                className="min-h-[44px] py-2 bg-[#F9F3E6] hover:bg-[#DDD0B8] active:bg-[#B87542] active:text-white dark:bg-[#1B2B34] dark:hover:bg-[#22353E] border border-[#D1BC8E] dark:border-[#345E67] rounded-xl text-[#1E2B33] dark:text-white transition-colors cursor-pointer text-sm disabled:opacity-50"
               >
                 {digit}
               </button>
@@ -360,7 +360,7 @@ export const SensitiveActionConfirmModal: React.FC<SensitiveActionConfirmModalPr
               type="button"
               disabled={isSubmitting || lockoutSec > 0}
               onClick={() => setPinInput('')}
-              className="min-h-[44px] py-2 bg-[#ECE2CE] hover:bg-[#DDD0B8] dark:bg-[#0F1B23] dark:hover:bg-[#22353E] text-[#4F565B] dark:text-[#93A1AA] rounded-xl text-xs font-sans font-bold transition-colors cursor-pointer border border-[#C9B99B] dark:border-[#304750] disabled:opacity-50"
+              className="min-h-[44px] py-2 bg-[#ECE2CE] hover:bg-[#DDD0B8] dark:bg-[#1E2B33] dark:hover:bg-[#22353E] text-[#7A6B50] dark:text-[#A9B7C0] rounded-xl text-xs font-sans font-bold transition-colors cursor-pointer border border-[#D1BC8E] dark:border-[#345E67] disabled:opacity-50"
             >
               مسح
             </button>
@@ -373,7 +373,7 @@ export const SensitiveActionConfirmModal: React.FC<SensitiveActionConfirmModalPr
                   if (errorMsg) setErrorMsg('');
                 }
               }}
-              className="min-h-[44px] py-2 bg-[#F9F3E6] hover:bg-[#DDD0B8] active:bg-[#B87542] active:text-white dark:bg-[#1B2B34] dark:hover:bg-[#22353E] border border-[#C9B99B] dark:border-[#304750] rounded-xl text-[#171C20] dark:text-white transition-colors cursor-pointer text-sm disabled:opacity-50"
+              className="min-h-[44px] py-2 bg-[#F9F3E6] hover:bg-[#DDD0B8] active:bg-[#B87542] active:text-white dark:bg-[#1B2B34] dark:hover:bg-[#22353E] border border-[#D1BC8E] dark:border-[#345E67] rounded-xl text-[#1E2B33] dark:text-white transition-colors cursor-pointer text-sm disabled:opacity-50"
             >
               0
             </button>
@@ -381,7 +381,7 @@ export const SensitiveActionConfirmModal: React.FC<SensitiveActionConfirmModalPr
               type="button"
               disabled={isSubmitting || lockoutSec > 0}
               onClick={() => setPinInput((prev) => prev.slice(0, -1))}
-              className="min-h-[44px] py-2 bg-[#ECE2CE] hover:bg-[#DDD0B8] dark:bg-[#0F1B23] dark:hover:bg-[#22353E] text-[#4F565B] dark:text-[#93A1AA] rounded-xl text-xs font-sans font-bold transition-colors cursor-pointer border border-[#C9B99B] dark:border-[#304750] disabled:opacity-50"
+              className="min-h-[44px] py-2 bg-[#ECE2CE] hover:bg-[#DDD0B8] dark:bg-[#1E2B33] dark:hover:bg-[#22353E] text-[#7A6B50] dark:text-[#A9B7C0] rounded-xl text-xs font-sans font-bold transition-colors cursor-pointer border border-[#D1BC8E] dark:border-[#345E67] disabled:opacity-50"
             >
               ⌫
             </button>

@@ -94,7 +94,7 @@ export default defineConfig(() => {
               urlPattern: /\.(?:png|jpg|jpeg|webp|svg|ico)$/i,
               handler: 'CacheFirst',
               options: {
-                cacheName: 'ghorzah-images-cache-v2',
+                cacheName: 'ghorzah-images-cache-v6',
                 expiration: {
                   maxEntries: 200,
                   maxAgeSeconds: 60 * 60 * 24 * 365,

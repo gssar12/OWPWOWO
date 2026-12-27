@@ -129,7 +129,7 @@ export const ReportPrintPreviewModal: React.FC<ReportPrintPreviewModalProps> = (
             size="sm"
             onClick={() => setShowOptionsOnMobile((v) => !v)}
             leftIcon={<SlidersHorizontal className="w-3.5 h-3.5" />}
-            className="lg:hidden bg-white/10 hover:bg-white/15 text-white border-white/15 min-h-[38px] sm:min-h-0"
+            className="lg:hidden bg-white/10 hover:bg-white/15 text-white border-white/15 min-h-[44px]"
           >
             تخصيص
           </Button>
@@ -140,7 +140,7 @@ export const ReportPrintPreviewModal: React.FC<ReportPrintPreviewModalProps> = (
             onClick={handleExportExcel}
             leftIcon={<FileSpreadsheet className="w-3.5 h-3.5" />}
             title="تنزيل ملف إكسل منسّق باللغة العربية"
-            className="min-h-[38px] sm:min-h-0"
+            className="min-h-[44px]"
           >
             <span className="sm:hidden">Excel</span>
             <span className="hidden sm:inline">Excel (.xls)</span>
@@ -151,7 +151,7 @@ export const ReportPrintPreviewModal: React.FC<ReportPrintPreviewModalProps> = (
             size="sm"
             onClick={handleExportHtml}
             leftIcon={<FileCode2 className="w-3.5 h-3.5" />}
-            className="hidden sm:inline-flex bg-white/10 hover:bg-white/20 text-white border-white/15"
+            className="hidden sm:inline-flex min-h-[44px] bg-white/10 hover:bg-white/20 text-white border-white/15"
             title="تنزيل ملف HTML مستقل للفتح والمشاركة"
           >
             HTML
@@ -162,7 +162,7 @@ export const ReportPrintPreviewModal: React.FC<ReportPrintPreviewModalProps> = (
             size="sm"
             onClick={handleExportJson}
             leftIcon={<Braces className="w-3.5 h-3.5" />}
-            className="hidden sm:inline-flex bg-white/10 hover:bg-white/20 text-white border-white/15"
+            className="hidden sm:inline-flex min-h-[44px] bg-white/10 hover:bg-white/20 text-white border-white/15"
             title="تنزيل أرشيف البيانات JSON"
           >
             JSON
@@ -173,7 +173,7 @@ export const ReportPrintPreviewModal: React.FC<ReportPrintPreviewModalProps> = (
             size="sm"
             onClick={handlePrintNow}
             leftIcon={<Printer className="w-3.5 h-3.5" />}
-            className="min-h-[38px] sm:min-h-0"
+            className="min-h-[44px]"
           >
             <span className="sm:hidden">طباعة</span>
             <span className="hidden sm:inline">طباعة / حفظ PDF</span>
@@ -185,7 +185,7 @@ export const ReportPrintPreviewModal: React.FC<ReportPrintPreviewModalProps> = (
       <aside
         className={`${
           showOptionsOnMobile ? 'block' : 'hidden'
-        } lg:block w-full lg:w-72 max-h-[42dvh] lg:max-h-none shrink-0 border-b lg:border-b-0 lg:border-l border-[#C9B99B] dark:border-[#334448] bg-[#F3EBD9] dark:bg-[#0F1B23] p-4 overflow-y-auto overscroll-contain space-y-4`}
+        } lg:block w-full lg:w-72 max-h-[42dvh] lg:max-h-none shrink-0 border-b lg:border-b-0 lg:border-l border-[#C9B99B] dark:border-[#334448] bg-[#F3EBD9] dark:bg-[#1E2B33] p-4 overflow-y-auto overscroll-contain space-y-4`}
       >
         <div className="space-y-1.5">
           <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
@@ -224,13 +224,13 @@ export const ReportPrintPreviewModal: React.FC<ReportPrintPreviewModalProps> = (
                   key={opt.key}
                   type="button"
                   onClick={() => toggleSection(opt.key)}
-                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer text-right ${
+                  className={`w-full min-h-[44px] flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer text-right ${
                     checked
                       ? 'bg-amber-50/90 dark:bg-amber-500/15 border-amber-400/70 dark:border-amber-500/45 text-stone-900 dark:text-amber-100'
-                      : 'bg-[#ECE2CE] dark:bg-[#1D2B33] border-[#C9B99B] dark:border-[#334448] text-stone-700 dark:text-[#93A1AA] hover:bg-[#E4D7BF] dark:hover:bg-[#22353E]'
+                      : 'bg-[#ECE2CE] dark:bg-[#1D2B33] border-[#C9B99B] dark:border-[#334448] text-stone-700 dark:text-[#A9B7C0] hover:bg-[#E4D7BF] dark:hover:bg-[#22353E]'
                   }`}
                 >
-                  <span className="truncate">{opt.label}</span>
+                  <span className="leading-snug">{opt.label}</span>
                   <span
                     className={`w-4.5 h-4.5 rounded-md flex items-center justify-center shrink-0 border ${
                       checked

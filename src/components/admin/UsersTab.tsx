@@ -280,14 +280,14 @@ export const UsersTab: React.FC<UsersTabProps> = ({
               const isActive = acc.isActive !== false;
               const avatarTone =
                 roleInfo.tone === 'amber'
-                  ? 'bg-[#E5944D]/12 border-[#E5944D]/35 text-[#F2B366]'
+                  ? 'bg-[#E08A3C]/12 border-[#E08A3C]/35 text-[#F2B366]'
                   : roleInfo.tone === 'emerald'
                   ? 'bg-emerald-500/12 border-emerald-500/30 text-emerald-300'
                   : 'bg-sky-500/12 border-sky-500/30 text-sky-300';
               return (
                 <div
                   key={acc.id}
-                  className="rounded-2xl border border-[#334448] bg-[#0F1B23] p-4 flex flex-col justify-between gap-3 hover:border-amber-500/40 transition-colors"
+                  className="rounded-2xl border border-[#334448] bg-[#1E2B33] p-4 flex flex-col justify-between gap-3 hover:border-amber-500/40 transition-colors"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">

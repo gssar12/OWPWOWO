@@ -1,6 +1,10 @@
 import React, { useId } from 'react';
 import { Order } from '../types';
 import { getOrderSwatchColors } from '../utils/orderPresentation';
+import {
+  FabricWeaveTextureOverlay,
+  resolveFabricWeaveKind,
+} from '../utils/fabricTextureAssets';
 
 interface OrderFabricSwatchProps {
   order: Order;
@@ -27,6 +31,11 @@ export const OrderFabricSwatch: React.FC<OrderFabricSwatchProps> = ({
   const uid = useId().replace(/:/g, '');
   const swatch = getOrderSwatchColors(order);
   const primaryLight = isVeryLightColor(swatch.primaryColor);
+  const weaveKind = resolveFabricWeaveKind({
+    name: order.inventoryFabricName || order.fabricDetails,
+    fabricType: order.fabricType,
+    notes: order.garmentType,
+  });
   const sizeClass =
     size === 'sm'
       ? 'w-9 h-9 rounded-xl'
@@ -38,52 +47,31 @@ export const OrderFabricSwatch: React.FC<OrderFabricSwatchProps> = ({
     <div
       className={`relative shrink-0 overflow-hidden transition-transform duration-200 ease-out motion-reduce:transition-none group-hover:scale-[1.04] ring-1 ring-inset ${
         primaryLight
-          ? 'ring-[#C9B99B]/85 dark:ring-[#4A636E]/80 shadow-[0_3px_10px_-4px_rgba(21,42,50,0.18)]'
-          : 'ring-black/15 dark:ring-white/15 shadow-[0_4px_12px_-4px_rgba(12,24,30,0.34)]'
+          ? 'ring-[#B59F78] dark:ring-[#F0A85E]/75 shadow-[inset_0_1px_2px_rgba(120,96,60,0.14),0_3px_10px_-4px_rgba(21,42,50,0.22)]'
+          : 'ring-[#E08A3C]/35 dark:ring-[#D9B166]/65 shadow-[0_4px_12px_-4px_rgba(12,24,30,0.34)]'
       } ${sizeClass} ${className}`}
       title={swatch.colorName}
       aria-label={swatch.colorName}
     >
+      {/* Primary SVG base fill + reversible split */}
       <svg
         viewBox="0 0 48 48"
         className="w-full h-full block"
         aria-hidden="true"
       >
         <defs>
-          {/* Fine woven twill cloth grain */}
-          <pattern id={`weave-${uid}`} width="6" height="6" patternUnits="userSpaceOnUse">
-            <path
-              d="M0 6L6 0M-1.5 1.5L1.5 -1.5M4.5 7.5L7.5 4.5"
-              stroke={primaryLight ? 'rgba(120,104,82,0.14)' : 'rgba(255,255,255,0.16)'}
-              strokeWidth="0.75"
-            />
-            <path
-              d="M0 3L3 0M3 6L6 3"
-              stroke={primaryLight ? 'rgba(15,27,35,0.06)' : 'rgba(9,20,26,0.14)'}
-              strokeWidth="0.6"
-            />
-          </pattern>
-
           {/* Soft textile drape sheen across folded cloth */}
           <linearGradient id={`drape-${uid}`} x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity={primaryLight ? '0.28' : '0.26'} />
-            <stop offset="38%" stopColor="#FFFFFF" stopOpacity="0.02" />
-            <stop offset="72%" stopColor="#0D1B22" stopOpacity={primaryLight ? '0.06' : '0.12'} />
-            <stop offset="100%" stopColor="#091318" stopOpacity={primaryLight ? '0.13' : '0.26'} />
+            <stop offset="0%" stopColor={primaryLight ? '#F8F2E4' : '#FFFFFF'} stopOpacity={primaryLight ? '0.4' : '0.22'} />
+            <stop offset="45%" stopColor={primaryLight ? '#E7DAC0' : '#FFFFFF'} stopOpacity={primaryLight ? '0.18' : '0.02'} />
+            <stop offset="78%" stopColor={primaryLight ? '#8E734B' : '#0D1B22'} stopOpacity={primaryLight ? '0.14' : '0.14'} />
+            <stop offset="100%" stopColor={primaryLight ? '#6E5634' : '#091318'} stopOpacity={primaryLight ? '0.22' : '0.26'} />
           </linearGradient>
 
-          {/* Realistic soft crease fold highlight */}
-          <linearGradient id={`fold-${uid}`} x1="8" y1="6" x2="38" y2="42" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
-            <stop offset="46%" stopColor="#FFFFFF" stopOpacity={primaryLight ? '0.18' : '0.14'} />
-            <stop offset="56%" stopColor="#091318" stopOpacity={primaryLight ? '0.07' : '0.14'} />
-            <stop offset="100%" stopColor="#091318" stopOpacity="0" />
-          </linearGradient>
-
-          {/* Turned corner highlight */}
+          {/* Turned corner gold highlight */}
           <linearGradient id={`corner-${uid}`} x1="34" y1="0" x2="48" y2="14" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#F5C794" stopOpacity="0.72" />
-            <stop offset="100%" stopColor="#B86024" stopOpacity="0.88" />
+            <stop offset="0%" stopColor="#F5C794" stopOpacity="0.82" />
+            <stop offset="100%" stopColor="#B86024" stopOpacity="0.92" />
           </linearGradient>
         </defs>
 
@@ -105,10 +93,7 @@ export const OrderFabricSwatch: React.FC<OrderFabricSwatchProps> = ({
           </>
         )}
 
-        {/* Cloth weave, drape lighting, and subtle fabric fold */}
-        <rect x="0" y="0" width="48" height="48" fill={`url(#weave-${uid})`} />
         <rect x="0" y="0" width="48" height="48" fill={`url(#drape-${uid})`} />
-        <rect x="0" y="0" width="48" height="48" fill={`url(#fold-${uid})`} />
 
         {/* Subtle bespoke selvedge hem stitching along inner edge */}
         <rect
@@ -118,8 +103,8 @@ export const OrderFabricSwatch: React.FC<OrderFabricSwatchProps> = ({
           height="41"
           rx="6"
           fill="none"
-          stroke={primaryLight ? 'rgba(180,104,48,0.36)' : 'rgba(245,199,148,0.34)'}
-          strokeWidth="1"
+          stroke={primaryLight ? 'rgba(166,92,27,0.52)' : 'rgba(245,199,148,0.42)'}
+          strokeWidth="1.15"
           strokeDasharray="3.2 2.4"
         />
 
@@ -131,6 +116,9 @@ export const OrderFabricSwatch: React.FC<OrderFabricSwatchProps> = ({
           strokeWidth="0.9"
         />
       </svg>
+
+      {/* Real tiny lazy-loaded WebP fabric weave micro-texture (<25KB) */}
+      <FabricWeaveTextureOverlay kind={weaveKind} opacity={primaryLight ? 0.56 : 0.42} />
     </div>
   );
 };

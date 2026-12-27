@@ -152,18 +152,18 @@ const NecktiePreviewSVGComponent: React.FC<NecktiePreviewSVGProps> = ({
 
     const patternLight = isLight
       ? mixColors(baseColor, '#3C3227', 0.32)
-      : 'rgba(247, 241, 229, 0.45)';
+      : 'rgba(247,241,229,0.45)';
     const patternGold = isLight
       ? mixColors(baseColor, '#9A5B25', 0.55)
-      : 'rgba(229, 148, 77, 0.58)';
+      : 'rgba(229,148,77,0.58)';
     const outline = isVeryDark ? '#32424E' : mixColors(baseColor, '#0B131B', 0.55);
 
     const lightTint =
       lighting === 'warm'
-        ? 'rgba(245, 194, 128, 0.14)'
+        ? 'rgba(245,194,128,0.14)'
         : lighting === 'bright'
-          ? 'rgba(255, 255, 255, 0.16)'
-          : 'rgba(255, 255, 255, 0)';
+          ? 'rgba(255,255,255,0.16)'
+          : 'rgba(255,255,255,0)';
 
     return {
       highlight,
@@ -299,9 +299,9 @@ const NecktiePreviewSVGComponent: React.FC<NecktiePreviewSVGProps> = ({
   return (
     <div className={`flex flex-col items-center w-full select-none ${className}`}>
       {showStudioControls && !compact && (
-        <div className="w-full flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b border-[#C9B99B]/65 dark:border-[#304750]">
+        <div className="w-full flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b border-[#C9B99B]/65 dark:border-[#345E67]">
           {/* Zoom Controls */}
-          <div className="flex items-center gap-1 bg-[#E6DBC7]/85 dark:bg-[#0C161D] p-1 rounded-xl border border-[#C9B99B] dark:border-[#304750]">
+          <div className="flex items-center gap-1 bg-[#E6DBC7]/85 dark:bg-[#141E26] p-1 rounded-xl border border-[#C9B99B] dark:border-[#345E67]">
             <ZoomIn className="w-3.5 h-3.5 text-[#666B6E] dark:text-[#A6B6C0] mr-1" />
             {(Object.keys(VIEWBOX_PRESETS) as NecktiePreviewZoom[]).map((z) => (
               <button
@@ -310,8 +310,8 @@ const NecktiePreviewSVGComponent: React.FC<NecktiePreviewSVGProps> = ({
                 onClick={() => setZoom(z)}
                 className={`px-2 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
                   zoom === z
-                    ? 'bg-[#154A52] text-white'
-                    : 'text-[#4F565B] dark:text-[#D0DBE2] hover:bg-[#DDD0B8] dark:hover:bg-[#1B2B34]'
+                    ? 'bg-[#1E2B33] text-white'
+                    : 'text-[#4F565B] dark:text-[#F2F4F5] hover:bg-[#DDD0B8] dark:hover:bg-[#1B2B34]'
                 }`}
               >
                 {VIEWBOX_PRESETS[z].label}
@@ -326,8 +326,8 @@ const NecktiePreviewSVGComponent: React.FC<NecktiePreviewSVGProps> = ({
               onClick={() => setShowCollar((prev) => !prev)}
               className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition-colors cursor-pointer ${
                 showCollar
-                  ? 'bg-[#154A52] text-white border-[#154A52]'
-                  : 'bg-[#F9F3E6] dark:bg-[#0C161D] text-[#4F565B] dark:text-[#D0DBE2] border-[#C9B99B] dark:border-[#304750]'
+                  ? 'bg-[#1E2B33] text-white border-[#1E2B33]'
+                  : 'bg-[#F9F3E6] dark:bg-[#141E26] text-[#4F565B] dark:text-[#F2F4F5] border-[#C9B99B] dark:border-[#345E67]'
               }`}
               title="إظهار أو إخفاء ياقة القميص"
             >
@@ -335,7 +335,7 @@ const NecktiePreviewSVGComponent: React.FC<NecktiePreviewSVGProps> = ({
               <span>ياقة القميص</span>
             </button>
 
-            <div className="flex items-center gap-0.5 bg-[#E6DBC7]/85 dark:bg-[#0C161D] p-1 rounded-xl border border-[#C9B99B] dark:border-[#304750]">
+            <div className="flex items-center gap-0.5 bg-[#E6DBC7]/85 dark:bg-[#141E26] p-1 rounded-xl border border-[#C9B99B] dark:border-[#345E67]">
               {LIGHTING_OPTIONS.map((opt) => {
                 const Icon = opt.icon;
                 return (
@@ -457,12 +457,12 @@ const NecktiePreviewSVGComponent: React.FC<NecktiePreviewSVGProps> = ({
 
             {/* Crisp shirt collar drop shadow */}
             <filter id={`${uid}-soft-shadow`} x="-15%" y="-15%" width="130%" height="130%">
-              <feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="#0F1B23" floodOpacity="0.18" />
+              <feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="#1E2B33" floodOpacity="0.18" />
             </filter>
           </defs>
 
           {/* Subtle atelier backdrop aura */}
-          <ellipse cx={cx} cy={tieType === 'bow_tie' ? 145 : 210} rx="92" ry={tieType === 'bow_tie' ? 58 : 138} fill="rgba(204, 114, 51, 0.06)" />
+          <ellipse cx={cx} cy={tieType === 'bow_tie' ? 145 : 210} rx="92" ry={tieType === 'bow_tie' ? 58 : 138} fill="rgba(204,114,51,0.06)" />
 
           {/* Optional Crisp Dress Shirt Collar Frame */}
           {showCollar && (
@@ -681,7 +681,7 @@ const NecktiePreviewSVGComponent: React.FC<NecktiePreviewSVGProps> = ({
                     L ${cx + geometry.knotBottomW / 2 + 1} ${geometry.knotY1}
                     L ${cx + geometry.knotBottomW / 2 + 3} ${geometry.knotY1 + 10}
                     Q ${cx} ${geometry.knotY1 + 14} ${cx - geometry.knotBottomW / 2 - 3} ${geometry.knotY1 + 10} Z`}
-                fill="rgba(0, 0, 0, 0.25)"
+                fill="rgba(0,0,0,0.25)"
               />
 
               {/* Neck Strap passing under collar */}

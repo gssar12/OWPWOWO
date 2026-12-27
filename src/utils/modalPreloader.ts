@@ -123,28 +123,50 @@ export function scheduleIdleOrderModalPreload(enabledTypes: OrderProductType[]):
 
   ensureActivityTracker();
   let cancelled = false;
+  const hotTabs: AppTab[] = ['orders', 'clients', 'inventory'];
+  const secondaryTabs: AppTab[] = ['accounts', 'reports', 'customizer', 'suppliers'];
   const queue: PreloadableModalKey[] = [
     ...enabledTypes,
     ...(enabledTypes.length > 1 ? (['combined'] as PreloadableModalKey[]) : []),
+    'quickPos',
     'orderDetail',
     'client',
   ];
 
   let stepTimer: number | null = null;
   let idleHandle: number | null = null;
+  let tabIndex = 0;
   let index = 0;
+  let secondaryTabIndex = 0;
 
   const scheduleNext = (delayMs: number) => {
-    if (cancelled || index >= queue.length) return;
+    if (
+      cancelled ||
+      (tabIndex >= hotTabs.length &&
+        index >= queue.length &&
+        secondaryTabIndex >= secondaryTabs.length)
+    ) {
+      return;
+    }
     stepTimer = window.setTimeout(() => {
       if (cancelled) return;
-      if (isUserRecentlyActive(1500)) {
-        scheduleNext(1400);
+      if (isUserRecentlyActive(1400)) {
+        scheduleNext(1200);
         return;
       }
-      const key = queue[index++];
-      preloadModal(key);
-      scheduleNext(650);
+      if (tabIndex < hotTabs.length) {
+        preloadTabChunk(hotTabs[tabIndex++]);
+        scheduleNext(360);
+        return;
+      }
+      if (index < queue.length) {
+        const key = queue[index++];
+        preloadModal(key);
+        scheduleNext(480);
+        return;
+      }
+      preloadTabChunk(secondaryTabs[secondaryTabIndex++]);
+      scheduleNext(620);
     }, delayMs);
   };
 
@@ -156,11 +178,11 @@ export function scheduleIdleOrderModalPreload(enabledTypes: OrderProductType[]):
   const startTimer = window.setTimeout(() => {
     if (cancelled) return;
     if (typeof win.requestIdleCallback === 'function') {
-      idleHandle = win.requestIdleCallback(() => scheduleNext(0), { timeout: 3500 });
+      idleHandle = win.requestIdleCallback(() => scheduleNext(0), { timeout: 2600 });
     } else {
       scheduleNext(0);
     }
-  }, 2400);
+  }, 1400);
 
   return () => {
     cancelled = true;

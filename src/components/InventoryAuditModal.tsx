@@ -441,7 +441,7 @@ export const InventoryAuditModal: React.FC<InventoryAuditModalProps> = ({
             </div>
           ) : (
             <div className="flex items-center justify-between w-full">
-              <span className="text-xs text-[#626B73] dark:text-[#93A1AA] font-bold">
+              <span className="text-xs text-[#7A6B50] dark:text-[#A9B7C0] font-bold">
                 إجمالي المحاضر المعتمدة: {pastSessions.length}
               </span>
               <Button type="button" variant="outline" onClick={onClose}>
@@ -452,7 +452,7 @@ export const InventoryAuditModal: React.FC<InventoryAuditModalProps> = ({
         }
       >
         {/* Sub-Bar: Tabs + Match All */}
-        <div className="flex flex-wrap items-center justify-between px-4 sm:px-6 py-2.5 bg-[#EEF2F5] dark:bg-[#0F1B23] border-b border-[#D4DEE5] dark:border-[#334448] shrink-0 gap-2">
+        <div className="flex flex-wrap items-center justify-between px-4 sm:px-6 py-2.5 bg-[#EEF2F5] dark:bg-[#1E2B33] border-b border-[#D4DEE5] dark:border-[#334448] shrink-0 gap-2">
           <SegmentedTabs
             size="sm"
             value={activeTab}
@@ -507,7 +507,7 @@ export const InventoryAuditModal: React.FC<InventoryAuditModalProps> = ({
 
               <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5">
                 <div className="relative flex-1 min-w-0">
-                  <Search className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-[#626B73] dark:text-[#93A1AA] pointer-events-none" />
+                  <Search className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-[#7A6B50] dark:text-[#A9B7C0] pointer-events-none" />
                   <input
                     type="text"
                     value={searchTerm}
@@ -520,7 +520,7 @@ export const InventoryAuditModal: React.FC<InventoryAuditModalProps> = ({
                       type="button"
                       onClick={() => setSearchTerm('')}
                       aria-label="مسح البحث"
-                      className="absolute left-1.5 sm:left-2.5 top-1/2 -translate-y-1/2 min-h-[34px] min-w-[34px] sm:min-h-0 sm:min-w-0 p-1.5 sm:p-1 flex items-center justify-center rounded-lg text-[#626B73] hover:text-[#111820] dark:hover:text-white cursor-pointer"
+                      className="absolute left-1.5 sm:left-2.5 top-1/2 -translate-y-1/2 min-h-[34px] min-w-[34px] sm:min-h-0 sm:min-w-0 p-1.5 sm:p-1 flex items-center justify-center rounded-lg text-[#7A6B50] hover:text-[#111820] dark:hover:text-white cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -595,19 +595,19 @@ export const InventoryAuditModal: React.FC<InventoryAuditModalProps> = ({
                               <h3 className="text-base sm:text-lg font-black text-[#111820] dark:text-white leading-tight">
                                 {item.itemName}
                               </h3>
-                              <div className="flex items-center gap-2 text-xs sm:text-sm text-[#626B73] dark:text-[#93A1AA] font-semibold mt-1">
+                              <div className="flex items-center gap-2 text-xs sm:text-sm text-[#7A6B50] dark:text-[#A9B7C0] font-semibold mt-1">
                                 <span>{item.color || 'لون أساسي'}</span>
                                 <span>·</span>
-                                <span className="flex items-center gap-1 text-[#111820] dark:text-[#C5CDD2]">
-                                  <MapPin className="w-3.5 h-3.5 text-[#626B73] dark:text-[#93A1AA] shrink-0" />
+                                <span className="flex items-center gap-1 text-[#111820] dark:text-[#A9B7C0]">
+                                  <MapPin className="w-3.5 h-3.5 text-[#7A6B50] dark:text-[#A9B7C0] shrink-0" />
                                   <span>{item.location || 'الرف الرئيسي'}</span>
                                 </span>
                               </div>
                             </div>
                           </div>
 
-                          <div className="text-left shrink-0 bg-[#FAFAF8] dark:bg-[#0F1B23] px-3 py-1.5 rounded-xl border border-[#D4DEE5] dark:border-[#334448]">
-                            <span className="text-[11px] text-[#626B73] dark:text-[#93A1AA] block font-bold">
+                          <div className="text-left shrink-0 bg-[#FAFAF8] dark:bg-[#1E2B33] px-3 py-1.5 rounded-xl border border-[#D4DEE5] dark:border-[#334448]">
+                            <span className="text-[11px] text-[#7A6B50] dark:text-[#A9B7C0] block font-bold">
                               رصيد النظام
                             </span>
                             <span className="font-mono font-black text-sm sm:text-base text-[#111820] dark:text-white tabular-nums">
@@ -619,7 +619,7 @@ export const InventoryAuditModal: React.FC<InventoryAuditModalProps> = ({
                         {/* Card Center: Touch Counter */}
                         <div className="py-3 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                           <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2">
-                            <span className="text-xs sm:text-sm font-bold text-[#111820] dark:text-[#C5CDD2] sm:min-w-[90px]">
+                            <span className="text-xs sm:text-sm font-bold text-[#111820] dark:text-[#A9B7C0] sm:min-w-[90px]">
                               العد الفعلي:
                             </span>
 
@@ -659,13 +659,13 @@ export const InventoryAuditModal: React.FC<InventoryAuditModalProps> = ({
                                     }
                                   }
                                 }}
-                                className="w-20 xs:w-24 sm:w-36 h-11 sm:h-14 text-center font-mono font-black text-lg sm:text-2xl rounded-xl sm:rounded-2xl border-2 border-[#C9B99B] dark:border-[#304750] bg-[#F9F3E6] dark:bg-[#0F1B23] text-[#171C20] dark:text-white focus:outline-none focus:border-[#B87542] focus:ring-4 focus:ring-[#B87542]/20 tabular-nums shadow-xs"
+                                className="w-20 xs:w-24 sm:w-36 h-11 sm:h-14 text-center font-mono font-black text-lg sm:text-2xl rounded-xl sm:rounded-2xl border-2 border-[#D1BC8E] dark:border-[#345E67] bg-[#F9F3E6] dark:bg-[#1E2B33] text-[#1E2B33] dark:text-white focus:outline-none focus:border-[#B87542] focus:ring-4 focus:ring-[#B87542]/20 tabular-nums shadow-xs"
                               />
 
                               <button
                                 type="button"
                                 onClick={() => handleAdjustStep(item.itemId, 1)}
-                                className="w-10 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-[#ECE2CE] hover:bg-[#DDD0B8] active:bg-[#C9B99B] dark:bg-[#22353E] dark:hover:bg-[#283E48] text-[#171C20] dark:text-white border border-[#C9B99B] dark:border-[#304750] flex items-center justify-center font-black text-xl sm:text-2xl cursor-pointer shadow-2xs select-none transition-[transform,background-color] duration-150 active:scale-95 shrink-0"
+                                className="w-10 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-[#ECE2CE] hover:bg-[#DDD0B8] active:bg-[#D1BC8E] dark:bg-[#22353E] dark:hover:bg-[#283E48] text-[#1E2B33] dark:text-white border border-[#D1BC8E] dark:border-[#345E67] flex items-center justify-center font-black text-xl sm:text-2xl cursor-pointer shadow-2xs select-none transition-[transform,background-color] duration-150 active:scale-95 shrink-0"
                                 title="زيادة 1"
                               >
                                 +
@@ -675,7 +675,7 @@ export const InventoryAuditModal: React.FC<InventoryAuditModalProps> = ({
                                 type="button"
                                 onClick={() => handleAdjustStep(item.itemId, 5)}
                                 dir="ltr"
-                                className="px-2 sm:px-2.5 h-11 sm:h-14 rounded-xl bg-[#ECE2CE] hover:bg-[#DDD0B8] active:bg-[#C9B99B] dark:bg-[#22353E] dark:hover:bg-[#283E48] text-[#171C20] dark:text-[#C5CDD2] border border-[#C9B99B] dark:border-[#304750] font-mono font-bold text-xs sm:text-sm cursor-pointer shadow-2xs shrink-0"
+                                className="px-2 sm:px-2.5 h-11 sm:h-14 rounded-xl bg-[#ECE2CE] hover:bg-[#DDD0B8] active:bg-[#D1BC8E] dark:bg-[#22353E] dark:hover:bg-[#283E48] text-[#1E2B33] dark:text-[#A9B7C0] border border-[#D1BC8E] dark:border-[#345E67] font-mono font-bold text-xs sm:text-sm cursor-pointer shadow-2xs shrink-0"
                                 title="زيادة 5"
                               >
                                 +5
@@ -705,8 +705,8 @@ export const InventoryAuditModal: React.FC<InventoryAuditModalProps> = ({
 
                         {/* Card Bottom: Variance Banner & Reason */}
                         {!isMatch && (
-                          <div className="pt-3 border-t border-[#C9B99B] dark:border-[#304750] space-y-2.5">
-                            <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-[#F9F3E6] dark:bg-[#0F1B23] border border-[#C9B99B] dark:border-[#304750] font-bold text-xs sm:text-sm">
+                          <div className="pt-3 border-t border-[#D1BC8E] dark:border-[#345E67] space-y-2.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-[#F9F3E6] dark:bg-[#1E2B33] border border-[#D1BC8E] dark:border-[#345E67] font-bold text-xs sm:text-sm">
                               {isShortage ? (
                                 <div className="flex items-center gap-2 text-[#992F3E] dark:text-[#E28592] font-black">
                                   <ArrowDownLeft className="w-4 h-4 text-[#C44B5C]" />
@@ -733,7 +733,7 @@ export const InventoryAuditModal: React.FC<InventoryAuditModalProps> = ({
                             </div>
 
                             <div className="space-y-1">
-                              <label className="block text-xs font-bold text-[#626B73] dark:text-[#93A1AA]">
+                              <label className="block text-xs font-bold text-[#7A6B50] dark:text-[#A9B7C0]">
                                 سبب الفارق والتسوية:
                               </label>
                               <Select
@@ -757,8 +757,8 @@ export const InventoryAuditModal: React.FC<InventoryAuditModalProps> = ({
               )}
 
               {/* Mobile-only optional session notes inside scrollable body so sticky footer stays slim */}
-              <div className="sm:hidden mt-4 pt-3 border-t border-[#C9B99B] dark:border-[#304750]">
-                <label className="block text-xs font-bold text-[#4F565B] dark:text-[#A6B6C0] mb-1.5">
+              <div className="sm:hidden mt-4 pt-3 border-t border-[#D1BC8E] dark:border-[#345E67]">
+                <label className="block text-xs font-bold text-[#7A6B50] dark:text-[#A6B6C0] mb-1.5">
                   ملاحظات ختامية حول جلسة الجرد (اختياري)
                 </label>
                 <input
@@ -777,46 +777,46 @@ export const InventoryAuditModal: React.FC<InventoryAuditModalProps> = ({
         {activeTab === 'history' && (
           <div className="flex-1 md:min-h-0 md:overflow-y-auto overscroll-contain touch-pan-y p-4 sm:p-6 space-y-4 bg-[#E6DBC7] dark:bg-[#192730]">
             {/* Compact Header + Archive Overview */}
-            <div className="bg-[#F3EBD9] dark:bg-[#1B2B34] rounded-2xl border border-[#C9B99B] dark:border-[#304750] p-4 space-y-3.5 shadow-2xs">
+            <div className="bg-[#F0E2C6] dark:bg-[#1B2B34] rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] p-4 space-y-3.5 shadow-2xs">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div>
-                  <h3 className="text-sm sm:text-base font-black text-[#171C20] dark:text-white">
+                  <h3 className="text-sm sm:text-base font-black text-[#1E2B33] dark:text-white">
                     سجل محاضر الجرد والتسويات
                   </h3>
-                  <p className="text-xs text-[#666B6E] dark:text-[#93A1AA] mt-0.5">
+                  <p className="text-xs text-[#7A6B50] dark:text-[#A9B7C0] mt-0.5">
                     أرشيف موثق لجميع محاضر الجرد المعتمدة وتفاصيل الفروقات المالية
                   </p>
                 </div>
 
                 {pastSessions.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-3 text-xs tabular-nums bg-[#F9F3E6] dark:bg-[#0F1B23] border border-[#C9B99B] dark:border-[#304750] rounded-xl px-3 py-2 shrink-0">
+                  <div className="flex flex-wrap items-center gap-3 text-xs tabular-nums bg-[#F9F3E6] dark:bg-[#1E2B33] border border-[#D1BC8E] dark:border-[#345E67] rounded-xl px-3 py-2 shrink-0">
                     <div>
-                      <span className="text-[#666B6E] dark:text-[#93A1AA]">المحاضر: </span>
-                      <strong className="font-black text-[#171C20] dark:text-white">{historySummary.total}</strong>
+                      <span className="text-[#7A6B50] dark:text-[#A9B7C0]">المحاضر: </span>
+                      <strong className="font-black text-[#1E2B33] dark:text-white">{historySummary.total}</strong>
                     </div>
-                    <span className="text-[#C9B99B] dark:text-[#304750]">·</span>
+                    <span className="text-[#D1BC8E] dark:text-[#345E67]">·</span>
                     <div>
-                      <span className="text-[#666B6E] dark:text-[#93A1AA]">مطابق: </span>
+                      <span className="text-[#7A6B50] dark:text-[#A9B7C0]">مطابق: </span>
                       <strong className="font-black text-[#226345] dark:text-[#65B58F]">{historySummary.matchedSessions}</strong>
                     </div>
-                    <span className="text-[#C9B99B] dark:text-[#304750]">·</span>
+                    <span className="text-[#D1BC8E] dark:text-[#345E67]">·</span>
                     <div>
-                      <span className="text-[#666B6E] dark:text-[#93A1AA]">بتسويات: </span>
+                      <span className="text-[#7A6B50] dark:text-[#A9B7C0]">بتسويات: </span>
                       <strong className="font-black text-[#8B5128] dark:text-[#C0AA96]">{historySummary.varianceSessions}</strong>
                     </div>
-                    <span className="hidden sm:inline text-[#C9B99B] dark:text-[#304750]">·</span>
+                    <span className="hidden sm:inline text-[#D1BC8E] dark:text-[#345E67]">·</span>
                     <div className="hidden sm:block">
-                      <span className="text-[#666B6E] dark:text-[#93A1AA]">آخر جرد: </span>
-                      <strong className="font-bold text-[#171C20] dark:text-[#C5CDD2]">{historySummary.latestDate}</strong>
+                      <span className="text-[#7A6B50] dark:text-[#A9B7C0]">آخر جرد: </span>
+                      <strong className="font-bold text-[#1E2B33] dark:text-[#A9B7C0]">{historySummary.latestDate}</strong>
                     </div>
                   </div>
                 )}
               </div>
 
               {pastSessions.length > 0 && (
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-2.5 border-t border-[#DACDB5] dark:border-[#304750]">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-2.5 border-t border-[#DACDB5] dark:border-[#345E67]">
                   <div className="relative flex-1 min-w-0">
-                    <Search className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-[#626B73] dark:text-[#93A1AA] pointer-events-none" />
+                    <Search className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-[#7A6B50] dark:text-[#A9B7C0] pointer-events-none" />
                     <input
                       type="text"
                       value={historySearch}
@@ -829,7 +829,7 @@ export const InventoryAuditModal: React.FC<InventoryAuditModalProps> = ({
                         type="button"
                         onClick={() => setHistorySearch('')}
                         aria-label="مسح البحث"
-                        className="absolute left-1.5 sm:left-2 top-1/2 -translate-y-1/2 min-h-[34px] min-w-[34px] sm:min-h-0 sm:min-w-0 p-1.5 sm:p-1 flex items-center justify-center rounded-lg text-[#626B73] hover:text-[#111820] dark:hover:text-white cursor-pointer"
+                        className="absolute left-1.5 sm:left-2 top-1/2 -translate-y-1/2 min-h-[34px] min-w-[34px] sm:min-h-0 sm:min-w-0 p-1.5 sm:p-1 flex items-center justify-center rounded-lg text-[#7A6B50] hover:text-[#111820] dark:hover:text-white cursor-pointer"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -889,7 +889,7 @@ export const InventoryAuditModal: React.FC<InventoryAuditModalProps> = ({
                       <div
                         key={session.id}
                         onClick={() => setSelectedPastSession(session)}
-                        className="p-3.5 bg-[#F9F3E6] dark:bg-[#1B2B34] rounded-2xl border border-[#C9B99B] dark:border-[#304750] space-y-3 text-right shadow-2xs cursor-pointer"
+                        className="p-3.5 bg-[#F9F3E6] dark:bg-[#1B2B34] rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] space-y-3 text-right shadow-2xs cursor-pointer"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0 flex-1">
@@ -901,7 +901,7 @@ export const InventoryAuditModal: React.FC<InventoryAuditModalProps> = ({
                                 {hasVariance ? 'مسوى بفارق' : 'مطابق 100%'}
                               </StatusBadge>
                             </div>
-                            <div className="text-[11px] text-[#626B73] dark:text-[#93A1AA] mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 tabular-nums">
+                            <div className="text-[11px] text-[#7A6B50] dark:text-[#A9B7C0] mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 tabular-nums">
                               <span>{session.date} · {session.time}</span>
                               <span>·</span>
                               <span className="truncate">المشرف: {session.auditorName}</span>
@@ -911,28 +911,28 @@ export const InventoryAuditModal: React.FC<InventoryAuditModalProps> = ({
 
                         <div className="grid grid-cols-2 xs:grid-cols-4 gap-y-2 xs:gap-y-0 border-y border-[#E4EBEF] dark:border-[#334448] py-2.5 xs:divide-x xs:divide-x-reverse xs:divide-[#E4EBEF] dark:xs:divide-[#334448] text-center text-xs tabular-nums">
                           <div className="px-1">
-                            <span className="text-[10px] text-[#626B73] dark:text-[#93A1AA] block">الأصناف</span>
+                            <span className="text-[10px] text-[#7A6B50] dark:text-[#A9B7C0] block">الأصناف</span>
                             <strong className="font-black text-[#111820] dark:text-white">{session.totalItemsCount}</strong>
                           </div>
                           <div className="px-1">
-                            <span className="text-[10px] text-[#626B73] dark:text-[#93A1AA] block">مطابق</span>
+                            <span className="text-[10px] text-[#7A6B50] dark:text-[#A9B7C0] block">مطابق</span>
                             <strong className="font-black text-[#226345] dark:text-[#65B58F]">{session.matchedCount}</strong>
                           </div>
                           <div className="px-1">
-                            <span className="text-[10px] text-[#626B73] dark:text-[#93A1AA] block">عجز / زيادة</span>
+                            <span className="text-[10px] text-[#7A6B50] dark:text-[#A9B7C0] block">عجز / زيادة</span>
                             <strong className="font-black text-[#992F3E] dark:text-[#E28592]">
                               {session.shortageCount}/{session.surplusCount}
                             </strong>
                           </div>
                           <div className="px-1">
-                            <span className="text-[10px] text-[#626B73] dark:text-[#93A1AA] block">صافي الأثر</span>
+                            <span className="text-[10px] text-[#7A6B50] dark:text-[#A9B7C0] block">صافي الأثر</span>
                             <strong
                               className={`font-mono font-black ${
                                 net < 0
                                   ? 'text-[#992F3E] dark:text-[#E28592]'
                                   : net > 0
                                     ? 'text-[#226345] dark:text-[#65B58F]'
-                                    : 'text-[#111820] dark:text-[#C5CDD2]'
+                                    : 'text-[#111820] dark:text-[#A9B7C0]'
                               }`}
                             >
                               {net > 0 ? `+${net}` : net}
@@ -941,7 +941,7 @@ export const InventoryAuditModal: React.FC<InventoryAuditModalProps> = ({
                         </div>
 
                         {session.notes && (
-                          <p className="text-[11px] text-[#626B73] dark:text-[#C5CDD2] line-clamp-1">
+                          <p className="text-[11px] text-[#7A6B50] dark:text-[#A9B7C0] line-clamp-1">
                             ملاحظة: {session.notes}
                           </p>
                         )}
@@ -1043,14 +1043,14 @@ export const InventoryAuditModal: React.FC<InventoryAuditModalProps> = ({
           </div>
         }
       >
-        <p className="text-xs sm:text-sm text-[#626B73] dark:text-[#C5CDD2] leading-relaxed">
+        <p className="text-xs sm:text-sm text-[#7A6B50] dark:text-[#A9B7C0] leading-relaxed">
           سيتم تحديث أرصدة المخزون الفعلية فوراً في النظام وتوثيق حركات التسوية في السجل التاريخي.
         </p>
 
-        <div className="p-4 bg-[#F9F3E6] dark:bg-[#0F1B23] rounded-2xl border border-[#C9B99B] dark:border-[#304750] text-xs sm:text-sm space-y-2 text-[#171C20] dark:text-[#C5CDD2]">
+        <div className="p-4 bg-[#F9F3E6] dark:bg-[#1E2B33] rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] text-xs sm:text-sm space-y-2 text-[#1E2B33] dark:text-[#A9B7C0]">
           <div className="flex justify-between">
             <span>الأصناف المفحوصة:</span>
-            <span className="font-bold text-[#171C20] dark:text-white tabular-nums">{stats.total} صنف</span>
+            <span className="font-bold text-[#1E2B33] dark:text-white tabular-nums">{stats.total} صنف</span>
           </div>
           <div className="flex justify-between text-[#992F3E] dark:text-[#E28592]">
             <span>بنود العجز:</span>
@@ -1064,7 +1064,7 @@ export const InventoryAuditModal: React.FC<InventoryAuditModalProps> = ({
               {stats.surplusCount} بند (+{stats.totalSurplusVal} {currencySymbol})
             </span>
           </div>
-          <div className="flex justify-between font-black pt-2 border-t border-[#DACDB5] dark:border-[#304750] text-[#171C20] dark:text-white">
+          <div className="flex justify-between font-black pt-2 border-t border-[#DACDB5] dark:border-[#345E67] text-[#1E2B33] dark:text-white">
             <span>صافي الأثر المالي:</span>
             <span className="font-mono text-base tabular-nums">
               {stats.netImpact > 0 ? '+' : ''}
@@ -1148,9 +1148,9 @@ export const InventoryAuditModal: React.FC<InventoryAuditModalProps> = ({
             />
 
             {/* Editable Session Notes Box */}
-            <div className="p-3.5 rounded-2xl border border-[#C9B99B] dark:border-[#304750] bg-[#F9F3E6] dark:bg-[#0F1B23] space-y-2 text-xs">
+            <div className="p-3.5 rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] bg-[#F9F3E6] dark:bg-[#1E2B33] space-y-2 text-xs">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-bold text-[#171C20] dark:text-[#C5CDD2]">ملاحظات محضر الجرد</span>
+                <span className="font-bold text-[#1E2B33] dark:text-[#A9B7C0]">ملاحظات محضر الجرد</span>
                 {editingNotesSessionId !== selectedPastSession.id && (
                   <button
                     type="button"
@@ -1191,7 +1191,7 @@ export const InventoryAuditModal: React.FC<InventoryAuditModalProps> = ({
                   </div>
                 </div>
               ) : (
-                <p className="text-[#626B73] dark:text-[#C5CDD2]">
+                <p className="text-[#7A6B50] dark:text-[#A9B7C0]">
                   {selectedPastSession.notes || 'لا توجد ملاحظات مسجلة لهذا المحضر.'}
                 </p>
               )}
@@ -1200,11 +1200,11 @@ export const InventoryAuditModal: React.FC<InventoryAuditModalProps> = ({
               {selectedPastSession.items.map((item) => (
                 <div
                   key={item.itemId}
-                  className="p-3.5 rounded-2xl border border-[#C9B99B] dark:border-[#304750] bg-[#F9F3E6] dark:bg-[#0F1B23] space-y-2.5 text-xs flex flex-col justify-between"
+                  className="p-3.5 rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] bg-[#F9F3E6] dark:bg-[#1E2B33] space-y-2.5 text-xs flex flex-col justify-between"
                 >
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-black text-[#171C20] dark:text-white text-sm break-words">
+                      <span className="font-black text-[#1E2B33] dark:text-white text-sm break-words">
                         {item.itemName}
                       </span>
                       {item.variance === 0 ? (
@@ -1221,21 +1221,21 @@ export const InventoryAuditModal: React.FC<InventoryAuditModalProps> = ({
                         </StatusBadge>
                       )}
                     </div>
-                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#DACDB5] dark:border-[#304750] text-center">
+                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#DACDB5] dark:border-[#345E67] text-center">
                       <div>
-                        <span className="text-[10px] text-[#626B73] dark:text-[#93A1AA] block">النظام</span>
+                        <span className="text-[10px] text-[#7A6B50] dark:text-[#A9B7C0] block">النظام</span>
                         <strong className="font-mono tabular-nums text-[#111820] dark:text-white">
                           {item.systemQuantity} {formatAuditUnit(item.unit)}
                         </strong>
                       </div>
                       <div>
-                        <span className="text-[10px] text-[#626B73] dark:text-[#93A1AA] block">الفعلي</span>
+                        <span className="text-[10px] text-[#7A6B50] dark:text-[#A9B7C0] block">الفعلي</span>
                         <strong className="font-mono tabular-nums text-[#111820] dark:text-white">
                           {item.actualQuantity} {formatAuditUnit(item.unit)}
                         </strong>
                       </div>
                       <div>
-                        <span className="text-[10px] text-[#626B73] dark:text-[#93A1AA] block">
+                        <span className="text-[10px] text-[#7A6B50] dark:text-[#A9B7C0] block">
                           الأثر المالي
                         </span>
                         <strong className="font-mono tabular-nums text-[#111820] dark:text-white">
@@ -1245,7 +1245,7 @@ export const InventoryAuditModal: React.FC<InventoryAuditModalProps> = ({
                     </div>
                   </div>
                   {item.adjustmentReason && (
-                    <div className="text-[11px] text-[#626B73] dark:text-[#C5CDD2] pt-1">
+                    <div className="text-[11px] text-[#7A6B50] dark:text-[#A9B7C0] pt-1">
                       السبب: {item.adjustmentReason}
                     </div>
                   )}
@@ -1506,7 +1506,7 @@ export const InventoryAuditModal: React.FC<InventoryAuditModalProps> = ({
           </div>
         }
       >
-        <p className="text-[#111820] dark:text-[#C5CDD2] leading-relaxed font-medium">
+        <p className="text-[#111820] dark:text-[#A9B7C0] leading-relaxed font-medium">
           هل أنت متأكد من حذف محضر الجرد{' '}
           <strong className="font-mono text-[#111820] dark:text-white">
             {sessionToDelete?.sessionNumber}

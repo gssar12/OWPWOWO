@@ -482,7 +482,7 @@ export async function generateFamilyGroupInvoicePng(
     summary.remainingAmount > 0 ? 'المتبقي عند الاستلام' : 'حالة السداد',
     summary.remainingAmount > 0
       ? `${summary.remainingAmount.toLocaleString('en-US')} ${currency}`
-      : 'مسدّد بالكامل ✓',
+      : 'مسدّد بالكامل',
     sy,
     true,
     summary.remainingAmount > 0 ? '#B91C1C' : '#15803D'

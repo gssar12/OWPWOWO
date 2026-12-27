@@ -21,11 +21,11 @@ export const TailorLogoMark: React.FC<{
   isDark = false,
 }) => {
   const uid = useId().replace(/:/g, '');
-  const stitchStart = isDark ? "#F5C794" : "#E5944D";
-  const stitchEnd = isDark ? "#CC7233" : "#A8541D";
-  const needleMain = isDark ? "#FFFFFF" : "#0C161D";
-  const needleShade = isDark ? "#D0DBE2" : "#1D3B46";
-  const eyeletColor = isDark ? "#0C161D" : "#EDF2F6";
+  const stitchStart = isDark ? "#F0A85E" : "#E08A3C";
+  const stitchEnd = isDark ? "#E08A3C" : "#9E7726";
+  const needleMain = isDark ? "#F2F4F5" : "#1E2B33";
+  const needleShade = isDark ? "#A9B7C0" : "#345E67";
+  const eyeletColor = isDark ? "#141E26" : "#EDF1F3";
 
   return (
     <svg
@@ -114,10 +114,10 @@ export const GhorzahEmblem: React.FC<{
   className = "w-10 h-10",
   isDark: _isDark = false,
 }) => {
-  const bgGradient = "linear-gradient(145deg, #071117 0%, #0D1D25 52%, #154A52 100%)";
-  const borderColor = "rgba(229, 148, 77, 0.88)";
+  const bgGradient = "linear-gradient(145deg, #141E26 0%, #1E2B33 55%, #244951 100%)";
+  const borderColor = "rgba(224,138,60,0.78)";
   const shadowStyle =
-    "inset 0 1px 0 rgba(255, 244, 224, 0.24), inset 0 0 0 2px rgba(7, 17, 23, 0.72), 0 4px 14px -2px rgba(7, 17, 23, 0.45), 0 0 0 1px rgba(240, 177, 115, 0.3)";
+    "inset 0 1px 0 rgba(242,244,245,0.18), inset 0 0 0 2px rgba(20,30,38,0.72), 0 4px 14px -2px rgba(20,30,38,0.45), 0 0 0 1px rgba(224,138,60,0.28)";
 
   return (
     <div
@@ -130,7 +130,7 @@ export const GhorzahEmblem: React.FC<{
     >
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-[2.5px] rounded-[10px] border border-[#F0B173]/25"
+        className="pointer-events-none absolute inset-[2.5px] rounded-[10px] border border-[#F0A85E]/25"
       />
       <TailorLogoMark className="relative z-10 w-[74%] h-[74%]" isDark={true} />
     </div>
@@ -219,7 +219,7 @@ export const AppLogo: React.FC<AppLogoProps> = ({
         <div className="flex items-center gap-2">
           <span
             className={`brand-ghorzah-title ${titleSizeClasses[size]} ${
-              isDark ? 'text-white brand-ghorzah-title--on-dark' : 'text-[#0F171F] dark:text-white'
+              isDark ? 'text-[#F2F4F5] brand-ghorzah-title--on-dark' : 'text-[#1E2B33] dark:text-[#F2F4F5]'
             } leading-none tracking-tight whitespace-nowrap font-black select-none drop-shadow-xs`}
           >
             {brandText || 'غُـرزة'}
@@ -227,8 +227,8 @@ export const AppLogo: React.FC<AppLogoProps> = ({
           <span
             className={`inline-block text-[10px] sm:text-[11px] font-black px-2 py-0.5 rounded-lg whitespace-nowrap transition-colors ${
               isDark
-                ? 'text-[#F0B173] bg-[#154A52] border border-[#E5944D]/55'
-                : 'text-[#154A52] bg-[#CC7233]/14 border border-[#CC7233]/40 shadow-2xs dark:text-[#F0B173] dark:bg-[#154A52] dark:border-[#E5944D]/55'
+                ? 'text-[#F0A85E] bg-[#244951] border border-[#E08A3C]/55'
+                : 'text-[#1E2B33] bg-[#E08A3C]/14 border border-[#E08A3C]/45 shadow-2xs dark:text-[#F0A85E] dark:bg-[#244951] dark:border-[#E08A3C]/55'
             }`}
           >
             المنصة السحابية
@@ -237,7 +237,7 @@ export const AppLogo: React.FC<AppLogoProps> = ({
         {showSubtitle && subtitleText && (
           <p
             className={`${subtitleSizeClasses[size]} ${
-              isDark ? 'text-[#D0DBE2]' : 'text-[#525E68] dark:text-[#D0DBE2]'
+              isDark ? 'text-[#A9B7C0]' : 'text-[#6F6046] dark:text-[#A9B7C0]'
             } font-semibold mt-1 leading-tight truncate max-w-[150px] sm:max-w-[280px] md:max-w-[360px]`}
             title={subtitleText}
           >

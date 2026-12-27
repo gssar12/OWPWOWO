@@ -44,6 +44,7 @@ import {
 import { computeThobeShaderPalette } from './thobe/thobePreviewTheme';
 import { ThobeCompactSvg } from './thobe/ThobeCompactSvg';
 import { ThobeStudioSvg } from './thobe/ThobeStudioSvg';
+import { FabricWeaveTextureOverlay } from '../utils/fabricTextureAssets';
 
 export type ThobePreviewPart = 'collar' | 'cuff' | 'placket' | 'pocket' | 'cut' | 'fabric';
 export type ZoomLevel = 'fit' | 'collar' | 'chest' | 'cuff' | 'hem';
@@ -436,10 +437,10 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
           className={`flex flex-col items-center justify-center gap-2.5 w-full ${className}`}
         >
           <div
-            className={`w-full flex-1 min-h-[176px] max-h-[260px] rounded-2xl p-3 flex items-center justify-center overflow-hidden ${
+            className={`w-full flex-1 min-h-[176px] max-h-[260px] rounded-2xl p-3 flex items-center justify-center overflow-hidden border ${
               forceLightSurface
-                ? 'bg-gradient-to-b from-[#FBF8F1] via-[#F2EADD] to-[#E9DEC9]'
-                : 'bg-gradient-to-b from-[#FBF8F1] via-[#F2EADD] to-[#E9DEC9] dark:from-[#162730] dark:via-[#101E26] dark:to-[#0C171D]'
+                ? 'border-[#DFA32A]/45 bg-gradient-to-b from-[#FBF3E2] via-[#F2E3C6] to-[#EAD9B8]'
+                : 'border-[#DFA32A]/45 dark:border-[#E3B341]/30 bg-gradient-to-b from-[#FBF3E2] via-[#F2E3C6] to-[#EAD9B8] dark:from-[#0E3F39] dark:via-[#0B3530] dark:to-[#141E26]'
             }`}
           >
             <div className="h-full max-h-[232px] w-full flex items-center justify-center">
@@ -462,13 +463,13 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
               <div className="inline-flex items-center justify-center gap-1.5 max-w-full">
                 <span
                   className={`w-2.5 h-2.5 rounded-full border shrink-0 ${
-                    forceLightSurface ? 'border-[#C9B99B]' : 'border-[#C9B99B] dark:border-[#3E5358]'
+                    forceLightSurface ? 'border-[#D8C391]' : 'border-[#D8C391] dark:border-[#1E4F46]'
                   }`}
                   style={{ backgroundColor: effectiveColor }}
                 />
                 <h5
                   className={`text-xs font-extrabold truncate ${
-                    forceLightSurface ? 'text-[#111820]' : 'text-[#111820] dark:text-white'
+                    forceLightSurface ? 'text-[#244951]' : 'text-[#244951] dark:text-[#F2F4F5]'
                   }`}
                 >
                   {title || (isKidMode ? 'ثوب أطفال' : 'ثوب رجالي')}
@@ -476,7 +477,7 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
               </div>
               <p
                 className={`text-[11px] truncate font-medium ${
-                  forceLightSurface ? 'text-[#626B73]' : 'text-[#626B73] dark:text-[#A6B6C0]'
+                  forceLightSurface ? 'text-[#6F6046]' : 'text-[#6F6046] dark:text-[#9CC4B8]'
                 }`}
               >
                 {colorName} · {collarName} · {cuffName}
@@ -491,15 +492,15 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
       <div
         className={`flex items-center gap-3.5 rounded-2xl p-3 border ${
           forceLightSurface
-            ? 'bg-[#FAFAF8] border-[#DFD2BA] text-[#111820]'
-            : 'bg-[#FAF5EA]/70 dark:bg-[#101C24] border-[#DFD2BA] dark:border-[#2C424D]'
+            ? 'bg-[#FFFCF5] border-[#E3D3AC] text-[#244951]'
+            : 'bg-[#FFFCF5] dark:bg-[#0B3530] border-[#E3D3AC] dark:border-[#1E4F46]'
         } ${className}`}
       >
         <div
           className={`w-16 h-22 bg-gradient-to-b rounded-xl p-1 shrink-0 flex items-center justify-center border shadow-2xs overflow-hidden ${
             forceLightSurface
-              ? 'from-[#EFE7D8] to-[#FAF5EA] border-[#DFD2BA]'
-              : 'from-[#EFE7D8] to-[#FAF5EA] dark:from-[#1A2B34] dark:to-[#111E25] border-[#DFD2BA] dark:border-[#2C424D]'
+              ? 'from-[#FBF3E2] to-[#EAD9B8] border-[#DFA32A]/45'
+              : 'from-[#FBF3E2] to-[#EAD9B8] dark:from-[#0E3F39] dark:to-[#141E26] border-[#DFA32A]/45 dark:border-[#E3B341]/30'
           }`}
         >
           <ThobeCompactSvg
@@ -533,7 +534,7 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
           </div>
           <p
             className={`text-[11px] mt-0.5 truncate font-medium ${
-              forceLightSurface ? 'text-[#626B73]' : 'text-[#626B73] dark:text-[#C5CDD2]'
+              forceLightSurface ? 'text-[#626B73]' : 'text-[#626B73] dark:text-[#A9B7C0]'
             }`}
           >
             {isKidMode
@@ -542,14 +543,14 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
           </p>
           <div
             className={`flex items-center justify-start gap-2 text-[10px] mt-1 ${
-              forceLightSurface ? 'text-[#626B73]' : 'text-[#626B73] dark:text-[#93A1AA]'
+              forceLightSurface ? 'text-[#626B73]' : 'text-[#626B73] dark:text-[#A9B7C0]'
             }`}
           >
             <span>
               اللون:{' '}
               <strong
                 className={
-                  forceLightSurface ? 'text-[#111820]' : 'text-[#111820] dark:text-[#C5CDD2]'
+                  forceLightSurface ? 'text-[#111820]' : 'text-[#111820] dark:text-[#A9B7C0]'
                 }
               >
                 {colorName}
@@ -567,15 +568,15 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
   const displayTitle = title || (isKidMode ? 'معاينة ثوب الأطفال' : 'معاينة تفصيل الثوب');
   const isDimStage = effectiveLighting === 'dim';
 
-  // Calm, refined warm beige / soft stone-gray studio backdrop so dark royal navy & white thobes pop effortlessly
+  // Calm, refined warm sand/gold studio backdrop so dark royal navy & crisp white thobes pop effortlessly
   const studioStageBgClass =
     effectiveLighting === 'warm'
-      ? 'bg-[radial-gradient(ellipse_70%_66%_at_50%_42%,#F5EFE4_0%,#EAE1D2_58%,#DDD2C0_100%)] dark:bg-[radial-gradient(ellipse_68%_64%_at_50%_42%,#28221B_0%,#1A1511_58%,#110E0B_100%)]'
+      ? 'bg-[radial-gradient(ellipse_70%_66%_at_50%_42%,#F8EED8_0%,#ECDCB9_58%,#DFC89B_100%)] dark:bg-[radial-gradient(ellipse_68%_64%_at_50%_42%,#1E2A25_0%,#111E1B_58%,#081210_100%)]'
       : effectiveLighting === 'bright'
-      ? 'bg-[radial-gradient(ellipse_70%_66%_at_50%_42%,#F4F5F6_0%,#E7E9EC_58%,#D9DDE2_100%)] dark:bg-[radial-gradient(ellipse_68%_64%_at_50%_42%,#223039_0%,#162027_58%,#0E161B_100%)]'
+      ? 'bg-[radial-gradient(ellipse_70%_66%_at_50%_42%,#F5F7F8_0%,#E6ECEF_58%,#D7E0E4_100%)] dark:bg-[radial-gradient(ellipse_68%_64%_at_50%_42%,#133A36_0%,#0B2825_58%,#061816_100%)]'
       : effectiveLighting === 'dim'
-      ? 'bg-[radial-gradient(ellipse_66%_64%_at_50%_42%,#20323C_0%,#121C23_58%,#091015_100%)]'
-      : 'bg-[radial-gradient(ellipse_70%_66%_at_50%_42%,#F4F1EC_0%,#E8E3DB_58%,#DBD4C9_100%)] dark:bg-[radial-gradient(ellipse_68%_64%_at_50%_42%,#223039_0%,#151F26_58%,#0C1318_100%)]';
+      ? 'bg-[radial-gradient(ellipse_66%_64%_at_50%_42%,#0E3D37_0%,#082824_58%,#041715_100%)]'
+      : 'bg-[radial-gradient(ellipse_70%_66%_at_50%_42%,#F7EFE0_0%,#EAD9B8_58%,#DEC596_100%)] dark:bg-[radial-gradient(ellipse_68%_64%_at_50%_42%,#0E3A34_0%,#092A26_58%,#051A18_100%)]';
 
   const zoomLabel =
     zoomLevel === 'collar'
@@ -590,15 +591,15 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
 
   const renderLightingIcon = () => {
     if (effectiveLighting === 'warm') {
-      return <Flame className="w-3.5 h-3.5 text-[#CC7233] dark:text-[#F0B173] shrink-0" />;
+      return <Flame className="w-3.5 h-3.5 text-[#C65D3B] dark:text-[#E07A4A] shrink-0" />;
     }
     if (effectiveLighting === 'bright') {
-      return <Zap className="w-3.5 h-3.5 text-[#154A52] dark:text-[#78D3DC] shrink-0" />;
+      return <Zap className="w-3.5 h-3.5 text-[#264B53] dark:text-[#66BA8C] shrink-0" />;
     }
     if (effectiveLighting === 'dim') {
-      return <Moon className="w-3.5 h-3.5 text-[#E5C09B] shrink-0" />;
+      return <Moon className="w-3.5 h-3.5 text-[#F2C94C] shrink-0" />;
     }
-    return <Sun className="w-3.5 h-3.5 text-[#B87542] dark:text-[#F0B173] shrink-0" />;
+    return <Sun className="w-3.5 h-3.5 text-[#DFA32A] dark:text-[#F2C94C] shrink-0" />;
   };
 
   const renderStageCanvas = (fullscreenMode: boolean) => (
@@ -607,43 +608,55 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
         fullscreenMode
           ? 'flex-1 min-h-0 px-4 py-3 sm:px-8 sm:py-5'
           : 'px-3 sm:px-4 pt-2.5 pb-2 h-[345px] sm:h-[415px] lg:h-[465px]'
-      } ${isDimStage ? 'text-white' : 'text-[#111820] dark:text-white'} ${studioStageBgClass}`}
+      } ${isDimStage ? 'text-[#F5ECD7]' : 'text-[#244951] dark:text-[#F2F4F5]'} ${studioStageBgClass}`}
     >
-      {/* Architectural Atelier Alcove Arch (Soft calm frame behind garment) */}
+      {/* Architectural Atelier Alcove Arch (Soft calm frame behind garment with faint cloth weave) */}
       <div className="absolute inset-0 pointer-events-none flex items-end justify-center overflow-hidden">
         <div
-          className={`rounded-t-[999px] border border-b-0 ${
+          className={`relative overflow-hidden rounded-t-[999px] border border-b-0 ${
             fullscreenMode ? 'w-[300px] sm:w-[400px] h-[93%]' : 'w-[244px] sm:w-[300px] h-[93%]'
           } ${
             isDimStage
-              ? 'border-[#E5C09B]/16 bg-white/[0.02]'
-              : 'border-[#5C5347]/[0.10] dark:border-white/[0.06] bg-white/[0.16] dark:bg-white/[0.02]'
+              ? 'border-[#E3B341]/25 bg-white/[0.03]'
+              : 'border-[#DFA32A]/40 dark:border-[#E3B341]/20 bg-[#FFFCF5]/[0.35] dark:bg-white/[0.03]'
           }`}
-        />
+        >
+          <FabricWeaveTextureOverlay
+            kind="poplin"
+            opacity={isDimStage ? 0.06 : 0.13}
+            className="mix-blend-multiply dark:mix-blend-soft-light"
+          />
+        </div>
         {/* Soft Overhead Studio Spotlight Wash (Reacts to selected lighting mode) */}
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
               effectiveLighting === 'warm'
-                ? 'radial-gradient(ellipse 46% 42% at 38% 8%, rgba(255, 236, 198, 0.18) 0%, rgba(255, 236, 198, 0) 76%)'
+                ? 'radial-gradient(ellipse 46% 42% at 38% 8%, rgba(255,236,198,0.18) 0%, rgba(255,236,198,0) 76%)'
                 : effectiveLighting === 'bright'
-                ? 'radial-gradient(ellipse 52% 46% at 54% 4%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 76%)'
+                ? 'radial-gradient(ellipse 52% 46% at 54% 4%, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 76%)'
                 : effectiveLighting === 'dim'
-                ? 'radial-gradient(ellipse 42% 40% at 44% 8%, rgba(226, 232, 240, 0.09) 0%, rgba(226, 232, 240, 0) 74%)'
-                : 'radial-gradient(ellipse 48% 44% at 46% 6%, rgba(255, 253, 248, 0.15) 0%, rgba(255, 253, 248, 0) 76%)',
+                ? 'radial-gradient(ellipse 42% 40% at 44% 8%, rgba(226,232,240,0.09) 0%, rgba(226,232,240,0) 74%)'
+                : 'radial-gradient(ellipse 48% 44% at 46% 6%, rgba(255,253,248,0.15) 0%, rgba(255,253,248,0) 76%)',
           }}
         />
       </div>
 
-      {/* Subtle Showroom Horizon Floor Depth */}
+      {/* Subtle Showroom Horizon Floor Depth + Soft Grounding Shadow Under Mannequin */}
       <div
         className="absolute inset-x-0 bottom-0 h-[18%] pointer-events-none"
         style={{
           background: isDimStage
-            ? 'linear-gradient(to top, rgba(4, 9, 13, 0.5) 0%, transparent 100%)'
-            : 'linear-gradient(to top, rgba(28, 22, 16, 0.11) 0%, transparent 100%)',
+            ? 'linear-gradient(to top, rgba(4,9,13,0.5) 0%, transparent 100%)'
+            : 'linear-gradient(to top, rgba(28,22,16,0.11) 0%, transparent 100%)',
         }}
+      />
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute bottom-7 left-1/2 -translate-x-1/2 rounded-full blur-md ${
+          fullscreenMode ? 'w-[170px] h-5' : 'w-[128px] sm:w-[152px] h-4'
+        } ${isDimStage ? 'bg-black/45' : 'bg-[#2A2116]/14 dark:bg-black/42'}`}
       />
 
       {/* Crisp Vector Garment Canvas — zero 3D transform / pointerMove reflow */}
@@ -708,7 +721,7 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
               isDimStage
                 ? 'bg-white/12 hover:bg-white/20 text-white'
-                : 'bg-white/85 dark:bg-[#132028]/85 hover:bg-white dark:hover:bg-[#1B2D38] text-[#154A52] dark:text-[#E5C09B] border border-[#DFD2BA]/90 dark:border-[#2C424D] shadow-2xs'
+                : 'bg-white/85 dark:bg-[#1E2B33]/85 hover:bg-white dark:hover:bg-[#1B2D38] text-[#1E2B33] dark:text-[#E5C09B] border border-[#DFD2BA]/90 dark:border-[#345E67] shadow-2xs'
             }`}
             title="عرض المعاينة بملء الشاشة"
           >
@@ -723,19 +736,19 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
   return (
     <>
       <div
-        className={`w-full bg-[#FAF5EA] dark:bg-[#132028] rounded-2xl border border-[#DFD2BA] dark:border-[#2C424D] shadow-xs overflow-hidden select-none ${className}`}
+        className={`w-full bg-[#FFFCF5] dark:bg-[#0B3530] rounded-2xl border border-[#E3D3AC] dark:border-[#1E4F46] shadow-xs overflow-hidden select-none ${className}`}
       >
         {/* Row 1: Compact Atelier Header */}
-        <div className="px-3 py-2 bg-[#F4ECDC]/80 dark:bg-[#0E1920] border-b border-[#DFD2BA] dark:border-[#263B45] flex items-center justify-between gap-2">
+        <div className="px-3 py-2 bg-[#EAD9B8]/65 dark:bg-[#141E26] border-b border-[#E3D3AC] dark:border-[#1E4F46] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-7 h-7 rounded-lg bg-[#154A52]/10 dark:bg-[#CC7233]/15 text-[#154A52] dark:text-[#F0B173] flex items-center justify-center border border-[#154A52]/15 dark:border-[#CC7233]/30 shrink-0">
+            <div className="w-7 h-7 rounded-lg bg-[#264B53]/12 dark:bg-[#E3B341]/15 text-[#264B53] dark:text-[#F2C94C] flex items-center justify-center border border-[#264B53]/20 dark:border-[#E3B341]/35 shrink-0">
               {isKidMode ? <Baby className="w-3.5 h-3.5" /> : <Scissors className="w-3.5 h-3.5" />}
             </div>
             <div className="min-w-0">
-              <h4 className="text-xs font-black text-[#111820] dark:text-white leading-tight truncate">
+              <h4 className="text-xs font-black text-[#244951] dark:text-[#F2F4F5] leading-tight truncate">
                 {displayTitle}
               </h4>
-              <p className="text-[10.5px] text-[#5E676F] dark:text-[#93A1AA] font-medium truncate">
+              <p className="text-[10.5px] text-[#6F6046] dark:text-[#9CC4B8] font-medium truncate">
                 {colorName} · {collarName} · {placketName}
               </p>
             </div>
@@ -744,14 +757,14 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
           {showControls && (
             <div className="flex items-center gap-1 shrink-0">
               {/* Compact Adult / Kids Switcher */}
-              <div className="inline-flex rounded-xl bg-[#EAE0CE]/80 dark:bg-[#1A2B34] p-0.5 border border-[#DFD2BA] dark:border-[#2C424D]">
+              <div className="inline-flex rounded-xl bg-[#EAD9B8] dark:bg-[#0E3F39] p-0.5 border border-[#D8C391] dark:border-[#1E4F46]">
                 <button
                   type="button"
                   onClick={() => handleToggleAgeMode('adult')}
                   className={`min-h-[30px] px-2 py-0.5 rounded-lg text-[11px] font-bold transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap ${
                     !isKidMode
-                      ? 'bg-white dark:bg-[#101C24] text-[#111820] dark:text-white shadow-2xs'
-                      : 'text-[#5E676F] dark:text-[#93A1AA] hover:text-[#111820] dark:hover:text-white'
+                      ? 'bg-[#FFFCF5] dark:bg-[#141E26] text-[#244951] dark:text-[#F2F4F5] shadow-2xs'
+                      : 'text-[#6F6046] dark:text-[#9CC4B8] hover:text-[#244951] dark:hover:text-white'
                   }`}
                   title="تفصيل رجالي (كبار)"
                 >
@@ -763,8 +776,8 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
                   onClick={() => handleToggleAgeMode('kids')}
                   className={`min-h-[30px] px-2 py-0.5 rounded-lg text-[11px] font-bold transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap ${
                     isKidMode
-                      ? 'bg-[#154A52] text-white shadow-2xs'
-                      : 'text-[#5E676F] dark:text-[#93A1AA] hover:text-[#111820] dark:hover:text-white'
+                      ? 'bg-[#264B53] text-white shadow-2xs'
+                      : 'text-[#6F6046] dark:text-[#9CC4B8] hover:text-[#244951] dark:hover:text-white'
                   }`}
                   title="تفصيل أطفال (ولادي)"
                 >
@@ -776,7 +789,7 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
               <button
                 type="button"
                 onClick={handleReset}
-                className="w-7 h-7 rounded-lg border border-[#DFD2BA] dark:border-[#2C424D] bg-white/80 dark:bg-[#1A2B34] text-[#5E676F] hover:text-[#111820] dark:text-[#93A1AA] dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                className="w-7 h-7 rounded-lg border border-[#E3D3AC] dark:border-[#1E4F46] bg-[#FFFCF5] dark:bg-[#0E3F39] text-[#6F6046] hover:text-[#244951] dark:text-[#9CC4B8] dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
                 title="إعادة ضبط المعاينة"
                 aria-label="إعادة ضبط المعاينة"
               >
@@ -788,16 +801,16 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
 
         {/* Row 2: Balanced Stage Utility Bar (100% visible on mobile & desktop, zero horizontal clipping) */}
         {showControls && (
-          <div className="px-3 py-1.5 bg-[#FAF5EA] dark:bg-[#132028] border-b border-[#DFD2BA]/80 dark:border-[#263B45] flex items-center justify-between gap-1.5">
+          <div className="px-3 py-1.5 bg-[#FBF3E2] dark:bg-[#0B3530] border-b border-[#E3D3AC] dark:border-[#1E4F46] flex items-center justify-between gap-1.5">
             {/* Front / Back */}
-            <div className="inline-flex rounded-xl bg-[#EFE7D8] dark:bg-[#1A2B34] p-0.5 border border-[#DFD2BA] dark:border-[#2C424D] shrink-0">
+            <div className="inline-flex rounded-xl bg-[#EAD9B8] dark:bg-[#0E3F39] p-0.5 border border-[#D8C391] dark:border-[#1E4F46] shrink-0">
               <button
                 type="button"
                 onClick={() => handleToggleViewAngle('front')}
                 className={`min-h-[32px] px-2.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
                   viewAngle === 'front'
-                    ? 'bg-[#154A52] text-white shadow-2xs'
-                    : 'text-[#5E676F] dark:text-[#93A1AA] hover:text-[#111820] dark:hover:text-white'
+                    ? 'bg-[#264B53] text-white shadow-2xs'
+                    : 'text-[#6F6046] dark:text-[#9CC4B8] hover:text-[#244951] dark:hover:text-white'
                 }`}
               >
                 أمام
@@ -807,8 +820,8 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
                 onClick={() => handleToggleViewAngle('back')}
                 className={`min-h-[32px] px-2.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
                   viewAngle === 'back'
-                    ? 'bg-[#154A52] text-white shadow-2xs'
-                    : 'text-[#5E676F] dark:text-[#93A1AA] hover:text-[#111820] dark:hover:text-white'
+                    ? 'bg-[#264B53] text-white shadow-2xs'
+                    : 'text-[#6F6046] dark:text-[#9CC4B8] hover:text-[#244951] dark:hover:text-white'
                 }`}
               >
                 خلف
@@ -822,15 +835,15 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
                 onClick={() => setShowMeasurements((prev) => !prev)}
                 className={`min-h-[34px] px-2.5 rounded-xl border text-[11px] font-bold transition-colors cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${
                   showMeasurements
-                    ? 'bg-[#806237] border-[#6B502B] text-white font-black shadow-2xs'
-                    : 'bg-white/85 dark:bg-[#1A2B34] border-[#DFD2BA] dark:border-[#2C424D] text-[#111820] dark:text-[#C5CDD2] hover:border-[#CC7233]/60'
+                    ? 'bg-[#264B53] border-[#DFA32A] text-white font-black shadow-2xs'
+                    : 'bg-[#FFFCF5] dark:bg-[#0E3F39] border-[#E3D3AC] dark:border-[#1E4F46] text-[#244951] dark:text-[#CBE2D9] hover:border-[#DFA32A]'
                 }`}
                 title={showMeasurements ? 'إخفاء أبعاد المقاسات' : `إظهار المقاسات (${unitSuffix}) على الثوب`}
                 aria-label="المقاسات على الثوب"
               >
                 <Ruler
                   className={`w-3.5 h-3.5 shrink-0 ${
-                    showMeasurements ? 'text-white' : 'text-[#CC7233] dark:text-[#F0B173]'
+                    showMeasurements ? 'text-[#F2C94C]' : 'text-[#C65D3B] dark:text-[#E07A4A]'
                   }`}
                 />
                 <span>المقاسات</span>
@@ -841,8 +854,8 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
                 onClick={handleCycleLighting}
                 className={`min-h-[34px] px-2.5 rounded-xl border text-[11px] font-bold transition-colors cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${
                   effectiveLighting === 'dim'
-                    ? 'bg-[#101C24] border-[#2C424D] text-[#E5C09B]'
-                    : 'bg-white/85 dark:bg-[#1A2B34] border-[#DFD2BA] dark:border-[#2C424D] text-[#111820] dark:text-[#C5CDD2] hover:border-[#CC7233]/60'
+                    ? 'bg-[#141E26] border-[#E3B341]/50 text-[#F2C94C]'
+                    : 'bg-[#FFFCF5] dark:bg-[#0E3F39] border-[#E3D3AC] dark:border-[#1E4F46] text-[#244951] dark:text-[#CBE2D9] hover:border-[#DFA32A]'
                 }`}
                 title={`إضاءة المعاينة: ${lightingItem.name} — اضغط للتبديل`}
               >
@@ -855,8 +868,8 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
                 onClick={() => setShowMannequinStand((prev) => !prev)}
                 className={`w-[34px] h-[34px] rounded-xl border transition-colors cursor-pointer inline-flex items-center justify-center shrink-0 ${
                   showMannequinStand
-                    ? 'bg-[#CC7233]/12 dark:bg-[#CC7233]/20 border-[#CC7233]/40 text-[#9B4F1B] dark:text-[#F0B173]'
-                    : 'bg-white/85 dark:bg-[#1A2B34] border-[#DFD2BA] dark:border-[#2C424D] text-[#626B73] dark:text-[#93A1AA]'
+                    ? 'bg-[#FDF2DF] dark:bg-[#E3B341]/20 border-[#DFA32A] text-[#9A660C] dark:text-[#F2C94C]'
+                    : 'bg-[#FFFCF5] dark:bg-[#0E3F39] border-[#E3D3AC] dark:border-[#1E4F46] text-[#6F6046] dark:text-[#9CC4B8]'
                 }`}
                 title={showMannequinStand ? 'إخفاء استاند المانيكان' : 'إظهار استاند المانيكان'}
                 aria-label="إظهار أو إخفاء المانيكان"
@@ -872,8 +885,8 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
 
         {/* Dedicated Full-Width 5-Zone Focus Zoom Strip (100% visible under thumb, zero clipping) */}
         {showControls && (
-          <div className="px-3 py-2 bg-[#F4ECDC]/85 dark:bg-[#0E1920] border-t border-[#DFD2BA] dark:border-[#263B45]">
-            <div className="grid grid-cols-5 gap-1 p-0.5 rounded-xl bg-[#EAE0CE]/85 dark:bg-[#1A2B34] border border-[#DFD2BA] dark:border-[#2C424D]">
+          <div className="px-3 py-2 bg-[#EAD9B8]/65 dark:bg-[#141E26] border-t border-[#E3D3AC] dark:border-[#1E4F46]">
+            <div className="grid grid-cols-5 gap-1 p-0.5 rounded-xl bg-[#EAD9B8] dark:bg-[#0E3F39] border border-[#D8C391] dark:border-[#1E4F46]">
               {ZOOM_ITEMS.map((z) => {
                 const isActive = zoomLevel === z.id;
                 return (
@@ -891,9 +904,9 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
                     className={`min-h-[34px] px-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap text-center ${
                       isActive
                         ? z.id === 'fit'
-                          ? 'bg-white dark:bg-[#101C24] text-[#111820] dark:text-white shadow-2xs font-black'
-                          : 'bg-[#806237] text-white font-black shadow-2xs'
-                        : 'text-[#5E676F] dark:text-[#93A1AA] hover:text-[#111820] dark:hover:text-white'
+                          ? 'bg-[#FFFCF5] dark:bg-[#141E26] text-[#244951] dark:text-[#F2F4F5] shadow-2xs font-black'
+                          : 'bg-[#264B53] text-white font-black shadow-2xs'
+                        : 'text-[#6F6046] dark:text-[#9CC4B8] hover:text-[#244951] dark:hover:text-white'
                     }`}
                     title={z.title}
                   >
@@ -905,15 +918,15 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
           </div>
         )}
 
-        {/* Interactive Measurements Strip (Only when active) */}
+        {/* Quick Swatches & Measurements + Fullscreen Modal */}
         {showMeasurements && (
-          <div className="p-3 bg-[#F6EFE2] dark:bg-[#0F1B23] border-t border-[#DFD2BA] dark:border-[#263B45] space-y-2">
+          <div className="p-3 bg-[#FBF3E2] dark:bg-[#141E26] border-t border-[#E3D3AC] dark:border-[#1E4F46] space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-xs font-black text-[#111820] dark:text-white">
-                <Ruler className="w-3.5 h-3.5 text-[#CC7233] dark:text-[#F0B173] shrink-0" />
+              <div className="flex items-center gap-1.5 text-xs font-black text-[#244951] dark:text-[#F2F4F5]">
+                <Ruler className="w-3.5 h-3.5 text-[#C65D3B] dark:text-[#E07A4A] shrink-0" />
                 <span>المقاسات على الثوب ({unitSuffix})</span>
               </div>
-              <span className="text-[11px] font-medium text-[#626B73] dark:text-[#93A1AA]">
+              <span className="text-[11px] font-medium text-[#6F6046] dark:text-[#9CC4B8]">
                 اضغط للتمييز
               </span>
             </div>
@@ -930,20 +943,20 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
                     onClick={() => setHoveredMeasurement(isHov ? null : m.id)}
                     className={`px-2.5 py-2 rounded-xl border text-right transition-colors cursor-pointer flex items-center justify-between gap-1 ${
                       isHov
-                        ? 'bg-[#806237] text-white border-[#6B502B] shadow-2xs'
-                        : 'bg-white/90 dark:bg-[#182831] text-[#111820] dark:text-[#C5CDD2] border-[#DFD2BA] dark:border-[#2C424D] hover:border-[#CC7233]/60'
+                        ? 'bg-[#264B53] text-white border-[#DFA32A] shadow-2xs'
+                        : 'bg-[#FFFCF5] dark:bg-[#0B3530] text-[#244951] dark:text-[#CBE2D9] border-[#E3D3AC] dark:border-[#1E4F46] hover:border-[#DFA32A]'
                     }`}
                   >
                     <span
                       className={`text-[11px] font-bold truncate ${
-                        isHov ? 'text-white/90' : 'text-[#5E676F] dark:text-[#93A1AA]'
+                        isHov ? 'text-white/90' : 'text-[#6F6046] dark:text-[#9CC4B8]'
                       }`}
                     >
                       {m.label}
                     </span>
                     <span
                       className={`text-xs font-black tabular-nums shrink-0 ${
-                        isHov ? 'text-white' : 'text-[#9B4F1B] dark:text-[#F0B173]'
+                        isHov ? 'text-[#F2C94C]' : 'text-[#C65D3B] dark:text-[#E07A4A]'
                       }`}
                     >
                       {m.val}
@@ -957,14 +970,14 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
 
         {/* Compact Quick Color Bar */}
         {showControls && (
-          <div className="px-3.5 py-2.5 bg-[#F4ECDC]/70 dark:bg-[#0E1920] border-t border-[#DFD2BA] dark:border-[#263B45] space-y-2">
+          <div className="px-3.5 py-2.5 bg-[#EAD9B8]/45 dark:bg-[#141E26] border-t border-[#E3D3AC] dark:border-[#1E4F46] space-y-2">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
-                <Palette className="w-3.5 h-3.5 text-[#CC7233] dark:text-[#F0B173] shrink-0" />
-                <span className="text-[11px] font-bold text-[#5E676F] dark:text-[#93A1AA] shrink-0">
+                <Palette className="w-3.5 h-3.5 text-[#DFA32A] dark:text-[#F2C94C] shrink-0" />
+                <span className="text-[11px] font-bold text-[#6F6046] dark:text-[#9CC4B8] shrink-0">
                   اللون:
                 </span>
-                <span className="text-xs font-black text-[#111820] dark:text-white truncate">
+                <span className="text-xs font-black text-[#244951] dark:text-[#F2F4F5] truncate">
                   {colorName}
                 </span>
               </div>
@@ -973,7 +986,7 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowColorCategories((prev) => !prev)}
-                  className="px-2 min-h-[30px] rounded-lg border border-[#DFD2BA] dark:border-[#2C424D] bg-white/80 dark:bg-[#1A2B34] text-[11px] font-bold text-[#154A52] dark:text-[#89C4CC] inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                  className="px-2 min-h-[30px] rounded-lg border border-[#E3D3AC] dark:border-[#1E4F46] bg-[#FFFCF5] dark:bg-[#0E3F39] text-[11px] font-bold text-[#264B53] dark:text-[#66BA8C] inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
                 >
                   <span>درجات أكثر</span>
                   {showColorCategories ? (
@@ -1004,8 +1017,8 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
                   onClick={() => setSelectedColorCategory('popular')}
                   className={`px-2.5 min-h-[30px] rounded-lg text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     selectedColorCategory === 'popular'
-                      ? 'bg-[#154A52] dark:bg-[#85673B] text-white'
-                      : 'bg-white/80 dark:bg-[#1A2B34] border border-[#DFD2BA] dark:border-[#2C424D] text-[#5E676F] dark:text-[#C5CDD2]'
+                      ? 'bg-[#264B53] text-white'
+                      : 'bg-[#FFFCF5] dark:bg-[#0E3F39] border border-[#E3D3AC] dark:border-[#1E4F46] text-[#6F6046] dark:text-[#CBE2D9]'
                   }`}
                 >
                   الأساسية
@@ -1017,8 +1030,8 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
                     onClick={() => setSelectedColorCategory(cat.id)}
                     className={`px-2.5 min-h-[30px] rounded-lg text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                       selectedColorCategory === cat.id
-                        ? 'bg-[#154A52] dark:bg-[#85673B] text-white'
-                        : 'bg-white/80 dark:bg-[#1A2B34] border border-[#DFD2BA] dark:border-[#2C424D] text-[#5E676F] dark:text-[#C5CDD2]'
+                        ? 'bg-[#264B53] text-white'
+                        : 'bg-[#FFFCF5] dark:bg-[#0E3F39] border border-[#E3D3AC] dark:border-[#1E4F46] text-[#6F6046] dark:text-[#CBE2D9]'
                     }`}
                   >
                     {cat.id === 'all' ? 'الكل' : cat.name}
@@ -1037,8 +1050,8 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
                     type="button"
                     onClick={() => handleColorSelect(c.id, c.name)}
                     className={`relative w-7 h-7 rounded-full border transition-transform cursor-pointer flex items-center justify-center shrink-0 ${
-                      c.border || 'border-[#C9B99B] dark:border-[#3E5358]'
-                    } ${isSelected ? 'ring-2 ring-[#CC7233] ring-offset-1 ring-offset-[#FAF5EA] dark:ring-offset-[#0E1920] scale-105' : 'hover:scale-105'}`}
+                      c.border || 'border-[#D8C391] dark:border-[#1E4F46]'
+                    } ${isSelected ? 'ring-2 ring-[#C65D3B] ring-offset-1 ring-offset-[#FBF3E2] dark:ring-offset-[#141E26] scale-105' : 'hover:scale-105'}`}
                     style={{ backgroundColor: c.id }}
                     title={c.name}
                     aria-label={c.name}
@@ -1046,7 +1059,7 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
                     {isSelected && (
                       <Check
                         className={`w-3.5 h-3.5 stroke-[3] ${
-                          isBrightSwatch ? 'text-[#111820]' : 'text-white'
+                          isBrightSwatch ? 'text-[#244951]' : 'text-white'
                         }`}
                       />
                     )}
@@ -1059,15 +1072,15 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
 
         {/* Clean Tailored Specs Summary Grid */}
         {showSummary && (
-          <div className="p-3 sm:p-3.5 bg-[#FAF5EA] dark:bg-[#101C24] border-t border-[#DFD2BA] dark:border-[#263B45]">
+          <div className="p-3 sm:p-3.5 bg-[#FBF3E2] dark:bg-[#0B3530] border-t border-[#E3D3AC] dark:border-[#1E4F46]">
             <div className="flex items-center justify-between gap-2 mb-2">
               <div className="flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-[#CC7233] dark:text-[#F0B173]" />
-                <span className="text-xs font-black text-[#111820] dark:text-white">
+                <Layers className="w-3.5 h-3.5 text-[#DFA32A] dark:text-[#F2C94C]" />
+                <span className="text-xs font-black text-[#244951] dark:text-[#F2F4F5]">
                   ملخص التصميم المختار
                 </span>
               </div>
-              <span className="text-[10px] font-bold text-[#626B73] dark:text-[#93A1AA]">
+              <span className="text-[10px] font-bold text-[#6F6046] dark:text-[#9CC4B8]">
                 اضغط للانتقال للقسم
               </span>
             </div>
@@ -1100,22 +1113,22 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
                     onClick={() => handlePartClick(spec.part)}
                     className={`p-2 rounded-xl border text-right transition-colors cursor-pointer min-w-0 ${
                       isActive
-                        ? 'border-[#8A6B3E] bg-[#CC7233]/10 dark:bg-[#CC7233]/15'
-                        : 'border-[#DFD2BA] dark:border-[#263B45] bg-white/80 dark:bg-[#16252E] hover:border-[#CC7233]/60'
+                        ? 'border-[#DFA32A] bg-[#FDF2DF] dark:bg-[#0E3F39]'
+                        : 'border-[#E3D3AC] dark:border-[#1E4F46] bg-[#FFFCF5] dark:bg-[#141E26] hover:border-[#DFA32A]'
                     }`}
                     title={spec.full}
                   >
-                    <span className="text-[10px] font-bold text-[#626B73] dark:text-[#93A1AA] block">
+                    <span className="text-[10px] font-bold text-[#6F6046] dark:text-[#9CC4B8] block">
                       {spec.label}
                     </span>
                     <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
                       {spec.showSwatch && (
                         <span
-                          className="w-2.5 h-2.5 rounded-full border border-[#C9B99B] dark:border-[#3E5358] shrink-0"
+                          className="w-2.5 h-2.5 rounded-full border border-[#D8C391] dark:border-[#1E4F46] shrink-0"
                           style={{ backgroundColor: effectiveColor }}
                         />
                       )}
-                      <span className="text-[11px] font-black text-[#111820] dark:text-white truncate block">
+                      <span className="text-[11px] font-black text-[#244951] dark:text-[#F2F4F5] truncate block">
                         {spec.value}
                       </span>
                     </div>
@@ -1136,17 +1149,17 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label="معاينة الثوب بملء الشاشة"
-            className="fixed inset-0 z-[90] flex flex-col bg-[#FAF5EA] dark:bg-[#0D171D] select-none"
+            className="fixed inset-0 z-[90] flex flex-col bg-[#FBF3E2] dark:bg-[#141E26] select-none"
           >
             {/* Top Bar */}
-            <div className="px-3.5 sm:px-6 py-2.5 bg-[#154A52] text-white border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
+            <div className="px-3.5 sm:px-6 py-2.5 bg-[#244951] text-white border-b border-[#DFA32A]/35 flex items-center justify-between gap-2 shrink-0">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-8 h-8 rounded-xl bg-white/12 flex items-center justify-center shrink-0">
-                  <Sparkles className="w-4 h-4 text-[#F0B173]" />
+                  <Sparkles className="w-4 h-4 text-[#F2C94C]" />
                 </div>
                 <div className="min-w-0">
                   <h3 className="text-sm font-black truncate">{displayTitle}</h3>
-                  <p className="text-[11px] text-white/75 truncate">
+                  <p className="text-[11px] text-white/80 truncate">
                     {colorName} · {collarName} · {cuffName} · {placketName}
                   </p>
                 </div>
@@ -1176,10 +1189,10 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
             {renderStageCanvas(true)}
 
             {/* Bottom Controls & Details Bar */}
-            <div className="px-3.5 sm:px-6 py-2.5 sm:py-3 bg-[#FAF5EA] dark:bg-[#101C24] border-t border-[#DFD2BA] dark:border-[#263B45] space-y-2 shrink-0">
+            <div className="px-3.5 sm:px-6 py-2.5 sm:py-3 bg-[#FFFCF5] dark:bg-[#0B3530] border-t border-[#E3D3AC] dark:border-[#1E4F46] space-y-2 shrink-0">
               {/* Zoom & toggles: 2 clean rows on mobile (zero clipping), 1 row on desktop */}
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                <div className="grid grid-cols-5 sm:inline-flex rounded-xl bg-[#EFE7D8] dark:bg-[#1A2B34] p-0.5 border border-[#DFD2BA] dark:border-[#2C424D] gap-0.5 shrink-0">
+                <div className="grid grid-cols-5 sm:inline-flex rounded-xl bg-[#EAD9B8] dark:bg-[#0E3F39] p-0.5 border border-[#D8C391] dark:border-[#1E4F46] gap-0.5 shrink-0">
                   {ZOOM_ITEMS.map((z) => {
                     const isActive = zoomLevel === z.id;
                     return (
@@ -1190,9 +1203,9 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
                         className={`min-h-[34px] px-2 sm:px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap text-center ${
                           isActive
                             ? z.id === 'fit'
-                              ? 'bg-white dark:bg-[#101C24] text-[#111820] dark:text-white shadow-2xs font-black'
-                              : 'bg-[#806237] text-white font-black'
-                            : 'text-[#5E676F] dark:text-[#93A1AA]'
+                              ? 'bg-[#FFFCF5] dark:bg-[#141E26] text-[#244951] dark:text-[#F2F4F5] shadow-2xs font-black'
+                              : 'bg-[#264B53] text-white font-black'
+                            : 'text-[#6F6046] dark:text-[#9CC4B8]'
                         }`}
                       >
                         {z.label}
@@ -1207,8 +1220,8 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
                     onClick={() => setShowMeasurements((prev) => !prev)}
                     className={`flex-1 sm:flex-none min-h-[34px] px-2.5 sm:px-3 rounded-xl border text-xs font-bold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${
                       showMeasurements
-                        ? 'bg-[#806237] border-[#6B502B] text-white font-black'
-                        : 'bg-white dark:bg-[#1A2B34] border-[#DFD2BA] dark:border-[#2C424D] text-[#111820] dark:text-[#C5CDD2]'
+                        ? 'bg-[#264B53] border-[#DFA32A] text-white font-black'
+                        : 'bg-[#FFFCF5] dark:bg-[#0E3F39] border-[#E3D3AC] dark:border-[#1E4F46] text-[#244951] dark:text-[#CBE2D9]'
                     }`}
                   >
                     <Ruler className="w-3.5 h-3.5 shrink-0" />
@@ -1218,7 +1231,7 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
                   <button
                     type="button"
                     onClick={handleCycleLighting}
-                    className="flex-1 sm:flex-none min-h-[34px] px-2.5 sm:px-3 rounded-xl border border-[#DFD2BA] dark:border-[#2C424D] bg-white dark:bg-[#1A2B34] text-xs font-bold text-[#111820] dark:text-[#C5CDD2] inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                    className="flex-1 sm:flex-none min-h-[34px] px-2.5 sm:px-3 rounded-xl border border-[#E3D3AC] dark:border-[#1E4F46] bg-[#FFFCF5] dark:bg-[#0E3F39] text-xs font-bold text-[#244951] dark:text-[#CBE2D9] inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                   >
                     {renderLightingIcon()}
                     <span>{lightingItem.name}</span>
@@ -1229,8 +1242,8 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
                     onClick={() => setShowMannequinStand((prev) => !prev)}
                     className={`min-h-[34px] px-2.5 sm:px-3 rounded-xl border text-xs font-bold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 ${
                       showMannequinStand
-                        ? 'bg-[#CC7233]/12 border-[#CC7233]/40 text-[#9B4F1B] dark:text-[#F0B173]'
-                        : 'bg-white dark:bg-[#1A2B34] border-[#DFD2BA] dark:border-[#2C424D] text-[#626B73] dark:text-[#93A1AA]'
+                        ? 'bg-[#FDF2DF] border-[#DFA32A] text-[#9A660C] dark:text-[#F2C94C]'
+                        : 'bg-[#FFFCF5] dark:bg-[#0E3F39] border-[#E3D3AC] dark:border-[#1E4F46] text-[#6F6046] dark:text-[#9CC4B8]'
                     }`}
                   >
                     <Eye className="w-3.5 h-3.5 shrink-0" />
@@ -1242,7 +1255,7 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
               {/* Quick Swatches Strip in Fullscreen */}
               {showControls && (
                 <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-                  <span className="text-[11px] font-bold text-[#5E676F] dark:text-[#93A1AA] whitespace-nowrap shrink-0">
+                  <span className="text-[11px] font-bold text-[#6F6046] dark:text-[#9CC4B8] whitespace-nowrap shrink-0">
                     تغيير سريع للون:
                   </span>
                   {THOBE_POPULAR_COLORS.map((c) => {

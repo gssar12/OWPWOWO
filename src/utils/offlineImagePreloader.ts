@@ -1,15 +1,23 @@
 import { PANTS_CUT_STUDIO_PHOTOS } from '../data/pantsCutPhotos';
 import { NECKTIE_STUDIO_PRESETS } from '../data/necktieOptions';
-import atelierHeroBgImg from '../assets/images/atelier_hero_bg_v2_1798130219068.jpg';
-import ordersTailoringHeroImg from '../assets/images/orders_tailoring_hero_v2_1798130217626.jpg';
-import clientsBespokeHeroImg from '../assets/images/clients_bespoke_hero_v2_1798130214722.jpg';
-import fabricVaultHeroImg from '../assets/images/fabric_vault_hero_1797713274244.jpg';
-import fabricEmptyAtelierImg from '../assets/images/fabric_empty_atelier_1797713273428.jpg';
-import accountingLedgerHeroImg from '../assets/images/accounting_ledger_hero_v2_1798130218132.jpg';
-import graduationCeremonyHeroImg from '../assets/images/graduation_ceremony_hero_v2_1798130219384.jpg';
-import necktiesAtelierHeroImg from '../assets/images/neckties_atelier_hero_1798038965884.jpg';
-import yalakVestHeroImg from '../assets/images/yalak_vest_hero_v2_1798130219029.jpg';
-import luxuryAtelierEditorialImg from '../assets/images/luxury_atelier_editorial_1796031003403.jpg';
+import atelierHeroBgImg from '../assets/images/ghurza_petrol_atelier_hero_1798299651870.jpg';
+import ordersTailoringHeroImg from '../assets/images/ghurza_orders_craft_4k_1798299654514.jpg';
+import clientsBespokeHeroImg from '../assets/images/ghurza_clients_salon_4k_1798299657188.jpg';
+import fabricVaultHeroImg from '../assets/images/ghurza_fabric_vault_4k_1798299654348.jpg';
+import fabricEmptyAtelierImg from '../assets/images/ghurza_empty_atelier_4k_1798351353380.jpg';
+import accountingLedgerHeroImg from '../assets/images/ghurza_ledger_reports_4k_1798299660395.jpg';
+import graduationCeremonyHeroImg from '../assets/images/ghurza_couture_graduation_4k_1798300840640.jpg';
+import necktiesAtelierHeroImg from '../assets/images/ghurza_neckties_couture_4k_1798351348603.jpg';
+import yalakVestHeroImg from '../assets/images/ghurza_couture_yalak_4k_1798300835426.jpg';
+import luxuryAtelierEditorialImg from '../assets/images/ghurza_editorial_login_4k_1798299659856.jpg';
+import coutureThobeImg from '../assets/images/ghurza_couture_thobe_4k_1798300837344.jpg';
+import coutureSuitImg from '../assets/images/ghurza_couture_suit_4k_1798300838006.jpg';
+import coutureShirtImg from '../assets/images/ghurza_couture_shirt_4k_1798300841273.jpg';
+import couturePantsImg from '../assets/images/ghurza_couture_pants_4k_1798300839868.jpg';
+import stageSewingImg from '../assets/images/ghurza_stage_sewing_4k_1798351353230.jpg';
+import stageFittingImg from '../assets/images/ghurza_stage_fitting_4k_1798351344602.jpg';
+import stageReadyImg from '../assets/images/ghurza_stage_ready_4k_1798351354552.jpg';
+import posCashierBannerImg from '../assets/images/ghurza_pos_cashier_4k_1798351349738.jpg';
 import {
   dedupeAndPrioritizeImageUrls,
   partitionIntoBatches,
@@ -17,24 +25,32 @@ import {
   type NetworkConnectionHint,
 } from './imageCacheHelpers';
 
-const IMAGE_CACHE_NAME = 'ghorzah-images-cache-v2';
+const IMAGE_CACHE_NAME = 'ghorzah-images-cache-v6';
 const CRITICAL_BATCH_SIZE = 3;
 const BACKGROUND_BATCH_SIZE = 3;
 
 const CRITICAL_IMAGE_URLS: readonly string[] = [
   atelierHeroBgImg,
-  luxuryAtelierEditorialImg,
-  ordersTailoringHeroImg,
-  clientsBespokeHeroImg,
+  coutureThobeImg,
+  coutureSuitImg,
   fabricVaultHeroImg,
-  fabricEmptyAtelierImg,
+  clientsBespokeHeroImg,
+  ordersTailoringHeroImg,
+  luxuryAtelierEditorialImg,
 ];
 
 const SECONDARY_BANNER_URLS: readonly string[] = [
   accountingLedgerHeroImg,
+  yalakVestHeroImg,
+  coutureShirtImg,
+  couturePantsImg,
   graduationCeremonyHeroImg,
   necktiesAtelierHeroImg,
-  yalakVestHeroImg,
+  fabricEmptyAtelierImg,
+  stageSewingImg,
+  stageFittingImg,
+  stageReadyImg,
+  posCashierBannerImg,
 ];
 
 const STUDIO_AND_ICON_URLS: readonly string[] = [

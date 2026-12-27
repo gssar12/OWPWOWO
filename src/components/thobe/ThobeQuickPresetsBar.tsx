@@ -92,14 +92,14 @@ export const ThobeQuickPresetsBar: React.FC<ThobeQuickPresetsBarProps> = ({
       className={
         compact
           ? 'space-y-2'
-          : 'rounded-2xl border border-[#CFDCE4] dark:border-[#304750] bg-[#F9FBFD] dark:bg-[#0F1B23] p-3 sm:p-3.5 space-y-2.5'
+          : 'rounded-2xl border border-[#CFDCE4] dark:border-[#345E67] bg-[#F9FBFD] dark:bg-[#1E2B33] p-3 sm:p-3.5 space-y-2.5'
       }
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 text-xs font-black text-[#111820] dark:text-white">
-          <Sparkles className="w-3.5 h-3.5 text-[#B87542] dark:text-[#F0B173] shrink-0" />
+          <Sparkles className="w-3.5 h-3.5 text-[#B87542] dark:text-[#F0A85E] shrink-0" />
           <span>موديلات جاهزة بضغطة واحدة</span>
-          <span className="text-[11px] font-medium text-[#626B73] dark:text-[#93A1AA] hidden sm:inline">
+          <span className="text-[11px] font-medium text-[#7A6B50] dark:text-[#A9B7C0] hidden sm:inline">
             · يضبط القصة والياقة والكبك والصدر تلقائياً
           </span>
         </div>
@@ -108,7 +108,7 @@ export const ThobeQuickPresetsBar: React.FC<ThobeQuickPresetsBarProps> = ({
           <button
             type="button"
             onClick={() => setIsSaving(true)}
-            className="px-2.5 py-1 rounded-lg border border-[#CFDCE4] dark:border-[#364F59] bg-white dark:bg-[#1B2B34] hover:border-[#B87542] text-[11px] font-bold text-[#143C42] dark:text-[#78D3DC] flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+            className="px-2.5 py-1 rounded-lg border border-[#CFDCE4] dark:border-[#345E67] bg-white dark:bg-[#1B2B34] hover:border-[#B87542] text-[11px] font-bold text-[#143C42] dark:text-[#9AC9D6] flex items-center gap-1 transition-colors cursor-pointer shrink-0"
           >
             <BookmarkPlus className="w-3.5 h-3.5" />
             <span>حفظ التوليفة بالمحل</span>
@@ -140,7 +140,7 @@ export const ThobeQuickPresetsBar: React.FC<ThobeQuickPresetsBarProps> = ({
               setIsSaving(false);
               setNewPresetName('');
             }}
-            className="px-2.5 min-h-[36px] rounded-lg border border-[#CFDCE4] dark:border-[#364F59] text-xs font-bold text-[#525E68] dark:text-[#A6B6C0] cursor-pointer"
+            className="px-2.5 min-h-[36px] rounded-lg border border-[#CFDCE4] dark:border-[#345E67] text-xs font-bold text-[#7A6B50] dark:text-[#A6B6C0] cursor-pointer"
           >
             إلغاء
           </button>
@@ -170,7 +170,7 @@ export const ThobeQuickPresetsBar: React.FC<ThobeQuickPresetsBarProps> = ({
                   ? 'bg-[#143C42] dark:bg-[#B87542] text-white border-[#143C42] dark:border-[#B87542] shadow-2xs'
                   : preset.isCustom
                     ? 'bg-amber-50/70 dark:bg-amber-500/10 text-amber-950 dark:text-amber-200 border-amber-300/80 dark:border-amber-500/35 hover:border-amber-500'
-                    : 'bg-white dark:bg-[#1B2B34] text-[#111820] dark:text-stone-100 border-[#CFDCE4] dark:border-[#364F59] hover:border-[#B87542] hover:bg-[#FAF7F2] dark:hover:bg-[#22353E]'
+                    : 'bg-white dark:bg-[#1B2B34] text-[#111820] dark:text-stone-100 border-[#CFDCE4] dark:border-[#345E67] hover:border-[#B87542] hover:bg-[#FAF7F2] dark:hover:bg-[#22353E]'
               }`}
             >
               {isActive && <Check className="w-3.5 h-3.5 shrink-0" />}

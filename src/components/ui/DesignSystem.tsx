@@ -8,14 +8,47 @@ import {
   AtelierSilkThreadArc,
   AtelierTapeRulerTrim,
 } from './AtelierCraftVectors';
+import { AtelierBrandLoaderSVG } from './GhurzahAestheticArt';
 import { playAtelierSound, wasAtelierSoundPlayedRecently, type AtelierSoundType } from '../../utils/atelierAudio';
 import { dispatchAtelierBurst, wasAtelierBurstDispatchedRecently } from '../../utils/transitionLogic';
 import { AnimatedCounter } from './AnimatedCounter';
 import { isImagePreloaded } from '../../utils/offlineImagePreloader';
+import { formatMoneyParts, type CurrencyCode } from '../../utils/currency';
 export { Select } from './Select';
 export type { SelectOptionItem, SelectProps } from './Select';
 export { GhurzahAlertBadge } from './GhurzahAlertBadge';
 export type { GhurzahAlertBadgeProps } from './GhurzahAlertBadge';
+
+export interface MoneyDisplayProps {
+  amount: number | undefined | null;
+  currency?: CurrencyCode | string;
+  amountClassName?: string;
+  unitClassName?: string;
+  className?: string;
+  prefix?: React.ReactNode;
+}
+
+/**
+ * Renders formatted monetary amount and currency symbol aligned strictly on a 0px baseline
+ * with a crisp spacing gap and tabular Western numerals.
+ */
+export const MoneyDisplay: React.FC<MoneyDisplayProps> = ({
+  amount,
+  currency,
+  amountClassName = 'font-bold',
+  unitClassName = 'text-xs font-semibold opacity-80',
+  className = '',
+  prefix,
+}) => {
+  const { formattedNumber, symbol } = formatMoneyParts(amount, currency);
+  return (
+    <span className={`inline-flex items-baseline gap-1 tabular-nums whitespace-nowrap ${className}`}>
+      {prefix}
+      <span className={amountClassName}>{formattedNumber}</span>
+      <span className={unitClassName}>{symbol}</span>
+    </span>
+  );
+};
 
 function resolveClickCoords(e: React.MouseEvent<HTMLElement>): { x: number; y: number } {
   if (e.clientX > 0 || e.clientY > 0) {
@@ -44,34 +77,34 @@ export type ButtonVariant =
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'icon';
 
 const BUTTON_BASE_CORE =
-  'group/btn isolate relative overflow-hidden items-center justify-center gap-2 font-bold rounded-xl transition-all duration-150 motion-reduce:transition-none cursor-pointer select-none whitespace-nowrap disabled:opacity-55 disabled:cursor-not-allowed disabled:pointer-events-none active:scale-[0.975] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-[#9A7945] dark:focus-visible:outline-[#D9BE89] focus-visible:outline-offset-2';
+  'group/btn isolate relative overflow-hidden items-center justify-center gap-2 font-bold rounded-xl transition-all duration-150 motion-reduce:transition-none cursor-pointer select-none whitespace-nowrap disabled:opacity-55 disabled:cursor-not-allowed disabled:pointer-events-none active:scale-[0.975] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-[#E08A3C] dark:focus-visible:outline-[#F0A85E] focus-visible:outline-offset-2';
 
 const BUTTON_BASE = `${BUTTON_BASE_CORE} inline-flex`;
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    'bg-gradient-to-b from-[#175146] to-[#0E362E] hover:from-[#1D6053] hover:to-[#124238] text-white border border-[#E8C986]/48 atelier-btn-highlight atelier-primary-interactive dark:from-[#1A584C] dark:to-[#103B33] dark:hover:from-[#21695B] dark:hover:to-[#14473E] dark:border-[#E8C986]/55',
+    'bg-gradient-to-b from-[#264B53] to-[#1E2B33] hover:from-[#345E67] hover:to-[#244951] text-[#F2F4F5] border border-[#E08A3C]/55 atelier-btn-highlight atelier-primary-interactive dark:from-[#264B53] dark:to-[#1E2B33] dark:hover:from-[#345E67] dark:hover:to-[#244951] dark:border-[#E08A3C]/55',
   luxury:
     'atelier-button-luxury atelier-gold-sheen atelier-primary-interactive text-[#FFFDF8] font-bold tracking-[0.01em]',
   secondary:
-    'atelier-btn-parchment bg-gradient-to-b from-[#FAF7F1] to-[#EFE8DA] hover:from-[#FFFFFF] hover:to-[#F3EDE0] text-[#121817] border border-[#D8CBB3] dark:from-[#1E3339] dark:to-[#16272C] dark:hover:from-[#243D44] dark:hover:to-[#1B2F35] dark:text-white dark:border-[#344E56]',
+    'atelier-btn-parchment bg-gradient-to-b from-[#FFFCF5] to-[#F0E2C6] hover:from-[#FFFFFF] hover:to-[#F5E9D0] text-[#1E2B33] border border-[#D1BC8E] dark:from-[#264B53] dark:to-[#244951] dark:hover:from-[#345E67] dark:hover:to-[#264B53] dark:text-[#F2F4F5] dark:border-[#345E67]',
   outline:
-    'atelier-btn-parchment bg-gradient-to-b from-[#FFFFFF] to-[#FBF8F2] hover:from-[#FFFFFF] hover:to-[#F4EEE2] text-[#121817] border border-[#DDD1BC] dark:from-[#17282D] dark:to-[#122024] dark:hover:from-[#1D3238] dark:hover:to-[#16272C] dark:text-[#E6EFF2] dark:border-[#314A52]',
+    'atelier-btn-parchment bg-gradient-to-b from-[#FFFCF5] to-[#F5E9D0] hover:from-[#FFFFFF] hover:to-[#F0E2C6] text-[#1E2B33] border border-[#DECDA6] dark:from-[#244951] dark:to-[#1E2B33] dark:hover:from-[#264B53] dark:hover:to-[#244951] dark:text-[#F2F4F5] dark:border-[#345E67]',
   ghost:
-    'bg-transparent hover:bg-[#EAE1D0]/75 text-[#3F4745] hover:text-[#121817] border border-transparent dark:hover:bg-[#1D3137] dark:text-[#C9D8DE] dark:hover:text-white',
+    'bg-transparent hover:bg-[#F0E2C6]/75 text-[#345E67] hover:text-[#1E2B33] border border-transparent dark:hover:bg-[#264B53] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5]',
   danger:
-    'bg-gradient-to-b from-[#BD3A4E] to-[#98293A] hover:from-[#CA4459] hover:to-[#A63042] text-white border border-[#F0B8C1]/48 atelier-btn-highlight',
+    'bg-gradient-to-b from-[#B94A58] to-[#963744] hover:from-[#C95866] hover:to-[#A8404E] text-white border border-[#F0C4CE]/55 atelier-btn-highlight',
   success:
-    'bg-gradient-to-b from-[#218D5C] to-[#166E45] hover:from-[#269E68] hover:to-[#1A7D4F] text-white border border-[#8CE0B8]/46 atelier-btn-highlight atelier-primary-interactive dark:from-[#218D5C] dark:to-[#166E45] dark:hover:from-[#27A069] dark:hover:to-[#1B8051]',
+    'bg-gradient-to-b from-[#264B53] to-[#1E2B33] hover:from-[#345E67] hover:to-[#244951] text-[#F2F4F5] border border-[#E08A3C]/45 atelier-btn-highlight atelier-primary-interactive dark:from-[#264B53] dark:to-[#1E2B33] dark:hover:from-[#345E67] dark:hover:to-[#244951]',
   sky:
-    'bg-gradient-to-b from-[#1E5B6B] to-[#144350] hover:from-[#246A7D] hover:to-[#19505F] text-white border border-[#84DCE4]/45 atelier-btn-highlight atelier-primary-interactive dark:from-[#1F6172] dark:to-[#154856] dark:hover:from-[#267387] dark:hover:to-[#1A5566]',
+    'bg-gradient-to-b from-[#264B53] to-[#1E2B33] hover:from-[#345E67] hover:to-[#244951] text-[#F2F4F5] border border-[#345E67] atelier-btn-highlight atelier-primary-interactive dark:from-[#264B53] dark:to-[#1E2B33] dark:hover:from-[#345E67] dark:hover:to-[#244951]',
 };
 
 const BUTTON_SIZES: Record<ButtonSize, string> = {
-  sm: 'min-h-[40px] sm:min-h-[36px] px-3 py-1.5 text-xs',
+  sm: 'min-h-[44px] px-3.5 py-2 text-xs',
   md: 'min-h-[44px] px-4 py-2 text-xs sm:text-sm',
-  lg: 'min-h-[48px] px-5 py-2.5 text-sm',
-  icon: 'min-h-[44px] min-w-[44px] sm:min-h-[40px] sm:min-w-[40px] p-2 text-xs',
+  lg: 'min-h-[46px] sm:min-h-[48px] px-5 py-2.5 text-sm',
+  icon: 'min-h-[44px] min-w-[44px] p-2 text-xs',
 };
 
 export const buttonVariantClasses = (
@@ -81,7 +114,12 @@ export const buttonVariantClasses = (
 ) => {
   const hasBaseHidden = /(?:^|\s)hidden(?:\s|$)/.test(extra);
   const base = hasBaseHidden ? BUTTON_BASE_CORE : BUTTON_BASE;
-  return `${base} ${BUTTON_VARIANTS[variant]} ${BUTTON_SIZES[size]} ${extra}`.trim();
+  const hasCustomBg = /(?:^|\s)(?:[a-z0-9-]+:)*!?bg-(?!none\b|clip-|origin-|size-|position-|repeat-)/.test(extra);
+  let variantCls = BUTTON_VARIANTS[variant];
+  if (hasCustomBg && (variant === 'secondary' || variant === 'outline')) {
+    variantCls = 'border transition-colors bg-none';
+  }
+  return `${base} ${variantCls} ${BUTTON_SIZES[size]} ${extra}`.trim();
 };
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -187,9 +225,9 @@ export const SectionCard: React.FC<SectionCardProps> = ({
 
   return (
     <div
-      className={`kh-surface atelier-luxe-frame atelier-copper-edge-highlight rounded-2xl border border-[#E3D9C6] dark:border-[#273E44] bg-[#FFFFFF] dark:bg-[#142327] ${padCls} ${
+      className={`kh-surface atelier-luxe-frame atelier-copper-edge-highlight rounded-2xl border border-[#DECDA6] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#244951] ${padCls} ${
         interactive
-          ? 'atelier-card-interactive atelier-hover-sheen hover:border-[#C5963E]/65 dark:hover:border-[#D4B272]/60 cursor-pointer'
+          ? 'atelier-card-interactive atelier-hover-sheen hover:border-[#E08A3C]/75 dark:hover:border-[#F0A85E]/60 cursor-pointer'
           : ''
       } ${className}`}
       {...rest}
@@ -205,11 +243,11 @@ export const SectionCard: React.FC<SectionCardProps> = ({
 export type HeaderAccentTone = 'navy' | 'amber' | 'sky' | 'emerald' | 'rose';
 
 const HEADER_ICON_TONES: Record<HeaderAccentTone, string> = {
-  navy: 'bg-gradient-to-b from-[#174A40] to-[#0C2A24] text-[#E8C986] border-[#C5963E]/45 dark:from-[#1A5247] dark:to-[#0F352E] dark:text-[#ECCD8B] dark:border-[#D4B272]/45',
-  amber: 'bg-gradient-to-b from-[#CA9B43] to-[#986B22] text-[#FFFDF8] border-[#E8C986]/50 dark:from-[#B58735]/35 dark:to-[#8C631E]/35 dark:text-[#ECCD8B] dark:border-[#D4B272]/45',
-  sky: 'bg-gradient-to-b from-[#20586B] to-[#133B48] text-white border-[#52BFC9]/38 dark:from-[#1F586A]/70 dark:to-[#133A47]/70 dark:text-[#84DCE5] dark:border-[#52BFC9]/40',
-  emerald: 'bg-gradient-to-b from-[#1C6B4E] to-[#124A36] text-white border-[#4CD493]/40 dark:from-[#1B6449]/60 dark:to-[#114230]/60 dark:text-[#6EE7B7] dark:border-[#4CD493]/40',
-  rose: 'bg-gradient-to-b from-[#BD3A4E] to-[#942738] text-white border-[#F0B8C1]/40 dark:from-[#B83448]/45 dark:to-[#8C2334]/45 dark:text-[#F594A1] dark:border-[#EE687B]/45',
+  navy: 'bg-gradient-to-b from-[#1E2B33] to-[#1E2B33] text-[#F0A85E] border-[#E08A3C]/55 dark:from-[#264B53] dark:to-[#1E2B33] dark:text-[#F0A85E] dark:border-[#F0A85E]/48',
+  amber: 'bg-gradient-to-b from-[#E08A3C] to-[#A65C1B] text-[#FFFDF8] border-[#F0A85E]/60 dark:from-[#E08A3C]/45 dark:to-[#A65C1B]/45 dark:text-[#F0A85E] dark:border-[#F0A85E]/48',
+  sky: 'bg-gradient-to-b from-[#264B53] to-[#1E2B33] text-white border-[#E6ECEF]/45 dark:from-[#264B53]/75 dark:to-[#1E2B33]/75 dark:text-[#E6ECEF] dark:border-[#345E67]/40',
+  emerald: 'bg-gradient-to-b from-[#264B53] to-[#1E2B33] text-white border-[#E6ECEF]/45 dark:from-[#264B53]/75 dark:to-[#1E2B33]/75 dark:text-[#E6ECEF] dark:border-[#345E67]/40',
+  rose: 'bg-gradient-to-b from-[#B94A58] to-[#9E4136] text-white border-[#F7E7E1]/50 dark:from-[#B94A58]/48 dark:to-[#8E352B]/48 dark:text-[#F7E7E1] dark:border-[#E87E8B]/45',
 };
 
 export interface PageHeaderProps {
@@ -243,7 +281,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
     const isPreloaded = isImagePreloaded(backdropImage);
     return (
       <section
-        className={`relative overflow-hidden rounded-[24px] bg-gradient-to-l from-[#0C2A24] via-[#123A32] to-[#174239] border border-[#C5963E]/42 ring-1 ring-inset ring-[#E8C986]/16 px-4 py-5 sm:px-7 sm:py-6 text-white ghorzah-hero-depth min-h-[134px] sm:min-h-[152px] flex flex-col justify-center gap-3.5 sm:gap-4 ${className}`}
+        className={`relative overflow-hidden rounded-[20px] sm:rounded-[24px] bg-gradient-to-l from-[#141E26] via-[#1E2B33] to-[#244951] border border-[#E08A3C]/42 ring-1 ring-inset ring-[#F0A85E]/18 px-4 py-3.5 sm:px-7 sm:py-5 text-white ghorzah-hero-depth min-h-[120px] sm:min-h-[150px] flex flex-col justify-center gap-2.5 sm:gap-3.5 ${className}`}
       >
         <img
           src={backdropImage}
@@ -251,37 +289,41 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
           loading="eager"
           decoding={isPreloaded ? 'sync' : 'async'}
           referrerPolicy="no-referrer"
-          className={`${isPreloaded ? '' : 'atelier-hero-backdrop-settle '}pointer-events-none absolute inset-0 w-full h-full object-cover ${backdropPositionClass} opacity-90 sm:opacity-95`}
+          className={`${isPreloaded ? '' : 'atelier-hero-backdrop-settle '}pointer-events-none absolute inset-0 w-full h-full object-cover ${backdropPositionClass} opacity-95 sm:opacity-100 brightness-[1.04] contrast-[1.04]`}
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 w-full h-full bg-gradient-to-l from-[#0B2620]/90 via-[#0F322B]/66 to-[#133D35]/20"
+          className="pointer-events-none absolute inset-0 w-full h-full bg-gradient-to-l from-[#141E26]/92 via-[#1E2B33]/64 to-[#244951]/18"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 w-full h-full bg-gradient-to-b from-[#081F1A]/26 via-transparent to-[#081F1A]/50"
+          className="pointer-events-none absolute inset-0 w-full h-full bg-gradient-to-b from-[#141E26]/22 via-transparent to-[#141E26]/48"
         />
-        <AtelierSilkThreadArc className="pointer-events-none absolute inset-x-0 bottom-0 h-20 opacity-45" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-16 left-8 w-52 h-52 rounded-full bg-[#E08A3C]/12 blur-3xl"
+        />
+        <AtelierSilkThreadArc className="pointer-events-none absolute inset-x-0 bottom-0 h-20 opacity-40" />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] bg-gradient-to-l from-transparent via-[#E8C986]/82 to-transparent"
+          className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] bg-gradient-to-l from-transparent via-[#F0A85E]/85 to-transparent"
         />
         <AtelierCornerCrests tone="gold" className="inset-2.5 opacity-80" />
 
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 sm:gap-5">
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-4">
           <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
-            <div className="atelier-medallion w-11 h-11 sm:w-[52px] sm:h-[52px] rounded-2xl bg-gradient-to-b from-[#174A40]/92 to-[#0B2620]/92 backdrop-blur-sm border border-[#E8C986]/46 flex items-center justify-center shrink-0 text-[#ECCD8B]">
+            <div className="atelier-medallion w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-b from-[#264B53]/92 to-[#141E26]/92 backdrop-blur-md border border-[#F0A85E]/48 flex items-center justify-center shrink-0 text-[#F0A85E]">
               {icon}
             </div>
             <div className="min-w-0 flex-1 space-y-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-lg sm:text-2xl font-black text-white tracking-tight leading-snug">
+              <div className="flex items-center gap-2 flex-wrap min-w-0">
+                <h1 className="text-lg sm:text-2xl font-black text-white tracking-tight leading-snug break-words min-w-0 drop-shadow-[0_2px_6px_rgba(20,30,38,0.72)]">
                   {title}
                 </h1>
                 {badge}
               </div>
               {subtitle && (
-                <div className="text-xs sm:text-[13.5px] text-[#DCE8E4]/92 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 leading-relaxed line-clamp-2 sm:line-clamp-none">
+                <div className="text-xs sm:text-[13.5px] text-[#DCE5EB] flex flex-wrap items-center gap-x-2.5 gap-y-0.5 leading-relaxed line-clamp-2 sm:line-clamp-none break-words drop-shadow-[0_1px_3px_rgba(20,30,38,0.68)]">
                   {subtitle}
                 </div>
               )}
@@ -303,7 +345,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
 
   return (
     <section
-      className={`relative overflow-hidden bg-gradient-to-b from-[#FFFFFF] to-[#FBF9F4] dark:from-[#16272B] dark:to-[#122024] rounded-2xl border border-[#E3D9C6] dark:border-[#273E44] atelier-luxe-frame px-3.5 py-3 sm:px-6 sm:py-5 flex flex-col gap-2.5 sm:gap-4 ${className}`}
+      className={`relative overflow-hidden bg-gradient-to-b from-[#FFFCF5] to-[#F5E9D0] dark:from-[#244951] dark:to-[#141E26] rounded-[20px] border border-[#DECDA6] dark:border-[#345E67] atelier-luxe-frame px-4 py-3.5 sm:px-6 sm:py-5 flex flex-col gap-2.5 sm:gap-3.5 ${className}`}
     >
       <div
         aria-hidden="true"
@@ -311,25 +353,25 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 inset-x-8 h-[1.5px] bg-gradient-to-l from-transparent via-[#C5963E]/62 to-transparent"
+        className="pointer-events-none absolute top-0 inset-x-8 h-[1.5px] bg-gradient-to-l from-transparent via-[#E08A3C]/75 to-transparent"
       />
       <AtelierCornerCrests tone="subtle" className="inset-2 opacity-65" />
       <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-4">
         <div className="flex items-start sm:items-center gap-2.5 sm:gap-3.5 min-w-0">
           <div
-            className={`atelier-medallion w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl border flex items-center justify-center shrink-0 ${HEADER_ICON_TONES[tone]}`}
+            className={`atelier-medallion w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl border flex items-center justify-center shrink-0 ${HEADER_ICON_TONES[tone]}`}
           >
             {icon}
           </div>
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-base sm:text-xl font-black text-[#121817] dark:text-white tracking-tight leading-snug">
+            <div className="flex items-center gap-2 flex-wrap min-w-0">
+              <h1 className="text-base sm:text-xl font-black text-[#1E2B33] dark:text-[#F2F4F5] tracking-tight leading-snug break-words min-w-0">
                 {title}
               </h1>
               {badge}
             </div>
             {subtitle && (
-              <div className="mt-0.5 sm:mt-1 text-[11.5px] sm:text-sm text-[#4A524F] dark:text-[#C8D8DE] flex flex-wrap items-center gap-x-2.5 gap-y-0.5 line-clamp-2 sm:line-clamp-none">
+              <div className="mt-0.5 sm:mt-1 text-xs sm:text-sm text-[#6F6046] dark:text-[#A9B7C0] flex flex-wrap items-center gap-x-2.5 gap-y-0.5 line-clamp-2 sm:line-clamp-none break-words">
                 {subtitle}
               </div>
             )}
@@ -356,35 +398,35 @@ export type StatTone = 'default' | 'amber' | 'emerald' | 'rose' | 'sky' | 'burgu
 
 const STAT_ICON_TONES: Record<StatTone, string> = {
   default:
-    'bg-gradient-to-b from-[#1A5548] to-[#0E342C] text-white border border-[#246A5B]/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.34),inset_0_-1.5px_0_rgba(5,20,16,0.42),0_5px_12px_-3px_rgba(12,42,36,0.36)] dark:from-[#21454A] dark:to-[#153034] dark:text-[#D9ECE8] dark:border-[#396268]',
+    'bg-gradient-to-b from-[#264B53] to-[#1E2B33] text-[#F2F4F5] border border-[#345E67] shadow-[inset_0_1px_0_rgba(242,244,245,0.2),inset_0_-1.5px_0_rgba(20,30,38,0.42),0_5px_12px_-3px_rgba(20,30,38,0.36)] dark:from-[#264B53] dark:to-[#1E2B33] dark:text-[#F2F4F5] dark:border-[#345E67]',
   amber:
-    'bg-gradient-to-b from-[#D2A34B] to-[#9E7023] text-white border border-[#EAC987]/55 shadow-[inset_0_1px_0_rgba(255,250,235,0.46),inset_0_-1.5px_0_rgba(68,42,8,0.36),0_5px_14px_-3px_rgba(164,116,36,0.42)] dark:from-[#C2933C]/40 dark:to-[#8C641D]/45 dark:text-[#F0D395] dark:border-[#E8C986]/50',
+    'bg-gradient-to-b from-[#E08A3C] to-[#916D22] text-white border border-[#F0A85E]/60 shadow-[inset_0_1px_0_rgba(255,250,224,0.42),inset_0_-1.5px_0_rgba(74,46,6,0.36),0_5px_14px_-3px_rgba(166,92,27,0.38)] dark:from-[#E08A3C]/42 dark:to-[#A65C1B]/46 dark:text-[#F0A85E] dark:border-[#E08A3C]/52',
   emerald:
-    'bg-gradient-to-b from-[#1A584B] to-[#0E362E] text-white border border-[#348573]/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.34),inset_0_-1.5px_0_rgba(5,20,16,0.42),0_5px_14px_-3px_rgba(12,42,36,0.42)] dark:from-[#1B5749] dark:to-[#10382F] dark:text-[#8EE7C5] dark:border-[#4CD493]/42',
+    'bg-gradient-to-b from-[#264B53] to-[#1E2B33] text-[#F2F4F5] border border-[#345E67] shadow-[inset_0_1px_0_rgba(242,244,245,0.2),inset_0_-1.5px_0_rgba(20,30,38,0.42),0_5px_14px_-3px_rgba(20,30,38,0.38)] dark:from-[#264B53] dark:to-[#1E2B33] dark:text-[#F2F4F5] dark:border-[#345E67]',
   rose:
-    'bg-gradient-to-b from-[#C64256] to-[#982839] text-white border border-[#F0A4B0]/50 shadow-[inset_0_1px_0_rgba(255,240,242,0.4),inset_0_-1.5px_0_rgba(68,14,22,0.36),0_5px_14px_-3px_rgba(180,50,69,0.4)] dark:from-[#B83448]/42 dark:to-[#852131]/48 dark:text-[#F7A3B0] dark:border-[#EE687B]/45',
+    'bg-gradient-to-b from-[#B94A58] to-[#9E4136] text-white border border-[#F7E7E1]/50 shadow-[inset_0_1px_0_rgba(255,240,238,0.36),inset_0_-1.5px_0_rgba(68,18,14,0.36),0_5px_14px_-3px_rgba(158,65,54,0.36)] dark:from-[#B94A58]/45 dark:to-[#8C281F]/45 dark:text-[#F7E7E1] dark:border-[#E87E8B]/42',
   sky:
-    'bg-gradient-to-b from-[#23566B] to-[#143746] text-white border border-[#4E89A1]/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.34),inset_0_-1.5px_0_rgba(8,24,32,0.42),0_5px_14px_-3px_rgba(24,59,74,0.4)] dark:from-[#1F5569]/78 dark:to-[#123745]/84 dark:text-[#92E1EB] dark:border-[#52BFC9]/42',
+    'bg-gradient-to-b from-[#264B53] to-[#1E2B33] text-[#F2F4F5] border border-[#345E67] shadow-[inset_0_1px_0_rgba(242,244,245,0.2),inset_0_-1.5px_0_rgba(20,30,38,0.42),0_5px_14px_-3px_rgba(20,30,38,0.38)] dark:from-[#264B53] dark:to-[#1E2B33] dark:text-[#F2F4F5] dark:border-[#345E67]',
   burgundy:
-    'bg-gradient-to-b from-[#823846] to-[#5B232E] text-white border border-[#C67A88]/45 shadow-[inset_0_1px_0_rgba(255,242,244,0.32),inset_0_-1.5px_0_rgba(38,12,18,0.44),0_5px_14px_-3px_rgba(106,43,54,0.42)] dark:from-[#7A3240]/78 dark:to-[#531F2A]/84 dark:text-[#F4B5C0] dark:border-[#D97A88]/42',
+    'bg-gradient-to-b from-[#B87355] to-[#8F5338] text-white border border-[#F5DCBB]/45 shadow-[inset_0_1px_0_rgba(255,242,236,0.32),inset_0_-1.5px_0_rgba(52,18,10,0.4),0_5px_14px_-3px_rgba(143,83,56,0.38)] dark:from-[#B87355]/58 dark:to-[#844C33]/68 dark:text-[#F5DCBB] dark:border-[#E09F84]/42',
 };
 
 const STAT_ACTIVE_TONES: Record<StatTone, string> = {
-  default: 'border-[#123E35] dark:border-[#D4B272] ring-1 ring-[#123E35]/20 dark:ring-[#D4B272]/28',
-  amber: 'border-[#C5963E] dark:border-[#E8C986] ring-1 ring-[#C5963E]/24 dark:ring-[#E8C986]/32',
-  emerald: 'border-[#123E35] dark:border-[#4CD493] ring-1 ring-[#123E35]/24 dark:ring-[#4CD493]/30',
-  rose: 'border-[#B43245] dark:border-[#EE687B] ring-1 ring-[#B43245]/22 dark:ring-[#EE687B]/30',
-  sky: 'border-[#1B4252] dark:border-[#52BFC9] ring-1 ring-[#1B4252]/22 dark:ring-[#52BFC9]/30',
-  burgundy: 'border-[#6A2B36] dark:border-[#D97A88] ring-1 ring-[#6A2B36]/22 dark:ring-[#D97A88]/30',
+  default: 'border-[#1E2B33] dark:border-[#E08A3C] ring-1 ring-[#1E2B33]/22 dark:ring-[#E08A3C]/32',
+  amber: 'border-[#E08A3C] dark:border-[#E08A3C] ring-1 ring-[#E08A3C]/28 dark:ring-[#E08A3C]/32',
+  emerald: 'border-[#1E2B33] dark:border-[#E08A3C] ring-1 ring-[#1E2B33]/22 dark:ring-[#E08A3C]/30',
+  rose: 'border-[#B94A58] dark:border-[#E87E8B] ring-1 ring-[#B94A58]/24 dark:ring-[#E87E8B]/30',
+  sky: 'border-[#1E2B33] dark:border-[#E08A3C] ring-1 ring-[#1E2B33]/22 dark:ring-[#E08A3C]/30',
+  burgundy: 'border-[#B87355] dark:border-[#E09F84] ring-1 ring-[#B87355]/24 dark:ring-[#E09F84]/30',
 };
 
 const STAT_STITCH_TONES: Record<StatTone, string> = {
-  default: 'border-[#CBB896]/52 dark:border-[#69B7A3]/20 group-hover:border-[#123E35]/38',
-  amber: 'border-[#D1B57D]/60 dark:border-[#E8C986]/22 group-hover:border-[#C5963E]/55',
-  emerald: 'border-[#9CC3B5]/58 dark:border-[#69B7A3]/24 group-hover:border-[#123E35]/45',
-  rose: 'border-[#D9A7AE]/56 dark:border-[#EE687B]/22 group-hover:border-[#B43245]/45',
-  sky: 'border-[#9EBBC6]/58 dark:border-[#52BFC9]/22 group-hover:border-[#1B4252]/45',
-  burgundy: 'border-[#CCA7AE]/58 dark:border-[#D97A88]/22 group-hover:border-[#6A2B36]/45',
+  default: 'border-[#D1BC8E]/70 dark:border-[#345E67]/85 group-hover:border-[#1E2B33]/40 dark:group-hover:border-[#E08A3C]/45',
+  amber: 'border-[#E08A3C]/42 dark:border-[#E08A3C]/32 group-hover:border-[#E08A3C]/72',
+  emerald: 'border-[#CFD6DA]/90 dark:border-[#345E67]/85 group-hover:border-[#1E2B33]/42 dark:group-hover:border-[#E08A3C]/45',
+  rose: 'border-[#EBD6D1]/90 dark:border-[#E87E8B]/25 group-hover:border-[#B94A58]/52',
+  sky: 'border-[#CFD6DA]/90 dark:border-[#345E67]/85 group-hover:border-[#1E2B33]/42 dark:group-hover:border-[#E08A3C]/45',
+  burgundy: 'border-[#EBDAC7]/90 dark:border-[#B87355]/28 group-hover:border-[#B87355]/55',
 };
 
 export interface StatCardProps {
@@ -412,15 +454,13 @@ export const StatCard: React.FC<StatCardProps> = React.memo(({
 }) => {
   const Tag = onClick ? 'button' : 'div';
   const topAccentColor =
-    tone === 'emerald'
-      ? 'from-[#123E35] via-[#2A7867] to-[#123E35]'
+    tone === 'emerald' || tone === 'sky'
+      ? 'from-[#1E2B33] via-[#345E67] to-[#1E2B33]'
       : tone === 'rose'
-      ? 'from-[#B43245] via-[#E25368] to-[#B43245]'
-      : tone === 'sky'
-      ? 'from-[#1B4252] via-[#3A7D96] to-[#1B4252]'
+      ? 'from-[#B94A58] via-[#E87E8B] to-[#B94A58]'
       : tone === 'burgundy'
-      ? 'from-[#6A2B36] via-[#9E4B5A] to-[#6A2B36]'
-      : 'from-[#C5963E] via-[#E8C986] to-[#C5963E]';
+      ? 'from-[#B87355] via-[#E08A3C] to-[#B87355]'
+      : 'from-[#E08A3C] via-[#F0A85E] to-[#E08A3C]';
 
   const handleStatClick = onClick
     ? (e: React.MouseEvent<HTMLElement>) => {
@@ -442,44 +482,48 @@ export const StatCard: React.FC<StatCardProps> = React.memo(({
   return (
     <Tag
       {...(handleStatClick ? { type: 'button' as const, onClick: handleStatClick } : {})}
-      className={`ghorzah-stat-card group relative overflow-hidden text-right w-full bg-gradient-to-b from-[#FFFFFF] to-[#FDFBF7] dark:from-[#17282D] dark:to-[#122024] rounded-2xl border p-3.5 sm:p-5 transition-[transform,border-color,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] shadow-[inset_0_1px_0_rgba(255,255,255,0.96),inset_0_-1px_0_rgba(196,178,145,0.16),0_1px_2px_rgba(12,42,36,0.045),0_8px_20px_-8px_rgba(18,32,28,0.11)] dark:shadow-[inset_0_1px_0_rgba(232,201,134,0.15),inset_0_-1px_0_rgba(0,0,0,0.36),0_2px_4px_rgba(0,0,0,0.3),0_12px_26px_-10px_rgba(0,0,0,0.58)] ${
+      className={`ghorzah-stat-card group relative overflow-hidden text-right w-full bg-gradient-to-b from-[#FFFCF5] to-[#F5E9D0] dark:from-[#264B53] dark:to-[#244951] rounded-2xl border p-3.5 sm:p-5 transition-[transform,border-color,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] shadow-[inset_0_1px_0_rgba(255,255,255,0.96),inset_0_-1px_0_rgba(209,188,142,0.22),0_1px_2px_rgba(30,43,51,0.05),0_8px_20px_-8px_rgba(20,30,38,0.11)] dark:shadow-[inset_0_1px_0_rgba(240,168,94,0.16),inset_0_-1px_0_rgba(0,0,0,0.36),0_2px_4px_rgba(0,0,0,0.3),0_12px_26px_-10px_rgba(0,0,0,0.58)] ${
         active
-          ? STAT_ACTIVE_TONES[tone] + ' shadow-[inset_0_1px_0_rgba(255,255,255,0.98),0_12px_26px_-8px_rgba(18,32,28,0.16)] atelier-hover-sheen'
-          : 'border-[#E3D9C6] dark:border-[#273E44] ' +
+          ? STAT_ACTIVE_TONES[tone] + ' shadow-[inset_0_1px_0_rgba(255,255,255,0.98),0_12px_26px_-8px_rgba(20,30,38,0.16)] atelier-hover-sheen'
+          : 'border-[#DECDA6] dark:border-[#345E67] ' +
             (onClick
-              ? 'atelier-card-interactive atelier-hover-sheen hover:border-[#C5963E]/72 dark:hover:border-[#D4B272]/65 cursor-pointer active:scale-[0.985]'
-              : 'hover:border-[#CFC1A7] dark:hover:border-[#36535B]')
+              ? 'atelier-card-interactive atelier-hover-sheen hover:border-[#E08A3C]/80 dark:hover:border-[#F0A85E]/65 cursor-pointer active:scale-[0.985]'
+              : 'hover:border-[#D1BC8E] dark:hover:border-[#264B53]')
       } ${className}`}
     >
-      {/* Subtle 1px dashed tailoring stitch frame along card edges */}
+      {/* Silky architectural inner bevel & soft warm corner glow (stitch-free) */}
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-[4px] rounded-[12px] border border-dashed transition-colors duration-200 ${STAT_STITCH_TONES[tone]}`}
+        className={`pointer-events-none absolute inset-[5px] rounded-[12px] border transition-colors duration-200 opacity-55 ${STAT_STITCH_TONES[tone]}`}
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-10 -left-10 w-28 h-28 rounded-full bg-[#E08A3C]/10 dark:bg-[#F0A85E]/12 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
       />
       <span
         aria-hidden="true"
         className={`pointer-events-none absolute top-0 inset-x-4 h-[2px] rounded-b-full bg-gradient-to-l ${topAccentColor} transition-[opacity,transform] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          active ? 'opacity-100 scale-x-100' : 'opacity-30 scale-x-75 group-hover:opacity-95 group-hover:scale-x-100'
+          active ? 'opacity-100 scale-x-100' : 'opacity-45 scale-x-75 group-hover:opacity-100 group-hover:scale-x-100'
         }`}
       />
       <div className="relative z-10 flex items-start sm:items-center justify-between gap-2">
-        <span className="text-[11.5px] sm:text-xs font-bold text-[#353C3A] dark:text-[#D3E0E4] flex items-center gap-1.5 min-w-0 leading-snug">
+        <span className="text-[12.5px] sm:text-[13.5px] font-extrabold text-[#1E2B33] dark:text-[#F2F4F5] flex items-center gap-1.5 min-w-0 leading-snug">
           <span className="line-clamp-2 sm:line-clamp-none sm:truncate">{label}</span>
           {badge}
         </span>
         {icon && (
           <div
-            className={`w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06] group-hover:-translate-y-0.5 ${STAT_ICON_TONES[tone]}`}
+            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06] group-hover:-translate-y-0.5 ${STAT_ICON_TONES[tone]}`}
           >
             {icon}
           </div>
         )}
       </div>
-      <div className="relative z-10 text-xl sm:text-3xl font-black text-[#121817] dark:text-white mt-1.5 sm:mt-2.5 tabular-nums tracking-tight transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[-1px]">
+      <div className="relative z-10 text-[22px] sm:text-[30px] lg:text-[34px] font-black text-[#1E2B33] dark:text-[#F2F4F5] mt-2 sm:mt-3 ghorzah-kpi-num tabular-nums leading-tight tracking-[-0.02em] min-w-0 max-w-full overflow-hidden text-ellipsis transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[-1px]">
         {typeof value === 'number' ? <AnimatedCounter value={value} /> : value}
       </div>
       {hint && (
-        <div className="relative z-10 text-[10.5px] sm:text-xs text-[#565249] dark:text-[#A9BCC2] mt-1 sm:mt-1.5 font-medium leading-snug">
+        <div className="relative z-10 text-xs sm:text-[12.5px] text-[#6F6046] dark:text-[#A9B7C0] mt-2 sm:mt-2 font-semibold leading-snug break-words">
           {hint}
         </div>
       )}
@@ -560,12 +604,12 @@ export function SegmentedTabs<T extends string = string>({
 
   const btnHeight =
     size === 'sm'
-      ? 'min-h-[38px] sm:min-h-[36px] px-2.5 sm:px-3 text-[11px] sm:text-xs'
-      : 'min-h-[42px] px-3 sm:px-3.5 text-xs sm:text-sm';
+      ? 'min-h-[44px] px-3 sm:px-3.5 text-xs'
+      : 'min-h-[44px] px-3.5 sm:px-4 text-xs sm:text-sm';
   return (
     <div
       ref={containerRef}
-      className={`ghorzah-recessed-track relative flex flex-wrap sm:inline-flex sm:flex-nowrap items-center gap-1 p-1 rounded-xl bg-[#ECE5D7] dark:bg-[#0A1417] border border-[#DDD1BC] dark:border-[#24393F] sm:overflow-x-auto no-scrollbar shrink-0 ${
+      className={`ghorzah-recessed-track relative flex flex-nowrap items-center gap-1 p-1 rounded-xl bg-[#F0E2C6] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] overflow-x-auto no-scrollbar shrink-0 ${
         fullWidth ? 'w-full' : 'w-full sm:w-auto max-w-full'
       } ${className}`}
     >
@@ -577,7 +621,7 @@ export function SegmentedTabs<T extends string = string>({
             height: `${indicator.height}px`,
             transform: `translate3d(${indicator.left}px, ${indicator.top}px, 0)`,
           }}
-          className="pointer-events-none absolute top-0 left-0 z-0 rounded-lg bg-gradient-to-b from-[#175146] to-[#0E362E] border border-[#E8C986]/58 shadow-[inset_0_1px_0_rgba(255,250,232,0.28),inset_0_-1.5px_0_rgba(4,18,15,0.42),0_4px_12px_-3px_rgba(12,42,36,0.45)] transition-[transform,width,height] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          className="pointer-events-none absolute top-0 left-0 z-0 rounded-lg bg-gradient-to-b from-[#264B53] to-[#1E2B33] dark:from-[#264B53] dark:to-[#1E2B33] border border-[#E08A3C]/65 shadow-[inset_0_1px_0_rgba(255,250,232,0.28),inset_0_-1.5px_0_rgba(20,30,38,0.42),0_4px_12px_-3px_rgba(30,43,51,0.45)] transition-[transform,width,height] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
         />
       )}
       {items.map((item) => {
@@ -597,25 +641,26 @@ export function SegmentedTabs<T extends string = string>({
                 dispatchAtelierBurst({ ...coords, tone: 'teal', intensity: 'subtle' });
               }
               onChange(item.id);
+              e.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
             }}
-            className={`relative z-[1] ${btnHeight} rounded-lg font-bold transition-[background-color,color,border-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 flex-auto sm:flex-initial ${
-              fullWidth ? 'sm:flex-1' : ''
+            className={`relative z-[1] ${btnHeight} rounded-lg font-bold transition-[background-color,color,border-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 ${
+              fullWidth ? 'flex-1' : ''
             } ${
               isActive
                 ? indicator.ready
-                  ? 'text-white border border-transparent'
-                  : 'bg-gradient-to-b from-[#175146] to-[#0E362E] text-white atelier-btn-highlight border border-[#E8C986]/55'
-                : 'text-[#3F4745] dark:text-[#C8D8DE] hover:text-[#121817] dark:hover:text-white hover:bg-[#FFFFFF]/70 dark:hover:bg-[#17282D]/80 border border-transparent'
+                  ? 'text-[#FFFCF5] border border-transparent'
+                  : 'bg-gradient-to-b from-[#264B53] to-[#1E2B33] text-[#FFFCF5] atelier-btn-highlight border border-[#E08A3C]/60'
+                : 'text-[#1E2B33] dark:text-[#A9B7C0] hover:text-[#1E2B33] dark:hover:text-[#F2F4F5] hover:bg-[#FFFCF5]/85 dark:hover:bg-[#264B53]/85 border border-transparent'
             }`}
           >
             {item.icon}
             <span>{item.label}</span>
             {item.count !== undefined && (
               <span
-                className={`text-[11px] font-bold tabular-nums ${
+                className={`text-xs font-bold tabular-nums ${
                   isActive
-                    ? 'text-[#F0D395]'
-                    : 'text-[#5A564D] dark:text-[#9DB4BC]'
+                    ? 'text-[#F0A85E]'
+                    : 'text-[#6F6046] dark:text-[#A9B7C0]'
                 }`}
               >
                 ({item.count})
@@ -652,11 +697,11 @@ export const FilterToolbar: React.FC<FilterToolbarProps> = ({
 }) => {
   return (
     <section
-      className={`bg-[#FFFFFF] dark:bg-[#142327] rounded-2xl border border-[#E3D9C6] dark:border-[#273E44] p-3 sm:p-4 atelier-luxe-frame space-y-3 ${className}`}
+      className={`bg-[#FFFCF5] dark:bg-[#244951] rounded-2xl border border-[#DECDA6] dark:border-[#345E67] p-3 sm:p-4 atelier-luxe-frame space-y-3 ${className}`}
     >
       <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2.5">
         <div className="group relative flex-1 min-w-0">
-          <Search className="w-4 h-4 text-[#666B6E] dark:text-[#9CB2B9] group-focus-within:text-[#C5963E] dark:group-focus-within:text-[#E8C986] transition-colors absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#7A6B50] dark:text-[#A9B7C0] group-focus-within:text-[#E08A3C] dark:group-focus-within:text-[#F0A85E] transition-colors absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             id={inputId}
             data-atelier-search="true"
@@ -670,7 +715,7 @@ export const FilterToolbar: React.FC<FilterToolbarProps> = ({
               }
             }}
             placeholder={searchPlaceholder}
-            className="w-full min-h-[44px] pr-10 pl-10 py-2 bg-[#FAF8F3] dark:bg-[#0B1518] border border-[#DDD1BC] dark:border-[#273E44] rounded-xl text-xs sm:text-sm font-medium text-[#121817] dark:text-white placeholder:text-[#666B6E] dark:placeholder:text-[#869EA6] shadow-[inset_0_1.5px_3px_rgba(12,42,36,0.055),0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[inset_0_1.5px_3px_rgba(0,0,0,0.42)] focus:bg-[#FFFFFF] dark:focus:bg-[#0E1B1F] focus:outline-none focus:border-[#C5963E] dark:focus:border-[#D4B272] focus:ring-2 focus:ring-[#C5963E]/18 transition-[border-color,background-color,box-shadow]"
+            className="w-full min-h-[44px] pr-10 pl-10 py-2 bg-[#FBF3E2] dark:bg-[#141E26] border border-[#DECDA6] dark:border-[#345E67] rounded-xl text-xs sm:text-sm font-medium text-[#1E2B33] dark:text-[#F2F4F5] placeholder:text-[#7A6B50] dark:text-[#A9B7C0]/75 shadow-[inset_0_1.5px_3px_rgba(30,43,51,0.055),0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[inset_0_1.5px_3px_rgba(0,0,0,0.42)] focus:bg-[#FFFFFF] dark:focus:bg-[#244951] focus:outline-none focus:border-[#E08A3C] dark:focus:border-[#E08A3C] focus:ring-2 focus:ring-[#E08A3C]/22 transition-[border-color,background-color,box-shadow]"
           />
           {searchValue ? (
             <button
@@ -678,14 +723,14 @@ export const FilterToolbar: React.FC<FilterToolbarProps> = ({
               onClick={() => onSearchChange('')}
               aria-label="مسح البحث"
               title="مسح البحث (Esc)"
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-[#666B6E] hover:text-[#121817] dark:text-[#C8D8DE] dark:hover:text-white hover:bg-[#EFE8DA] dark:hover:bg-[#1E3339] transition-colors cursor-pointer"
+              className="absolute left-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] p-2 rounded-lg text-[#6F6046] hover:text-[#1E2B33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] transition-colors cursor-pointer flex items-center justify-center"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-4 h-4" />
             </button>
           ) : (
             <span
               aria-hidden="true"
-              className="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 rounded-md bg-[#F3EDE0] dark:bg-[#142327] border border-[#DDD1BC] dark:border-[#273E44] text-[10px] font-mono font-bold text-[#666B6E] dark:text-[#93A8B0] group-focus-within:opacity-0 transition-opacity absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 rounded-md bg-[#F0E2C6] dark:bg-[#264B53] border border-[#D1BC8E] dark:border-[#345E67] text-xs font-mono font-bold text-[#6F6046] dark:text-[#A9B7C0] group-focus-within:opacity-0 transition-opacity absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
             >
               /
             </span>
@@ -718,14 +763,14 @@ export type BadgeTone =
   | 'purple';
 
 const BADGE_TONES: Record<BadgeTone, string> = {
-  neutral: 'bg-[#DDD0B8] text-[#171C20] border-[#C9B99B] dark:bg-[#233742] dark:text-[#D0DBE2] dark:border-[#364F59]',
-  amber: 'bg-[#CC7233]/14 text-[#9E4F1B] border-[#CC7233]/35 dark:bg-[#E5944D]/18 dark:text-[#F0B173] dark:border-[#E5944D]/45',
-  emerald: 'bg-[#1F8F5A]/14 text-[#177247] border-[#1F8F5A]/35 dark:bg-[#4CD493]/16 dark:text-[#4CD493] dark:border-[#4CD493]/40',
-  rose: 'bg-[#D83E53]/14 text-[#BD2B3F] border-[#D83E53]/35 dark:bg-[#EE687B]/18 dark:text-[#F594A1] dark:border-[#EE687B]/40',
-  sky: 'bg-[#154A52]/12 text-[#154A52] border-[#154A52]/30 dark:bg-[#1E616B]/45 dark:text-[#78D3DC] dark:border-[#52BFC9]/40',
-  indigo: 'bg-[#3B6CB7]/12 text-[#295190] border-[#3B6CB7]/30 dark:bg-[#3B6CB7]/22 dark:text-[#A5C3EC] dark:border-[#7DA8E3]/40',
-  blue: 'bg-[#2B82C9]/12 text-[#1C619A] border-[#2B82C9]/30 dark:bg-[#2B82C9]/22 dark:text-[#8AC9F0] dark:border-[#5EB3E8]/40',
-  purple: 'bg-[#8E5BC4]/12 text-[#6B3E9C] border-[#8E5BC4]/30 dark:bg-[#8E5BC4]/22 dark:text-[#D1B8F0] dark:border-[#B894E8]/40',
+  neutral: 'bg-[#F0E2C6] text-[#1E2B33] border-[#D1BC8E] dark:bg-[#264B53] dark:text-[#F2F4F5] dark:border-[#345E67]',
+  amber: 'bg-[#F5DCBB] text-[#6B4A12] border-[#DFBE91] dark:bg-[#E08A3C]/20 dark:text-[#F0A85E] dark:border-[#E08A3C]/42',
+  emerald: 'bg-[#E7F6F1] text-[#217860] border-[#B2DEC9] dark:bg-[#217860]/28 dark:text-[#5CD1B0] dark:border-[#5CD1B0]/38',
+  rose: 'bg-[#FAECEF] text-[#B94A58] border-[#E7B6BE] dark:bg-[#B94A58]/22 dark:text-[#E87E8B] dark:border-[#E87E8B]/40',
+  sky: 'bg-[#ECEFF1] text-[#1E2B33] border-[#C6D0D6] dark:bg-[#244951] dark:text-[#D4DEE4] dark:border-[#345E67]',
+  indigo: 'bg-[#ECEFF1] text-[#1E2B33] border-[#C6D0D6] dark:bg-[#244951] dark:text-[#D4DEE4] dark:border-[#345E67]',
+  blue: 'bg-[#ECEFF1] text-[#1E2B33] border-[#C6D0D6] dark:bg-[#244951] dark:text-[#D4DEE4] dark:border-[#345E67]',
+  purple: 'bg-[#F3EAE0] text-[#7D5033] border-[#DEC9B3] dark:bg-[#B87355]/20 dark:text-[#E0B89E] dark:border-[#B87355]/38',
 };
 
 export interface StatusBadgeProps {
@@ -743,7 +788,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
   children,
   className = '',
 }) => {
-  const sizeCls = size === 'xs' ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-1 text-xs';
+  const sizeCls = size === 'xs' ? 'px-2.5 py-0.5 text-xs leading-tight' : 'px-2.5 py-1 text-xs';
   return (
     <span
       className={`inline-flex items-center gap-1 rounded-lg border font-bold whitespace-nowrap atelier-badge-depth transition-colors ${sizeCls} ${BADGE_TONES[tone]} ${className}`}
@@ -758,7 +803,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
  * Unified Empty State
  * -------------------------------------------------------------------------- */
 export interface EmptyStateProps {
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
   title: string;
   description?: string;
   action?: React.ReactNode;
@@ -776,38 +821,47 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   backdropAlt,
   className = '',
 }) => {
+  const resolvedIcon = icon ?? <AtelierBrandLoaderSVG variant="shears" className="w-14 h-14" />;
   if (backdropImage) {
     return (
       <section
         role="status"
         aria-live="polite"
-        className={`empty-state-root rounded-[24px] overflow-hidden border border-[#CFC0A5] dark:border-[#2B414C] bg-[#FBF6EB] dark:bg-[#182730] shadow-[0_8px_28px_-16px_rgba(23,28,32,0.16)] ${className}`}
+        className={`empty-state-root relative rounded-[24px] overflow-hidden border border-[#DECDA6] dark:border-[#345E67] bg-gradient-to-b from-[#FFFCF5] to-[#FBF3E2] dark:from-[#264B53] dark:to-[#1E2B33] shadow-[0_12px_32px_-16px_rgba(20,30,38,0.24)] ${className}`}
       >
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] z-10 bg-gradient-to-l from-transparent via-[#E08A3C]/70 to-transparent"
+        />
         <div className="grid grid-cols-1 md:grid-cols-12 items-center">
-          <div className="md:col-span-5 relative h-48 md:h-full md:min-h-[250px] bg-gradient-to-br from-[#EDE3CF] to-[#E2D4BA] dark:from-[#122028] dark:to-[#0C161D] overflow-hidden">
+          <div className="md:col-span-5 relative h-48 md:h-full md:min-h-[260px] bg-gradient-to-br from-[#F0E2C6] to-[#DECDA6] dark:from-[#141E26] dark:to-[#1E2B33] overflow-hidden">
             <img
               src={backdropImage}
               alt={backdropAlt || title}
               loading="eager"
               decoding={isImagePreloaded(backdropImage) ? 'sync' : 'async'}
               referrerPolicy="no-referrer"
-              className="w-full h-full object-cover object-center"
+              className="w-full h-full object-cover object-center contrast-[1.04] saturate-[1.04]"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[#0A1F26]/14 dark:bg-[#08171D]/28"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141E26]/38 via-transparent to-[#141E26]/12 dark:from-[#141E26]/55"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-3 rounded-[16px] border border-[#F0A85E]/28"
             />
           </div>
           <div className="md:col-span-7 p-6 sm:p-10 text-center md:text-right space-y-4">
-            <div className="empty-state-medallion inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#CC7233]/12 dark:bg-[#E5944D]/15 border border-[#CC7233]/25 dark:border-[#E5944D]/30 text-[#9E4F1B] dark:text-[#F0B173] mx-auto md:mx-0">
-              {icon}
+            <div className="empty-state-medallion inline-flex items-center justify-center min-w-12 min-h-12 p-2.5 rounded-2xl bg-[#B87355]/12 dark:bg-[#E08A3C]/14 border border-[#B87355]/28 dark:border-[#E08A3C]/30 text-[#8A523B] dark:text-[#F0A85E] mx-auto md:mx-0">
+              {resolvedIcon}
             </div>
             <div className="space-y-1.5">
-              <h3 className="text-lg sm:text-xl font-black text-[#151B1F] dark:text-white tracking-tight">
+              <h3 className="text-lg sm:text-xl font-black text-[#1E2B33] dark:text-[#F2F4F5] tracking-tight">
                 {title}
               </h3>
               {description && (
-                <p className="text-xs sm:text-sm text-[#61584B] dark:text-[#9CB0BC] leading-relaxed max-w-md mx-auto md:mx-0 font-medium">
+                <p className="text-xs sm:text-sm text-[#7A6B50] dark:text-[#A9B7C0] leading-relaxed max-w-md mx-auto md:mx-0 font-medium">
                   {description}
                 </p>
               )}
@@ -825,7 +879,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
 
   return (
     <div
-      className={`empty-state-root group relative overflow-hidden bg-gradient-to-b from-[#FFFFFF] via-[#FDFBF6] to-[#F7F2E8] dark:from-[#16272B] dark:via-[#122125] dark:to-[#0E1A1E] rounded-3xl border border-[#E3D9C6] dark:border-[#273E44] py-10 sm:py-14 px-4 sm:px-6 text-center atelier-luxe-frame transition-colors motion-reduce:transition-none ${className}`}
+      className={`empty-state-root group relative overflow-hidden bg-gradient-to-b from-[#FFFCF5] via-[#FBF3E2] to-[#F0E2C6] dark:from-[#264B53] dark:via-[#244951] dark:to-[#141E26] rounded-3xl border border-[#DECDA6] dark:border-[#345E67] py-10 sm:py-14 px-4 sm:px-6 text-center atelier-luxe-frame transition-colors motion-reduce:transition-none ${className}`}
     >
       <div
         aria-hidden="true"
@@ -833,14 +887,14 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 sm:w-64 sm:h-64 rounded-full bg-[#C5963E]/8 dark:bg-[#C5963E]/10 blur-3xl"
+        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 sm:w-64 sm:h-64 rounded-full bg-[#E08A3C]/12 dark:bg-[#E08A3C]/12 blur-3xl"
       />
       <AtelierCornerCrests tone="subtle" className="inset-3 sm:inset-4 opacity-50 dark:opacity-40" />
 
       <div className="relative z-10 max-w-lg mx-auto">
-        <div className="empty-state-medallion atelier-medallion relative w-14 h-14 sm:w-16 sm:h-16 mx-auto rounded-2xl bg-gradient-to-br from-[#FBF7EE] to-[#EDE4D3] dark:from-[#1B3136] dark:to-[#101E22] border border-[#C5963E]/35 dark:border-[#E8C986]/32 flex items-center justify-center text-[#986B22] dark:text-[#ECCD8B] mb-3.5 group-hover:scale-[1.04] transition-transform duration-200 ease-out motion-reduce:transition-none motion-reduce:transform-none">
+        <div className="empty-state-medallion atelier-medallion relative inline-flex min-w-14 min-h-14 sm:min-w-16 sm:min-h-16 p-3 mx-auto rounded-2xl bg-gradient-to-br from-[#FFFCF5] to-[#F0E2C6] dark:from-[#264B53] dark:to-[#141E26] border border-[#E08A3C]/45 dark:border-[#E08A3C]/40 items-center justify-center text-[#1E2B33] dark:text-[#F0A85E] mb-3.5 group-hover:scale-[1.04] transition-transform duration-200 ease-out motion-reduce:transition-none motion-reduce:transform-none">
           <div className="relative z-10 flex items-center justify-center">
-            {icon}
+            {resolvedIcon}
           </div>
         </div>
 
@@ -848,11 +902,11 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
           <AtelierOrnamentalDivider />
         </div>
 
-        <h3 className="text-sm sm:text-base font-black text-[#121817] dark:text-white tracking-tight">
+        <h3 className="text-sm sm:text-base font-black text-[#1E2B33] dark:text-[#F2F4F5] tracking-tight">
           {title}
         </h3>
         {description && (
-          <p className="text-xs sm:text-sm text-[#5A564D] dark:text-[#A9BCC2] mt-1.5 max-w-md mx-auto leading-relaxed font-medium">
+          <p className="text-xs sm:text-sm text-[#7A6B50] dark:text-[#A9B7C0] mt-1.5 max-w-md mx-auto leading-relaxed font-medium">
             {description}
           </p>
         )}
@@ -874,7 +928,7 @@ export const DataTableContainer: React.FC<{
   className?: string;
 }> = ({ children, className = '' }) => (
   <div
-    className={`bg-[#FFFFFF] dark:bg-[#142327] rounded-2xl border border-[#E3D9C6] dark:border-[#273E44] atelier-luxe-frame atelier-copper-edge-highlight overflow-hidden ${className}`}
+    className={`bg-[#FFFCF5] dark:bg-[#244951] rounded-2xl border border-[#DECDA6] dark:border-[#345E67] atelier-luxe-frame atelier-copper-edge-highlight overflow-hidden ${className}`}
   >
     <div className="overflow-x-auto">{children}</div>
   </div>
@@ -901,12 +955,12 @@ const MODAL_SIZES: Record<ModalSize, string> = {
 };
 
 const MODAL_HEADERS: Record<ModalHeaderTone, string> = {
-  navy: 'bg-gradient-to-l from-[#0C2A24] via-[#123A32] to-[#164239] text-white border-b border-[#C5963E]/38',
-  amber: 'bg-gradient-to-l from-[#0C2A24] via-[#123A32] to-[#164239] text-white border-b border-[#E8C986]/45',
-  sky: 'bg-gradient-to-l from-[#103542] via-[#164757] to-[#1C5566] text-white border-b border-[#52BFC9]/35',
-  emerald: 'bg-gradient-to-l from-[#0C2A24] via-[#134235] to-[#175040] text-white border-b border-[#4CD493]/35',
-  rose: 'bg-gradient-to-l from-[#321218] via-[#461A22] to-[#57212B] text-white border-b border-[#EE687B]/45',
-  light: 'bg-[#FAF7F1] dark:bg-[#0E1A1D] text-[#121817] dark:text-white border-b border-[#E3D9C6] dark:border-[#273E44]',
+  navy: 'bg-gradient-to-l from-[#1E2B33] via-[#1E2B33] to-[#264B53] text-[#FFFCF5] border-b border-[#E08A3C]/42',
+  amber: 'bg-gradient-to-l from-[#1E2B33] via-[#1E2B33] to-[#264B53] text-[#FFFCF5] border-b border-[#F0A85E]/50',
+  sky: 'bg-gradient-to-l from-[#1E2B33] via-[#264B53] to-[#264B53] text-[#FFFCF5] border-b border-[#E6ECEF]/35',
+  emerald: 'bg-gradient-to-l from-[#1E2B33] via-[#1E2B33] to-[#264B53] text-[#FFFCF5] border-b border-[#E6ECEF]/35',
+  rose: 'bg-gradient-to-l from-[#6A2B24] via-[#8F3B32] to-[#A8483E] text-[#FFFCF5] border-b border-[#F3D2CA]/45',
+  light: 'bg-[#FFFCF5] dark:bg-[#141E26] text-[#1E2B33] dark:text-[#F2F4F5] border-b border-[#DECDA6] dark:border-[#345E67]',
 };
 
 export interface ModalShellProps {
@@ -982,20 +1036,8 @@ export const ModalShell: React.FC<ModalShellProps> = ({
 
     if (isOpen) {
       setShouldRender(true);
-      if (reduced) {
-        setIsVisible(true);
-        return;
-      }
-      let raf2 = 0;
-      const raf1 = requestAnimationFrame(() => {
-        raf2 = requestAnimationFrame(() => {
-          setIsVisible(true);
-        });
-      });
-      return () => {
-        cancelAnimationFrame(raf1);
-        if (raf2) cancelAnimationFrame(raf2);
-      };
+      setIsVisible(true);
+      return;
     }
 
     setIsVisible(false);
@@ -1005,7 +1047,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
     }
     const timer = window.setTimeout(() => {
       setShouldRender(false);
-    }, 185);
+    }, 145);
     return () => window.clearTimeout(timer);
   }, [isOpen, printable]);
 
@@ -1033,7 +1075,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby={ariaLabelledBy}
-      className={`fixed inset-0 ${zIndexClass} overflow-y-auto overflow-x-hidden overscroll-contain bg-[#0A171D]/78 md:bg-[#0A171D]/74 md:backdrop-blur-[2px] flex items-center justify-center ${
+      className={`fixed inset-0 ${zIndexClass} overflow-y-auto overflow-x-hidden overscroll-contain bg-[#141E26]/78 md:bg-[#141E26]/74 md:backdrop-blur-[2px] flex items-center justify-center ${
         mobileFullScreen ? 'p-0 sm:p-4 md:p-6' : 'p-2 sm:p-4 md:p-6'
       } ${
         printable
@@ -1049,7 +1091,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
 
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`relative w-full ${MODAL_SIZES[size]} bg-[#FFFFFF] dark:bg-[#142327] text-[#121817] dark:text-white atelier-modal-elevation border border-[#DDD1BC] dark:border-[#273E44] overflow-clip flex flex-col ${
+        className={`relative w-full ${MODAL_SIZES[size]} bg-[#FFFCF5] dark:bg-[#244951] text-[#1E2B33] dark:text-[#F2F4F5] atelier-modal-elevation border border-[#DECDA6] dark:border-[#345E67] overflow-clip flex flex-col ${
           mobileFullScreen
             ? 'h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[94dvh] rounded-none sm:rounded-3xl border-0 sm:border'
             : 'rounded-2xl sm:rounded-3xl max-h-[92dvh] sm:max-h-[92dvh]'
@@ -1061,7 +1103,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
       >
         {/* Unified Modal Header */}
         <div
-          className={`relative overflow-hidden shrink-0 px-3 py-2.5 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 ${MODAL_HEADERS[headerTone]} ${
+          className={`relative overflow-hidden shrink-0 px-3 py-2 sm:px-5 sm:py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 ${MODAL_HEADERS[headerTone]} ${
             printable ? 'no-print' : ''
           }`}
         >
@@ -1070,7 +1112,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 atelier-silk-grid opacity-45" />
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] bg-gradient-to-l from-transparent via-[#F6D692]/75 to-transparent"
+                className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] bg-gradient-to-l from-transparent via-[#F0A85E]/75 to-transparent"
               />
               <AtelierCornerCrests tone="gold" className="inset-1.5 opacity-60 hidden sm:block" />
             </>
@@ -1081,14 +1123,14 @@ export const ModalShell: React.FC<ModalShellProps> = ({
                 <div
                   className={`atelier-medallion w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 ${
                     isLightHeader
-                      ? 'bg-[#0F1B23] text-[#E5944D] border border-[#CC7233]/45'
+                      ? 'bg-[#1E2B33] text-[#F0A85E] border border-[#E08A3C]/45'
                       : headerTone === 'sky'
-                      ? 'bg-[#1E616B]/65 text-[#F0B173] border border-[#E5944D]/35'
+                      ? 'bg-[#1E2B33]/75 text-[#F0A85E] border border-[#E08A3C]/38'
                       : headerTone === 'emerald'
-                      ? 'bg-[#1B604C]/70 text-[#86EFAC] border border-[#4CD493]/35'
+                      ? 'bg-[#1E2B33]/75 text-[#A9B7C0] border border-[#A9B7C0]/35'
                       : headerTone === 'rose'
-                      ? 'bg-[#D83E53]/25 text-[#F594A1] border border-[#EE687B]/40'
-                      : 'bg-[#154A52] text-[#E5944D] border border-[#E5944D]/40'
+                      ? 'bg-[#B94A58]/28 text-[#F7E7E1] border border-[#F3D2CA]/40'
+                      : 'bg-[#1E2B33] text-[#F0A85E] border border-[#E08A3C]/42'
                   }`}
                 >
                   {icon}
@@ -1098,8 +1140,8 @@ export const ModalShell: React.FC<ModalShellProps> = ({
                 <div className="flex items-center gap-2 flex-wrap">
                   <h2
                     id={ariaLabelledBy}
-                    className={`text-sm sm:text-lg font-black tracking-tight leading-snug break-words ${
-                      isLightHeader ? 'text-[#171C20] dark:text-white' : 'text-white'
+                    className={`text-sm sm:text-[17px] font-black tracking-tight leading-snug break-words ${
+                      isLightHeader ? 'text-[#1E2B33] dark:text-[#F2F4F5]' : 'text-[#FFFCF5]'
                     }`}
                   >
                     {title}
@@ -1108,8 +1150,8 @@ export const ModalShell: React.FC<ModalShellProps> = ({
                 </div>
                 {subtitle && (
                   <p
-                    className={`text-[11px] sm:text-xs mt-0.5 leading-snug truncate sm:whitespace-normal ${
-                      isLightHeader ? 'text-[#4F565B] dark:text-[#D0DBE2]' : 'text-[#D0DBE2]'
+                    className={`text-xs mt-0.5 leading-snug line-clamp-2 sm:line-clamp-none break-words ${
+                      isLightHeader ? 'text-[#6F6046] dark:text-[#A9B7C0]' : 'text-[#A9B7C0]'
                     }`}
                   >
                     {subtitle}
@@ -1123,10 +1165,10 @@ export const ModalShell: React.FC<ModalShellProps> = ({
               onClick={onClose}
               aria-label="إغلاق"
               title="إغلاق"
-              className={`group/close ${headerActions ? 'sm:hidden ' : ''}shrink-0 min-h-[44px] min-w-[44px] sm:min-h-[40px] sm:min-w-[40px] rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
+              className={`group/close ${headerActions ? 'sm:hidden ' : ''}shrink-0 min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
                 isLightHeader
-                  ? 'text-[#4F565B] hover:text-[#171C20] hover:bg-[#DDD0B8] dark:text-[#D0DBE2] dark:hover:text-white dark:hover:bg-[#233742]'
-                  : 'text-[#D0DBE2] hover:text-white hover:bg-white/10'
+                  ? 'text-[#6F6046] hover:text-[#1E2B33] hover:bg-[#F0E2C6] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] dark:hover:bg-[#264B53]'
+                  : 'text-[#A9B7C0] hover:text-white hover:bg-white/10'
               }`}
             >
               <X className="w-5 h-5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/close:rotate-90" />
@@ -1135,13 +1177,13 @@ export const ModalShell: React.FC<ModalShellProps> = ({
 
           {headerActions && (
             <div
-              className={`flex items-center justify-between sm:justify-end gap-1.5 w-full sm:w-auto shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 ${
+              className={`relative z-10 flex items-center justify-between sm:justify-end gap-1.5 w-full sm:w-auto shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 ${
                 isLightHeader
-                  ? 'border-[#C9B99B] dark:border-[#304750]'
+                  ? 'border-[#DECDA6] dark:border-[#345E67]'
                   : 'border-white/10'
               }`}
             >
-              <div className="flex items-center gap-1.5 flex-1 sm:flex-initial overflow-x-auto no-scrollbar">
+              <div className="flex items-center gap-1.5 flex-1 sm:flex-initial overflow-x-auto no-scrollbar sm:flex-nowrap min-w-0">
                 {headerActions}
               </div>
               <button
@@ -1149,10 +1191,10 @@ export const ModalShell: React.FC<ModalShellProps> = ({
                 onClick={onClose}
                 aria-label="إغلاق"
                 title="إغلاق"
-                className={`group/close hidden sm:flex shrink-0 min-h-[40px] min-w-[40px] rounded-xl items-center justify-center transition-colors cursor-pointer ${
+                className={`group/close hidden sm:flex shrink-0 min-h-[44px] min-w-[44px] rounded-xl items-center justify-center transition-colors cursor-pointer ${
                   isLightHeader
-                    ? 'text-[#4F565B] hover:text-[#171C20] hover:bg-[#DDD0B8] dark:text-[#D0DBE2] dark:hover:text-white dark:hover:bg-[#233742]'
-                    : 'text-[#D0DBE2] hover:text-white hover:bg-white/10'
+                    ? 'text-[#6F6046] hover:text-[#1E2B33] hover:bg-[#F0E2C6] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] dark:hover:bg-[#264B53]'
+                    : 'text-[#A9B7C0] hover:text-white hover:bg-white/10'
                 }`}
               >
                 <X className="w-5 h-5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/close:rotate-90" />
@@ -1163,7 +1205,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
 
         {/* Scrollable Body */}
         <div
-          className={`flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y ${
+          className={`flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y ${
             printable ? 'print:overflow-visible print:max-h-none' : ''
           } ${bodyClassName}`}
         >
@@ -1173,7 +1215,7 @@ export const ModalShell: React.FC<ModalShellProps> = ({
         {/* Optional Sticky Footer */}
         {footer && (
           <div
-            className={`shrink-0 px-3 py-2.5 sm:px-5 sm:py-3 bg-[#FAF7F1] dark:bg-[#0E1A1D] border-t border-[#E3D9C6] dark:border-[#273E44] flex flex-wrap items-center justify-between gap-2 ${
+            className={`shrink-0 px-3 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:px-5 sm:py-3 bg-[#FBF3E2] dark:bg-[#1E2B33] border-t border-[#DECDA6] dark:border-[#345E67] flex flex-wrap items-center justify-between gap-2 ${
               printable ? 'no-print' : ''
             }`}
           >
@@ -1267,7 +1309,7 @@ export const DrawerShell: React.FC<DrawerShellProps> = ({
     >
       {/* Dimmed backdrop with gradual fade */}
       <div
-        className={`fixed inset-0 bg-[#0A171D]/75 dark:bg-[#071117]/85 md:bg-[#0A171D]/70 md:dark:bg-[#071117]/80 md:backdrop-blur-[3px] transition-opacity duration-[230ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none cursor-pointer ${
+        className={`fixed inset-0 bg-[#141E26]/75 dark:bg-[#141E26]/85 md:bg-[#141E26]/70 md:dark:bg-[#141E26]/80 md:backdrop-blur-[3px] transition-opacity duration-[230ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none cursor-pointer ${
           isVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
         }`}
         onClick={onClose}
@@ -1277,27 +1319,27 @@ export const DrawerShell: React.FC<DrawerShellProps> = ({
       {/* Drawer panel with smooth sliding motion */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`relative z-10 w-full ${sizeClass} bg-[#FFFFFF] dark:bg-[#142327] text-[#121817] dark:text-white h-[100dvh] atelier-modal-elevation border-r border-[#DDD1BC] dark:border-[#273E44] flex flex-col will-change-transform transition-transform duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+        className={`relative z-10 w-full ${sizeClass} bg-[#FFFCF5] dark:bg-[#244951] text-[#1E2B33] dark:text-[#F2F4F5] h-[100dvh] atelier-modal-elevation border-r border-[#DECDA6] dark:border-[#345E67] flex flex-col will-change-transform transition-transform duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
           isVisible ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="relative overflow-hidden shrink-0 bg-gradient-to-l from-[#0C2A24] via-[#123A32] to-[#164239] text-white px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 border-b border-[#C5963E]/38">
+        <div className="relative overflow-hidden shrink-0 bg-gradient-to-l from-[#1E2B33] via-[#1E2B33] to-[#264B53] text-[#FFFCF5] px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 border-b border-[#E08A3C]/38">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 atelier-silk-grid opacity-40" />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 inset-x-8 h-[1.5px] bg-gradient-to-l from-transparent via-[#E8C986]/75 to-transparent"
+            className="pointer-events-none absolute top-0 inset-x-8 h-[1.5px] bg-gradient-to-l from-transparent via-[#F0A85E]/75 to-transparent"
           />
           <div className="relative z-10 flex items-center justify-between gap-2.5 min-w-0 flex-1">
             <div className="flex items-center gap-3 min-w-0 flex-1">
               {icon && (
-                <div className="atelier-medallion w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-b from-[#1A5247] to-[#0E342C] border border-[#E8C986]/42 flex items-center justify-center shrink-0">
+                <div className="atelier-medallion w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-b from-[#264B53] to-[#1E2B33] border border-[#F0A85E]/42 flex items-center justify-center shrink-0">
                   {icon}
                 </div>
               )}
               <div className="min-w-0 flex-1">
-                <h3 className="text-sm sm:text-base font-black text-white break-words">{title}</h3>
+                <h3 className="text-sm sm:text-base font-black text-[#FFFCF5] break-words">{title}</h3>
                 {subtitle && (
-                  <p className="text-[11px] sm:text-xs text-[#D3E3DE] mt-0.5 break-words">{subtitle}</p>
+                  <p className="text-xs text-[#DFD4BA] mt-0.5 break-words">{subtitle}</p>
                 )}
               </div>
             </div>
@@ -1305,7 +1347,7 @@ export const DrawerShell: React.FC<DrawerShellProps> = ({
               type="button"
               onClick={onClose}
               aria-label="إغلاق"
-              className={`${headerActions ? 'sm:hidden ' : ''}shrink-0 min-h-[44px] min-w-[44px] sm:min-h-[40px] sm:min-w-[40px] rounded-xl text-[#D3E3DE] hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer`}
+              className={`${headerActions ? 'sm:hidden ' : ''}shrink-0 min-h-[44px] min-w-[44px] rounded-xl text-[#DFD4BA] hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer`}
             >
               <X className="w-5 h-5" />
             </button>
@@ -1319,7 +1361,7 @@ export const DrawerShell: React.FC<DrawerShellProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="إغلاق"
-                className="hidden sm:flex shrink-0 min-h-[40px] min-w-[40px] rounded-xl text-[#D3E3DE] hover:text-white hover:bg-white/10 items-center justify-center transition-colors cursor-pointer"
+                className="hidden sm:flex shrink-0 min-h-[44px] min-w-[44px] rounded-xl text-[#DFD4BA] hover:text-white hover:bg-white/10 items-center justify-center transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1332,7 +1374,7 @@ export const DrawerShell: React.FC<DrawerShellProps> = ({
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y">{children}</div>
 
         {footer && (
-          <div className="shrink-0 px-4 py-3 bg-[#FAF7F1] dark:bg-[#0E1A1D] border-t border-[#E3D9C6] dark:border-[#273E44]">
+          <div className="shrink-0 px-4 py-3 bg-[#FBF3E2] dark:bg-[#141E26] border-t border-[#DECDA6] dark:border-[#345E67]">
             {footer}
           </div>
         )}
@@ -1354,14 +1396,15 @@ export interface StatStripItem {
   value: React.ReactNode;
   tone?: 'default' | 'amber' | 'emerald' | 'rose' | 'sky';
   hint?: React.ReactNode;
+  className?: string;
 }
 
 const STAT_STRIP_TONES: Record<NonNullable<StatStripItem['tone']>, string> = {
-  default: 'text-[#171C20] dark:text-white',
-  amber: 'text-[#C86F32] dark:text-[#E5944D]',
-  emerald: 'text-[#177247] dark:text-[#4CD493]',
-  rose: 'text-[#BD2B3F] dark:text-[#EE687B]',
-  sky: 'text-[#154A52] dark:text-[#78D3DC]',
+  default: 'text-[#1E2B33] dark:text-[#F2F4F5]',
+  amber: 'text-[#A65C1B] dark:text-[#F0A85E]',
+  emerald: 'text-[#264B53] dark:text-[#A9B7C0]',
+  rose: 'text-[#B94A58] dark:text-[#E87E8B]',
+  sky: 'text-[#1E2B33] dark:text-[#A9B7C0]',
 };
 
 export const StatStrip: React.FC<{
@@ -1374,35 +1417,41 @@ export const StatStrip: React.FC<{
     (items.length === 2
       ? 'grid-cols-2'
       : items.length === 3
-      ? 'grid-cols-1 sm:grid-cols-3'
+      ? 'grid-cols-2 sm:grid-cols-3'
       : 'grid-cols-2 sm:grid-cols-4');
 
   return (
-    <div
-      className={`grid ${gridCols} gap-px bg-[#E3D9C6] dark:bg-[#273E44] border border-[#E3D9C6] dark:border-[#273E44] atelier-luxe-frame rounded-2xl overflow-hidden ${className}`}
-    >
-      {items.map((item, idx) => (
-        <div
-          key={idx}
-          className="bg-[#FFFFFF] dark:bg-[#142327] px-3 py-2.5 sm:px-4 sm:py-3.5 text-right min-w-0 transition-colors hover:bg-[#FAF7F1] dark:hover:bg-[#192C31]"
-        >
-          <div className="text-[11px] font-bold text-[#4F565B] dark:text-[#C8D8DE] leading-snug line-clamp-2 sm:line-clamp-none sm:truncate">
-            {item.label}
-          </div>
+    <div className={`grid ${gridCols} gap-3 ${className}`}>
+      {items.map((item, idx) => {
+        const autoThirdSpan =
+          !columnsClassName && items.length === 3 && idx === 2 ? 'col-span-2 sm:col-span-1' : '';
+        return (
           <div
-            className={`text-base sm:text-lg font-black tabular-nums mt-0.5 truncate ${
-              STAT_STRIP_TONES[item.tone || 'default']
-            }`}
+            key={idx}
+            className={`group relative overflow-hidden rounded-2xl border border-[#DECDA6] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#244951] atelier-luxe-frame p-3.5 sm:p-4 text-right min-w-0 transition-colors hover:bg-[#F5E9D0] dark:hover:bg-[#264B53] ${autoThirdSpan} ${item.className || ''}`}
           >
-            {item.value}
-          </div>
-          {item.hint && (
-            <div className="text-[11px] text-[#666B6E] dark:text-[#9CB2B9] mt-0.5 leading-snug line-clamp-2 sm:truncate">
-              {item.hint}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 inset-x-4 h-[1.5px] bg-gradient-to-l from-transparent via-[#E08A3C]/50 to-transparent opacity-45 group-hover:opacity-100 transition-opacity"
+            />
+            <div className="text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0] leading-snug line-clamp-2 sm:line-clamp-none">
+              {item.label}
             </div>
-          )}
-        </div>
-      ))}
+            <div
+              className={`ghorzah-kpi-num text-[15px] sm:text-lg font-extrabold tabular-nums leading-[1.25] py-0.5 mt-1 max-w-full overflow-hidden text-ellipsis ${
+                STAT_STRIP_TONES[item.tone || 'default']
+              }`}
+            >
+              {item.value}
+            </div>
+            {item.hint && (
+              <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0]/90 mt-0.5 leading-snug line-clamp-2 sm:line-clamp-none break-words">
+                {item.hint}
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 };
@@ -1417,25 +1466,25 @@ export const SectionHeading: React.FC<{
   actions?: React.ReactNode;
   className?: string;
 }> = ({ title, subtitle, icon, actions, className = '' }) => (
-  <div className={`relative flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#E3D9C6] dark:border-[#273E44] ${className}`}>
+  <div className={`relative flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#DECDA6] dark:border-[#345E67] ${className}`}>
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute bottom-[-1px] right-0 w-16 h-[2px] rounded-full bg-gradient-to-l from-[#C5963E] to-transparent dark:from-[#E8C986]"
+      className="pointer-events-none absolute bottom-[-1px] right-0 w-16 h-[2px] rounded-full bg-gradient-to-l from-[#E08A3C] to-transparent dark:from-[#F0A85E]"
     />
     <div className="flex items-center gap-2 min-w-0">
       {icon ? (
-        <span className="text-[#B58530] dark:text-[#E8C986] shrink-0 flex items-center justify-center">
+        <span className="text-[#A65C1B] dark:text-[#F0A85E] shrink-0 flex items-center justify-center">
           {icon}
         </span>
       ) : (
-        <span className="w-1.5 h-1.5 rotate-45 bg-[#C5963E] dark:bg-[#E8C986] shrink-0" aria-hidden="true" />
+        <span className="w-1.5 h-1.5 rotate-45 bg-[#E08A3C] dark:bg-[#F0A85E] shrink-0" aria-hidden="true" />
       )}
       <div className="min-w-0">
-        <h3 className="text-sm sm:text-base font-black text-[#121817] dark:text-white leading-snug">
+        <h3 className="text-sm sm:text-base font-black text-[#1E2B33] dark:text-[#F2F4F5] leading-snug">
           {title}
         </h3>
         {subtitle && (
-          <p className="text-[11px] sm:text-xs text-[#5A564D] dark:text-[#A9BCC2] mt-0.5">
+          <p className="text-xs text-[#6F6046] dark:text-[#A9B7C0] mt-0.5">
             {subtitle}
           </p>
         )}
@@ -1467,10 +1516,10 @@ export const OptionTile: React.FC<OptionTileProps> = React.memo(({
 }) => {
   const activeStyle =
     tone === 'sky'
-      ? 'border-[#123E35] bg-[#123E35]/10 dark:bg-[#194A40]/45 dark:border-[#52BFC9]/80 text-[#121817] dark:text-white ring-1 ring-[#123E35]/22'
+      ? 'border-[#1E2B33] bg-[#E6ECEF]/45 dark:bg-[#264B53]/45 dark:border-[#345E67]/80 text-[#1E2B33] dark:text-[#F2F4F5] ring-1 ring-[#1E2B33]/22'
       : tone === 'navy'
-      ? 'border-[#0C2A24] bg-gradient-to-b from-[#175146] to-[#0E362E] text-white dark:border-[#E8C986]'
-      : 'border-[#C5963E] bg-[#C5963E]/10 dark:bg-[#C5963E]/18 dark:border-[#E8C986] text-[#121817] dark:text-white ring-1 ring-[#C5963E]/28';
+      ? 'border-[#1E2B33] bg-gradient-to-b from-[#264B53] to-[#1E2B33] text-[#FFFCF5] dark:border-[#F0A85E]'
+      : 'border-[#E08A3C] bg-[#E08A3C]/12 dark:bg-[#E08A3C]/18 dark:border-[#F0A85E] text-[#1E2B33] dark:text-[#F2F4F5] ring-1 ring-[#E08A3C]/28';
 
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (!disabled) {
@@ -1495,7 +1544,7 @@ export const OptionTile: React.FC<OptionTileProps> = React.memo(({
       className={`text-right rounded-xl border transition-[transform,border-color,background-color,box-shadow] duration-150 cursor-pointer select-none min-h-[44px] active:scale-[0.985] atelier-luxe-frame ${
         selected
           ? activeStyle + ' shadow-sm'
-          : 'border-[#E3D9C6] dark:border-[#273E44] bg-[#FFFFFF] dark:bg-[#142327] text-[#121817] dark:text-[#D3E0E4] hover:border-[#C5963E]/70 dark:hover:border-[#D4B272]/65 hover:bg-[#FAF7F1] dark:hover:bg-[#1A2D32] hover:-translate-y-0.5'
+          : 'border-[#DECDA6] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#244951] text-[#1E2B33] dark:text-[#A9B7C0] hover:border-[#E08A3C]/70 dark:hover:border-[#F0A85E]/65 hover:bg-[#F5E9D0] dark:hover:bg-[#264B53] hover:-translate-y-0.5'
       } ${className}`}
       {...rest}
     >
@@ -1508,13 +1557,13 @@ export const OptionTile: React.FC<OptionTileProps> = React.memo(({
  * Unified Order Wizard Primitives (Shared across all 6 Garment Order Modals)
  * -------------------------------------------------------------------------- */
 export const ORDER_MODAL_BODY_CLASS =
-  'p-0 flex flex-col !overflow-hidden bg-[#F5F0E6] dark:bg-[#0C1719]';
+  'p-0 flex flex-col !overflow-hidden bg-[#FBF3E2] dark:bg-[#141E26]';
 export const ORDER_MODAL_VIEWPORT_CLASS =
   'flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain px-2.5 sm:px-5 lg:px-6 py-3 sm:py-4 pb-6 space-y-3 sm:space-y-4 focus:outline-none';
 export const ORDER_MODAL_CARD_CLASS =
-  'bg-[#FFFFFF] dark:bg-[#142327] rounded-2xl border border-[#E3D9C6] dark:border-[#273E44] p-3.5 sm:p-5 atelier-luxe-frame';
+  'bg-[#FFFCF5] dark:bg-[#244951] rounded-2xl border border-[#DECDA6] dark:border-[#345E67] p-3.5 sm:p-5 atelier-luxe-frame';
 export const ORDER_MODAL_INSET_CLASS =
-  'bg-[#FAF7F1] dark:bg-[#0E1A1D] rounded-xl border border-[#E3D9C6] dark:border-[#273E44]';
+  'bg-[#FBF3E2] dark:bg-[#141E26] rounded-xl border border-[#DECDA6] dark:border-[#345E67]';
 
 /**
  * Compact VIP Urgent toggle placed cleanly inside ModalShell headerActions across all tailoring modals.
@@ -1525,17 +1574,17 @@ export const OrderUrgentHeaderToggle: React.FC<{
   className?: string;
 }> = ({ checked, onChange, className = '' }) => (
   <label
-    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-xl border text-[11px] sm:text-xs font-black cursor-pointer transition-colors shrink-0 whitespace-nowrap select-none ${
+    className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] rounded-xl border text-xs font-black cursor-pointer transition-colors shrink-0 whitespace-nowrap select-none ${
       checked
-        ? 'bg-[#D83E53] border-[#F594A1]/60 text-white shadow-xs'
-        : 'bg-white/10 hover:bg-white/15 border-white/20 text-[#F5C7CE]'
+        ? 'bg-[#B94A58] border-[#F7E7E1]/60 text-white shadow-xs'
+        : 'bg-white/10 hover:bg-white/15 border-white/20 text-[#F7E7E1]'
     } ${className}`}
   >
     <input
       type="checkbox"
       checked={checked}
       onChange={(e) => onChange(e.target.checked)}
-      className="w-3.5 h-3.5 accent-[#D83E53] rounded cursor-pointer shrink-0"
+      className="w-4 h-4 accent-[#B94A58] rounded cursor-pointer shrink-0"
     />
     <span className="hidden sm:inline">مستعجل VIP</span>
     <span className="sm:hidden">VIP</span>
@@ -1597,37 +1646,37 @@ export const OrderWizardStepper: React.FC<OrderWizardStepperProps> = ({
 
   const activeBtnCls =
     tone === 'sky'
-      ? 'bg-[#154A52] text-white border border-[#52BFC9]/50 shadow-xs'
+      ? 'bg-[#1E2B33] text-white border border-[#A9B7C0]/50 shadow-xs'
       : tone === 'emerald'
-      ? 'bg-[#154A52] text-white border border-[#4CD493]/50 shadow-xs'
-      : 'bg-[#154A52] dark:bg-[#B87542] text-white border border-[#E5944D]/55 shadow-xs';
+      ? 'bg-[#1E2B33] text-white border border-[#A9B7C0]/50 shadow-xs'
+      : 'bg-[#1E2B33] dark:bg-[#E08A3C] text-[#FFFCF5] dark:text-[#1E2B33] border border-[#E08A3C]/55 shadow-xs';
 
   const activeBadgeCls =
     tone === 'sky'
-      ? 'bg-[#226B76] text-white dark:bg-white dark:text-[#154A52]'
+      ? 'bg-[#264B53] text-white dark:bg-white dark:text-[#1E2B33]'
       : tone === 'emerald'
-      ? 'bg-[#1F8F5A] text-white dark:bg-white dark:text-[#177247]'
-      : 'bg-[#806237] text-white dark:bg-white dark:text-[#694E28]';
+      ? 'bg-[#264B53] text-white dark:bg-white dark:text-[#1E2B33]'
+      : 'bg-[#E08A3C] text-[#1E2B33] dark:bg-[#1E2B33] dark:text-[#F0A85E]';
 
   const passedBtnCls =
     tone === 'sky'
-      ? 'bg-[#154A52]/10 dark:bg-[#1E616B]/30 text-[#154A52] dark:text-[#78D3DC] border border-[#154A52]/30 dark:border-[#52BFC9]/35 hover:bg-[#154A52]/15'
+      ? 'bg-[#E6ECEF]/65 dark:bg-[#264B53]/40 text-[#1E2B33] dark:text-[#A9B7C0] border border-[#264B53]/30 dark:border-[#345E67]/35 hover:bg-[#E6ECEF]'
       : tone === 'emerald'
-      ? 'bg-[#1F8F5A]/10 dark:bg-[#4CD493]/15 text-[#177247] dark:text-[#4CD493] border border-[#1F8F5A]/30 dark:border-[#4CD493]/35 hover:bg-[#1F8F5A]/15'
-      : 'bg-[#CC7233]/12 dark:bg-[#E5944D]/15 text-[#9E4F1B] dark:text-[#F0B173] border border-[#CC7233]/35 dark:border-[#E5944D]/35 hover:bg-[#CC7233]/18';
+      ? 'bg-[#E6ECEF]/65 dark:bg-[#264B53]/40 text-[#1E2B33] dark:text-[#A9B7C0] border border-[#264B53]/30 dark:border-[#345E67]/35 hover:bg-[#E6ECEF]'
+      : 'bg-[#F5DCBB]/55 dark:bg-[#E08A3C]/15 text-[#A65C1B] dark:text-[#F0A85E] border border-[#E08A3C]/38 dark:border-[#E08A3C]/35 hover:bg-[#F5DCBB]/80';
 
   const passedBadgeCls =
     tone === 'sky'
-      ? 'bg-[#154A52] text-white'
+      ? 'bg-[#264B53] text-white'
       : tone === 'emerald'
-      ? 'bg-[#1F8F5A] text-white'
-      : 'bg-[#806237] text-white';
+      ? 'bg-[#264B53] text-white'
+      : 'bg-[#A65C1B] text-white';
 
   const progressPct = steps.length > 0 ? Math.min(100, Math.max(0, (currentStep / steps.length) * 100)) : 0;
 
   return (
     <div
-      className={`relative bg-[#FAF7F1] dark:bg-[#0E1A1D] border-b border-[#E3D9C6] dark:border-[#273E44] shrink-0 ${className}`}
+      className={`relative bg-[#FBF3E2] dark:bg-[#141E26] border-b border-[#DECDA6] dark:border-[#345E67] shrink-0 ${className}`}
     >
       <div
         ref={setContainerRef}
@@ -1655,35 +1704,35 @@ export const OrderWizardStepper: React.FC<OrderWizardStepperProps> = ({
                   }
                   onStepClick(s.step);
                 }}
-                className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11.5px] sm:text-xs font-bold transition-all cursor-pointer active:scale-[0.98] whitespace-nowrap min-h-[36px] ${
+                className={`flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer active:scale-[0.98] whitespace-nowrap min-h-[44px] ${
                   isActive
                     ? activeBtnCls
                     : isPassed
                     ? passedBtnCls
-                    : 'bg-[#FFFFFF] dark:bg-[#142327] text-[#3F4745] dark:text-[#C8D8DE] border border-[#E3D9C6] dark:border-[#273E44] hover:border-[#C5963E]/60 hover:bg-[#F5F0E6] dark:hover:bg-[#1B2F34]'
+                    : 'bg-[#FFFCF5] dark:bg-[#244951] text-[#1E2B33] dark:text-[#A9B7C0] border border-[#DECDA6] dark:border-[#345E67] hover:border-[#E08A3C]/60 hover:bg-[#F5E9D0] dark:hover:bg-[#264B53]'
                 }`}
               >
                 <span
-                  className={`w-5 h-5 rounded-md flex items-center justify-center text-[10.5px] font-black shrink-0 tabular-nums ${
+                  className={`w-5 h-5 rounded-md flex items-center justify-center text-xs font-black shrink-0 tabular-nums ${
                     isActive
                       ? activeBadgeCls
                       : isPassed
                       ? passedBadgeCls
-                      : 'bg-[#EFE8DA] dark:bg-[#1D3238] text-[#4F565B] dark:text-[#C8D8DE]'
+                      : 'bg-[#F0E2C6] dark:bg-[#264B53] text-[#6F6046] dark:text-[#A9B7C0]'
                   }`}
                 >
                   {isPassed ? <Check className="w-3 h-3 stroke-[3]" /> : s.step}
                 </span>
-                <span className="truncate">{s.label}</span>
+                <span>{s.label}</span>
               </button>
             );
           })}
         </div>
       </div>
       {/* Sleek Step Progress Track */}
-      <div className="h-[2.5px] w-full bg-[#E3D9C6]/65 dark:bg-[#1E3338] overflow-hidden">
+      <div className="h-[2.5px] w-full bg-[#DECDA6]/65 dark:bg-[#345E67] overflow-hidden">
         <div
-          className="h-full bg-gradient-to-l from-[#C5963E] to-[#123E35] dark:from-[#E8C986] dark:to-[#4CD493] transition-[width] duration-200"
+          className="h-full bg-gradient-to-l from-[#E08A3C] to-[#1E2B33] dark:from-[#F0A85E] dark:to-[#E08A3C] transition-[width] duration-200"
           style={{ width: `${progressPct}%` }}
         />
       </div>
@@ -1741,7 +1790,7 @@ export const OrderWizardFooter: React.FC<OrderWizardFooterProps> = ({
         السابق
       </Button>
 
-      <div className="min-w-0 text-[11px] sm:text-xs text-[#4F565B] dark:text-[#A6B6C0] font-bold tabular-nums text-center truncate px-1">
+      <div className="min-w-0 text-xs text-[#6F6046] dark:text-[#A9B7C0] font-bold tabular-nums text-center px-1">
         <span className="md:hidden">
           {currentStep} من {totalSteps}
         </span>

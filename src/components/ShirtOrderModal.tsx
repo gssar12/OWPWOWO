@@ -6,8 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
-  DollarSign,
-  Flame,
+  Clock,
   Layers,
   Phone,
   RotateCcw,
@@ -15,6 +14,7 @@ import {
   Shirt,
   SlidersHorizontal,
   User,
+  Wallet,
   X,
 } from 'lucide-react';
 import {
@@ -38,7 +38,7 @@ import {
 } from '../data/shirtOptions';
 import { findMatchingClient } from '../data/yalakModels';
 import { ORDER_STATUS_CONFIG } from '../data/mockData';
-import { getCurrencySymbol } from '../utils/currency';
+import { getCurrencySymbol, formatNumber } from '../utils/currency';
 import { cmToInch, inchToCm } from '../utils/unitConverter';
 import {
   findFabricColorMatch,
@@ -652,11 +652,11 @@ export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
             : 'طلب تفصيل قميص رجالي جديد'
         }
         subtitle="خطوات مرتبة لتسجيل العميل والمقاسات أولاً ثم الموديل والقماش والسعر"
-        icon={<Shirt className="w-5 h-5 text-[#F0B173]" />}
+        icon={<Shirt className="w-5 h-5 text-[#F0A85E]" />}
         headerTone="navy"
         badge={
           isUrgent ? (
-            <StatusBadge tone="rose" size="xs" icon={<Flame className="w-3 h-3" />}>
+            <StatusBadge tone="rose" size="xs" icon={<Clock className="w-3 h-3" />}>
               مستعجل VIP
             </StatusBadge>
           ) : undefined
@@ -739,13 +739,13 @@ export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
           {currentStep === 1 && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start animate-in fade-in duration-150">
               <section className={`lg:col-span-5 ${ORDER_MODAL_CARD_CLASS} space-y-4`}>
-                <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#E6EDF2] dark:border-[#243842] pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#E6EDF2] dark:border-[#345E67] pb-3">
                   <div className="min-w-0">
                     <h3 className="text-base font-extrabold text-stone-900 dark:text-white flex items-center gap-2">
-                      <User className="w-4 h-4 text-[#154A52] dark:text-[#78D3DC]" />
+                      <User className="w-4 h-4 text-[#1E2B33] dark:text-[#A9B7C0]" />
                       <span>الخطوة 1: بيانات العميل</span>
                     </h3>
-                    <p className="text-xs text-stone-500 dark:text-[#93A1AA] mt-0.5">
+                    <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5">
                       اختر عميلاً مسجلاً لاستيراد مقاسات القميص السابقة، أو أدخل بيانات عميل جديد
                     </p>
                   </div>
@@ -785,7 +785,7 @@ export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
                             <div className="text-xs font-black text-stone-900 dark:text-white truncate">
                               {c.name}
                             </div>
-                            <div className="text-[11px] text-stone-500 dark:text-[#93A1AA] tabular-nums" dir="ltr">
+                            <div className="text-[11px] text-stone-500 dark:text-[#A9B7C0] tabular-nums" dir="ltr">
                               {c.phone}
                             </div>
                           </div>
@@ -850,13 +850,13 @@ export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
 
               {/* Shirt Measurements Card */}
               <section className={`lg:col-span-7 ${ORDER_MODAL_CARD_CLASS} space-y-4`}>
-                <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#E6EDF2] dark:border-[#243842] pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#E6EDF2] dark:border-[#345E67] pb-3">
                   <div className="min-w-0">
                     <h3 className="text-base font-extrabold text-stone-900 dark:text-white flex items-center gap-2">
-                      <Ruler className="w-4 h-4 text-[#CC7233] dark:text-[#E5944D]" />
+                      <Ruler className="w-4 h-4 text-[#E08A3C] dark:text-[#E08A3C]" />
                       <span>مقاسات القميص الرجالي</span>
                     </h3>
-                    <p className="text-xs text-stone-500 dark:text-[#93A1AA] mt-0.5 tabular-nums">
+                    <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5 tabular-nums">
                       تم إدخال {recordedCount} من {SHIRT_MEASUREMENT_FIELDS.length} مقاسات — التحويل بين السم والإنش يتم تلقائياً
                     </p>
                   </div>
@@ -890,7 +890,7 @@ export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
                           placeholder={measurements.unit === 'cm' ? field.placeholderCm : field.placeholderInch}
                           className="kh-input pl-11 font-black tabular-nums"
                         />
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-[#93A1AA] font-bold pointer-events-none">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-[#A9B7C0] font-bold pointer-events-none">
                           {measurements.unit === 'cm' ? 'سم' : 'إنش'}
                         </span>
                       </div>
@@ -920,12 +920,12 @@ export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
                 {/* Live Front SVG Preview */}
                 <div className={`lg:col-span-5 lg:sticky lg:top-0 ${ORDER_MODAL_CARD_CLASS} space-y-3`}>
-                  <div className="flex items-center justify-between gap-2 border-b border-[#E6EDF2] dark:border-[#243842] pb-2.5">
+                  <div className="flex items-center justify-between gap-2 border-b border-[#E6EDF2] dark:border-[#345E67] pb-2.5">
                     <div>
                       <h4 className="text-xs font-black text-stone-950 dark:text-white">
                         معاينة القميص الأمامية
                       </h4>
-                      <p className="text-[11px] text-stone-500 dark:text-[#93A1AA]">
+                      <p className="text-[11px] text-stone-500 dark:text-[#A9B7C0]">
                         تحديث فوري للياقة والأساور والجيب والأزرار واللون
                       </p>
                     </div>
@@ -936,7 +936,7 @@ export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
                     />
                   </div>
 
-                  <div className="studio-svg-stage atelier-swatch-stage rounded-2xl bg-[#F5F0E6]/75 dark:bg-[#0B1C19] border border-[#E2D8C4] dark:border-[#1E3B35] p-2.5 sm:p-3 flex items-center justify-center min-h-[240px] sm:min-h-[340px]">
+                  <div className="studio-svg-stage atelier-swatch-stage rounded-2xl bg-[#FBF3E2]/75 dark:bg-[#0B1C19] border border-[#DECDA6] dark:border-[#1E3B35] p-2.5 sm:p-3 flex items-center justify-center min-h-[240px] sm:min-h-[340px]">
                     <ShirtPreviewSVG design={deferredDesign} showStudioControls />
                   </div>
 
@@ -973,13 +973,13 @@ export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
           {/* STEP 3: Fabric Source & Meters */}
           {currentStep === 3 && (
             <div className={`${ORDER_MODAL_CARD_CLASS} space-y-4 animate-in fade-in duration-150`}>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E6EDF2] dark:border-[#243842] pb-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E6EDF2] dark:border-[#345E67] pb-3">
                 <div>
                   <h3 className="text-base font-extrabold text-stone-900 dark:text-white flex items-center gap-2">
-                    <Layers className="w-4 h-4 text-[#154A52] dark:text-[#78D3DC]" />
+                    <Layers className="w-4 h-4 text-[#1E2B33] dark:text-[#A9B7C0]" />
                     <span>الخطوة 3: القماش والمصدر</span>
                   </h3>
-                  <p className="text-xs text-stone-500 dark:text-[#93A1AA] mt-0.5">
+                  <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5">
                     اختر القماش من مخزون المشغل لخصم الأمتار تلقائياً، أو أدخل تفاصيل قماش العميل
                   </p>
                 </div>
@@ -1016,14 +1016,14 @@ export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
                               <div className="text-xs font-black text-stone-900 dark:text-white truncate">
                                 {fab.name}
                               </div>
-                              <div className="text-[11px] text-stone-500 dark:text-[#93A1AA]">
+                              <div className="text-[11px] text-stone-500 dark:text-[#A9B7C0]">
                                 {fab.color || 'متنوع'} · متاح{' '}
                                 <strong className="tabular-nums text-emerald-700 dark:text-emerald-400">
                                   {fab.quantity} م
                                 </strong>
                               </div>
                             </div>
-                            {active && <Check className="w-4 h-4 text-[#154A52] dark:text-[#78D3DC] shrink-0" />}
+                            {active && <Check className="w-4 h-4 text-[#1E2B33] dark:text-[#A9B7C0] shrink-0" />}
                           </OptionTile>
                         );
                       })}
@@ -1063,7 +1063,7 @@ export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
                       كمية القماش المطلوبة (متر)
                     </label>
                     {!isMetersManual && !isEditing ? (
-                      <span className="text-[11px] font-bold text-[#154A52] dark:text-[#78D3DC] tabular-nums">
+                      <span className="text-[11px] font-bold text-[#1E2B33] dark:text-[#A9B7C0] tabular-nums">
                         تلقائي ({autoShirtMeters} م)
                       </span>
                     ) : (
@@ -1073,7 +1073,7 @@ export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
                           setIsMetersManual(false);
                           setFabricMeters(autoShirtMeters);
                         }}
-                        className="text-[11px] font-black text-[#CC7233] hover:underline cursor-pointer tabular-nums"
+                        className="text-[11px] font-black text-[#E08A3C] hover:underline cursor-pointer tabular-nums"
                       >
                         حساب تلقائي ({autoShirtMeters} م)
                       </button>
@@ -1139,12 +1139,12 @@ export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
           {/* STEP 4: Pricing, Payment Method, Dates & Status */}
           {currentStep === 4 && (
             <div className={`${ORDER_MODAL_CARD_CLASS} space-y-4 animate-in fade-in duration-150`}>
-              <div className="pb-3 border-b border-[#E6EDF2] dark:border-[#243842]">
+              <div className="pb-3 border-b border-[#E6EDF2] dark:border-[#345E67]">
                 <h3 className="text-base font-extrabold text-stone-900 dark:text-white flex items-center gap-2">
-                  <DollarSign className="w-4 h-4 text-[#CC7233] dark:text-[#E5944D]" />
+                  <Wallet className="w-4 h-4 text-[#E08A3C] dark:text-[#F0A85E]" />
                   <span>الخطوة 4: السعر، الدفع، والمواعيد</span>
                 </h3>
-                <p className="text-xs text-stone-500 dark:text-[#93A1AA] mt-0.5">
+                <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5">
                   حدد إجمالي السعر والعربون وطريقة الدفع ومواعيد التسليم وحالة التنفيذ
                 </p>
               </div>
@@ -1165,7 +1165,7 @@ export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
                       }
                       className="kh-input pl-11 text-base font-black tabular-nums"
                     />
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-[#93A1AA] font-bold">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-[#A9B7C0] font-bold">
                       {currencySymbol}
                     </span>
                   </div>
@@ -1186,7 +1186,7 @@ export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
                       }
                       className="kh-input pl-11 text-base font-black !text-emerald-700 dark:!text-emerald-400 tabular-nums disabled:opacity-65"
                     />
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-[#93A1AA] font-bold">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-stone-500 dark:text-[#A9B7C0] font-bold">
                       {currencySymbol}
                     </span>
                   </div>
@@ -1195,14 +1195,14 @@ export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setDeposit(0)}
-                        className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#0C161D] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#525E68] dark:text-[#A6B6C0] cursor-pointer"
+                        className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#F0E2C6] dark:bg-[#141E26] hover:bg-[#E5D4B0] text-[11px] font-bold text-[#7A6B50] dark:text-[#A9B7C0] cursor-pointer"
                       >
                         بدون (0)
                       </button>
                       <button
                         type="button"
                         onClick={() => setDeposit(parseFloat((numTotalPrice * 0.5).toFixed(2)))}
-                        className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#EDF2F6] dark:bg-[#0C161D] hover:bg-[#DCE5EC] text-[11px] font-bold text-[#154A52] dark:text-[#78D3DC] cursor-pointer"
+                        className="px-2.5 py-1.5 min-h-[34px] sm:px-2 sm:py-0.5 sm:min-h-0 rounded-lg bg-[#F0E2C6] dark:bg-[#141E26] hover:bg-[#E5D4B0] text-[11px] font-bold text-[#1E2B33] dark:text-[#A9B7C0] cursor-pointer"
                       >
                         نصف (50%)
                       </button>
@@ -1221,7 +1221,7 @@ export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
                     المبلغ المتبقي
                   </label>
                   <div className="min-h-[44px] px-4 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-500/35 rounded-xl flex items-center justify-between text-base font-black text-amber-900 dark:text-amber-300 tabular-nums">
-                    <span>{numRemaining.toLocaleString()}</span>
+                    <span>{formatNumber(numRemaining)}</span>
                     <span className="text-xs font-bold text-amber-700 dark:text-amber-400">{currencySymbol}</span>
                   </div>
                 </div>
@@ -1250,7 +1250,7 @@ export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[#E6EDF2] dark:border-[#243842] space-y-4">
+              <div className="pt-3 border-t border-[#E6EDF2] dark:border-[#345E67] space-y-4">
                 <OrderDatesFieldGroup
                   receivedDate={receivedDate}
                   deliveryDate={deliveryDate}
@@ -1297,13 +1297,13 @@ export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
           {/* STEP 5: Full Review */}
           {currentStep === 5 && (
             <div className={`${ORDER_MODAL_CARD_CLASS} space-y-4 animate-in fade-in duration-150`}>
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E6EDF2] dark:border-[#243842]">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E6EDF2] dark:border-[#345E67]">
                 <div>
                   <h3 className="text-base font-extrabold text-stone-900 dark:text-white flex items-center gap-2">
                     <ClipboardCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     <span>الخطوة 5: مراجعة الطلب وتأكيده</span>
                   </h3>
-                  <p className="text-xs text-stone-500 dark:text-[#93A1AA] mt-0.5">
+                  <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5">
                     تأكد من صحة المقاسات والتصميم والحسابات قبل الاعتماد النهائي
                   </p>
                 </div>
@@ -1318,7 +1318,7 @@ export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
                     <ShirtPreviewSVG design={normalizedDesign} />
                   </div>
                   <h4 className="font-extrabold text-sm text-stone-900 dark:text-white">قميص رجالي مفصّل</h4>
-                  <p className="text-xs text-stone-500 dark:text-[#93A1AA] mt-0.5">
+                  <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5">
                     {normalizedDesign.collarName} · {normalizedDesign.cuffName}
                   </p>
                 </div>
@@ -1331,11 +1331,11 @@ export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
 
                   <div className={`p-3 ${ORDER_MODAL_INSET_CLASS} space-y-1`}>
                     <div className="flex items-center justify-between">
-                      <span className="text-stone-500 dark:text-[#93A1AA] font-bold">العميل:</span>
+                      <span className="text-stone-500 dark:text-[#A9B7C0] font-bold">العميل:</span>
                       <strong className="text-stone-900 dark:text-white text-sm">{clientName}</strong>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-stone-500 dark:text-[#93A1AA] font-bold">الجوال:</span>
+                      <span className="text-stone-500 dark:text-[#A9B7C0] font-bold">الجوال:</span>
                       <span dir="ltr" className="font-semibold text-stone-900 dark:text-white tabular-nums">{clientPhone}</span>
                     </div>
                   </div>
@@ -1364,7 +1364,7 @@ export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
                     <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-0.5 tabular-nums">
                       <span>تاريخ الاستلام: <strong className="text-stone-900 dark:text-white">{receivedDate}</strong></span>
                       <span className="text-[#D4DEE5] dark:text-[#3E5358]" aria-hidden="true">·</span>
-                      <span>تاريخ التسليم: <strong className="text-[#154A52] dark:text-[#E5944D]">{deliveryDate}</strong></span>
+                      <span>تاريخ التسليم: <strong className="text-[#1E2B33] dark:text-[#F0A85E]">{deliveryDate}</strong></span>
                     </div>
                   </div>
 
@@ -1372,16 +1372,16 @@ export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
                     <div>
                       <span className="text-stone-600 dark:text-stone-300 block text-[11px]">الإجمالي / العربون:</span>
                       <strong className="text-stone-900 dark:text-white text-base">
-                        {numTotalPrice.toLocaleString()} {currencySymbol}
+                        {formatNumber(numTotalPrice)} {currencySymbol}
                       </strong>
                       <span className="text-emerald-700 dark:text-emerald-400 text-xs font-bold mr-2">
-                        (عربون: {numDeposit.toLocaleString()} {currencySymbol})
+                        (عربون: {formatNumber(numDeposit)} {currencySymbol})
                       </span>
                     </div>
                     <div className="text-left">
-                      <span className="text-stone-500 dark:text-[#93A1AA] block text-[11px]">المتبقي:</span>
+                      <span className="text-stone-500 dark:text-[#A9B7C0] block text-[11px]">المتبقي:</span>
                       <strong className="text-amber-900 dark:text-amber-300 text-base">
-                        {numRemaining.toLocaleString()} {currencySymbol}
+                        {formatNumber(numRemaining)} {currencySymbol}
                       </strong>
                     </div>
                   </div>

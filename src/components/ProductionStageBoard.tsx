@@ -23,6 +23,7 @@ import { isYalakOrder } from '../data/yalakModels';
 import { isShirtOrder } from '../data/shirtOptions';
 import { isPantsOrder } from '../data/pantsOptions';
 import { getSuitPieceList, isSuitOrder } from '../data/suitOptions';
+import { getCurrencySymbol, formatCount, formatNumber } from '../utils/currency';
 import { calculateOrderFinancials } from '../utils/orderFinancials';
 import {
   getDeliveryScheduleInfo,
@@ -35,7 +36,11 @@ import { Button, EmptyState } from './ui/DesignSystem';
 import { Atelier3DShears, BespokeGarmentSilhouette } from './ui/AtelierCraftVectors';
 import { toast } from './ui/ToastNotification';
 import { copyTextToClipboard } from '../utils/clipboard';
-import ordersTailoringHeroImg from '../assets/images/orders_tailoring_hero_v2_1798130217626.jpg';
+import atelierReceivedImg from '../assets/images/ghurza_petrol_atelier_hero_1798299651870.jpg';
+import ordersTailoringHeroImg from '../assets/images/ghurza_orders_craft_4k_1798299654514.jpg';
+import stageSewingImg from '../assets/images/ghurza_stage_sewing_4k_1798351353230.jpg';
+import stageFittingImg from '../assets/images/ghurza_stage_fitting_4k_1798351344602.jpg';
+import stageReadyImg from '../assets/images/ghurza_stage_ready_4k_1798351354552.jpg';
 
 interface ProductionStageBoardProps {
   orders: Order[];
@@ -63,6 +68,8 @@ interface StageColumnDef {
   accentText: string;
   topStripe: string;
   barColor: string;
+  coverImage: string;
+  coverAlt: string;
   icon: React.FC<{ className?: string }>;
 }
 
@@ -73,9 +80,11 @@ const PRODUCTION_STAGES: StageColumnDef[] = [
     shortTitle: 'استلام',
     nextStatus: 'cutting',
     nextLabel: 'بدء القص',
-    accentText: 'text-amber-700 dark:text-amber-400',
-    topStripe: 'bg-gradient-to-l from-amber-500 to-amber-400/50',
-    barColor: 'bg-amber-500',
+    accentText: 'text-[#A65C1B] dark:text-[#F0A85E]',
+    topStripe: 'bg-gradient-to-l from-[#E08A3C] to-[#F0A85E]/70',
+    barColor: 'bg-[#E08A3C]',
+    coverImage: atelierReceivedImg,
+    coverAlt: 'استقبال الطلبات وتجهيز الأقمشة في الدار',
     icon: ClipboardList,
   },
   {
@@ -84,9 +93,11 @@ const PRODUCTION_STAGES: StageColumnDef[] = [
     shortTitle: 'القص',
     nextStatus: 'sewing',
     nextLabel: 'نقل للخياطة',
-    accentText: 'text-[#154A52] dark:text-[#78D3DC]',
-    topStripe: 'bg-gradient-to-l from-[#154A52] to-[#3B8B96]/60',
-    barColor: 'bg-[#154A52] dark:bg-[#2C8894]',
+    accentText: 'text-[#264B53] dark:text-[#A9C7CE]',
+    topStripe: 'bg-gradient-to-l from-[#1E2B33] via-[#264B53] to-[#3F707A]',
+    barColor: 'bg-[#264B53] dark:bg-[#5B8E98]',
+    coverImage: ordersTailoringHeroImg,
+    coverAlt: 'قص الأقمشة بدقة على طاولة التفصيل',
     icon: Scissors,
   },
   {
@@ -95,9 +106,11 @@ const PRODUCTION_STAGES: StageColumnDef[] = [
     shortTitle: 'الخياطة',
     nextStatus: 'fitting',
     nextLabel: 'تحويل للبروفة',
-    accentText: 'text-[#1E616B] dark:text-[#78D3DC]',
-    topStripe: 'bg-gradient-to-l from-[#1E616B] to-[#52BFC9]/55',
-    barColor: 'bg-[#1E616B] dark:bg-[#3B9BA6]',
+    accentText: 'text-[#1E2B33] dark:text-[#F0A85E]',
+    topStripe: 'bg-gradient-to-l from-[#244951] via-[#E08A3C]/75 to-[#C79A3B]/60',
+    barColor: 'bg-[#345E67] dark:bg-[#C79A3B]',
+    coverImage: stageSewingImg,
+    coverAlt: 'حياكة وتجميع تفاصيل الثوب بخيوط الحرير',
     icon: Sparkles,
   },
   {
@@ -106,9 +119,11 @@ const PRODUCTION_STAGES: StageColumnDef[] = [
     shortTitle: 'البروفة',
     nextStatus: 'ready',
     nextLabel: 'اعتماد الجاهزية',
-    accentText: 'text-[#9E4F1B] dark:text-[#F0B173]',
-    topStripe: 'bg-gradient-to-l from-[#B55E24] to-[#E5944D]/55',
-    barColor: 'bg-[#806237] dark:bg-[#C4A265]',
+    accentText: 'text-[#8E4F37] dark:text-[#E09F84]',
+    topStripe: 'bg-gradient-to-l from-[#A65C1B] to-[#C8845B]/70',
+    barColor: 'bg-[#B87355] dark:bg-[#D18F6C]',
+    coverImage: stageFittingImg,
+    coverAlt: 'صالون البروفة والقياس النهائي للعميل',
     icon: Clock,
   },
   {
@@ -117,9 +132,11 @@ const PRODUCTION_STAGES: StageColumnDef[] = [
     shortTitle: 'جاهز',
     nextStatus: 'delivered',
     nextLabel: 'تأكيد التسليم',
-    accentText: 'text-emerald-700 dark:text-emerald-300',
-    topStripe: 'bg-gradient-to-l from-emerald-500 to-emerald-400/50',
-    barColor: 'bg-emerald-500',
+    accentText: 'text-[#217860] dark:text-[#5CD1B0]',
+    topStripe: 'bg-gradient-to-l from-[#217860] via-[#5CD1B0]/70 to-[#E08A3C]/50',
+    barColor: 'bg-[#217860] dark:bg-[#5CD1B0]',
+    coverImage: stageReadyImg,
+    coverAlt: 'ثوب مكوي وجاهز للتسليم بغلاف الدار الفاخر',
     icon: CheckCircle2,
   },
 ];
@@ -228,7 +245,7 @@ const BoardOrderCard: React.FC<BoardOrderCardProps> = React.memo(({
   })();
 
   const formattedRack = order.fabricLocation?.trim()
-    ? order.fabricLocation.trim().startsWith('رف')
+    ? /^(ال)?رف(\s|$)/.test(order.fabricLocation.trim())
       ? order.fabricLocation.trim()
       : `رف ${order.fabricLocation.trim()}`
     : null;
@@ -248,12 +265,12 @@ const BoardOrderCard: React.FC<BoardOrderCardProps> = React.memo(({
   return (
     <div
       onClick={() => onOpenOrder(order)}
-      className={`atelier-row-card group relative rounded-[18px] bg-gradient-to-b from-[#FEFCF7] via-[#FBF7EE] to-[#F6EFE1] dark:from-[#1B2C36] dark:via-[#17262F] dark:to-[#132028] border overflow-hidden cursor-pointer transition-[transform,border-color,box-shadow] duration-200 ease-out motion-reduce:transition-none motion-reduce:hover:translate-y-0 hover:-translate-y-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.46),0_3px_12px_-7px_rgba(21,36,44,0.1)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_6px_18px_-10px_rgba(0,0,0,0.45)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.56),0_12px_24px_-14px_rgba(21,74,82,0.18)] dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.055),0_16px_30px_-14px_rgba(0,0,0,0.65)] ${
+      className={`content-visibility-auto atelier-row-card group relative rounded-[18px] bg-[#FFFCF5] dark:bg-[#244951] border overflow-hidden cursor-pointer transition-[transform,border-color,box-shadow] duration-200 ease-out motion-reduce:transition-none motion-reduce:hover:translate-y-0 hover:-translate-y-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_3px_12px_-7px_rgba(30,43,51,0.1)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_6px_18px_-10px_rgba(0,0,0,0.45)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_12px_24px_-14px_rgba(30,43,51,0.18)] dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.055),0_16px_30px_-14px_rgba(0,0,0,0.65)] ${
         isOverdue
-          ? 'border-rose-400/70 dark:border-rose-500/45 hover:border-rose-500/90'
+          ? 'border-[#B94A58]/70 dark:border-[#B94A58]/50 hover:border-[#B94A58]'
           : schedule.isDueToday
-          ? 'border-amber-500/70 dark:border-amber-400/45 hover:border-amber-500/90'
-          : 'border-[#DFD2BA]/95 dark:border-[#283E49]/95 hover:border-[#CC7233]/65 dark:hover:border-[#E5944D]/60'
+          ? 'border-[#B87355]/70 dark:border-[#B87355]/55 hover:border-[#B87355]'
+          : 'border-[#DECDA6] dark:border-[#345E67] hover:border-[#E08A3C] dark:hover:border-[#F0A85E]/70'
       }`}
     >
       {(isOverdue || schedule.isDueToday || order.isUrgent) ? (
@@ -261,19 +278,19 @@ const BoardOrderCard: React.FC<BoardOrderCardProps> = React.memo(({
           aria-hidden="true"
           className={`h-[2px] w-full ${
             isOverdue
-              ? 'bg-gradient-to-l from-rose-500/85 via-rose-400/70 to-transparent'
-              : 'bg-gradient-to-l from-[#CC7233] via-[#E5944D]/80 to-transparent'
+              ? 'bg-gradient-to-l from-[#B94A58] via-[#DFB1A6] to-transparent'
+              : 'bg-gradient-to-l from-[#B87355] via-[#E08A3C]/80 to-transparent'
           }`}
         />
       ) : order.status === 'ready' ? (
         <div
           aria-hidden="true"
-          className="h-[2px] w-full bg-gradient-to-l from-emerald-500/75 via-emerald-400/45 to-transparent"
+          className="h-[2px] w-full bg-gradient-to-l from-[#264B53] via-[#5CD1B0]/55 to-transparent"
         />
       ) : (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 inset-x-6 h-[1.5px] bg-gradient-to-l from-transparent via-[#CC7233]/55 dark:via-[#F0B173]/45 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"
+          className="pointer-events-none absolute top-0 inset-x-6 h-[1.5px] bg-gradient-to-l from-transparent via-[#E08A3C]/65 dark:via-[#F0A85E]/55 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"
         />
       )}
 
@@ -283,7 +300,7 @@ const BoardOrderCard: React.FC<BoardOrderCardProps> = React.memo(({
           <OrderFabricSwatch order={order} size="sm" />
           <div className="min-w-0 flex-1">
             <div
-              className="text-[13px] font-black text-[#121920] dark:text-white group-hover:text-[#154A52] dark:group-hover:text-[#F5C794] transition-colors truncate leading-snug"
+              className="text-[13px] font-black text-[#1E2B33] dark:text-[#F2F4F5] group-hover:text-[#264B53] dark:group-hover:text-[#F0A85E] transition-colors truncate leading-snug"
               title={order.clientName}
             >
               {order.clientName}
@@ -291,21 +308,21 @@ const BoardOrderCard: React.FC<BoardOrderCardProps> = React.memo(({
             <div className="flex items-center gap-1.5 mt-1 flex-wrap">
               <bdi
                 dir="ltr"
-                className="font-mono inline-flex items-center px-1.5 py-0.5 rounded-md bg-[#EFE6D4]/85 dark:bg-[#0F1B23]/85 border border-[#DFD2BA]/80 dark:border-[#293E4A] text-[#9E4F1B] dark:text-[#F0B173] text-[10px] font-black tabular-nums shrink-0"
+                className="font-mono inline-flex items-center px-1.5 py-0.5 rounded-md bg-[#F0E2C6]/80 dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-[#A65C1B] dark:text-[#F0A85E] text-[10px] font-black tabular-nums shrink-0"
               >
                 #{order.orderNumber}
               </bdi>
               <span
                 className={`inline-flex items-center gap-1 text-[11px] font-bold shrink-0 ${
                   yalak
-                    ? 'text-[#154A52] dark:text-[#78D3DC]'
+                    ? 'text-[#1E2B33] dark:text-[#A9B7C0]'
                     : shirt
                     ? 'text-emerald-700 dark:text-emerald-300'
                     : suit
-                    ? 'text-[#154A52] dark:text-[#78D3DC]'
+                    ? 'text-[#1E2B33] dark:text-[#A9B7C0]'
                     : pants
-                    ? 'text-[#9E4F1B] dark:text-[#F0B173]'
-                    : 'text-[#9E4F1B] dark:text-[#F0B173]'
+                    ? 'text-[#A65C1B] dark:text-[#F0A85E]'
+                    : 'text-[#A65C1B] dark:text-[#F0A85E]'
                 }`}
               >
                 <BespokeGarmentSilhouette type={garmentVectorType} className="w-3.5 h-3.5 shrink-0" />
@@ -320,7 +337,7 @@ const BoardOrderCard: React.FC<BoardOrderCardProps> = React.memo(({
           <div className="text-[11px] text-[#4C453B] dark:text-[#C5D1D9] leading-relaxed flex items-center gap-1.5 flex-wrap">
             {order.isUrgent && (
               <span className="inline-flex items-center gap-1 text-rose-700 dark:text-rose-400 font-black">
-                <Flame className="w-3 h-3 shrink-0" />
+                <Clock className="w-3 h-3 shrink-0" />
                 <span>مستعجل</span>
                 <span className="text-[#CFC2AB] dark:text-[#354B56]" aria-hidden="true">·</span>
               </span>
@@ -329,7 +346,7 @@ const BoardOrderCard: React.FC<BoardOrderCardProps> = React.memo(({
           </div>
 
           {craftSignature && (
-            <div className="text-[10.5px] font-medium text-[#694E28] dark:text-[#F0B173] truncate">
+            <div className="text-[10.5px] font-medium text-[#694E28] dark:text-[#F0A85E] truncate">
               {craftSignature}
             </div>
           )}
@@ -339,10 +356,10 @@ const BoardOrderCard: React.FC<BoardOrderCardProps> = React.memo(({
               {getSuitPieceList(order.suitDetails).map((piece) => (
                 <span
                   key={piece.key}
-                  className="inline-flex items-center gap-1 text-[#5C5347] dark:text-[#C5CDD2] font-bold"
+                  className="inline-flex items-center gap-1 text-[#5C5347] dark:text-[#A9B7C0] font-bold"
                 >
                   <span>{piece.label}:</span>
-                  <span className="text-[#154A52] dark:text-[#78D3DC] font-black">
+                  <span className="text-[#1E2B33] dark:text-[#A9B7C0] font-black">
                     {ORDER_STATUS_CONFIG[piece.status]?.label || piece.status}
                   </span>
                 </span>
@@ -360,7 +377,7 @@ const BoardOrderCard: React.FC<BoardOrderCardProps> = React.memo(({
               type="button"
               onClick={(e) => onCopyPhone(order, e)}
               title="نسخ رقم الجوال"
-              className="inline-flex items-center gap-1 text-[#6B6254] dark:text-[#93A1AA] hover:text-[#154A52] dark:hover:text-[#F0B173] tabular-nums font-medium min-w-0 truncate cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1 text-[#6B6254] dark:text-[#A9B7C0] hover:text-[#1E2B33] dark:hover:text-[#F0A85E] tabular-nums font-medium min-w-0 truncate cursor-pointer transition-colors"
             >
               <span dir="ltr" className="truncate">{order.clientPhone}</span>
               {isPhoneCopied ? (
@@ -374,24 +391,29 @@ const BoardOrderCard: React.FC<BoardOrderCardProps> = React.memo(({
           )}
 
           <span
-            className={`font-black tabular-nums shrink-0 ${
+            className={`inline-flex items-center gap-1 font-black tabular-nums shrink-0 ${
               fin.remainingPrice > 0
-                ? 'text-[#A8531B] dark:text-[#F5C794]'
+                ? 'text-[#A8531B] dark:text-[#F0A85E]'
                 : 'text-emerald-700 dark:text-emerald-400'
             }`}
           >
-            {fin.remainingPrice > 0
-              ? `متبقي ${fin.remainingPrice.toLocaleString()} ${currencySymbol}`
-              : 'مسدد ✓'}
+            {fin.remainingPrice > 0 ? (
+              `متبقي ${formatNumber(fin.remainingPrice)} ${currencySymbol}`
+            ) : (
+              <>
+                <span>مسدد</span>
+                <Check className="w-3 h-3 shrink-0" />
+              </>
+            )}
           </span>
         </div>
 
-        <div className="h-[2.5px] w-full rounded-full bg-[#E5D9C3] dark:bg-[#223540] overflow-hidden">
+        <div className="h-[2.5px] w-full rounded-full bg-[#F0E2C6] dark:bg-[#141E26] overflow-hidden">
           <div
             className={`h-full rounded-full transition-[width] duration-300 ${
               fin.remainingPrice === 0
-                ? 'bg-emerald-500'
-                : 'bg-gradient-to-l from-[#CC7233] to-[#F0B173]'
+                ? 'bg-[#264B53]'
+                : 'bg-gradient-to-l from-[#B87355] to-[#E08A3C]'
             }`}
             style={{ width: `${paidPct}%` }}
           />
@@ -403,10 +425,10 @@ const BoardOrderCard: React.FC<BoardOrderCardProps> = React.memo(({
               schedule.tone === 'rose'
                 ? 'text-rose-700 dark:text-rose-400'
                 : schedule.tone === 'amber'
-                ? 'text-[#A8531B] dark:text-[#F5C794]'
+                ? 'text-[#A8531B] dark:text-[#F0A85E]'
                 : schedule.tone === 'sky'
-                ? 'text-[#154A52] dark:text-[#78D3DC]'
-                : 'text-[#5C5347] dark:text-[#C5CDD2]'
+                ? 'text-[#1E2B33] dark:text-[#A9B7C0]'
+                : 'text-[#5C5347] dark:text-[#A9B7C0]'
             }`}
           >
             <Calendar className="w-3 h-3 shrink-0 opacity-75" />
@@ -433,7 +455,7 @@ const BoardOrderCard: React.FC<BoardOrderCardProps> = React.memo(({
           variant="primary"
           size="md"
           fullWidth
-          className="text-xs min-h-[38px] rounded-xl shadow-[0_4px_12px_-5px_rgba(21,74,82,0.45)] dark:shadow-[0_4px_12px_-5px_rgba(204,114,51,0.45)]"
+          className="text-xs min-h-[38px] rounded-xl shadow-[0_4px_12px_-5px_rgba(30,43,51,0.45)] dark:shadow-[0_4px_12px_-5px_rgba(204,114,51,0.45)]"
           rightIcon={<ArrowLeft className="w-3.5 h-3.5 shrink-0" />}
           onClick={() => onUpdateStatus(order.id, stageDef.nextStatus)}
         >
@@ -446,7 +468,7 @@ const BoardOrderCard: React.FC<BoardOrderCardProps> = React.memo(({
               <button
                 type="button"
                 onClick={() => onOpenQuickPos(order)}
-                className="flex-1 min-h-[34px] rounded-xl hover:bg-amber-50/90 dark:hover:bg-amber-500/15 text-[#9E4F1B] dark:text-[#F0B173] flex items-center justify-center cursor-pointer transition-colors"
+                className="flex-1 min-h-[34px] rounded-xl hover:bg-amber-50/90 dark:hover:bg-amber-500/15 text-[#A65C1B] dark:text-[#F0A85E] flex items-center justify-center cursor-pointer transition-colors"
                 title="تحصيل دفعة / سند قبض"
                 aria-label="تحصيل دفعة"
               >
@@ -458,7 +480,7 @@ const BoardOrderCard: React.FC<BoardOrderCardProps> = React.memo(({
               <button
                 type="button"
                 onClick={() => onOpenBarcodeModal(order)}
-                className="flex-1 min-h-[34px] rounded-xl hover:bg-[#EAE0CC] dark:hover:bg-[#233742] text-[#154A52] dark:text-[#F0B173] flex items-center justify-center cursor-pointer transition-colors"
+                className="flex-1 min-h-[34px] rounded-xl hover:bg-[#EAE0CC] dark:hover:bg-[#264B53] text-[#1E2B33] dark:text-[#F0A85E] flex items-center justify-center cursor-pointer transition-colors"
                 title="باركود وتتبع الطلب"
                 aria-label="باركود وتتبع الطلب"
               >
@@ -654,7 +676,7 @@ export const ProductionStageBoard: React.FC<ProductionStageBoardProps> = ({
   if (pipelineSummary.activeCount === 0) {
     return (
       <EmptyState
-        icon={<Atelier3DShears className="w-7 h-7" />}
+        icon={<Scissors className="w-5 h-5" />}
         backdropImage={ordersTailoringHeroImg}
         backdropAlt="طاولة قص وتفصيل الثياب الرجالية الفاخرة"
         title="لا توجد طلبيات نشطة في خط الإنتاج حالياً"
@@ -676,44 +698,44 @@ export const ProductionStageBoard: React.FC<ProductionStageBoardProps> = ({
   return (
     <div className="space-y-4 sm:space-y-5">
       {/* Compact Serene Pipeline Summary Ribbon */}
-      <div className="bg-gradient-to-b from-[#FEFCF7] to-[#F6EFE1] dark:from-[#1A2A33] dark:to-[#15232B] rounded-2xl border border-[#DFD2BA]/95 dark:border-[#283D47] px-4 py-3.5 sm:px-5 space-y-3 text-xs shadow-[0_3px_14px_-8px_rgba(21,27,31,0.08)] dark:shadow-[0_6px_18px_-10px_rgba(0,0,0,0.45)]">
+      <div className="bg-[#FFFCF5] dark:bg-[#244951] rounded-2xl border border-[#DECDA6] dark:border-[#345E67] px-4 py-3.5 sm:px-5 space-y-3 text-xs shadow-[0_3px_14px_-8px_rgba(30,43,51,0.08)] dark:shadow-[0_6px_18px_-10px_rgba(0,0,0,0.45)]">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3 text-[#4C555C] dark:text-[#C8D6DF] font-bold">
+          <div className="flex flex-wrap items-center gap-3 text-[#1E2B33] dark:text-[#E5D7BC] font-bold">
             <span>
               على خط الإنتاج:{' '}
-              <strong className="text-[#121920] dark:text-white tabular-nums font-black">
+              <strong className="text-[#1E2B33] dark:text-[#F2F4F5] tabular-nums font-black">
                 {pipelineSummary.activeCount}
               </strong>{' '}
               طلب
             </span>
             {pipelineSummary.urgentCount > 0 && (
               <>
-                <span className="text-[#CFC2AB] dark:text-[#354B56]" aria-hidden="true">·</span>
-                <span className="text-rose-700 dark:text-rose-400 tabular-nums">
+                <span className="text-[#D1BC8E] dark:text-[#264B53]" aria-hidden="true">·</span>
+                <span className="text-[#8E4F37] dark:text-[#E09F84] tabular-nums">
                   {pipelineSummary.urgentCount} مستعجل
                 </span>
               </>
             )}
             {pipelineSummary.overdueCount > 0 && (
               <>
-                <span className="text-[#CFC2AB] dark:text-[#354B56]" aria-hidden="true">·</span>
-                <span className="text-rose-700 dark:text-rose-400 tabular-nums font-black">
+                <span className="text-[#D1BC8E] dark:text-[#264B53]" aria-hidden="true">·</span>
+                <span className="text-[#B94A58] dark:text-[#E87E8B] tabular-nums font-black">
                   {pipelineSummary.overdueCount} متأخر عن الموعد
                 </span>
               </>
             )}
           </div>
-          <div className="text-[#5C5347] dark:text-[#B4C4CE] font-bold tabular-nums">
+          <div className="text-[#7A6B50] dark:text-[#B9AD95] font-bold tabular-nums">
             ذمم خط الإنتاج:{' '}
-            <strong className="text-[#A8531B] dark:text-[#F5C794] font-black">
-              {pipelineSummary.totalRemaining.toLocaleString()} {currencySymbol}
+            <strong className="text-[#A65C1B] dark:text-[#F0A85E] font-black">
+              {formatNumber(pipelineSummary.totalRemaining)} {currencySymbol}
             </strong>
           </div>
         </div>
 
         {/* Proportional 5-stage pipeline load bar */}
         <div className="space-y-2">
-          <div className="h-2.5 w-full rounded-full bg-[#E8DEC9] dark:bg-[#0E1A22] overflow-hidden flex gap-0.5 p-0.5">
+          <div className="h-2.5 w-full rounded-full bg-[#F0E2C6] dark:bg-[#141E26] overflow-hidden flex gap-0.5 p-0.5">
             {PRODUCTION_STAGES.map((stage) => {
               const count = (stageBuckets.get(stage.status) || []).length;
               if (count === 0) return null;
@@ -728,14 +750,14 @@ export const ProductionStageBoard: React.FC<ProductionStageBoardProps> = ({
               );
             })}
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10.5px] font-bold text-[#6B6254] dark:text-[#93A1AA]">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10.5px] font-bold text-[#7A6B50] dark:text-[#B9AD95]">
             {PRODUCTION_STAGES.map((stage) => {
               const count = (stageBuckets.get(stage.status) || []).length;
               return (
                 <span key={stage.status} className="inline-flex items-center gap-1.5 tabular-nums">
                   <span className={`w-2 h-2 rounded-full ${stage.barColor}`} />
                   <span>{stage.shortTitle}:</span>
-                  <strong className="text-[#121920] dark:text-white font-black">{count}</strong>
+                  <strong className="text-[#1E2B33] dark:text-[#F2F4F5] font-black">{count}</strong>
                 </span>
               );
             })}
@@ -745,7 +767,7 @@ export const ProductionStageBoard: React.FC<ProductionStageBoardProps> = ({
 
       {/* Mobile View (< lg): Touch Stage Selector + Focused Stage Stack */}
       <div className="lg:hidden space-y-3.5">
-        <div className="bg-gradient-to-b from-[#FEFCF7] to-[#F6EFE1] dark:from-[#1A2A33] dark:to-[#15232B] rounded-2xl p-2 border border-[#DFD2BA]/95 dark:border-[#283D47]">
+        <div className="bg-[#FFFCF5] dark:bg-[#244951] rounded-2xl p-2 border border-[#DECDA6] dark:border-[#345E67]">
           <div className="grid grid-cols-2 sm:flex sm:flex-nowrap sm:overflow-x-auto no-scrollbar items-center gap-1.5">
             {PRODUCTION_STAGES.map((stage) => {
               const count = (stageBuckets.get(stage.status) || []).length;
@@ -758,8 +780,8 @@ export const ProductionStageBoard: React.FC<ProductionStageBoardProps> = ({
                   onClick={() => startTransition(() => setMobileSelectedStage(stage.status))}
                   className={`min-h-[44px] px-3 sm:px-3.5 rounded-xl flex items-center justify-between sm:justify-start gap-2 text-xs font-black whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-[#154A52] dark:bg-[#85673B] text-white border border-[#154A52] dark:border-[#C4A265] shadow-xs'
-                      : 'bg-[#F3EBD9]/80 dark:bg-[#0E1A22] text-[#252D33] dark:text-[#C8D6DF] border border-[#DFD2BA] dark:border-[#283D47]'
+                      ? 'bg-[#264B53] dark:bg-[#A65C1B] text-white border border-[#E08A3C]/70 shadow-xs'
+                      : 'bg-[#F0E2C6]/65 dark:bg-[#141E26] text-[#1E2B33] dark:text-[#E5D7BC] border border-[#D1BC8E] dark:border-[#345E67]'
                   }`}
                 >
                   <span className="inline-flex items-center gap-1.5 min-w-0">
@@ -770,7 +792,7 @@ export const ProductionStageBoard: React.FC<ProductionStageBoardProps> = ({
                     className={`min-w-[22px] h-5 px-1.5 rounded-md text-[10.5px] font-black flex items-center justify-center tabular-nums shrink-0 ${
                       isSelected
                         ? 'bg-white/20 text-white'
-                        : 'bg-[#E6DAC4] dark:bg-[#1E313B] text-[#5C5347] dark:text-[#A4B6C2]'
+                        : 'bg-[#FFFCF5] dark:bg-[#244951] text-[#7A6B50] dark:text-[#B9AD95]'
                     }`}
                   >
                     {count}
@@ -781,9 +803,43 @@ export const ProductionStageBoard: React.FC<ProductionStageBoardProps> = ({
           </div>
         </div>
 
+        {/* Mobile Active Stage 4K Editorial Spotlight */}
+        <div className="relative h-[88px] rounded-2xl overflow-hidden border border-[#DECDA6] dark:border-[#345E67] bg-[#141E26] shadow-[0_10px_24px_-16px_rgba(20,30,38,0.55)]">
+          <img
+            src={activeMobileStageDef.coverImage}
+            alt={activeMobileStageDef.coverAlt}
+            loading="eager"
+            decoding="async"
+            className="absolute inset-0 w-full h-full object-cover object-center opacity-85"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-l from-[#141E26]/92 via-[#1E2B33]/72 to-[#141E26]/35"
+          />
+          <div aria-hidden="true" className={`absolute top-0 inset-x-0 h-[2px] ${activeMobileStageDef.topStripe}`} />
+          <div className="relative z-10 h-full px-4 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-[#1E2B33]/85 border border-[#E08A3C]/45 text-[#F0A85E] flex items-center justify-center shrink-0">
+                <activeMobileStageDef.icon className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <h3 className="text-sm font-black text-[#FFFCF5] truncate">
+                  {activeMobileStageDef.title}
+                </h3>
+                <p className="text-[11px] font-semibold text-[#D5E1E6] tabular-nums">
+                  المتبقي: {formatNumber((pipelineSummary.columnTotals.get(activeMobileStageDef.status)?.remaining) || 0)} {currencySymbol}
+                </p>
+              </div>
+            </div>
+            <span className="px-2.5 py-1 rounded-xl bg-[#141E26]/80 border border-[#E08A3C]/45 text-xs font-black text-[#F0A85E] tabular-nums shrink-0">
+              {activeMobileOrders.length} طلب
+            </span>
+          </div>
+        </div>
+
         <div className="space-y-3">
           {activeMobileOrders.length === 0 ? (
-            <div className="bg-[#FAF5EA] dark:bg-[#17262F] rounded-2xl border border-dashed border-[#D6C7AC] dark:border-[#2C424E] p-9 text-center text-xs font-semibold text-[#6B6254] dark:text-[#93A1AA]">
+            <div className="bg-[#FFFCF5] dark:bg-[#244951] rounded-2xl border border-[#DECDA6] dark:border-[#345E67] p-9 text-center text-xs font-semibold text-[#7A6B50] dark:text-[#B9AD95]">
               لا توجد طلبيات حالياً في مرحلة «{activeMobileStageDef.title}».
             </div>
           ) : (
@@ -795,7 +851,7 @@ export const ProductionStageBoard: React.FC<ProductionStageBoardProps> = ({
                   onClick={() =>
                     handleLoadMoreStage(activeMobileStageDef.status, activeMobileOrders.length)
                   }
-                  className="w-full py-2.5 px-3 rounded-xl bg-[#FEFCF7] dark:bg-[#17262F] hover:bg-[#EFE5D2] dark:hover:bg-[#223540] border border-[#DACDB5] dark:border-[#2C424E] text-xs font-black text-[#154A52] dark:text-[#F0B173] transition-colors cursor-pointer"
+                  className="w-full py-2.5 px-3 rounded-xl bg-[#FFFCF5] dark:bg-[#244951] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] border border-[#D1BC8E] dark:border-[#345E67] text-xs font-black text-[#264B53] dark:text-[#F0A85E] transition-colors cursor-pointer"
                 >
                   عرض المزيد ({activeMobileOrders.length - visibleMobileOrders.length} طلب إضافي)
                 </button>
@@ -822,38 +878,51 @@ export const ProductionStageBoard: React.FC<ProductionStageBoardProps> = ({
             <section
               key={stage.status}
               aria-label={stage.title}
-              className="bg-[#EFE7D6]/65 dark:bg-[#0D1820]/85 rounded-2xl border border-[#DFD2BA]/90 dark:border-[#223540] p-2.5 flex flex-col gap-3 min-h-[360px]"
+              className="bg-[#F0E2C6]/55 dark:bg-[#141E26]/92 rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] p-2.5 flex flex-col gap-3 min-h-[380px]"
             >
-              {/* Column Header */}
-              <div className="relative bg-gradient-to-b from-[#FEFCF7] to-[#F7F1E4] dark:from-[#1B2C36] dark:to-[#15232B] rounded-xl border border-[#DFD2BA]/90 dark:border-[#293E4A] overflow-hidden shadow-[0_2px_8px_-5px_rgba(21,27,31,0.08)]">
-                <div aria-hidden="true" className={`h-[2.5px] w-full ${stage.topStripe}`} />
-                <div className="px-3 py-2.5 space-y-1.5">
-                  <div className="flex items-center justify-between gap-2">
+              {/* Luxury 4K Craft Vignette Column Header */}
+              <div className="group/col relative bg-[#FFFCF5] dark:bg-[#244951] rounded-xl border border-[#DECDA6] dark:border-[#345E67] overflow-hidden shadow-[0_6px_18px_-10px_rgba(20,30,38,0.28)]">
+                <div className="relative h-[74px] w-full overflow-hidden bg-[#141E26]">
+                  <img
+                    src={stage.coverImage}
+                    alt={stage.coverAlt}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover object-center opacity-88 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/col:scale-[1.06]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-[#141E26]/94 via-[#1E2B33]/58 to-[#141E26]/22"
+                  />
+                  <div aria-hidden="true" className={`absolute top-0 inset-x-0 h-[2px] ${stage.topStripe}`} />
+                  <div className="absolute inset-x-2.5 bottom-2 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <Icon className={`w-4 h-4 shrink-0 ${stage.accentText}`} />
-                      <h3 className="text-xs font-black text-[#121920] dark:text-white truncate">
+                      <span className="w-6 h-6 rounded-lg bg-[#1E2B33]/85 border border-[#E08A3C]/45 text-[#F0A85E] flex items-center justify-center shrink-0">
+                        <Icon className="w-3.5 h-3.5" />
+                      </span>
+                      <h3 className="text-xs font-black text-[#FFFCF5] truncate drop-shadow-xs">
                         {stage.title}
                       </h3>
                     </div>
-                    <span className="px-2 py-0.5 rounded-lg bg-[#EFE6D4]/90 dark:bg-[#0F1B23] border border-[#DFD2BA]/80 dark:border-[#293E4A] text-[11px] font-black text-[#5C5347] dark:text-[#C8D6DF] tabular-nums leading-none shrink-0">
+                    <span className="px-2 py-0.5 rounded-lg bg-[#141E26]/85 border border-[#E08A3C]/45 text-[11px] font-black text-[#F0A85E] tabular-nums leading-none shrink-0 backdrop-blur-[2px]">
                       {list.length}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-1.5 text-[10.5px] text-[#6B6254] dark:text-[#8CA0AC] tabular-nums">
-                    <span>المتبقي: {colTotals.remaining.toLocaleString()} {currencySymbol}</span>
-                    {colTotals.urgentOrLate > 0 && (
-                      <span className="text-rose-700 dark:text-rose-400 font-black">
-                        {colTotals.urgentOrLate} أولوية
-                      </span>
-                    )}
-                  </div>
+                </div>
+                <div className="px-3 py-2 flex items-center justify-between gap-1.5 text-[10.5px] font-bold text-[#6F6046] dark:text-[#C5D2D8] tabular-nums bg-[#FFFCF5] dark:bg-[#244951]">
+                  <span>المتبقي: {formatNumber(colTotals.remaining)} {currencySymbol}</span>
+                  {colTotals.urgentOrLate > 0 && (
+                    <span className="text-[#B94A58] dark:text-[#E87E8B] font-black">
+                      {colTotals.urgentOrLate} أولوية
+                    </span>
+                  )}
                 </div>
               </div>
 
               {/* Column Cards */}
               <div className="space-y-3 flex-1">
                 {list.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-[#D6C7AC]/85 dark:border-[#263A45] py-12 px-3 text-center text-[11px] font-medium text-[#7D7261] dark:text-[#7D8F9B]">
+                  <div className="rounded-xl border border-[#DECDA6]/80 dark:border-[#345E67]/75 bg-[#FFFCF5]/55 dark:bg-[#1E2B33]/45 py-12 px-3 text-center text-[11px] font-medium text-[#7A6B50] dark:text-[#A9B7C0]">
                     لا توجد طلبات في هذه المرحلة
                   </div>
                 ) : (
@@ -863,7 +932,7 @@ export const ProductionStageBoard: React.FC<ProductionStageBoardProps> = ({
                       <button
                         type="button"
                         onClick={() => handleLoadMoreStage(stage.status, list.length)}
-                        className="w-full py-2.5 px-3 rounded-xl bg-[#FEFCF7] dark:bg-[#17262F] hover:bg-[#EFE5D2] dark:hover:bg-[#223540] border border-[#DACDB5] dark:border-[#2C424E] text-[11px] font-black text-[#154A52] dark:text-[#F0B173] transition-colors cursor-pointer"
+                        className="w-full py-2.5 px-3 rounded-xl bg-[#FFFCF5] dark:bg-[#244951] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] border border-[#D1BC8E] dark:border-[#345E67] text-[11px] font-black text-[#264B53] dark:text-[#F0A85E] transition-colors cursor-pointer"
                       >
                         عرض المزيد (+{remainingCount})
                       </button>
