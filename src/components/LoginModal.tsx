@@ -209,6 +209,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const [demoClaimPass, setDemoClaimPass] = useState('');
   const [showDemoClaimPass, setShowDemoClaimPass] = useState(true);
   const [copiedDemoPass, setCopiedDemoPass] = useState(false);
+  const [legalDocModal, setLegalDocModal] = useState<'privacy' | 'terms' | null>(null);
 
   // Desktop cursor lighting & depth parallax state (throttled via requestAnimationFrame)
   const [pointerOffset, setPointerOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -1175,7 +1176,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   );
 
   const hasDemoShortcut = Boolean(demoWorkshopInfo && demoWorkshopInfo.isActive);
-  const hasStressShortcut = Boolean(stressWorkshopInfo && stressWorkshopInfo.isActive);
+  const hasStressShortcut = Boolean(import.meta.env.DEV && stressWorkshopInfo && stressWorkshopInfo.isActive);
 
   return (
     <div
@@ -2777,13 +2778,29 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 )}
               </main>
 
-              {/* تذييل الثقة الهادئ */}
-              <footer className="mt-5 lg:mt-0 pt-4 border-t border-[#E8DFCE] dark:border-[#345E67] flex items-center justify-between gap-2 text-[11px] text-[#5B6569] dark:text-[#A9B7C0]">
+              {/* تذييل الثقة الهادئ وروابط الخصوصية والشروط */}
+              <footer className="mt-5 lg:mt-0 pt-4 border-t border-[#E8DFCE] dark:border-[#345E67] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5B6569] dark:text-[#A9B7C0]">
                 <span className="inline-flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-[#264B53] dark:text-[#A9B7C0] shrink-0" />
                   <span>اتصال مشفر وجلسة محمية</span>
                 </span>
-                <span className="text-[#888E91] dark:text-[#A9B7C0] font-medium">منصة غُرزة</span>
+                <div className="inline-flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setLegalDocModal('privacy')}
+                    className="text-[#5B6569] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F0A85E] underline-offset-4 hover:underline transition-colors cursor-pointer font-medium"
+                  >
+                    سياسة الخصوصية
+                  </button>
+                  <span className="text-[#C8BCA5] dark:text-[#345E67]" aria-hidden="true">•</span>
+                  <button
+                    type="button"
+                    onClick={() => setLegalDocModal('terms')}
+                    className="text-[#5B6569] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F0A85E] underline-offset-4 hover:underline transition-colors cursor-pointer font-medium"
+                  >
+                    شروط الاستخدام
+                  </button>
+                </div>
               </footer>
 
               {/* نافذة مساعدة نسيان كلمة المرور (ورقة أصلية ناعمة على الجوال) */}
@@ -2852,6 +2869,117 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       className="w-full min-h-[54px] lg:min-h-[50px] px-5 py-3 rounded-2xl bg-[#0E2C33] hover:bg-[#133A43] dark:bg-[#264B53] dark:hover:bg-[#1E6E5B] text-[#FBF3E2] border border-[#C6A276]/45 text-sm lg:text-xs font-bold transition-colors cursor-pointer active:scale-[0.985]"
                     >
                       العودة لتسجيل الدخول
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* نافذة سياسة الخصوصية وشروط الاستخدام */}
+              {legalDocModal && (
+                <div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={legalDocModal === 'privacy' ? 'سياسة الخصوصية' : 'شروط الاستخدام'}
+                  className="absolute inset-0 rounded-t-[32px] lg:rounded-none bg-[#FAF7F2] dark:bg-[#141E26] z-30 px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-8 flex flex-col justify-between text-right atelier-fade-slide overflow-hidden"
+                >
+                  <div className="flex items-center justify-between border-b border-[#DDD0B8] dark:border-[#345E67] pb-3.5 shrink-0">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-9 h-9 rounded-xl bg-white dark:bg-[#244951] border border-[#E2DACB] dark:border-[#345E67] text-[#8C6134] dark:text-[#F0A85E] flex items-center justify-center shrink-0">
+                        <ShieldCheck className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <h2 className="text-sm sm:text-base font-bold text-[#0E2C33] dark:text-[#F2F4F5]">
+                          {legalDocModal === 'privacy' ? 'سياسة الخصوصية وحماية البيانات' : 'شروط وأحكام استخدام منصة غُرزة'}
+                        </h2>
+                        <p className="text-[11px] text-[#5B6569] dark:text-[#A9B7C0]">
+                          منصة غُرزة السحابية لإدارة مشاغل الخياطة
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setLegalDocModal(null)}
+                      className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-[#5B6569] hover:text-[#0E2C33] hover:bg-[#E6DBC7] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] dark:hover:bg-[#264B53] transition-colors cursor-pointer"
+                      aria-label="إغلاق"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-2 py-3 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setLegalDocModal('privacy')}
+                      className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-colors cursor-pointer border ${
+                        legalDocModal === 'privacy'
+                          ? 'bg-[#0E2C33] text-[#FBF3E2] border-[#C6A276]/50 dark:bg-[#264B53]'
+                          : 'bg-white text-[#5B6569] border-[#E2DACB] hover:text-[#0E2C33] dark:bg-[#1E2B33] dark:text-[#A9B7C0] dark:border-[#345E67]'
+                      }`}
+                    >
+                      سياسة الخصوصية
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLegalDocModal('terms')}
+                      className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-colors cursor-pointer border ${
+                        legalDocModal === 'terms'
+                          ? 'bg-[#0E2C33] text-[#FBF3E2] border-[#C6A276]/50 dark:bg-[#264B53]'
+                          : 'bg-white text-[#5B6569] border-[#E2DACB] hover:text-[#0E2C33] dark:bg-[#1E2B33] dark:text-[#A9B7C0] dark:border-[#345E67]'
+                      }`}
+                    >
+                      شروط الاستخدام
+                    </button>
+                  </div>
+
+                  <div className="flex-1 overflow-y-auto space-y-3.5 pl-1 py-1 text-xs leading-relaxed text-[#425056] dark:text-[#C4D0D6]">
+                    {legalDocModal === 'privacy' ? (
+                      <>
+                        <div className="p-3.5 rounded-2xl bg-white dark:bg-[#1E2B33] border border-[#EAE3D5] dark:border-[#345E67]">
+                          <h3 className="font-bold text-[#0E2C33] dark:text-[#F2F4F5] mb-1">1. ملكية بيانات المشغل والعملاء</h3>
+                          <p>جميع سجلات العملاء والمقاسات والطلبات والفواتير ومخزون الأقمشة مملوكة بالكامل للمشغل المسجّل، وتُحفظ بعزل كامل لكل مشغل دون مشاركتها مع أي طرف ثالث.</p>
+                        </div>
+                        <div className="p-3.5 rounded-2xl bg-white dark:bg-[#1E2B33] border border-[#EAE3D5] dark:border-[#345E67]">
+                          <h3 className="font-bold text-[#0E2C33] dark:text-[#F2F4F5] mb-1">2. التشفير والمزامنة السحابية</h3>
+                          <p>تُحمى الجلسات باتصالات مشفرة (HTTPS) وقواعد وصول صارمة تتحقق من هوية المالك وصلاحيات الموظفين، مع حفظ نسخة محلية مشغّلة للعمل السلس عند انقطاع الإنترنت ومزامنتها تلقائياً عند عودته.</p>
+                        </div>
+                        <div className="p-3.5 rounded-2xl bg-white dark:bg-[#1E2B33] border border-[#EAE3D5] dark:border-[#345E67]">
+                          <h3 className="font-bold text-[#0E2C33] dark:text-[#F2F4F5] mb-1">3. روابط تتبع الطلبات</h3>
+                          <p>تقتصر صفحة تتبع العميل على عرض حالة الطلب والمراحل العامة عبر رمز تتبع خاص ومحدود، دون إظهار أي بيانات حساسة للمشغل أو بقية العملاء.</p>
+                        </div>
+                        <div className="p-3.5 rounded-2xl bg-white dark:bg-[#1E2B33] border border-[#EAE3D5] dark:border-[#345E67]">
+                          <h3 className="font-bold text-[#0E2C33] dark:text-[#F2F4F5] mb-1">4. الاحتفاظ بالبيانات والحذف</h3>
+                          <p>يحق لمالك المشغل تصدير بياناته أو طلب حذف حساب المشغل وسجلاته في أي وقت عبر التواصل مع إدارة المنصة.</p>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="p-3.5 rounded-2xl bg-white dark:bg-[#1E2B33] border border-[#EAE3D5] dark:border-[#345E67]">
+                          <h3 className="font-bold text-[#0E2C33] dark:text-[#F2F4F5] mb-1">1. نطاق الخدمة والاستخدام المصرح</h3>
+                          <p>تُقدَّم منصة غُرزة كنظام سحابي متخصص لإدارة مشاغل ومحلات الخياطة والطلبات والمقاسات والمخزون. يلتزم المستخدم باستخدام الحساب لأغراض العمل المشروعة فقط.</p>
+                        </div>
+                        <div className="p-3.5 rounded-2xl bg-white dark:bg-[#1E2B33] border border-[#EAE3D5] dark:border-[#345E67]">
+                          <h3 className="font-bold text-[#0E2C33] dark:text-[#F2F4F5] mb-1">2. مسؤولية الحسابات والصلاحيات</h3>
+                          <p>يتحمل مالك المشغل مسؤولية حفظ سرية كلمات المرور وإدارة صلاحيات الموظفين والخياطين المضافين ضمن مشغله.</p>
+                        </div>
+                        <div className="p-3.5 rounded-2xl bg-white dark:bg-[#1E2B33] border border-[#EAE3D5] dark:border-[#345E67]">
+                          <h3 className="font-bold text-[#0E2C33] dark:text-[#F2F4F5] mb-1">3. الفواتير والضرائب والامتثال</h3>
+                          <p>يتحمل المشغل مسؤولية دقة الأسعار والبيانات الضريبية والسجل التجاري المدخل في إعدادات الفواتير والإيصالات الصادرة لعملائه.</p>
+                        </div>
+                        <div className="p-3.5 rounded-2xl bg-white dark:bg-[#1E2B33] border border-[#EAE3D5] dark:border-[#345E67]">
+                          <h3 className="font-bold text-[#0E2C33] dark:text-[#F2F4F5] mb-1">4. التحديثات وتوفر الخدمة</h3>
+                          <p>تعمل المنصة على توفير استقرار عالٍ وتحديثات دورية لتحسين الأداء والأمان، مع دعم العمل المحلي المؤقت أثناء انقطاع الاتصال بالإنترنت.</p>
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  <div className="pt-3 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setLegalDocModal(null)}
+                      className="w-full min-h-[48px] px-5 py-2.5 rounded-2xl bg-[#0E2C33] hover:bg-[#133A43] dark:bg-[#264B53] dark:hover:bg-[#1E6E5B] text-[#FBF3E2] border border-[#C6A276]/45 text-xs font-bold transition-colors cursor-pointer active:scale-[0.985]"
+                    >
+                      فهمت، العودة لتسجيل الدخول
                     </button>
                   </div>
                 </div>

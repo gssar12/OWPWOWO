@@ -170,5 +170,5 @@ export function matchesIfNoneMatch(
  */
 export function isProtectedImageCacheName(cacheName: string): boolean {
   if (!cacheName) return false;
-  return cacheName === 'ghorzah-images-cache-v2' || cacheName === 'ghorzah-images-cache';
+  return cacheName === 'ghorzah-images-cache' || /^ghorzah-images-cache-v\d+$/.test(cacheName);
 }

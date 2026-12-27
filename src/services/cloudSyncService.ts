@@ -615,6 +615,19 @@ function buildOrderPayload(
   if (order.yalakMeasurements && typeof order.yalakMeasurements === 'object') {
     payload.yalakMeasurements = stripUndefinedDeep(order.yalakMeasurements);
   }
+  if (order.orderCategory === 'regular' || order.orderCategory === 'graduation') {
+    payload.orderCategory = order.orderCategory;
+  }
+  if (order.graduationDetails && typeof order.graduationDetails === 'object') {
+    const rawGrad = order.graduationDetails;
+    const sanitizedGrad: Record<string, unknown> = {
+      ...stripUndefinedDeep(rawGrad),
+    };
+    if (Array.isArray(rawGrad.members)) {
+      sanitizedGrad.members = stripUndefinedDeep(rawGrad.members.slice(0, 200));
+    }
+    payload.graduationDetails = stripUndefinedDeep(sanitizedGrad);
+  }
   if (order.combinedGroupId) payload.combinedGroupId = trunc(order.combinedGroupId, 128);
   if (order.linkedOrderId) payload.linkedOrderId = trunc(order.linkedOrderId, 128);
   if (order.linkedOrderNumber) payload.linkedOrderNumber = trunc(order.linkedOrderNumber, 50);
@@ -2023,6 +2036,14 @@ async function executeSingleSyncPass(
           pantsMeasurements: isRemotePants ? unwrappedPantsMeas : undefined,
           suitDetails: isRemoteSuit ? unwrappedSuitDetails : undefined,
           necktieDetails: isRemoteNecktie ? unwrappedNecktieDetails : undefined,
+          orderCategory:
+            remoteData.orderCategory === 'graduation' || remoteData.orderCategory === 'regular'
+              ? remoteData.orderCategory
+              : localMatch?.orderCategory,
+          graduationDetails:
+            remoteData.graduationDetails && typeof remoteData.graduationDetails === 'object'
+              ? (remoteData.graduationDetails as Order['graduationDetails'])
+              : localMatch?.graduationDetails,
           combinedGroupId: remoteData.combinedGroupId ?? localMatch?.combinedGroupId,
           linkedOrderId: remoteData.linkedOrderId ?? localMatch?.linkedOrderId,
           linkedOrderNumber: remoteData.linkedOrderNumber ?? localMatch?.linkedOrderNumber,

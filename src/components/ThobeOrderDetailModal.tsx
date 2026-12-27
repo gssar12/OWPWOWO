@@ -1791,8 +1791,8 @@ export const ThobeOrderDetailModal: React.FC<ThobeOrderDetailModalProps> = ({
                 />
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
-                  <div className="flex flex-col items-center justify-center rounded-2xl border border-[#DECDA6] dark:border-[#345E67] bg-[#FBF3E2] dark:bg-[#141E26] p-4">
-                    <ShirtPreviewSVG design={shirtDesign} compact className="w-full max-w-[200px]" />
+                  <div className="flex flex-col items-center justify-center rounded-2xl border border-[#DECDA6] dark:border-[#345E67] bg-[#FBF3E2] dark:bg-[#141E26] p-4 h-[265px] sm:h-[295px] max-h-[340px]">
+                    <ShirtPreviewSVG design={shirtDesign} compact className="w-full h-full max-w-[240px]" />
                   </div>
 
                   <div className="md:col-span-2 space-y-4">
@@ -2423,15 +2423,15 @@ export const ThobeOrderDetailModal: React.FC<ThobeOrderDetailModalProps> = ({
                 />
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
-                  <div className="relative flex flex-col items-center justify-center rounded-2xl border border-[#DECDA6] dark:border-[#F0A85E]/30 overflow-hidden p-2.5 bg-gradient-to-b from-[#FFFCF5] via-[#FBF3E2] to-[#F0E2C6] dark:from-[#264B53] dark:via-[#244951] dark:to-[#141E26]">
+                  <div className="relative flex flex-col items-center justify-center rounded-2xl border border-[#DECDA6] dark:border-[#F0A85E]/30 overflow-hidden p-3 bg-gradient-to-b from-[#FFFCF5] via-[#FBF3E2] to-[#F0E2C6] dark:from-[#264B53] dark:via-[#244951] dark:to-[#141E26]">
                     {/* Faint atelier cloth wall arch & subtle gold stitch pattern behind mannequin */}
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-2 rounded-t-[110px] rounded-b-xl border border-dashed border-[#E08A3C]/40"
+                      className="pointer-events-none absolute inset-2 rounded-t-[110px] rounded-b-xl border border-dashed border-[#E08A3C]/35"
                     />
                     <React.Suspense
                       fallback={
-                        <div className="w-full min-h-[210px] rounded-xl flex flex-col items-center justify-center gap-2 atelier-shimmer">
+                        <div className="w-full h-[285px] sm:h-[315px] rounded-xl flex flex-col items-center justify-center gap-2 atelier-shimmer">
                           <AtelierBrandLoaderSVG variant="needle" size={56} />
                         </div>
                       }

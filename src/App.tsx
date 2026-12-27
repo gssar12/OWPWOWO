@@ -93,7 +93,7 @@ import { GhurzahStitchSpinner } from './components/ui/GhurzahAestheticArt';
 import { AtelierTransitionStage } from './components/ui/AtelierTransitions';
 import { dispatchAiPortalEvent, dispatchAtelierCelebration } from './utils/transitionLogic';
 import { playAtelierSound } from './utils/atelierAudio';
-import { preloadEnabledOrderModals } from './utils/modalPreloader';
+import { preloadEnabledOrderModals, scheduleIdleOrderModalPreload } from './utils/modalPreloader';
 import {
   attachStorageErrorListener,
   installPhase1InspectionHandle,
@@ -214,9 +214,7 @@ import {
 } from './utils/orderPredicates';
 import { isNecktieOrder } from './utils/necktieHelpers';
 
-const LazyNewOrderTypeModal = lazyWithRetry(() =>
-  import('./components/NewOrderTypeModal').then(m => ({ default: m.NewOrderTypeModal }))
-);
+import { NewOrderTypeModal } from './components/NewOrderTypeModal';
 const LazyYalakSection = lazyWithRetry(() =>
   import('./components/YalakSection').then(m => ({ default: m.YalakSection }))
 );
@@ -245,61 +243,34 @@ const LazyCombinedThobeYalakModal = lazyWithRetry(() =>
   import('./components/CombinedThobeYalakModal').then(m => ({ default: m.CombinedThobeYalakModal }))
 );
 
-// Modals (LoginModal statically imported so auth UI always shares root React instance)
+// Everyday lightweight modals statically imported for 0ms instant open (zero Suspense wait!)
 import { LoginModal } from './components/LoginModal';
-const LazyClientModal = lazyWithRetry(() =>
-  import('./components/ClientModal').then(m => ({ default: m.ClientModal }))
-);
-const LazyClientDetailModal = lazyWithRetry(() =>
-  import('./components/ClientDetailModal').then(m => ({ default: m.ClientDetailModal }))
-);
+import { ClientModal } from './components/ClientModal';
+import { ClientDetailModal } from './components/ClientDetailModal';
+import { ShopProfileModal } from './components/ShopProfileModal';
+import { QuickPosModal } from './components/QuickPosModal';
+import { DeliveryAlertsDrawer } from './components/DeliveryAlertsDrawer';
+import { WhatsAppTemplateModal } from './components/WhatsAppTemplateModal';
+import { WorkshopWelcomeModal } from './components/WorkshopWelcomeModal';
+import { PaymentVoucherModal } from './components/PaymentVoucherModal';
+import { AtelierCommandPalette } from './components/AtelierCommandPalette';
+import { BackupRestoreModal } from './components/BackupRestoreModal';
+import { TrashBinModal } from './components/TrashBinModal';
+import { CustomerDisplayControlModal } from './components/CustomerDisplayControlModal';
+import { FamilyGroupsModal } from './components/FamilyGroupsModal';
+import { BranchManagementModal } from './components/BranchManagementModal';
+
 const LazyOrderReceiptModal = lazyWithRetry(() =>
   import('./components/OrderReceiptModal').then(m => ({ default: m.OrderReceiptModal }))
-);
-const LazyShopProfileModal = lazyWithRetry(() =>
-  import('./components/ShopProfileModal').then(m => ({ default: m.ShopProfileModal }))
-);
-const LazyQuickPosModal = lazyWithRetry(() =>
-  import('./components/QuickPosModal').then(m => ({ default: m.QuickPosModal }))
-);
-const LazyDeliveryAlertsDrawer = lazyWithRetry(() =>
-  import('./components/DeliveryAlertsDrawer').then(m => ({ default: m.DeliveryAlertsDrawer }))
-);
-const LazyWhatsAppTemplateModal = lazyWithRetry(() =>
-  import('./components/WhatsAppTemplateModal').then(m => ({ default: m.WhatsAppTemplateModal }))
-);
-const LazyWorkshopWelcomeModal = lazyWithRetry(() =>
-  import('./components/WorkshopWelcomeModal').then(m => ({ default: m.WorkshopWelcomeModal }))
-);
-const LazyPaymentVoucherModal = lazyWithRetry(() =>
-  import('./components/PaymentVoucherModal').then(m => ({ default: m.PaymentVoucherModal }))
-);
-const LazyAtelierCommandPalette = lazyWithRetry(() =>
-  import('./components/AtelierCommandPalette').then(m => ({ default: m.AtelierCommandPalette }))
 );
 const LazyKhayatSmartAssistantModal = lazyWithRetry(() =>
   import('./components/KhayatSmartAssistantModal').then(m => ({ default: m.KhayatSmartAssistantModal }))
 );
-const LazyBackupRestoreModal = lazyWithRetry(() =>
-  import('./components/BackupRestoreModal').then(m => ({ default: m.BackupRestoreModal }))
-);
 const LazyPublicOrderTrackingView = lazyWithRetry(() =>
   import('./components/PublicOrderTrackingView').then(m => ({ default: m.PublicOrderTrackingView }))
 );
-const LazyTrashBinModal = lazyWithRetry(() =>
-  import('./components/TrashBinModal').then(m => ({ default: m.TrashBinModal }))
-);
 const LazyCustomerFacingDisplayView = lazyWithRetry(() =>
   import('./components/CustomerFacingDisplayView').then(m => ({ default: m.CustomerFacingDisplayView }))
-);
-const LazyCustomerDisplayControlModal = lazyWithRetry(() =>
-  import('./components/CustomerDisplayControlModal').then(m => ({ default: m.CustomerDisplayControlModal }))
-);
-const LazyFamilyGroupsModal = lazyWithRetry(() =>
-  import('./components/FamilyGroupsModal').then(m => ({ default: m.FamilyGroupsModal }))
-);
-const LazyBranchManagementModal = lazyWithRetry(() =>
-  import('./components/BranchManagementModal').then(m => ({ default: m.BranchManagementModal }))
 );
 import {
   TRASH_CHANGE_EVENT,
@@ -361,18 +332,24 @@ const WORKSPACE_TAB_ORDER: readonly AppTab[] = [
 
 const TabSuspenseFallback: React.FC = () => <AtelierTabSkeleton />;
 
-const ModalSuspenseFallback: React.FC = () => (
-  <div
-    dir="rtl"
-    aria-live="polite"
-    className="fixed inset-0 z-50 flex items-center justify-center bg-[#141E26]/55 pointer-events-auto"
-  >
-    <div className="px-5 py-3.5 rounded-2xl bg-[#244951] text-[#FFFCF5] border border-[#E08A3C]/45 shadow-xl flex items-center gap-3 text-sm font-black">
-      <GhurzahStitchSpinner size="sm" />
-      <span>جارٍ تجهيز النافذة...</span>
+// Zero-flash delayed fallback: renders nothing for the first 240ms so cached/preloaded modals
+// open seamlessly with zero jarring loading box; only on slow cold loads shows a delicate top silk shimmer.
+const ModalSuspenseFallback: React.FC = () => {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setVisible(true), 240);
+    return () => window.clearTimeout(timer);
+  }, []);
+  if (!visible) return null;
+  return (
+    <div
+      aria-hidden="true"
+      className="fixed top-0 inset-x-0 z-[70] h-[2.5px] pointer-events-none overflow-hidden"
+    >
+      <div className="h-full w-full bg-gradient-to-l from-transparent via-[#E08A3C] to-transparent animate-pulse" />
     </div>
-  </div>
-);
+  );
+};
 
 
 function useStableCallback<T extends (...args: any[]) => any>(fn: T): T {
@@ -766,7 +743,7 @@ export default function App() {
     };
   }, [shop?.id]);
 
-  // Heavy tabs, admin modules, and design studios load strictly on demand (or on hover/focus intent via preloadTabChunk/preloadModal).
+  // Heavy modals & tabs are warmed right after enabledProductTypes is resolved below.
 
   // Live Server Workshop Config Hydration: pulls authoritative featuresEnabled, plan & suspension state
   useEffect(() => {
@@ -976,6 +953,12 @@ export default function App() {
   }, [activeTab, shop?.id]);
 
   const enabledProductTypes = useMemo(() => getEnabledProductTypes(shop), [shop]);
+
+  // Silently warm up heavy modals and route tabs right after first paint so every button opens instantaneously.
+  useEffect(() => {
+    if (!currentUser || isCurrentShopSuspended) return;
+    return scheduleIdleOrderModalPreload(enabledProductTypes);
+  }, [currentUser, isCurrentShopSuspended, enabledProductTypes]);
 
   const activeTabRef = useRef(activeTab);
   activeTabRef.current = activeTab;
@@ -4947,7 +4930,7 @@ export default function App() {
       >
         <React.Suspense fallback={<ModalSuspenseFallback />}>
         {isClientModalOpen && (
-          <LazyClientModal 
+          <ClientModal 
             isOpen={isClientModalOpen}
             onClose={() => { setIsClientModalOpen(false); setClientToEdit(null); }}
             onSave={handleSaveClient}
@@ -4960,7 +4943,7 @@ export default function App() {
 
         {/* Unified Client Detail Modal */}
         {!isCurrentShopSuspended && isClientDetailOpen && (
-          <LazyClientDetailModal 
+          <ClientDetailModal 
             isOpen={isClientDetailOpen}
             onClose={() => { setIsClientDetailOpen(false); setSelectedClientForDetail(null); }}
             client={selectedClientForDetail}
@@ -5027,7 +5010,7 @@ export default function App() {
 
         {/* New Order Type Selector Modal */}
         {!isCurrentShopSuspended && isNewOrderTypeModalOpen && (
-          <LazyNewOrderTypeModal
+          <NewOrderTypeModal
             isOpen={isNewOrderTypeModalOpen}
             onClose={() => {
               setIsNewOrderTypeModalOpen(false);
@@ -5288,28 +5271,30 @@ export default function App() {
         )}
 
         {!isCurrentShopSuspended && isReceiptOpen && (
-          <LazyOrderReceiptModal 
-            isOpen={isReceiptOpen}
-            onClose={() => { setIsReceiptOpen(false); setReceiptOrder(null); setReceiptClient(null); }}
-            order={receiptOrder}
-            client={receiptClient}
-            shop={shop}
-            linkedOrder={
-              receiptOrder?.linkedOrderId
-                ? orders.find(o => o.id === receiptOrder.linkedOrderId) || null
-                : null
-            }
-            onOpenPaymentVoucher={(ord, rec) => {
-              setIsReceiptOpen(false);
-              setReceiptOrder(null);
-              setReceiptClient(null);
-              stableOpenPaymentVoucher(ord, rec);
-            }}
-          />
+          <React.Suspense fallback={<ModalSuspenseFallback />}>
+            <LazyOrderReceiptModal 
+              isOpen={isReceiptOpen}
+              onClose={() => { setIsReceiptOpen(false); setReceiptOrder(null); setReceiptClient(null); }}
+              order={receiptOrder}
+              client={receiptClient}
+              shop={shop}
+              linkedOrder={
+                receiptOrder?.linkedOrderId
+                  ? orders.find(o => o.id === receiptOrder.linkedOrderId) || null
+                  : null
+              }
+              onOpenPaymentVoucher={(ord, rec) => {
+                setIsReceiptOpen(false);
+                setReceiptOrder(null);
+                setReceiptClient(null);
+                stableOpenPaymentVoucher(ord, rec);
+              }}
+            />
+          </React.Suspense>
         )}
 
         {!isCurrentShopSuspended && isShopProfileOpen && (
-          <LazyShopProfileModal 
+          <ShopProfileModal 
             isOpen={isShopProfileOpen}
             onClose={() => setIsShopProfileOpen(false)}
             shop={shop}
@@ -5325,7 +5310,7 @@ export default function App() {
         )}
 
         {!isCurrentShopSuspended && isBackupModalOpen && (
-          <LazyBackupRestoreModal
+          <BackupRestoreModal
             isOpen={isBackupModalOpen}
             onClose={() => setIsBackupModalOpen(false)}
             shop={shop}
@@ -5340,7 +5325,7 @@ export default function App() {
         )}
 
         {!isCurrentShopSuspended && isPaymentVoucherOpen && voucherOrder && (
-          <LazyPaymentVoucherModal 
+          <PaymentVoucherModal 
             isOpen={isPaymentVoucherOpen}
             onClose={() => {
               setIsPaymentVoucherOpen(false);
@@ -5357,7 +5342,7 @@ export default function App() {
 
         {/* Quick POS & Cashier Receipt Modal */}
         {!isCurrentShopSuspended && isQuickPosOpen && (
-          <LazyQuickPosModal
+          <QuickPosModal
             isOpen={isQuickPosOpen}
             onClose={() => { setIsQuickPosOpen(false); setQuickPosOrder(null); }}
             orders={activeWorkshopOrders}
@@ -5369,7 +5354,7 @@ export default function App() {
 
         {/* Real-time Delivery Alerts & Deadlines Drawer */}
         {!isCurrentShopSuspended && (isDeliveryAlertsOpen || hasOpenedDeliveryAlerts) && (
-          <LazyDeliveryAlertsDrawer
+          <DeliveryAlertsDrawer
             isOpen={isDeliveryAlertsOpen}
             onClose={() => setIsDeliveryAlertsOpen(false)}
             orders={activeWorkshopOrders}
@@ -5382,7 +5367,7 @@ export default function App() {
 
         {/* WhatsApp Modal Triggered from Alerts */}
         {!isCurrentShopSuspended && whatsAppModalOrder && (
-          <LazyWhatsAppTemplateModal
+          <WhatsAppTemplateModal
             isOpen={Boolean(whatsAppModalOrder)}
             onClose={() => setWhatsAppModalOrder(null)}
             order={whatsAppModalOrder}
@@ -5393,7 +5378,7 @@ export default function App() {
 
         {/* Workshop Luxury Welcome & User Guide Modal */}
         {!isCurrentShopSuspended && isWelcomeModalOpen && (
-          <LazyWorkshopWelcomeModal 
+          <WorkshopWelcomeModal 
             isOpen={isWelcomeModalOpen}
             onClose={stableCloseWelcome}
             currentUser={currentUser}
@@ -5409,7 +5394,7 @@ export default function App() {
 
         {/* Atelier Global Command Palette (⌘K / Ctrl+K) */}
         {!isCurrentShopSuspended && currentUser && isCommandPaletteOpen && (
-          <LazyAtelierCommandPalette
+          <AtelierCommandPalette
             isOpen={isCommandPaletteOpen}
             onClose={stableCloseCommandPalette}
             orders={activeWorkshopOrders}
@@ -5519,55 +5504,47 @@ export default function App() {
       )}
 
       {isTrashBinOpen && (
-        <React.Suspense fallback={null}>
-          <LazyTrashBinModal
-            isOpen={isTrashBinOpen}
-            onClose={() => setIsTrashBinOpen(false)}
-            workshopId={shop.id}
-            onRestoreEntry={handleRestoreFromTrash}
-          />
-        </React.Suspense>
+        <TrashBinModal
+          isOpen={isTrashBinOpen}
+          onClose={() => setIsTrashBinOpen(false)}
+          workshopId={shop.id}
+          onRestoreEntry={handleRestoreFromTrash}
+        />
       )}
 
       {isCustomerDisplayControlOpen && (
-        <React.Suspense fallback={null}>
-          <LazyCustomerDisplayControlModal
-            isOpen={isCustomerDisplayControlOpen}
-            onClose={() => setIsCustomerDisplayControlOpen(false)}
-            shop={shop}
-            orders={activeWorkshopOrders}
-            onOpenInlineFullscreen={() => setIsInlineCustomerDisplayOpen(true)}
-          />
-        </React.Suspense>
+        <CustomerDisplayControlModal
+          isOpen={isCustomerDisplayControlOpen}
+          onClose={() => setIsCustomerDisplayControlOpen(false)}
+          shop={shop}
+          orders={activeWorkshopOrders}
+          onOpenInlineFullscreen={() => setIsInlineCustomerDisplayOpen(true)}
+        />
       )}
 
       {isFamilyGroupsOpen && (
-        <React.Suspense fallback={null}>
-          <LazyFamilyGroupsModal
-            isOpen={isFamilyGroupsOpen}
-            onClose={() => setIsFamilyGroupsOpen(false)}
-            shop={shop}
-            activeBranchId={activeBranchId}
-            orders={activeWorkshopOrders}
-            onViewOrder={stableViewThobeOrderDetail}
-            onBatchUpdateOrderStatus={handleBatchUpdateOrderStatus}
-          />
-        </React.Suspense>
+        <FamilyGroupsModal
+          isOpen={isFamilyGroupsOpen}
+          onClose={() => setIsFamilyGroupsOpen(false)}
+          shop={shop}
+          activeBranchId={activeBranchId}
+          orders={activeWorkshopOrders}
+          onViewOrder={stableViewThobeOrderDetail}
+          onBatchUpdateOrderStatus={handleBatchUpdateOrderStatus}
+        />
       )}
 
       {isBranchManagerOpen && (
-        <React.Suspense fallback={null}>
-          <LazyBranchManagementModal
-            isOpen={isBranchManagerOpen}
-            onClose={() => setIsBranchManagerOpen(false)}
-            shop={shop}
-            activeBranchId={activeBranchId}
-            onSelectBranch={handleSelectBranch}
-            allWorkshopOrders={allWorkshopThobeOrders}
-            allWorkshopClients={allWorkshopThobeClients}
-            canManageBranches={!currentUser || currentUser.role === 'owner'}
-          />
-        </React.Suspense>
+        <BranchManagementModal
+          isOpen={isBranchManagerOpen}
+          onClose={() => setIsBranchManagerOpen(false)}
+          shop={shop}
+          activeBranchId={activeBranchId}
+          onSelectBranch={handleSelectBranch}
+          allWorkshopOrders={allWorkshopThobeOrders}
+          allWorkshopClients={allWorkshopThobeClients}
+          canManageBranches={!currentUser || currentUser.role === 'owner'}
+        />
       )}
 
       {/* Offline Connectivity & Local Cache Status Indicator */}

@@ -8,11 +8,15 @@ export type PreloadableModalKey =
   | 'suit'
   | 'necktie'
   | 'graduation'
+  | 'graduationDetail'
   | 'combined'
   | 'client'
   | 'orderDetail'
+  | 'receipt'
   | 'quickPos'
-  | 'smartAssistant';
+  | 'smartAssistant'
+  | 'scrapFabric'
+  | 'inventoryAudit';
 
 const MODAL_IMPORTERS: Record<PreloadableModalKey, () => Promise<unknown>> = {
   thobe: () => import('../components/ThobeOrderWizardModal'),
@@ -22,11 +26,15 @@ const MODAL_IMPORTERS: Record<PreloadableModalKey, () => Promise<unknown>> = {
   suit: () => import('../components/SuitOrderModal'),
   necktie: () => import('../components/NecktieOrderModal'),
   graduation: () => import('../components/GraduationOrderModal'),
+  graduationDetail: () => import('../components/GraduationOrderDetailModal'),
   combined: () => import('../components/CombinedThobeYalakModal'),
   client: () => import('../components/ClientModal'),
   orderDetail: () => import('../components/ThobeOrderDetailModal'),
+  receipt: () => import('../components/OrderReceiptModal'),
   quickPos: () => import('../components/QuickPosModal'),
   smartAssistant: () => import('../components/KhayatSmartAssistantModal'),
+  scrapFabric: () => import('../components/ScrapFabricModal'),
+  inventoryAudit: () => import('../components/InventoryAuditModal'),
 };
 
 const TAB_IMPORTERS: Partial<Record<AppTab, () => Promise<unknown>>> = {
@@ -62,7 +70,7 @@ function ensureActivityTracker(): void {
   window.addEventListener('scroll', markActive, { passive: true });
 }
 
-export function isUserRecentlyActive(withinMs = 1600): boolean {
+export function isUserRecentlyActive(withinMs = 800): boolean {
   ensureActivityTracker();
   return Date.now() - lastUserInteractionAt < withinMs;
 }
@@ -106,11 +114,11 @@ export function preloadEnabledOrderModals(enabledTypes: OrderProductType[]): voi
 }
 
 /**
- * Schedules gentle background warm-up of the workshop's primary order modals
- * strictly during calm browser idle time so clicking "طلب جديد" is instant without blocking boot or active scrolling.
+ * Schedules fast, non-blocking background warm-up of all core heavy modals and route tabs
+ * right after first paint so clicking any button opens instantaneously with zero loading box.
  */
 export function scheduleIdleOrderModalPreload(enabledTypes: OrderProductType[]): () => void {
-  if (typeof window === 'undefined' || enabledTypes.length === 0) {
+  if (typeof window === 'undefined') {
     return () => {};
   }
 
@@ -123,50 +131,50 @@ export function scheduleIdleOrderModalPreload(enabledTypes: OrderProductType[]):
 
   ensureActivityTracker();
   let cancelled = false;
-  const hotTabs: AppTab[] = ['orders', 'clients', 'inventory'];
-  const secondaryTabs: AppTab[] = ['accounts', 'reports', 'customizer', 'suppliers'];
-  const queue: PreloadableModalKey[] = [
-    ...enabledTypes,
-    ...(enabledTypes.length > 1 ? (['combined'] as PreloadableModalKey[]) : []),
-    'quickPos',
-    'orderDetail',
-    'client',
+
+  const tasks: Array<() => void> = [
+    // Tier 1: Most frequently opened heavy modals & primary tabs
+    () => preloadModal('orderDetail'),
+    () => preloadModal(enabledTypes[0] || 'thobe'),
+    () => preloadModal('receipt'),
+    () => preloadTabChunk('orders'),
+    () => preloadTabChunk('clients'),
+    () => preloadTabChunk('inventory'),
+    // Tier 2: Remaining enabled garment order wizards
+    ...enabledTypes.slice(1).map((t) => () => preloadModal(t)),
+    ...(enabledTypes.length > 1 ? [() => preloadModal('combined')] : []),
+    () => preloadModal('graduation'),
+    () => preloadModal('graduationDetail'),
+    () => preloadModal('scrapFabric'),
+    () => preloadModal('inventoryAudit'),
+    // Tier 3: Secondary tabs + AI assistant
+    () => preloadTabChunk('accounts'),
+    () => preloadTabChunk('reports'),
+    () => preloadTabChunk('customizer'),
+    () => preloadTabChunk('suppliers'),
+    () => preloadTabChunk('yalak'),
+    () => preloadTabChunk('graduation'),
+    () => preloadModal('smartAssistant'),
   ];
 
   let stepTimer: number | null = null;
   let idleHandle: number | null = null;
-  let tabIndex = 0;
-  let index = 0;
-  let secondaryTabIndex = 0;
+  let cursor = 0;
 
-  const scheduleNext = (delayMs: number) => {
-    if (
-      cancelled ||
-      (tabIndex >= hotTabs.length &&
-        index >= queue.length &&
-        secondaryTabIndex >= secondaryTabs.length)
-    ) {
-      return;
-    }
+  const runBatch = (delayMs: number) => {
+    if (cancelled || cursor >= tasks.length) return;
     stepTimer = window.setTimeout(() => {
       if (cancelled) return;
-      if (isUserRecentlyActive(1400)) {
-        scheduleNext(1200);
+      if (isUserRecentlyActive(450)) {
+        runBatch(350);
         return;
       }
-      if (tabIndex < hotTabs.length) {
-        preloadTabChunk(hotTabs[tabIndex++]);
-        scheduleNext(360);
-        return;
+      // Fire 2 parallel chunk prefetches per micro-batch for fast full warm-up without blocking main thread
+      const batchEnd = Math.min(cursor + 2, tasks.length);
+      for (; cursor < batchEnd; cursor++) {
+        tasks[cursor]();
       }
-      if (index < queue.length) {
-        const key = queue[index++];
-        preloadModal(key);
-        scheduleNext(480);
-        return;
-      }
-      preloadTabChunk(secondaryTabs[secondaryTabIndex++]);
-      scheduleNext(620);
+      runBatch(180);
     }, delayMs);
   };
 
@@ -178,11 +186,11 @@ export function scheduleIdleOrderModalPreload(enabledTypes: OrderProductType[]):
   const startTimer = window.setTimeout(() => {
     if (cancelled) return;
     if (typeof win.requestIdleCallback === 'function') {
-      idleHandle = win.requestIdleCallback(() => scheduleNext(0), { timeout: 2600 });
+      idleHandle = win.requestIdleCallback(() => runBatch(0), { timeout: 800 });
     } else {
-      scheduleNext(0);
+      runBatch(0);
     }
-  }, 1400);
+  }, 280);
 
   return () => {
     cancelled = true;

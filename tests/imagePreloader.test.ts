@@ -31,7 +31,7 @@ describe('Image Cache Helpers', () => {
   });
 
   it('classifies immutable bundled images and excludes temporary aistudio uploads', () => {
-    assert.equal(isImmutableImageAssetPath('/src/assets/images/atelier_hero_bg_v2_1798130219068.jpg'), true);
+    assert.equal(isImmutableImageAssetPath('/src/assets/images/ghurza_dashboard_hero_4k.jpg'), true);
     assert.equal(isImmutableImageAssetPath('/assets/atelier_hero-abc123.jpg'), true);
     assert.equal(isImmutableImageAssetPath('/assets/aistudio/temp_photo.jpg'), false);
     assert.equal(isImmutableImageAssetPath('/src/App.tsx'), false);
@@ -53,7 +53,7 @@ describe('Image Cache Helpers', () => {
 
   it('returns strong Cache-Control for raw images and ETag-revalidated no-cache for code modules in dev', () => {
     assert.equal(
-      getDevCacheControlHeader('/src/assets/images/atelier_hero_bg_v2_1798130219068.jpg'),
+      getDevCacheControlHeader('/src/assets/images/ghurza_dashboard_hero_4k.jpg'),
       'public, max-age=604800, immutable'
     );
     assert.equal(
@@ -91,6 +91,7 @@ describe('Image Cache Helpers', () => {
   });
 
   it('identifies protected image cache names so cleanup never wipes preloaded images', () => {
+    assert.equal(isProtectedImageCacheName('ghorzah-images-cache-v6'), true);
     assert.equal(isProtectedImageCacheName('ghorzah-images-cache-v2'), true);
     assert.equal(isProtectedImageCacheName('ghorzah-images-cache'), true);
     assert.equal(isProtectedImageCacheName('ghorzah-static-v1'), false);

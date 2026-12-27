@@ -116,7 +116,7 @@ import {
   GuideWorkflowId,
   getAvailableGuidesForRole,
 } from '../utils/smartGuideRegistry';
-import { streamDirectOpenRouterChat } from '../utils/openRouterAssistantClient';
+import { auth } from '../lib/firebase';
 
 export type { AssistantResponseMode };
 
@@ -2418,13 +2418,25 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
 
     const adminFallback = getAdminBearerToken();
     if (!forceRefresh && adminFallback) return adminFallback;
+
+    // 4. Firebase Auth ID token fallback for serverless hosting (e.g. Netlify Functions)
+    try {
+      if (auth.currentUser) {
+        const idToken = await auth.currentUser.getIdToken(forceRefresh);
+        if (idToken && idToken.trim()) {
+          return idToken.trim();
+        }
+      }
+    } catch {
+      // ignore Firebase token fetch failure and fall through
+    }
+
     return forceRefresh ? null : getPreferredAuthHeader();
   }, []);
 
   useEffect(() => {
     if (!isOpen) return;
-    const hasDirectOpenRouterKey = Boolean(String(import.meta.env.VITE_OPENROUTER_API_KEY || '').trim());
-    if (!getPreferredAuthHeader() && !hasDirectOpenRouterKey) {
+    if (!getPreferredAuthHeader()) {
       void ensureServerAuthToken(false);
     }
   }, [isOpen, ensureServerAuthToken]);
@@ -2737,13 +2749,12 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
           };
         });
 
-        const directOpenRouterKey = String(import.meta.env.VITE_OPENROUTER_API_KEY || '').trim();
         let activeAuthToken = getPreferredAuthHeader();
-        if (!activeAuthToken && !directOpenRouterKey) {
+        if (!activeAuthToken) {
           activeAuthToken = await ensureServerAuthToken();
         }
         if (controller.signal.aborted || activeRequestIdRef.current !== requestId) return;
-        if (!activeAuthToken && !directOpenRouterKey) {
+        if (!activeAuthToken) {
           const err = new Error('يرجى تسجيل الدخول لتفعيل المساعد الذكي.');
           (err as any).needsReauth = true;
           throw err;
@@ -2794,53 +2805,6 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
         let collectedExecutableActions: AssistantExecutableAction[] = [];
         let streamFailedBeforeContent = false;
         let streamErrCode = '';
-
-        const runDirectOpenRouter = async () => {
-          const directResult = await streamDirectOpenRouterChat({
-            apiKey: directOpenRouterKey,
-            messages: apiMessages,
-            workshopType: activeWorkshopType,
-            mode: effectiveMode,
-            focus: effectiveFocus,
-            shopContext: requestPayload.shopContext,
-            signal: controller.signal,
-            onToolStatus: (label) => {
-              if (activeRequestIdRef.current !== requestId) return;
-              setToolStatusLabel(label);
-            },
-            onExecutableActions: (actions) => {
-              if (activeRequestIdRef.current !== requestId) return;
-              collectedExecutableActions = actions;
-              setIsThinking(false);
-              setToolStatusLabel(null);
-            },
-            onText: (deltaText) => {
-              if (activeRequestIdRef.current !== requestId) return;
-              const isFirst = !hasFirstTokenRef.current;
-              if (isFirst) {
-                hasFirstTokenRef.current = true;
-                setIsThinking(false);
-                setToolStatusLabel(null);
-              }
-              accumulatedReply += deltaText;
-              streamTextBufferRef.current = accumulatedReply;
-              scheduleStreamFlush(isFirst);
-            },
-          });
-          clearStreamScheduledFlushes();
-          if (!accumulatedReply.trim() && directResult.reply) {
-            accumulatedReply = directResult.reply;
-          }
-          if (collectedExecutableActions.length === 0 && directResult.executableActions.length > 0) {
-            collectedExecutableActions = directResult.executableActions;
-          }
-          streamErrorMsg = '';
-        };
-
-        if (!activeAuthToken && directOpenRouterKey) {
-          await runDirectOpenRouter();
-        } else {
-          try {
 
         const nonFallbackErrorCodes = new Set([
           'AI_SERVICE_UNCONFIGURED',
@@ -3169,22 +3133,6 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
               controller.signal.removeEventListener('abort', onParentAbortFallback);
             }
           }
-        }
-          } catch (serverPathErr: any) {
-            if (controller.signal.aborted || !directOpenRouterKey) {
-              throw serverPathErr;
-            }
-          }
-        }
-
-        if (
-          !controller.signal.aborted &&
-          activeRequestIdRef.current === requestId &&
-          !accumulatedReply.trim() &&
-          collectedExecutableActions.length === 0 &&
-          directOpenRouterKey
-        ) {
-          await runDirectOpenRouter();
         }
 
         if (controller.signal.aborted || activeRequestIdRef.current !== requestId) {

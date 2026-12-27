@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
   Calendar,
   Check,
+  ChevronLeft,
   Clock,
   Copy,
   Edit,
@@ -285,6 +287,387 @@ export interface OrderCardItemProps extends OrderItemCommonProps {
   onCopyPhone: (order: Order, e: React.MouseEvent) => void;
   onRequestUnscrap: (order: Order) => void;
 }
+
+interface OrderActionsBottomSheetProps {
+  isOpen: boolean;
+  order: Order;
+  fin: OrderFinancialSnapshot;
+  garment: GarmentMeta;
+  statusLabel?: string;
+  currencySymbol: string;
+  whatsappEnabled: boolean;
+  canDeleteOrders: boolean;
+  canRepeatOrder: boolean;
+  showQuickWhatsApp?: boolean;
+  onCloseMenu: () => void;
+  onOpenOrder: (order: Order) => void;
+  onEditOrder: (order: Order) => void;
+  onUpdateStatus: (orderId: string, status: OrderStatus) => void;
+  onOpenQuickPos?: (order: Order) => void;
+  onOpenBarcode: (order: Order, e?: React.MouseEvent) => void;
+  onOpenWhatsAppTemplates: (order: Order, e?: React.MouseEvent, template?: WhatsAppTemplateKey) => void;
+  onQuickWhatsApp?: (order: Order, e: React.MouseEvent, template?: WhatsAppTemplateKey) => void;
+  onPrintReceipt: (order: Order) => void;
+  onCopyTrackingLink: (order: Order, e: React.MouseEvent) => void;
+  onRepeatOrder?: (order: Order) => void;
+  onRequestDelete: (order: Order) => void;
+  onRequestScrap: (order: Order) => void;
+  onRequestCancel?: (order: Order) => void;
+}
+
+const OrderActionsBottomSheet: React.FC<OrderActionsBottomSheetProps> = ({
+  isOpen,
+  order,
+  fin,
+  garment,
+  statusLabel,
+  currencySymbol,
+  whatsappEnabled,
+  canDeleteOrders,
+  canRepeatOrder,
+  showQuickWhatsApp = false,
+  onCloseMenu,
+  onOpenOrder,
+  onEditOrder,
+  onUpdateStatus,
+  onOpenQuickPos,
+  onOpenBarcode,
+  onOpenWhatsAppTemplates,
+  onQuickWhatsApp,
+  onPrintReceipt,
+  onCopyTrackingLink,
+  onRepeatOrder,
+  onRequestDelete,
+  onRequestScrap,
+  onRequestCancel,
+}) => {
+  useEffect(() => {
+    if (!isOpen || typeof document === 'undefined') return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen]);
+
+  if (!isOpen || typeof document === 'undefined') return null;
+
+  const isCancelled = order.status === 'cancelled';
+  const canCollectPayment = Boolean(onOpenQuickPos && fin.remainingPrice > 0);
+  const canScrapInventory =
+    !garment.isNecktie &&
+    isCancelled &&
+    order.fabricSource === 'inventory' &&
+    Boolean(order.inventoryFabricId) &&
+    !order.isFabricScrapped;
+  const hasDangerActions = !isCancelled || canScrapInventory || canDeleteOrders;
+
+  const quickCardCount =
+    1 + // عرض تفاصيل الطلب
+    (canCollectPayment ? 1 : 0) +
+    1 + // طباعة سند / كرت ورشة
+    (whatsappEnabled ? 1 : 0);
+
+  return createPortal(
+    <div
+      dir="rtl"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`إجراءات الطلب رقم ${order.orderNumber}`}
+      className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center p-0 sm:p-4"
+    >
+      {/* Dimmed backdrop */}
+      <div
+        aria-hidden="true"
+        onClick={(e) => {
+          e.stopPropagation();
+          onCloseMenu();
+        }}
+        className="fixed inset-0 bg-[#0D191D]/60 backdrop-blur-[2px] animate-in fade-in duration-150 motion-reduce:animate-none"
+      />
+
+      {/* Sleek Luxury Bottom Sheet Drawer */}
+      <div
+        data-order-menu
+        onClick={(e) => e.stopPropagation()}
+        className="relative z-10 w-full sm:max-w-[440px] max-h-[88dvh] flex flex-col bg-[#FFFCF5] dark:bg-[#193036] rounded-t-[26px] sm:rounded-[26px] border-t sm:border border-[#D8C49A] dark:border-[#345E67] shadow-[0_-16px_48px_-12px_rgba(10,20,24,0.42)] dark:shadow-[0_24px_60px_-14px_rgba(0,0,0,0.82)] overflow-hidden animate-in fade-in slide-in-from-bottom-6 duration-200 motion-reduce:animate-none"
+      >
+        {/* Top subtle warm-gold accent line */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] bg-gradient-to-l from-transparent via-[#E08A3C]/70 to-transparent"
+        />
+
+        {/* Drag handle */}
+        <div className="pt-2.5 pb-1 flex justify-center shrink-0">
+          <span
+            aria-hidden="true"
+            className="w-11 h-1.5 rounded-full bg-[#D7C398] dark:bg-[#3A626B]"
+          />
+        </div>
+
+        {/* Compact Luxury Header: Order # & Customer Name */}
+        <div className="px-4 pt-1 pb-3 border-b border-[#EDE0C4] dark:border-[#2C5058] flex items-center justify-between gap-3 shrink-0">
+          <div className="min-w-0 flex-1 text-right">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-[#264B53] dark:bg-[#E08A3C]/20 text-[#FFFCF5] dark:text-[#F0A85E] border border-[#264B53] dark:border-[#E08A3C]/40 text-[11px] font-black tabular-nums tracking-tight">
+                #{order.orderNumber}
+              </span>
+              {statusLabel && (
+                <span className="text-[11px] font-bold text-[#7A6B50] dark:text-[#A9B7C0]">
+                  {statusLabel}
+                </span>
+              )}
+            </div>
+            <h3 className="mt-1 text-sm sm:text-[15px] font-black text-[#1E2B33] dark:text-[#F4F6F7] truncate">
+              {order.clientName}
+            </h3>
+            <p className="text-[11px] font-medium text-[#7A6B50] dark:text-[#9BB2BA] truncate">
+              {garment.typeLabel} · {garment.detailLabel}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={onCloseMenu}
+            aria-label="إغلاق القائمة"
+            className="min-w-[40px] min-h-[40px] w-10 h-10 rounded-xl border border-[#E5D5B2] dark:border-[#345E67] bg-[#FBF3E2] dark:bg-[#224047] text-[#6F6046] dark:text-[#B9C8CE] hover:bg-[#F0E2C6] dark:hover:bg-[#2B4F58] flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Scrollable Sheet Content */}
+        <div className="overflow-y-auto overscroll-contain px-4 pt-3.5 pb-[max(1.125rem,env(safe-area-inset-bottom))] space-y-3.5">
+          {/* TOP SECTION: 2x2 Quick Action Grid */}
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                onCloseMenu();
+                onOpenOrder(order);
+              }}
+              className="group min-h-[76px] p-3 rounded-2xl border border-[#264B53]/20 dark:border-[#4A7D88]/40 bg-[#EBF3F4]/80 dark:bg-[#23454D]/75 hover:bg-[#DFECEE] dark:hover:bg-[#2A535C] text-right flex flex-col justify-between gap-2 transition-colors cursor-pointer"
+            >
+              <span className="w-8 h-8 rounded-xl bg-[#264B53] dark:bg-[#D6B46E]/20 text-white dark:text-[#F0C274] flex items-center justify-center shadow-xs">
+                <Eye className="w-4 h-4" />
+              </span>
+              <span className="text-xs font-black text-[#1E2B33] dark:text-[#F2F4F5] leading-snug">
+                عرض تفاصيل الطلب
+              </span>
+            </button>
+
+            {canCollectPayment && onOpenQuickPos && (
+              <button
+                type="button"
+                onClick={() => {
+                  onCloseMenu();
+                  onOpenQuickPos(order);
+                }}
+                className="group min-h-[76px] p-3 rounded-2xl border border-[#E08A3C]/35 dark:border-[#F0A85E]/35 bg-[#FDF3E3] dark:bg-[#E08A3C]/14 hover:bg-[#FAE8CB] dark:hover:bg-[#E08A3C]/22 text-right flex flex-col justify-between gap-1.5 transition-colors cursor-pointer"
+              >
+                <span className="w-8 h-8 rounded-xl bg-[#C97B2D] dark:bg-[#E08A3C]/25 text-white dark:text-[#F5BA76] flex items-center justify-center shadow-xs">
+                  <Receipt className="w-4 h-4" />
+                </span>
+                <div className="min-w-0">
+                  <div className="text-xs font-black text-[#8F4D12] dark:text-[#F5BA76] leading-snug">
+                    تحصيل دفعة
+                  </div>
+                  <div className="text-[11px] font-bold text-[#A65C1B] dark:text-[#F0A85E]/90 tabular-nums truncate">
+                    متبقي {formatMoney(fin.remainingPrice, currencySymbol)}
+                  </div>
+                </div>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                onCloseMenu();
+                onPrintReceipt(order);
+              }}
+              className={`group min-h-[76px] p-3 rounded-2xl border border-[#DECDA6] dark:border-[#345E67] bg-[#F7ECDA]/85 dark:bg-[#203B42] hover:bg-[#EFE0C4] dark:hover:bg-[#284A53] text-right flex flex-col justify-between gap-2 transition-colors cursor-pointer ${
+                quickCardCount === 3 && !whatsappEnabled ? 'col-span-2' : ''
+              }`}
+            >
+              <span className="w-8 h-8 rounded-xl bg-[#7A6B50]/16 dark:bg-white/10 text-[#594B34] dark:text-[#DFCFAF] flex items-center justify-center">
+                <Printer className="w-4 h-4" />
+              </span>
+              <span className="text-xs font-black text-[#1E2B33] dark:text-[#F2F4F5] leading-snug">
+                طباعة سند / كرت ورشة
+              </span>
+            </button>
+
+            {whatsappEnabled && (
+              <button
+                type="button"
+                onClick={(e) => onOpenWhatsAppTemplates(order, e, order.status === 'ready' ? 'ready' : 'invoice_summary')}
+                className={`group min-h-[76px] p-3 rounded-2xl border border-emerald-200/90 dark:border-emerald-500/30 bg-emerald-50/85 dark:bg-emerald-500/12 hover:bg-emerald-100/80 dark:hover:bg-emerald-500/20 text-right flex flex-col justify-between gap-1.5 transition-colors cursor-pointer ${
+                  quickCardCount === 3 ? 'col-span-2' : ''
+                }`}
+              >
+                <span className="w-8 h-8 rounded-xl bg-emerald-600 dark:bg-emerald-500/25 text-white dark:text-emerald-300 flex items-center justify-center shadow-xs">
+                  <MessageCircle className="w-4 h-4" />
+                </span>
+                <div className="min-w-0">
+                  <div className="text-xs font-black text-emerald-900 dark:text-emerald-300 leading-snug">
+                    قوالب واتساب
+                  </div>
+                  <div className="text-[10.5px] font-semibold text-emerald-700/90 dark:text-emerald-400/85 truncate">
+                    معاينة قبل الإرسال
+                  </div>
+                </div>
+              </button>
+            )}
+          </div>
+
+          {/* MIDDLE SECTION: Clean Grouped Actions List */}
+          <div className="rounded-2xl border border-[#E7D8B8] dark:border-[#2F555E] bg-[#FBF3E2]/70 dark:bg-[#14262B]/75 divide-y divide-[#EBDFC4] dark:divide-[#284850] overflow-hidden">
+            <button
+              type="button"
+              onClick={(e) => onOpenBarcode(order, e)}
+              className="w-full px-3.5 py-3 text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] hover:bg-[#F3E6CC]/80 dark:hover:bg-[#22424A] flex items-center justify-between gap-3 transition-colors cursor-pointer"
+            >
+              <span className="flex items-center gap-3 min-w-0">
+                <span className="w-8 h-8 rounded-xl bg-[#264B53]/10 dark:bg-[#F0A85E]/15 text-[#264B53] dark:text-[#F0A85E] flex items-center justify-center shrink-0">
+                  <QrCode className="w-4 h-4" />
+                </span>
+                <span className="truncate">باركود وتتبع الطلب</span>
+              </span>
+              <ChevronLeft className="w-4 h-4 text-[#9B8A6C] dark:text-[#6E939D] shrink-0" />
+            </button>
+
+            <button
+              type="button"
+              onClick={(e) => onCopyTrackingLink(order, e)}
+              className="w-full px-3.5 py-3 text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] hover:bg-[#F3E6CC]/80 dark:hover:bg-[#22424A] flex items-center justify-between gap-3 transition-colors cursor-pointer"
+            >
+              <span className="flex items-center gap-3 min-w-0">
+                <span className="w-8 h-8 rounded-xl bg-[#264B53]/10 dark:bg-white/10 text-[#264B53] dark:text-[#B9CDD3] flex items-center justify-center shrink-0">
+                  <Link2 className="w-4 h-4" />
+                </span>
+                <span className="truncate">نسخ رابط تتبع العميل</span>
+              </span>
+              <ChevronLeft className="w-4 h-4 text-[#9B8A6C] dark:text-[#6E939D] shrink-0" />
+            </button>
+
+            {showQuickWhatsApp && whatsappEnabled && onQuickWhatsApp && (
+              <button
+                type="button"
+                onClick={(e) => onQuickWhatsApp(order, e)}
+                className="w-full px-3.5 py-3 text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] hover:bg-[#F3E6CC]/80 dark:hover:bg-[#22424A] flex items-center justify-between gap-3 transition-colors cursor-pointer"
+              >
+                <span className="flex items-center gap-3 min-w-0">
+                  <span className="w-8 h-8 rounded-xl bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                    <Send className="w-4 h-4" />
+                  </span>
+                  <span className="truncate">إرسال واتساب سريع</span>
+                </span>
+                <ChevronLeft className="w-4 h-4 text-[#9B8A6C] dark:text-[#6E939D] shrink-0" />
+              </button>
+            )}
+
+            {!garment.isNecktie && (
+              <button
+                type="button"
+                onClick={() => {
+                  onCloseMenu();
+                  onEditOrder(order);
+                }}
+                className="w-full px-3.5 py-3 text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] hover:bg-[#F3E6CC]/80 dark:hover:bg-[#22424A] flex items-center justify-between gap-3 transition-colors cursor-pointer"
+              >
+                <span className="flex items-center gap-3 min-w-0">
+                  <span className="w-8 h-8 rounded-xl bg-[#7A6B50]/14 dark:bg-white/10 text-[#5C4E37] dark:text-[#D5C3A1] flex items-center justify-center shrink-0">
+                    <Edit className="w-4 h-4" />
+                  </span>
+                  <span className="truncate">تعديل الطلب والمقاسات</span>
+                </span>
+                <ChevronLeft className="w-4 h-4 text-[#9B8A6C] dark:text-[#6E939D] shrink-0" />
+              </button>
+            )}
+
+            {onRepeatOrder && canRepeatOrder && (
+              <button
+                type="button"
+                onClick={() => {
+                  onCloseMenu();
+                  onRepeatOrder(order);
+                }}
+                className="w-full px-3.5 py-3 text-xs font-bold text-[#8F4D12] dark:text-[#F0A85E] hover:bg-amber-50/90 dark:hover:bg-amber-500/10 flex items-center justify-between gap-3 transition-colors cursor-pointer"
+              >
+                <span className="flex items-center gap-3 min-w-0">
+                  <span className="w-8 h-8 rounded-xl bg-[#E08A3C]/16 dark:bg-[#E08A3C]/20 text-[#A65C1B] dark:text-[#F0A85E] flex items-center justify-center shrink-0">
+                    <RotateCcw className="w-4 h-4" />
+                  </span>
+                  <span className="truncate">إعادة تفصيل بنفس المواصفات</span>
+                </span>
+                <ChevronLeft className="w-4 h-4 text-[#C98E55] dark:text-[#C7935B] shrink-0" />
+              </button>
+            )}
+          </div>
+
+          {/* BOTTOM SECTION: Separated Danger Zone */}
+          {hasDangerActions && (
+            <div className="rounded-2xl border border-rose-200/85 dark:border-rose-500/25 bg-rose-50/70 dark:bg-rose-950/25 divide-y divide-rose-200/60 dark:divide-rose-500/20 overflow-hidden">
+              {!isCancelled && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onCloseMenu();
+                    if (onRequestCancel) {
+                      onRequestCancel(order);
+                    } else {
+                      onUpdateStatus(order.id, 'cancelled');
+                    }
+                  }}
+                  className="w-full px-3.5 py-3 text-xs font-bold text-[#9E3542] dark:text-rose-300 hover:bg-rose-100/70 dark:hover:bg-rose-500/15 flex items-center gap-3 transition-colors cursor-pointer"
+                >
+                  <span className="w-8 h-8 rounded-xl bg-rose-500/12 dark:bg-rose-500/20 text-[#B94A58] dark:text-rose-300 flex items-center justify-center shrink-0">
+                    <X className="w-4 h-4" />
+                  </span>
+                  <span>إلغاء الطلب</span>
+                </button>
+              )}
+
+              {canScrapInventory && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onCloseMenu();
+                    onRequestScrap(order);
+                  }}
+                  className="w-full px-3.5 py-3 text-xs font-bold text-[#9E3542] dark:text-rose-300 hover:bg-rose-100/70 dark:hover:bg-rose-500/15 flex items-center gap-3 transition-colors cursor-pointer"
+                >
+                  <span className="w-8 h-8 rounded-xl bg-rose-500/12 dark:bg-rose-500/20 text-[#B94A58] dark:text-rose-300 flex items-center justify-center shrink-0">
+                    <Scissors className="w-4 h-4" />
+                  </span>
+                  <span>إتلاف المخزون (مقصوص)</span>
+                </button>
+              )}
+
+              {canDeleteOrders && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onCloseMenu();
+                    onRequestDelete(order);
+                  }}
+                  className="w-full px-3.5 py-3 text-xs font-black text-rose-700 dark:text-rose-400 hover:bg-rose-100/80 dark:hover:bg-rose-500/20 flex items-center gap-3 transition-colors cursor-pointer"
+                >
+                  <span className="w-8 h-8 rounded-xl bg-rose-600/14 dark:bg-rose-500/22 text-rose-700 dark:text-rose-400 flex items-center justify-center shrink-0">
+                    <Trash2 className="w-4 h-4" />
+                  </span>
+                  <span>حذف الطلب نهائياً</span>
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+};
 
 export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
   order,
@@ -897,138 +1280,30 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
               <span>المزيد</span>
             </button>
 
-            {isMenuOpen && (
-              <div className="absolute left-0 bottom-full mb-2 z-40 w-60 max-w-[calc(100vw-2rem)] bg-[#FFFCF5] dark:bg-[#244951] rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] shadow-[0_18px_40px_-14px_rgba(30,43,51,0.28)] dark:shadow-[0_20px_44px_-12px_rgba(0,0,0,0.75)] py-1.5 text-right motion-reduce:animate-none animate-in fade-in slide-in-from-bottom-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    onCloseMenu();
-                    onOpenOrder(order);
-                  }}
-                  className="w-full px-3.5 py-2.5 text-xs font-black text-[#264B53] dark:text-[#F0A85E] hover:bg-[#F0E2C6]/60 dark:hover:bg-[#264B53] flex items-center gap-2.5 cursor-pointer"
-                >
-                  <Eye className="w-4 h-4 shrink-0" />
-                  <span>عرض تفاصيل الطلب</span>
-                </button>
-
-                {onOpenQuickPos && fin.remainingPrice > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onCloseMenu();
-                      onOpenQuickPos(order);
-                    }}
-                    className="w-full px-3.5 py-2.5 text-xs font-bold text-[#A65C1B] dark:text-[#F0A85E] hover:bg-amber-50/80 dark:hover:bg-amber-500/10 flex items-center gap-2.5 cursor-pointer"
-                  >
-                    <Receipt className="w-4 h-4 shrink-0" />
-                    <span>تحصيل دفعة ({formatMoney(fin.remainingPrice, currencySymbol)})</span>
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={(e) => onOpenBarcode(order, e)}
-                  className="w-full px-3.5 py-2.5 text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] flex items-center gap-2.5 cursor-pointer"
-                >
-                  <QrCode className="w-4 h-4 text-[#1E2B33] dark:text-[#F0A85E] shrink-0" />
-                  <span>باركود وتتبع الطلب</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    onCloseMenu();
-                    onPrintReceipt(order);
-                  }}
-                  className="w-full px-3.5 py-2.5 text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] flex items-center gap-2.5 cursor-pointer"
-                >
-                  <Printer className="w-4 h-4 text-[#7A6B50] dark:text-[#A9B7C0] shrink-0" />
-                  <span>طباعة سند / كرت ورشة</span>
-                </button>
-
-                {whatsappEnabled && (
-                  <button
-                    type="button"
-                    onClick={(e) => onOpenWhatsAppTemplates(order, e, order.status === 'ready' ? 'ready' : 'invoice_summary')}
-                    className="w-full px-3.5 py-2.5 text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50/80 dark:hover:bg-emerald-500/10 flex items-center gap-2.5 cursor-pointer"
-                  >
-                    <MessageCircle className="w-4 h-4 shrink-0" />
-                    <span>قوالب واتساب (معاينة قبل الإرسال)</span>
-                  </button>
-                )}
-
-                {onRepeatOrder && canRepeatOrder && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onCloseMenu();
-                      onRepeatOrder(order);
-                    }}
-                    className="w-full px-3.5 py-2.5 text-xs font-bold text-[#A65C1B] dark:text-[#F0A85E] hover:bg-amber-50/80 dark:hover:bg-amber-500/10 flex items-center gap-2.5 cursor-pointer"
-                  >
-                    <RotateCcw className="w-4 h-4 shrink-0" />
-                    <span>إعادة تفصيل بنفس المواصفات</span>
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={(e) => onCopyTrackingLink(order, e)}
-                  className="w-full px-3.5 py-2.5 text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] flex items-center gap-2.5 cursor-pointer"
-                >
-                  <Link2 className="w-4 h-4 text-[#1E2B33] dark:text-[#A9B7C0] shrink-0" />
-                  <span>نسخ رابط تتبع العميل</span>
-                </button>
-
-                {!garment.isNecktie && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onCloseMenu();
-                      onEditOrder(order);
-                    }}
-                    className="w-full px-3.5 py-2.5 text-xs font-bold text-[#252D33] dark:text-[#DCE6EC] hover:bg-[#F0E2C6] dark:hover:bg-[#233742] flex items-center gap-2.5 cursor-pointer"
-                  >
-                    <Edit className="w-4 h-4 text-[#665E52] dark:text-[#9AB0BC] shrink-0" />
-                    <span>تعديل الطلب والمقاسات</span>
-                  </button>
-                )}
-
-                {!isCancelled && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onCloseMenu();
-                      if (onRequestCancel) {
-                        onRequestCancel(order);
-                      } else {
-                        onUpdateStatus(order.id, 'cancelled');
-                      }
-                    }}
-                    className="w-full px-3.5 py-2.5 text-xs font-bold text-[#A65C1B] dark:text-[#F0A85E] hover:bg-amber-50/80 dark:hover:bg-amber-500/10 flex items-center gap-2.5 cursor-pointer"
-                  >
-                    <X className="w-4 h-4 shrink-0" />
-                    <span>إلغاء الطلب</span>
-                  </button>
-                )}
-
-                {canDeleteOrders && (
-                  <div className="border-t border-[#E6DAC4]/75 dark:border-[#263B46] mt-1 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onCloseMenu();
-                        onRequestDelete(order);
-                      }}
-                      className="w-full px-3.5 py-2.5 text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50/80 dark:hover:bg-rose-500/10 flex items-center gap-2.5 cursor-pointer"
-                    >
-                      <Trash2 className="w-4 h-4 shrink-0" />
-                      <span>حذف الطلب نهائياً</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
+            <OrderActionsBottomSheet
+              isOpen={isMenuOpen}
+              order={order}
+              fin={fin}
+              garment={garment}
+              statusLabel={statusConfig?.label}
+              currencySymbol={currencySymbol}
+              whatsappEnabled={whatsappEnabled}
+              canDeleteOrders={canDeleteOrders}
+              canRepeatOrder={canRepeatOrder}
+              onCloseMenu={onCloseMenu}
+              onOpenOrder={onOpenOrder}
+              onEditOrder={onEditOrder}
+              onUpdateStatus={onUpdateStatus}
+              onOpenQuickPos={onOpenQuickPos}
+              onOpenBarcode={onOpenBarcode}
+              onOpenWhatsAppTemplates={onOpenWhatsAppTemplates}
+              onPrintReceipt={onPrintReceipt}
+              onCopyTrackingLink={onCopyTrackingLink}
+              onRepeatOrder={onRepeatOrder}
+              onRequestDelete={onRequestDelete}
+              onRequestScrap={onRequestScrap}
+              onRequestCancel={onRequestCancel}
+            />
           </div>
         </div>
       </div>
@@ -1065,6 +1340,7 @@ export const OrderTableRowItem: React.FC<OrderTableRowItemProps> = React.memo(({
   onCloseMenu,
   onRequestDelete,
   onRequestScrap,
+  onRequestCancel,
   selectionMode = false,
   isSelected = false,
   onToggleSelect,
@@ -1376,132 +1652,32 @@ export const OrderTableRowItem: React.FC<OrderTableRowItemProps> = React.memo(({
             <MoreHorizontal className="w-4 h-4" />
           </button>
 
-          {isMenuOpen && (
-            <div
-              className={`absolute left-0 z-40 w-56 bg-[#FFFCF5] dark:bg-[#244951] rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] shadow-[0_18px_40px_-14px_rgba(30,43,51,0.28)] dark:shadow-[0_20px_44px_-12px_rgba(0,0,0,0.75)] py-1.5 text-right animate-in fade-in motion-reduce:animate-none ${
-                openUpward ? 'bottom-full mb-1.5 slide-in-from-bottom-1' : 'top-full mt-1.5 slide-in-from-top-1'
-              }`}
-            >
-              {onOpenQuickPos && fin.remainingPrice > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onCloseMenu();
-                    onOpenQuickPos(order);
-                  }}
-                  className="w-full px-3.5 py-2.5 text-xs font-bold text-[#A65C1B] dark:text-[#F0A85E] hover:bg-amber-50/80 dark:hover:bg-amber-500/10 flex items-center gap-2.5 cursor-pointer"
-                >
-                  <Receipt className="w-3.5 h-3.5 shrink-0" />
-                  <span>تحصيل دفعة ({formatMoney(fin.remainingPrice, currencySymbol)})</span>
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={(e) => onOpenBarcode(order, e)}
-                className="w-full px-3.5 py-2.5 text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] flex items-center gap-2.5 cursor-pointer"
-              >
-                <QrCode className="w-3.5 h-3.5 text-[#1E2B33] dark:text-[#F0A85E] shrink-0" />
-                <span>باركود وتتبع الطلب</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  onCloseMenu();
-                  onPrintReceipt(order);
-                }}
-                className="w-full px-3.5 py-2.5 text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] flex items-center gap-2.5 cursor-pointer"
-              >
-                <Printer className="w-3.5 h-3.5 text-[#7A6B50] dark:text-[#A9B7C0] shrink-0" />
-                <span>طباعة سند / كرت ورشة</span>
-              </button>
-              {whatsappEnabled && (
-                <button
-                  type="button"
-                  onClick={(e) => onOpenWhatsAppTemplates(order, e, order.status === 'ready' ? 'ready' : 'invoice_summary')}
-                  className="w-full px-3.5 py-2.5 text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50/80 dark:hover:bg-emerald-500/10 flex items-center gap-2.5 cursor-pointer"
-                >
-                  <MessageCircle className="w-3.5 h-3.5 shrink-0" />
-                  <span>قوالب واتساب والفاتورة</span>
-                </button>
-              )}
-              {whatsappEnabled && (
-                <button
-                  type="button"
-                  onClick={(e) => onQuickWhatsApp(order, e)}
-                  className="w-full px-3.5 py-2.5 text-xs font-bold text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-[#264B53] flex items-center gap-2.5 cursor-pointer"
-                >
-                  <Send className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span>إرسال واتساب سريع</span>
-                </button>
-              )}
-              {onRepeatOrder && canRepeatOrder && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onCloseMenu();
-                    onRepeatOrder(order);
-                  }}
-                  className="w-full px-3.5 py-2.5 text-xs font-bold text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-500/10 flex items-center gap-2.5 cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5 shrink-0" />
-                  <span>إعادة تفصيل بنفس المواصفات</span>
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={(e) => onCopyTrackingLink(order, e)}
-                className="w-full px-3.5 py-2.5 text-xs font-bold text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-[#264B53] flex items-center gap-2.5 cursor-pointer"
-              >
-                <Link2 className="w-3.5 h-3.5 text-[#1E2B33] dark:text-[#A9B7C0] shrink-0" />
-                <span>نسخ رابط تتبع العميل</span>
-              </button>
-              {!garment.isNecktie && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onCloseMenu();
-                    onEditOrder(order);
-                  }}
-                  className="w-full px-3.5 py-2.5 text-xs font-bold text-stone-700 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-[#283E48] flex items-center gap-2.5 cursor-pointer"
-                >
-                  <Edit className="w-3.5 h-3.5 text-stone-500 dark:text-[#A9B7C0] shrink-0" />
-                  <span>تعديل الطلب</span>
-                </button>
-              )}
-              {!garment.isNecktie &&
-                order.status === 'cancelled' &&
-                order.fabricSource === 'inventory' &&
-                Boolean(order.inventoryFabricId) &&
-                !order.isFabricScrapped && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onCloseMenu();
-                    onRequestScrap(order);
-                  }}
-                  className="w-full px-3.5 py-2.5 text-xs font-bold text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 flex items-center gap-2.5 cursor-pointer"
-                >
-                  <Scissors className="w-3.5 h-3.5 shrink-0" />
-                  <span>إتلاف المخزون (مقصوص)</span>
-                </button>
-              )}
-              {canDeleteOrders && (
-                <div className="border-t border-stone-100 dark:border-[#334448] mt-1 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onCloseMenu();
-                      onRequestDelete(order);
-                    }}
-                    className="w-full px-3.5 py-2.5 text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 flex items-center gap-2.5 cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5 shrink-0" />
-                    <span>حذف الطلب</span>
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
+          <OrderActionsBottomSheet
+            isOpen={isMenuOpen}
+            order={order}
+            fin={fin}
+            garment={garment}
+            statusLabel={statusConfig?.label}
+            currencySymbol={currencySymbol}
+            whatsappEnabled={whatsappEnabled}
+            canDeleteOrders={canDeleteOrders}
+            canRepeatOrder={canRepeatOrder}
+            showQuickWhatsApp
+            onCloseMenu={onCloseMenu}
+            onOpenOrder={onOpenOrder}
+            onEditOrder={onEditOrder}
+            onUpdateStatus={onUpdateStatus}
+            onOpenQuickPos={onOpenQuickPos}
+            onOpenBarcode={onOpenBarcode}
+            onOpenWhatsAppTemplates={onOpenWhatsAppTemplates}
+            onQuickWhatsApp={onQuickWhatsApp}
+            onPrintReceipt={onPrintReceipt}
+            onCopyTrackingLink={onCopyTrackingLink}
+            onRepeatOrder={onRepeatOrder}
+            onRequestDelete={onRequestDelete}
+            onRequestScrap={onRequestScrap}
+            onRequestCancel={onRequestCancel}
+          />
         </div>
       </td>
     </tr>

@@ -2347,30 +2347,8 @@ export const CombinedThobeYalakModal: React.FC<CombinedThobeYalakModalProps> = (
         {((step === 2 && activeModeMeta.piece1Kind === 'shirt') ||
           (step === 3 && activeModeMeta.piece2Kind === 'shirt')) && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            <div className={`lg:col-span-5 lg:sticky lg:top-0 ${ORDER_MODAL_CARD_CLASS} space-y-3`}>
-              <div className="flex items-center justify-between gap-2 border-b border-[#E6EDF2] dark:border-[#345E67] pb-2.5">
-                <div>
-                  <h3 className="text-sm font-black text-stone-950 dark:text-white">
-                    معاينة القميص الأمامية
-                  </h3>
-                  <p className="text-[11px] text-stone-500 dark:text-[#A9B7C0]">
-                    {liveShirtDesignForPreview.collarName} · {liveShirtDesignForPreview.fabricColorName}
-                  </p>
-                </div>
-                <span
-                  className="w-6 h-6 rounded-lg border border-black/15 shrink-0"
-                  style={{ backgroundColor: liveShirtDesignForPreview.fabricColor }}
-                />
-              </div>
-
-              <div className="studio-svg-stage rounded-2xl bg-[#FBF3E2]/75 dark:bg-[#0B1C19] border border-[#DECDA6] dark:border-[#1E3B35] p-2.5 sm:p-3 flex items-center justify-center min-h-[230px] sm:min-h-[320px]">
-                <ShirtPreviewSVG design={deferredShirtPreview} showStudioControls />
-              </div>
-
-              <GarmentDesignSummary
-                garment={{ type: 'shirt', design: deferredShirtPreview }}
-                compact
-              />
+            <div className="lg:col-span-5 pt-1.5 sm:pt-0.5">
+              <ShirtPreviewSVG design={deferredShirtPreview} showStudioControls />
             </div>
 
             <div className={`lg:col-span-7 ${ORDER_MODAL_CARD_CLASS} space-y-4`}>

@@ -3892,7 +3892,10 @@ app.put('/api/admin/alerts/triage/:alertId', apiRateLimiter(40), requireAdminRol
 
 app.get('/api/workshops/bootstrap-status', apiRateLimiter(60), (_req: Request, res: Response) => {
   const { demoShop, demoUser } = ensureDemoWorkshopSeeded();
-  const { stressShop, stressUser } = ensureStressWorkshopSeeded();
+  const isProd = process.env.NODE_ENV === 'production';
+  const allowPublicStress = String(process.env.ALLOW_PUBLIC_STRESS_LOGIN || '').trim().toLowerCase() === 'true';
+  const exposeStressShortcut = !isProd || allowPublicStress;
+  const stressData = exposeStressShortcut ? ensureStressWorkshopSeeded() : null;
   const envDemoPass = getEnvDemoWorkshopPassword();
   return res.json({
     needsOwnerSetup: false,
@@ -3906,13 +3909,17 @@ app.get('/api/workshops/bootstrap-status', apiRateLimiter(60), (_req: Request, r
       hasPasswordConfigured: Boolean(envDemoPass || demoUser.passwordHash),
       envPasswordSet: Boolean(envDemoPass)
     },
-    stressWorkshop: {
-      id: stressShop.id,
-      name: stressShop.name,
-      username: stressUser.username,
-      phone: stressUser.phone,
-      isActive: stressUser.isActive !== false && stressShop.isActive !== false
-    }
+    ...(stressData
+      ? {
+          stressWorkshop: {
+            id: stressData.stressShop.id,
+            name: stressData.stressShop.name,
+            username: stressData.stressUser.username,
+            phone: stressData.stressUser.phone,
+            isActive: stressData.stressUser.isActive !== false && stressData.stressShop.isActive !== false
+          }
+        }
+      : {})
   });
 });
 
@@ -7874,7 +7881,7 @@ self.addEventListener('activate', (event) => {
       const keys = await caches.keys();
       await Promise.all(
         keys
-          .filter((k) => k !== 'ghorzah-images-cache-v2' && k !== 'ghorzah-images-cache')
+          .filter((k) => !k.startsWith('ghorzah-images-cache'))
           .map((k) => caches.delete(k))
       );
     } catch {}
@@ -7944,7 +7951,7 @@ function serveFallbackManifest(res: Response) {
     description: 'منصة غرزة السحابية لإدارة مشاغل الخياطة الرجالية، إدارة الطلبات والمقاسات، ومخزون الأقمشة.',
     lang: 'ar',
     dir: 'rtl',
-    theme_color: '#0F1B23',
+    theme_color: '#141E26',
     background_color: '#E6DBC7',
     display: 'standalone',
     start_url: '/',

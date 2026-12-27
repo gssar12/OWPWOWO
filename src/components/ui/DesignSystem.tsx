@@ -301,12 +301,16 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-16 left-8 w-52 h-52 rounded-full bg-[#E08A3C]/12 blur-3xl"
+          className="pointer-events-none absolute -top-14 left-6 w-60 h-60 rounded-full bg-[radial-gradient(circle,rgba(240,168,94,0.22)_0%,rgba(224,138,60,0.06)_48%,transparent_72%)]"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-[7px] rounded-[15px] sm:rounded-[18px] border border-[#F0A85E]/18"
         />
         <AtelierSilkThreadArc className="pointer-events-none absolute inset-x-0 bottom-0 h-20 opacity-40" />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] bg-gradient-to-l from-transparent via-[#F0A85E]/85 to-transparent"
+          className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] bg-gradient-to-l from-transparent via-[#F0A85E]/90 to-transparent"
         />
         <AtelierCornerCrests tone="gold" className="inset-2.5 opacity-80" />
 
@@ -487,18 +491,18 @@ export const StatCard: React.FC<StatCardProps> = React.memo(({
           ? STAT_ACTIVE_TONES[tone] + ' shadow-[inset_0_1px_0_rgba(255,255,255,0.98),0_12px_26px_-8px_rgba(20,30,38,0.16)] atelier-hover-sheen'
           : 'border-[#DECDA6] dark:border-[#345E67] ' +
             (onClick
-              ? 'atelier-card-interactive atelier-hover-sheen hover:border-[#E08A3C]/80 dark:hover:border-[#F0A85E]/65 cursor-pointer active:scale-[0.985]'
+              ? 'atelier-card-interactive atelier-hover-sheen hover:border-[#E08A3C]/80 dark:hover:border-[#F0A85E]/65 hover:-translate-y-0.5 cursor-pointer active:scale-[0.985]'
               : 'hover:border-[#D1BC8E] dark:hover:border-[#264B53]')
       } ${className}`}
     >
-      {/* Silky architectural inner bevel & soft warm corner glow (stitch-free) */}
+      {/* Silky architectural inner bevel & soft warm corner glow (zero-blur GPU-free) */}
       <span
         aria-hidden="true"
         className={`pointer-events-none absolute inset-[5px] rounded-[12px] border transition-colors duration-200 opacity-55 ${STAT_STITCH_TONES[tone]}`}
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -top-10 -left-10 w-28 h-28 rounded-full bg-[#E08A3C]/10 dark:bg-[#F0A85E]/12 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+        className="pointer-events-none absolute -top-8 -left-8 w-32 h-32 rounded-full bg-[radial-gradient(circle,rgba(224,138,60,0.18)_0%,rgba(224,138,60,0.04)_52%,transparent_72%)] dark:bg-[radial-gradient(circle,rgba(240,168,94,0.20)_0%,rgba(240,168,94,0.04)_52%,transparent_72%)] opacity-0 group-hover:opacity-100 transition-opacity duration-250"
       />
       <span
         aria-hidden="true"
@@ -887,7 +891,11 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 sm:w-64 sm:h-64 rounded-full bg-[#E08A3C]/12 dark:bg-[#E08A3C]/12 blur-3xl"
+        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 sm:w-72 sm:h-72 rounded-full bg-[radial-gradient(circle,rgba(224,138,60,0.16)_0%,rgba(224,138,60,0.04)_50%,transparent_72%)]"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] bg-gradient-to-l from-transparent via-[#E08A3C]/70 to-transparent"
       />
       <AtelierCornerCrests tone="subtle" className="inset-3 sm:inset-4 opacity-50 dark:opacity-40" />
 

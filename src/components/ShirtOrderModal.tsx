@@ -1,4 +1,4 @@
-import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   Check,
@@ -26,12 +26,14 @@ import {
   OrderPaymentRecord,
   OrderStatus,
   ShirtDesignDetails,
+  ShirtFabricType,
   ShirtMeasurements,
   User as UserType,
 } from '../types';
 import {
   DEFAULT_SHIRT_DESIGN,
   DEFAULT_SHIRT_MEASUREMENTS,
+  SHIRT_FABRIC_TYPES,
   SHIRT_MEASUREMENT_FIELDS,
   generateShirtOrderNumber,
   normalizeShirtDesign,
@@ -110,6 +112,22 @@ const SHIRT_STATUS_OPTIONS: Array<{ value: OrderStatus; label: string }> = [
   { value: 'cancelled', label: ORDER_STATUS_CONFIG.cancelled.label },
 ];
 
+function inferShirtFabricTypeFromText(text?: string): ShirtFabricType | null {
+  if (!text) return null;
+  const s = text.toLowerCase();
+  if (/كتان|linen/i.test(s)) return 'linen_breeze';
+  if (/أوكسفورد|اوكسفورد|oxford/i.test(s)) return 'oxford_weave';
+  if (/تويل|مائل|twill|herringbone/i.test(s)) return 'twill_herringbone';
+  if (/بوبلين|poplin/i.test(s)) return 'poplin_crisp';
+  if (/مصري|قطن|cotton|egyptian/i.test(s)) return 'egyptian_cotton';
+  return null;
+}
+
+function detectStripedFabricText(text?: string): boolean {
+  if (!text) return false;
+  return /مقلم|مخطط|خطوط|stripe|pinstripe|bengal|candy/i.test(text);
+}
+
 export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
   isOpen,
   onClose,
@@ -134,7 +152,19 @@ export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
   const [isSaving, setIsSaving] = useState(false);
 
   const activeStepBtnRef = useRef<HTMLButtonElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
   const draftOrderIdRef = useRef<string>(editingOrder?.id || `ord-sh-${Date.now()}`);
+
+  useEffect(() => {
+    const resetScroll = () => {
+      if (viewportRef.current) {
+        viewportRef.current.scrollTop = 0;
+      }
+    };
+    resetScroll();
+    const rafId = window.requestAnimationFrame(resetScroll);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [currentStep, isOpen]);
 
   useEffect(() => {
     const onCurr = () => setCurrencySymbol(getCurrencySymbol());
@@ -346,8 +376,84 @@ export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
     editingOrder,
   ]);
 
+  const handleSelectInventoryFabric = useCallback(
+    (fab: InventoryFabric) => {
+      setSelectedFabricId(fab.id);
+      const inferredType = inferShirtFabricTypeFromText(
+        `${fab.name} ${fab.category || ''} ${fab.composition || ''}`
+      );
+      const isSingleColor = resolveFabricColorTrackingMode(fab) === 'none';
+      const typeObj = inferredType
+        ? SHIRT_FABRIC_TYPES.find((t) => t.id === inferredType)
+        : undefined;
+      if (inferredType || (isSingleColor && fab.colorHex)) {
+        setShirtDesign((prev) =>
+          normalizeShirtDesign({
+            ...prev,
+            ...(inferredType
+              ? {
+                  fabricType: inferredType,
+                  fabricTypeName: typeObj?.label || prev.fabricTypeName,
+                }
+              : {}),
+            ...(isSingleColor && fab.colorHex
+              ? {
+                  fabricColor: fab.colorHex,
+                  fabricColorName: fab.color || prev.fabricColorName,
+                }
+              : {}),
+          })
+        );
+      }
+    },
+    []
+  );
+
+  const handleClientFabricDetailsChange = useCallback((val: string) => {
+    setFabricDetails(val);
+    const inferredType = inferShirtFabricTypeFromText(val);
+    if (inferredType) {
+      const typeObj = SHIRT_FABRIC_TYPES.find((t) => t.id === inferredType);
+      setShirtDesign((prev) =>
+        prev.fabricType === inferredType
+          ? prev
+          : normalizeShirtDesign({
+              ...prev,
+              fabricType: inferredType,
+              fabricTypeName: typeObj?.label || prev.fabricTypeName,
+            })
+      );
+    }
+  }, []);
+
   const normalizedDesign = useMemo(() => normalizeShirtDesign(shirtDesign), [shirtDesign]);
   const deferredDesign = useDeferredValue(normalizedDesign);
+
+  const syncedFabricDisplayLabel = useMemo(() => {
+    if (fabricSource === 'inventory' && selectedInventoryFabric) {
+      return selectedInventoryFabric.name;
+    }
+    if (fabricSource === 'client_provided' && fabricDetails.trim()) {
+      return fabricDetails.trim();
+    }
+    return undefined;
+  }, [fabricSource, selectedInventoryFabric, fabricDetails]);
+
+  const syncedForceStripes = useMemo(() => {
+    const combined = [
+      normalizedDesign.fabricColorName,
+      fabricSource === 'inventory' ? selectedInventoryFabric?.name : '',
+      fabricSource === 'inventory' ? selectedFabricColorName : '',
+      fabricSource === 'client_provided' ? fabricDetails : '',
+    ].join(' ');
+    return detectStripedFabricText(combined);
+  }, [
+    normalizedDesign.fabricColorName,
+    fabricSource,
+    selectedInventoryFabric?.name,
+    selectedFabricColorName,
+    fabricDetails,
+  ]);
 
   const handleSelectExistingClient = (client: Client) => {
     setClientMode('existing');
@@ -691,7 +797,10 @@ export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
         />
 
         {/* Body */}
-        <div className={ORDER_MODAL_VIEWPORT_CLASS}>
+        <div
+          ref={viewportRef}
+          className={ORDER_MODAL_VIEWPORT_CLASS}
+        >
           {isRepeating && repeatOrder && (
             <div className="p-3.5 rounded-xl border border-amber-200 dark:border-amber-500/35 bg-amber-50/75 dark:bg-amber-950/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start gap-2.5 min-w-0">
@@ -914,35 +1023,17 @@ export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
             </div>
           )}
 
-          {/* STEP 2: Model, Design & Independent Front SVG Preview */}
+          {/* STEP 2: Model, Design & Synced Luxury 3D Studio Preview */}
           {currentStep === 2 && (
             <div className="animate-in fade-in duration-150">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
-                {/* Live Front SVG Preview */}
-                <div className={`lg:col-span-5 lg:sticky lg:top-0 ${ORDER_MODAL_CARD_CLASS} space-y-3`}>
-                  <div className="flex items-center justify-between gap-2 border-b border-[#E6EDF2] dark:border-[#345E67] pb-2.5">
-                    <div>
-                      <h4 className="text-xs font-black text-stone-950 dark:text-white">
-                        معاينة القميص الأمامية
-                      </h4>
-                      <p className="text-[11px] text-stone-500 dark:text-[#A9B7C0]">
-                        تحديث فوري للياقة والأساور والجيب والأزرار واللون
-                      </p>
-                    </div>
-                    <span
-                      className="w-6 h-6 rounded-lg border border-black/15 shrink-0"
-                      style={{ backgroundColor: normalizedDesign.fabricColor }}
-                      title={normalizedDesign.fabricColorName}
-                    />
-                  </div>
-
-                  <div className="studio-svg-stage atelier-swatch-stage rounded-2xl bg-[#FBF3E2]/75 dark:bg-[#0B1C19] border border-[#DECDA6] dark:border-[#1E3B35] p-2.5 sm:p-3 flex items-center justify-center min-h-[240px] sm:min-h-[340px]">
-                    <ShirtPreviewSVG design={deferredDesign} showStudioControls />
-                  </div>
-
-                  <GarmentDesignSummary
-                    garment={{ type: 'shirt', design: deferredDesign }}
-                    compact
+                {/* Stationary Full-Shirt Studio Preview (no moving, no folding on scroll) */}
+                <div className="lg:col-span-5 pt-2 sm:pt-1">
+                  <ShirtPreviewSVG
+                    design={deferredDesign}
+                    showStudioControls
+                    fabricDisplayLabel={syncedFabricDisplayLabel}
+                    forceStripes={syncedForceStripes}
                   />
                 </div>
 
@@ -970,91 +1061,104 @@ export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
             </div>
           )}
 
-          {/* STEP 3: Fabric Source & Meters */}
+          {/* STEP 3: Fabric Source & Meters — Synced Live With Shirt Studio Preview */}
           {currentStep === 3 && (
-            <div className={`${ORDER_MODAL_CARD_CLASS} space-y-4 animate-in fade-in duration-150`}>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E6EDF2] dark:border-[#345E67] pb-3">
-                <div>
-                  <h3 className="text-base font-extrabold text-stone-900 dark:text-white flex items-center gap-2">
-                    <Layers className="w-4 h-4 text-[#1E2B33] dark:text-[#A9B7C0]" />
-                    <span>الخطوة 3: القماش والمصدر</span>
-                  </h3>
-                  <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5">
-                    اختر القماش من مخزون المشغل لخصم الأمتار تلقائياً، أو أدخل تفاصيل قماش العميل
-                  </p>
-                </div>
-                <SegmentedTabs
-                  size="sm"
-                  value={fabricSource}
-                  onChange={setFabricSource}
-                  items={[
-                    { id: 'inventory', label: 'من مخزون المشغل' },
-                    { id: 'client_provided', label: 'قماش من العميل' },
-                  ]}
-                />
-              </div>
-
-              {fabricSource === 'inventory' ? (
-                inventoryFabrics.length === 0 ? (
-                  <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-xs font-bold text-amber-900 dark:text-amber-200">
-                    لا توجد أقمشة مسجلة في المخزون حالياً — يمكنك التحويل إلى "قماش من العميل".
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-64 overflow-y-auto overscroll-contain">
-                      {inventoryFabrics.map((fab) => {
-                        const active = selectedFabricId === fab.id;
-                        return (
-                          <OptionTile
-                            key={fab.id}
-                            selected={active}
-                            tone="sky"
-                            onClick={() => setSelectedFabricId(fab.id)}
-                            className="p-3 flex items-center justify-between gap-2"
-                          >
-                            <div className="min-w-0">
-                              <div className="text-xs font-black text-stone-900 dark:text-white truncate">
-                                {fab.name}
-                              </div>
-                              <div className="text-[11px] text-stone-500 dark:text-[#A9B7C0]">
-                                {fab.color || 'متنوع'} · متاح{' '}
-                                <strong className="tabular-nums text-emerald-700 dark:text-emerald-400">
-                                  {fab.quantity} م
-                                </strong>
-                              </div>
-                            </div>
-                            {active && <Check className="w-4 h-4 text-[#1E2B33] dark:text-[#A9B7C0] shrink-0" />}
-                          </OptionTile>
-                        );
-                      })}
-                    </div>
-
-                    {selectedInventoryFabric && (
-                      <InventoryFabricColorPicker
-                        fabric={selectedInventoryFabric}
-                        selectedColorId={selectedFabricColorId}
-                        selectedColorName={selectedFabricColorName || normalizedDesign.fabricColorName}
-                        requestedMeters={Number(fabricMeters) || 0}
-                        onSelectColor={handleSelectInventoryFabricColor}
-                        title="الألوان المسجلة لهذا القماش في المخزون"
-                      />
-                    )}
-                  </div>
-                )
-              ) : (
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
-                    وصف قماش العميل
-                  </label>
-                  <input
-                    type="text"
-                    value={fabricDetails}
-                    onChange={(e) => setFabricDetails(e.target.value)}
-                    placeholder="مثال: قطن مصري أبيض مقلم أو أوكسفورد سماوي"
-                    className="kh-input font-bold"
+            <div className="animate-in fade-in duration-150">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
+                {/* Stationary Synced Live Preview Panel in Step 3 */}
+                <div className="lg:col-span-5 pt-2 sm:pt-1">
+                  <ShirtPreviewSVG
+                    design={deferredDesign}
+                    showStudioControls
+                    fabricDisplayLabel={syncedFabricDisplayLabel}
+                    forceStripes={syncedForceStripes}
                   />
                 </div>
-              )}
+
+                {/* Step 3 Fabric Source, Inventory & Meters Controls */}
+                <div className={`lg:col-span-7 ${ORDER_MODAL_CARD_CLASS} space-y-4`}>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E6EDF2] dark:border-[#345E67] pb-3">
+                    <div>
+                      <h3 className="text-base font-extrabold text-stone-900 dark:text-white flex items-center gap-2">
+                        <Layers className="w-4 h-4 text-[#1E2B33] dark:text-[#A9B7C0]" />
+                        <span>الخطوة 3: القماش والمصدر</span>
+                      </h3>
+                      <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5">
+                        اختر القماش من مخزون المشغل لخصم الأمتار تلقائياً، أو أدخل تفاصيل قماش العميل
+                      </p>
+                    </div>
+                    <SegmentedTabs
+                      size="sm"
+                      value={fabricSource}
+                      onChange={setFabricSource}
+                      items={[
+                        { id: 'inventory', label: 'من مخزون المشغل' },
+                        { id: 'client_provided', label: 'قماش من العميل' },
+                      ]}
+                    />
+                  </div>
+
+                  {fabricSource === 'inventory' ? (
+                    inventoryFabrics.length === 0 ? (
+                      <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-xs font-bold text-amber-900 dark:text-amber-200">
+                        لا توجد أقمشة مسجلة في المخزون حالياً — يمكنك التحويل إلى "قماش من العميل".
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-64 overflow-y-auto overscroll-contain">
+                          {inventoryFabrics.map((fab) => {
+                            const active = selectedFabricId === fab.id;
+                            return (
+                              <OptionTile
+                                key={fab.id}
+                                selected={active}
+                                tone="sky"
+                                onClick={() => handleSelectInventoryFabric(fab)}
+                                className="p-3 flex items-center justify-between gap-2"
+                              >
+                                <div className="min-w-0">
+                                  <div className="text-xs font-black text-stone-900 dark:text-white truncate">
+                                    {fab.name}
+                                  </div>
+                                  <div className="text-[11px] text-stone-500 dark:text-[#A9B7C0]">
+                                    {fab.color || 'متنوع'} · متاح{' '}
+                                    <strong className="tabular-nums text-emerald-700 dark:text-emerald-400">
+                                      {fab.quantity} م
+                                    </strong>
+                                  </div>
+                                </div>
+                                {active && <Check className="w-4 h-4 text-[#1E2B33] dark:text-[#A9B7C0] shrink-0" />}
+                              </OptionTile>
+                            );
+                          })}
+                        </div>
+
+                        {selectedInventoryFabric && (
+                          <InventoryFabricColorPicker
+                            fabric={selectedInventoryFabric}
+                            selectedColorId={selectedFabricColorId}
+                            selectedColorName={selectedFabricColorName || normalizedDesign.fabricColorName}
+                            requestedMeters={Number(fabricMeters) || 0}
+                            onSelectColor={handleSelectInventoryFabricColor}
+                            title="الألوان المسجلة لهذا القماش في المخزون"
+                          />
+                        )}
+                      </div>
+                    )
+                  ) : (
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
+                        وصف قماش العميل
+                      </label>
+                      <input
+                        type="text"
+                        value={fabricDetails}
+                        onChange={(e) => handleClientFabricDetailsChange(e.target.value)}
+                        placeholder="مثال: قطن مصري أبيض مقلم أو أوكسفورد سماوي"
+                        className="kh-input font-bold"
+                      />
+                    </div>
+                  )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div className="space-y-1.5">
@@ -1131,6 +1235,8 @@ export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
                     placeholder="مثال: رف القمصان B-2"
                     className="kh-input font-bold"
                   />
+                </div>
+              </div>
                 </div>
               </div>
             </div>
@@ -1314,8 +1420,11 @@ export const ShirtOrderModal: React.FC<ShirtOrderModalProps> = ({
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className={`${ORDER_MODAL_INSET_CLASS} rounded-2xl p-3 flex flex-col items-center justify-center text-center overflow-hidden`}>
-                  <div className="w-full max-w-[190px] flex items-center justify-center mb-2">
-                    <ShirtPreviewSVG design={normalizedDesign} />
+                  <div className="w-full max-w-[195px] flex items-center justify-center mb-2">
+                    <ShirtPreviewSVG
+                      design={normalizedDesign}
+                      forceStripes={syncedForceStripes}
+                    />
                   </div>
                   <h4 className="font-extrabold text-sm text-stone-900 dark:text-white">قميص رجالي مفصّل</h4>
                   <p className="text-xs text-stone-500 dark:text-[#A9B7C0] mt-0.5">

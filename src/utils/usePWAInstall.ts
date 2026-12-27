@@ -163,6 +163,10 @@ export function usePWAUpdate() {
 export async function forceAppUpdate() {
   try {
     if (typeof window !== 'undefined') {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        window.location.reload();
+        return;
+      }
       if ('serviceWorker' in navigator) {
         const registrations = await navigator.serviceWorker.getRegistrations();
         for (const reg of registrations) {

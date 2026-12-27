@@ -253,7 +253,7 @@ export const ArchGarmentShowcaseArt: React.FC<{
             />
             <path
               d="M21 23V31C21 34 26.5 36.5 33 36.5C39.5 36.5 45 34 45 31V23"
-              className="fill-[#FFFCF5]/90 dark:fill-[#0F352E] stroke-[#1E2B33] dark:stroke-[#F0A85E]"
+              className="fill-[#FFFCF5]/90 dark:fill-[#1E2B33] stroke-[#1E2B33] dark:stroke-[#F0A85E]"
               strokeWidth="1.7"
             />
             {/* Vivid Gold Tassel */}
@@ -314,7 +314,7 @@ export const ArchGarmentShowcaseArt: React.FC<{
             {/* Front overlapping Yalak / Vest */}
             <path
               d="M38 25L44 25L49 36L54 25L60 25L64 35L61 44L62 68L49 72L36 68L37 44L34 35L38 25Z"
-              className="fill-[#B87355]/18 dark:fill-[#194A42] stroke-[#1E2B33] dark:stroke-[#F0A85E]"
+              className="fill-[#B87355]/18 dark:fill-[#264B53] stroke-[#1E2B33] dark:stroke-[#F0A85E]"
               strokeWidth="1.8"
             />
             <path d="M49 36V71" className="stroke-[#E08A3C] dark:stroke-[#F0A85E]" strokeWidth="1.6" />
@@ -493,7 +493,7 @@ export const NeedleStitchAccent: React.FC<{ className?: string }> = ({ className
     {/* Slender tailoring needle (~28px) */}
     <path
       d="M92 14.5L111.5 3.5"
-      className="stroke-[#0F352E] dark:stroke-[#E8C986]"
+      className="stroke-[#1E2B33] dark:stroke-[#F0A85E]"
       strokeWidth="2"
       strokeLinecap="round"
     />
@@ -683,7 +683,7 @@ export const DynamicFabricRollMeterSVG: React.FC<{
   colorHex?: string;
   size?: number;
   className?: string;
-}> = ({ quantity, minAlertThreshold, colorHex = '#0F352E', size = 34, className = '' }) => {
+}> = ({ quantity, minAlertThreshold, colorHex = '#1E2B33', size = 34, className = '' }) => {
   // Reference full bolt ~ max(minAlertThreshold * 4, 24)
   const fullCapacity = Math.max((minAlertThreshold || 5) * 4, 24);
   const ratio = Math.max(0.14, Math.min(1, quantity / fullCapacity));
@@ -764,10 +764,10 @@ export const DashboardThemeMiniPreview: React.FC<{
     const bg = isDark ? '#141E26' : '#FBF3E2';
     const headerBg = isDark ? '#244951' : '#FFFCF5';
     const cardBg = isDark ? '#244951' : '#FFFCF5';
-    const border = isDark ? '#1E4F46' : '#DECDA6';
+    const border = isDark ? '#345E67' : '#DECDA6';
     const textStrong = isDark ? '#F5ECD7' : '#1E2B33';
-    const textMuted = isDark ? '#9CC4B8' : '#6F6046';
-    const heroGrad = isDark ? '#092F2A' : '#1E2B33';
+    const textMuted = isDark ? '#A9B7C0' : '#6F6046';
+    const heroGrad = isDark ? '#141E26' : '#1E2B33';
 
     return (
       <g clipPath={clipId ? `url(#${clipId})` : undefined}>
@@ -783,7 +783,7 @@ export const DashboardThemeMiniPreview: React.FC<{
         <circle cx="13" cy="7" r="2.5" fill={border} />
         <circle cx="22" cy="7" r="2.5" fill={border} />
 
-        {/* Emerald Hero Card */}
+        {/* Deep Petrol Hero Card */}
         <rect x="10" y="20" width="160" height="32" rx="7" fill={heroGrad} />
         <rect x="12" y="22" width="156" height="28" rx="5.5" stroke="#E08A3C" strokeOpacity="0.45" strokeWidth="0.7" />
         {/* Hero Title & Subtitle on right (RTL) */}
@@ -792,8 +792,8 @@ export const DashboardThemeMiniPreview: React.FC<{
         {/* Gold primary CTA on left */}
         <rect x="18" y="29" width="38" height="13" rx="4" fill="#E08A3C" />
         <rect x="24" y="34" width="26" height="3" rx="1.5" fill="#FFFFFF" fillOpacity="0.95" />
-        {/* Secondary emerald CTA */}
-        <rect x="60" y="29" width="28" height="13" rx="4" fill="#264B53" stroke="#7DC09B" strokeOpacity="0.65" strokeWidth="0.6" />
+        {/* Secondary petrol CTA */}
+        <rect x="60" y="29" width="28" height="13" rx="4" fill="#264B53" stroke="#F0A85E" strokeOpacity="0.55" strokeWidth="0.6" />
 
         {/* 4 KPI Cards Row */}
         {[0, 1, 2, 3].map((idx) => {
@@ -819,7 +819,7 @@ export const DashboardThemeMiniPreview: React.FC<{
 
   return (
     <div
-      className={`w-full overflow-hidden rounded-xl border border-[#DECDA6] dark:border-[#1E4F46] shadow-xs ${className}`}
+      className={`w-full overflow-hidden rounded-xl border border-[#DECDA6] dark:border-[#345E67] shadow-xs ${className}`}
       aria-hidden="true"
     >
       <svg
@@ -900,7 +900,7 @@ export const ShopLogoArchFrame: React.FC<{
         {shopName}
       </h3>
       {city && (
-        <p className="relative z-10 text-xs font-bold text-[#6F6046] dark:text-[#9CC4B8] mt-0.5">
+        <p className="relative z-10 text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0] mt-0.5">
           {city}
         </p>
       )}
@@ -997,7 +997,7 @@ export const CombinedPairMiniPreview: React.FC<{
                   )}
                 </svg>
               </div>
-              <span className="text-[11px] font-bold text-[#345E67] dark:text-[#D9ECE6]">
+              <span className="text-[11px] font-bold text-[#345E67] dark:text-[#DCE5EB]">
                 {p.label}
               </span>
             </div>
@@ -1158,19 +1158,19 @@ export const SearchNoResultsSVG: React.FC<{ className?: string }> = ({ className
       strokeLinecap="round"
     />
     {/* Tiny tailor shears accent */}
-    <circle cx="28" cy="52" r="3.2" stroke="#0F352E" className="dark:stroke-[#9AC5BF]" strokeWidth="1.4" />
-    <circle cx="37" cy="52" r="3.2" stroke="#0F352E" className="dark:stroke-[#9AC5BF]" strokeWidth="1.4" />
-    <path d="M30 49.5L40 40M35 49.5L25 40" stroke="#0F352E" className="dark:stroke-[#9AC5BF]" strokeWidth="1.4" strokeLinecap="round" />
+    <circle cx="28" cy="52" r="3.2" stroke="#1E2B33" className="dark:stroke-[#A9B7C0]" strokeWidth="1.4" />
+    <circle cx="37" cy="52" r="3.2" stroke="#1E2B33" className="dark:stroke-[#A9B7C0]" strokeWidth="1.4" />
+    <path d="M30 49.5L40 40M35 49.5L25 40" stroke="#1E2B33" className="dark:stroke-[#A9B7C0]" strokeWidth="1.4" strokeLinecap="round" />
     {/* Magnifying glass */}
     <circle
       cx="58"
       cy="46"
       r="16"
-      className="fill-white/90 dark:fill-[#102026]/95 stroke-[#E08A3C]"
+      className="fill-white/90 dark:fill-[#141E26]/95 stroke-[#E08A3C]"
       strokeWidth="2.2"
     />
     <path d="M70 58L80 68" stroke="#E08A3C" strokeWidth="3.2" strokeLinecap="round" />
-    <path d="M52 46H64" stroke="#0F352E" className="dark:stroke-[#E8C986]" strokeWidth="1.8" strokeLinecap="round" strokeOpacity="0.5" />
+    <path d="M52 46H64" stroke="#1E2B33" className="dark:stroke-[#F0A85E]" strokeWidth="1.8" strokeLinecap="round" strokeOpacity="0.5" />
   </svg>
 );
 
@@ -1206,7 +1206,7 @@ export const AtelierBrandLoaderSVG: React.FC<{
         {/* Slender needle */}
         <path
           d="M28 41L50 22"
-          className="stroke-[#0F352E] dark:stroke-[#E8C986]"
+          className="stroke-[#1E2B33] dark:stroke-[#F0A85E]"
           strokeWidth="2.4"
         />
         <ellipse
@@ -1215,7 +1215,7 @@ export const AtelierBrandLoaderSVG: React.FC<{
           rx="1.2"
           ry="2.6"
           transform="rotate(49 46.5 25)"
-          className="fill-[#FAF5EA] dark:fill-[#132429] stroke-[#E08A3C]"
+          className="fill-[#FAF5EA] dark:fill-[#141E26] stroke-[#E08A3C]"
           strokeWidth="1"
         />
       </g>
@@ -1224,14 +1224,14 @@ export const AtelierBrandLoaderSVG: React.FC<{
         {/* Folded cloth + tailor shears */}
         <path
           d="M22 44H54V54H22V44Z"
-          className="fill-white/80 dark:fill-[#1A3138] stroke-[#0F352E]/65 dark:stroke-[#E8C986]/65"
+          className="fill-white/80 dark:fill-[#1E2B33] stroke-[#1E2B33]/65 dark:stroke-[#F0A85E]/65"
           strokeWidth="1.5"
         />
         <circle cx="30" cy="39" r="4.5" stroke="#E08A3C" strokeWidth="1.8" />
         <circle cx="44" cy="39" r="4.5" stroke="#E08A3C" strokeWidth="1.8" />
         <path
           d="M33 35.5L47 21M41 35.5L27 21"
-          className="stroke-[#0F352E] dark:stroke-[#E8C986]"
+          className="stroke-[#1E2B33] dark:stroke-[#F0A85E]"
           strokeWidth="2"
         />
       </g>
@@ -1256,13 +1256,13 @@ export const GradIncenseAccentSVG: React.FC<{ size?: number; className?: string 
     {/* Cap */}
     <path
       d="M20 10L34 16L20 22L6 16L20 10Z"
-      className="fill-[#0F352E]/15 dark:fill-[#1D4039] stroke-[#0F352E] dark:stroke-[#E8C986]"
+      className="fill-[#1E2B33]/15 dark:fill-[#264B53] stroke-[#1E2B33] dark:stroke-[#F0A85E]"
       strokeWidth="1.7"
       strokeLinejoin="round"
     />
     <path
       d="M11 19V25C11 27.3 15 29 20 29C25 29 29 27.3 29 25V19"
-      className="stroke-[#0F352E] dark:stroke-[#E8C986]"
+      className="stroke-[#1E2B33] dark:stroke-[#F0A85E]"
       strokeWidth="1.6"
       strokeLinecap="round"
     />
@@ -1400,7 +1400,7 @@ export const FamilyThreeThobesSVG: React.FC<{ className?: string }> = ({ classNa
     <g strokeLinecap="round" strokeLinejoin="round">
       <path
         d="M31 35L36.5 38L42 35L49 41L51 58L46.5 59.5L44.5 48L45.5 81H27.5L28.5 48L26.5 59.5L22 58L24 41L31 35Z"
-        className="fill-white dark:fill-[#1A3136] stroke-[#0F352E] dark:stroke-[#9AC5BF]"
+        className="fill-white dark:fill-[#244951] stroke-[#1E2B33] dark:stroke-[#A9B7C0]"
         strokeWidth="1.5"
       />
       <path d="M36.5 38V51" stroke="#E08A3C" strokeWidth="1.4" />
@@ -1410,17 +1410,17 @@ export const FamilyThreeThobesSVG: React.FC<{ className?: string }> = ({ classNa
     <g strokeLinecap="round" strokeLinejoin="round">
       <path
         d="M84 44L88.5 46.5L93 44L99 49L100.5 63L96.5 64.2L95 55L96 81H81L82 55L80.5 64.2L76.5 63L78 49L84 44Z"
-        className="fill-white dark:fill-[#1A3136] stroke-[#0F352E] dark:stroke-[#9AC5BF]"
+        className="fill-white dark:fill-[#244951] stroke-[#1E2B33] dark:stroke-[#A9B7C0]"
         strokeWidth="1.5"
       />
       <path d="M88.5 46.5V57" stroke="#E08A3C" strokeWidth="1.35" />
     </g>
 
-    {/* Center Father Thobe (tallest & prominent emerald/gold) */}
+    {/* Center Father Thobe (tallest & prominent petrol/gold) */}
     <g strokeLinecap="round" strokeLinejoin="round">
       <path
         d="M55 20L62 24L69 20L78.5 27.5L81.5 51L75.5 52.5L73 37L74.5 81H49.5L51 37L48.5 52.5L42.5 51L45.5 27.5L55 20Z"
-        className="fill-[#FAF5EA] dark:fill-[#102624] stroke-[#0F352E] dark:stroke-[#E8C986]"
+        className="fill-[#FAF5EA] dark:fill-[#1E2B33] stroke-[#1E2B33] dark:stroke-[#F0A85E]"
         strokeWidth="1.8"
       />
       <path d="M62 24V42" stroke="#E08A3C" strokeWidth="1.8" />
@@ -1456,12 +1456,12 @@ export const StaffTailorShearsSVG: React.FC<{ className?: string }> = ({ classNa
       cx="34"
       cy="28"
       r="7"
-      className="fill-white dark:fill-[#1B3238] stroke-[#0F352E] dark:stroke-[#E8C986]"
+      className="fill-white dark:fill-[#244951] stroke-[#1E2B33] dark:stroke-[#F0A85E]"
       strokeWidth="1.7"
     />
     <path
       d="M20 56C20 46.5 26 40.5 34 40.5C42 40.5 48 46.5 48 56"
-      className="fill-white dark:fill-[#1B3238] stroke-[#0F352E] dark:stroke-[#E8C986]"
+      className="fill-white dark:fill-[#244951] stroke-[#1E2B33] dark:stroke-[#F0A85E]"
       strokeWidth="1.7"
       strokeLinecap="round"
     />
@@ -1478,7 +1478,7 @@ export const StaffTailorShearsSVG: React.FC<{ className?: string }> = ({ classNa
     <circle cx="60.5" cy="51.5" r="3.2" stroke="#E08A3C" strokeWidth="1.6" />
     <path
       d="M55.5 45.8L61 32M58.5 48.8L48 35"
-      className="stroke-[#0F352E] dark:stroke-[#E8C986]"
+      className="stroke-[#1E2B33] dark:stroke-[#F0A85E]"
       strokeWidth="1.6"
       strokeLinecap="round"
     />
@@ -1519,12 +1519,12 @@ export const FabricRollMovementSVG: React.FC<{ className?: string }> = ({ classN
       cy="28"
       rx="5"
       ry="2.1"
-      className="stroke-[#0F352E] dark:stroke-[#E8C986]"
+      className="stroke-[#1E2B33] dark:stroke-[#F0A85E]"
       strokeWidth="1.3"
     />
     <path
       d="M37 28V54C37 57.3 43.7 60 52 60C60.3 60 67 57.3 67 54V28"
-      className="fill-white/80 dark:fill-[#1A3138] stroke-[#0F352E] dark:stroke-[#E8C986]"
+      className="fill-white/80 dark:fill-[#244951] stroke-[#1E2B33] dark:stroke-[#F0A85E]"
       strokeWidth="1.7"
     />
     <path
@@ -1537,8 +1537,8 @@ export const FabricRollMovementSVG: React.FC<{ className?: string }> = ({ classN
     {/* Incoming arrow (right) */}
     <path
       d="M84 36H73M76.5 32.5L73 36L76.5 39.5"
-      stroke="#217860"
-      className="dark:stroke-[#5EEAD4]"
+      stroke="#264B53"
+      className="dark:stroke-[#A9B7C0]"
       strokeWidth="1.8"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -1570,10 +1570,10 @@ export const ThobeMeasurementGuideSVG: React.FC<{
       className="pointer-events-none absolute inset-[5px] rounded-[13px] border border-[#E08A3C]/22"
     />
     <div className="relative z-10 flex items-center justify-between w-full mb-1.5 px-1">
-      <span className="text-[11px] font-black text-[#0F352E] dark:text-[#E8C986]">
+      <span className="text-[11px] font-black text-[#1E2B33] dark:text-[#F0A85E]">
         دليل نقاط القياس
       </span>
-      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#E08A3C]/15 text-[#7A591E] dark:text-[#F4D993] border border-[#E08A3C]/30">
+      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#E08A3C]/15 text-[#7A591E] dark:text-[#F0A85E] border border-[#E08A3C]/30">
         {unitLabel}
       </span>
     </div>
@@ -1587,16 +1587,16 @@ export const ThobeMeasurementGuideSVG: React.FC<{
       {/* Thobe silhouette */}
       <path
         d="M72 28C79 34 101 34 108 28L133 44L145 104L129 109L121 71L127 186H53L59 71L51 109L35 104L47 44L72 28Z"
-        className="fill-white/90 dark:fill-[#172B30] stroke-[#0F352E] dark:stroke-[#C7DBD7]"
+        className="fill-white/90 dark:fill-[#244951] stroke-[#1E2B33] dark:stroke-[#DCE5EB]"
         strokeWidth="1.8"
         strokeLinejoin="round"
       />
       {/* Placket */}
-      <path d="M90 33V84" stroke="#0F352E" className="dark:stroke-[#9AC5BF]" strokeWidth="1.3" strokeOpacity="0.55" />
+      <path d="M90 33V84" stroke="#1E2B33" className="dark:stroke-[#A9B7C0]" strokeWidth="1.3" strokeOpacity="0.55" />
 
       {/* 1. الرقبة (Neck) */}
       <path d="M74 25C80 29 100 29 106 25" stroke="#E08A3C" strokeWidth="1.6" strokeLinecap="round" />
-      <text x="90" y="16" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#A07524" className="dark:fill-[#F4D993]">
+      <text x="90" y="16" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#A07524" className="dark:fill-[#F0A85E]">
         الرقبة
       </text>
 
@@ -1604,7 +1604,7 @@ export const ThobeMeasurementGuideSVG: React.FC<{
       <line x1="48" y1="43" x2="132" y2="43" stroke="#E08A3C" strokeWidth="1.4" strokeDasharray="3 2" />
       <circle cx="48" cy="43" r="2.2" fill="#E08A3C" />
       <circle cx="132" cy="43" r="2.2" fill="#E08A3C" />
-      <text x="90" y="54" textAnchor="middle" fontSize="9" fontWeight="800" fill="#0F352E" className="dark:fill-[#E8F1F2]">
+      <text x="90" y="54" textAnchor="middle" fontSize="9" fontWeight="800" fill="#1E2B33" className="dark:fill-[#F2F4F5]">
         الكتف
       </text>
 
@@ -1612,7 +1612,7 @@ export const ThobeMeasurementGuideSVG: React.FC<{
       <line x1="59" y1="80" x2="121" y2="80" stroke="#E08A3C" strokeWidth="1.4" strokeDasharray="3 2" />
       <circle cx="59" cy="80" r="2" fill="#E08A3C" />
       <circle cx="121" cy="80" r="2" fill="#E08A3C" />
-      <text x="90" y="92" textAnchor="middle" fontSize="9" fontWeight="800" fill="#0F352E" className="dark:fill-[#E8F1F2]">
+      <text x="90" y="92" textAnchor="middle" fontSize="9" fontWeight="800" fill="#1E2B33" className="dark:fill-[#F2F4F5]">
         الصدر
       </text>
 
@@ -1660,7 +1660,7 @@ export const ShopOfficialStampSVG: React.FC<{
       aria-hidden="true"
     >
       {/* Double stamped ring */}
-      <circle cx="50" cy="50" r="45" stroke="#0F352E" strokeWidth="2.2" strokeOpacity="0.82" />
+      <circle cx="50" cy="50" r="45" stroke="#1E2B33" strokeWidth="2.2" strokeOpacity="0.84" />
       <circle
         cx="50"
         cy="50"
@@ -1669,16 +1669,16 @@ export const ShopOfficialStampSVG: React.FC<{
         strokeWidth="1.2"
         strokeDasharray="3.5 2.5"
       />
-      <circle cx="50" cy="50" r="29" stroke="#0F352E" strokeWidth="0.9" strokeOpacity="0.4" />
+      <circle cx="50" cy="50" r="29" stroke="#1E2B33" strokeWidth="0.9" strokeOpacity="0.4" />
 
       {/* Top tiny shears emblem */}
       <circle cx="46.5" cy="29.5" r="2.1" stroke="#B6873B" strokeWidth="1.2" />
       <circle cx="53.5" cy="29.5" r="2.1" stroke="#B6873B" strokeWidth="1.2" />
-      <path d="M48 27.6L53.5 21M52 27.6L46.5 21" stroke="#0F352E" strokeWidth="1.2" strokeLinecap="round" />
+      <path d="M48 27.6L53.5 21M52 27.6L46.5 21" stroke="#1E2B33" strokeWidth="1.2" strokeLinecap="round" />
 
       {/* Center ribbon band */}
-      <line x1="16" y1="41" x2="84" y2="41" stroke="#0F352E" strokeOpacity="0.35" strokeWidth="0.9" />
-      <line x1="16" y1="59" x2="84" y2="59" stroke="#0F352E" strokeOpacity="0.35" strokeWidth="0.9" />
+      <line x1="16" y1="41" x2="84" y2="41" stroke="#1E2B33" strokeOpacity="0.35" strokeWidth="0.9" />
+      <line x1="16" y1="59" x2="84" y2="59" stroke="#1E2B33" strokeOpacity="0.35" strokeWidth="0.9" />
 
       {/* Shop name */}
       <text
@@ -1687,7 +1687,7 @@ export const ShopOfficialStampSVG: React.FC<{
         textAnchor="middle"
         fontSize="8.2"
         fontWeight="900"
-        fill="#0F352E"
+        fill="#1E2B33"
         fontFamily="Cairo, sans-serif"
       >
         {shortShop}
@@ -1718,7 +1718,7 @@ export const GuideTopicArtSVG: React.FC<{
   const variant = index % 6;
   return (
     <div
-      className={`w-full h-14 rounded-xl border border-[#DECDA6] dark:border-[#1E4F46] bg-gradient-to-l from-[#FFFCF5] via-[#FBF3E2] to-[#EAD9B8] dark:from-[#264B53] dark:via-[#244951] dark:to-[#141E26] px-3 flex items-center justify-between overflow-hidden relative ${className}`}
+      className={`w-full h-14 rounded-xl border border-[#DECDA6] dark:border-[#345E67] bg-gradient-to-l from-[#FFFCF5] via-[#FBF3E2] to-[#EAD9B8] dark:from-[#264B53] dark:via-[#244951] dark:to-[#141E26] px-3 flex items-center justify-between overflow-hidden relative ${className}`}
       aria-hidden="true"
     >
       <span className="pointer-events-none absolute inset-[3px] rounded-lg border border-dashed border-[#E08A3C]/40" />

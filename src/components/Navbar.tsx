@@ -279,8 +279,14 @@ const NavbarComponent: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 id="btn-navbar-quick-new-order"
-                onMouseEnter={() => preloadModal('thobe')}
-                onPointerDown={() => preloadModal('thobe')}
+                onMouseEnter={() => {
+                  preloadModal('thobe');
+                  preloadModal('orderDetail');
+                }}
+                onPointerDown={() => {
+                  preloadModal('thobe');
+                  preloadModal('orderDetail');
+                }}
                 onFocus={() => preloadModal('thobe')}
                 onClick={() => {
                   playAtelierSound('snip');

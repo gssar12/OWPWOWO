@@ -437,13 +437,13 @@ const Simple2DPreviewInner: React.FC<Simple2DPreviewProps> = ({
           className={`flex flex-col items-center justify-center gap-2.5 w-full ${className}`}
         >
           <div
-            className={`w-full flex-1 min-h-[176px] max-h-[260px] rounded-2xl p-3 flex items-center justify-center overflow-hidden border ${
+            className={`w-full h-[285px] sm:h-[315px] max-h-[340px] rounded-2xl p-3 flex items-center justify-center overflow-hidden border ${
               forceLightSurface
                 ? 'border-[#DFA32A]/45 bg-gradient-to-b from-[#FBF3E2] via-[#F2E3C6] to-[#EAD9B8]'
                 : 'border-[#DFA32A]/45 dark:border-[#E3B341]/30 bg-gradient-to-b from-[#FBF3E2] via-[#F2E3C6] to-[#EAD9B8] dark:from-[#0E3F39] dark:via-[#0B3530] dark:to-[#141E26]'
             }`}
           >
-            <div className="h-full max-h-[232px] w-full flex items-center justify-center">
+            <div className="w-full h-full flex items-center justify-center">
               <ThobeCompactSvg
                 effectiveColor={effectiveColor}
                 palette={palette}

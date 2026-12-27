@@ -268,6 +268,7 @@ service cloud.firestore {
           'isFabricScrapped', 'scrappedQuantity', 'fabricScrappedReason',
           'fabricScrappedAt', 'fabricScrappedBy',
           'measurements', 'thobeDesign', 'yalakDetails', 'yalakMeasurements',
+          'orderCategory', 'graduationDetails',
           'combinedGroupId', 'linkedOrderId', 'linkedOrderNumber',
           'trackingToken', 'statusHistory',
           'payments', 'receivedDate', 'fittingDate', 'deliveryDate', 'notes',
@@ -320,6 +321,8 @@ service cloud.firestore {
         isOptionalMap(data, 'thobeDesign') &&
         isOptionalMap(data, 'yalakDetails') &&
         isOptionalMap(data, 'yalakMeasurements') &&
+        (!('orderCategory' in data) || (data.orderCategory is string && data.orderCategory in ['regular', 'graduation'])) &&
+        isOptionalMap(data, 'graduationDetails') &&
         isOptionalString(data, 'combinedGroupId', 128) &&
         isOptionalString(data, 'linkedOrderId', 128) &&
         isOptionalString(data, 'linkedOrderNumber', 50) &&
@@ -815,6 +818,7 @@ service cloud.firestore {
             'isFabricScrapped', 'scrappedQuantity', 'fabricScrappedReason',
             'fabricScrappedAt', 'fabricScrappedBy',
             'measurements', 'thobeDesign', 'yalakDetails', 'yalakMeasurements',
+            'orderCategory', 'graduationDetails',
             'combinedGroupId', 'linkedOrderId', 'linkedOrderNumber',
             'trackingToken', 'statusHistory',
             'payments', 'receivedDate', 'fittingDate', 'deliveryDate', 'notes',

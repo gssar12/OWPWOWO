@@ -1,10 +1,10 @@
 // Ghorzah PWA Offline-First Service Worker
 // Provides 100% offline functionality for workshops, orders, fabrics, and clients
 
-const CACHE_VERSION = 'ghorzah-pwa-v3.4';
+const CACHE_VERSION = 'ghorzah-pwa-v3.5';
 const STATIC_CACHE = `ghorzah-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `ghorzah-runtime-${CACHE_VERSION}`;
-const IMAGE_CACHE = 'ghorzah-images-cache-v2';
+const IMAGE_CACHE = 'ghorzah-images-cache-v6';
 
 function isSafeStaticResponse(request, url, response) {
   if (!response || response.status !== 200) return false;
@@ -63,7 +63,12 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames.map((cacheName) => {
-          if (cacheName !== STATIC_CACHE && cacheName !== RUNTIME_CACHE && cacheName !== IMAGE_CACHE) {
+          if (
+            cacheName !== STATIC_CACHE &&
+            cacheName !== RUNTIME_CACHE &&
+            cacheName !== IMAGE_CACHE &&
+            !cacheName.startsWith('ghorzah-images-cache')
+          ) {
             return caches.delete(cacheName);
           }
         })

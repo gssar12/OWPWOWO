@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useDeferredValue, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useDeferredValue, useRef, useCallback, startTransition } from 'react';
 import {
   Package,
   Plus,
@@ -2325,13 +2325,15 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                         type="button"
                         aria-pressed={isSel}
                         onClick={() => {
-                          setStatusFilter(st.id);
-                          setFilterLowOnly(false);
+                          startTransition(() => {
+                            setStatusFilter(st.id);
+                            setFilterLowOnly(false);
+                          });
                         }}
-                        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[44px] border focus-visible:outline-2 focus-visible:outline-[#E08A3C] ${
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-[background-color,border-color,color,transform,box-shadow] duration-150 motion-reduce:transition-none active:scale-[0.975] motion-reduce:active:scale-100 cursor-pointer whitespace-nowrap shrink-0 min-h-[44px] border focus-visible:outline-2 focus-visible:outline-[#E08A3C] ${
                           isSel
-                            ? 'bg-[#1E2B33] text-white border-[#1E2B33] dark:border-[#345E67]/40'
-                            : 'bg-[#FFFCF5] dark:bg-[#141E26] text-[#4A4338] dark:text-[#C5D4DD] border-[#DECDA6] dark:border-[#345E67] hover:border-[#E08A3C]/70'
+                            ? 'bg-gradient-to-b from-[#264B53] to-[#1E2B33] text-white border-[#E08A3C]/65 shadow-[inset_0_1px_0_rgba(240,168,94,0.24),0_4px_10px_-6px_rgba(20,30,38,0.45)]'
+                            : 'bg-[#FFFCF5] dark:bg-[#141E26] text-[#4A4338] dark:text-[#C5D4DD] border-[#DECDA6] dark:border-[#345E67] hover:border-[#E08A3C]/70 hover:bg-[#FBF3E2] dark:hover:bg-[#264B53]'
                         }`}
                       >
                         <span>{st.label}</span>
@@ -2350,7 +2352,10 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                 <div className="flex items-center gap-2 shrink-0">
                   <Select
                     value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                    onChange={(e) => {
+                      const nextSort = e.target.value as typeof sortBy;
+                      startTransition(() => setSortBy(nextSort));
+                    }}
                     aria-label="ترتيب الأقمشة"
                     className="kh-input w-full sm:w-40 px-3 py-1.5 text-xs font-bold min-h-[44px]"
                   >
@@ -2384,7 +2389,10 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                     <span className="font-bold text-[#61584B] dark:text-[#A9B7C0] block">النوع</span>
                     <Select
                       value={categoryFilter}
-                      onChange={(e) => setCategoryFilter(e.target.value)}
+                      onChange={(e) => {
+                        const nextCategory = e.target.value;
+                        startTransition(() => setCategoryFilter(nextCategory));
+                      }}
                       className="kh-input w-full px-3 py-1.5 text-xs font-bold min-h-[38px]"
                     >
                       <option value="all">كل الأنواع</option>

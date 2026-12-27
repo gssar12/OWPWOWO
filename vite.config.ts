@@ -13,9 +13,12 @@ export default defineConfig(() => {
         injectRegister: false,
         registerType: 'prompt',
         includeAssets: [
+          'favicon.ico',
           'icon.svg',
           'apple-touch-icon.png',
           'pwa-192x192.png',
+          'pwa-512x512.png',
+          'pwa-maskable-512x512.png',
           'sw-api-offline.js',
         ],
         manifest: {
@@ -26,7 +29,7 @@ export default defineConfig(() => {
             'منصة غرزة السحابية لإدارة مشاغل الخياطة الرجالية، إدارة الطلبات والمقاسات، ومخزون الأقمشة.',
           lang: 'ar',
           dir: 'rtl',
-          theme_color: '#0F1B23',
+          theme_color: '#141E26',
           background_color: '#E6DBC7',
           display: 'standalone',
           start_url: '/',
@@ -54,7 +57,7 @@ export default defineConfig(() => {
         },
         workbox: {
           cleanupOutdatedCaches: true,
-          clientsClaim: false,
+          clientsClaim: true,
           skipWaiting: false,
           importScripts: ['/sw-api-offline.js'],
           navigateFallback: '/index.html',
@@ -64,13 +67,13 @@ export default defineConfig(() => {
             /\.(?:js|mjs|cjs|css|map|png|jpg|jpeg|webp|gif|svg|ico|woff|woff2|ttf|otf|json|webmanifest)$/i,
           ],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-          // Precache only the core App Shell so updates never re-download all lazy chunks/images.
-          // (includeAssets and manifest.webmanifest are appended automatically by vite-plugin-pwa.)
+          // Precache ALL app JS/CSS bundles, HTML shell, icons, and fonts so every tab, wizard,
+          // receipt printer, and POS modal works 100% offline immediately after installation.
+          // Large 4K photographic assets are cached via offlineImagePreloader + ghorzah-images-cache-v6.
           globPatterns: [
-            'index.html',
-            'hmr-guard.js',
+            '**/*.{js,css,html,ico,png,svg,woff,woff2}',
           ],
-          globIgnores: ['**/assets/aistudio/**', '**/*.map', 'assets/**'],
+          globIgnores: ['**/assets/aistudio/**', '**/*.map'],
           runtimeCaching: [
             {
               urlPattern: ({ sameOrigin, url }) =>
@@ -110,7 +113,7 @@ export default defineConfig(() => {
               options: {
                 cacheName: 'google-fonts-cache',
                 expiration: {
-                  maxEntries: 10,
+                  maxEntries: 20,
                   maxAgeSeconds: 60 * 60 * 24 * 365,
                 },
                 cacheableResponse: {
@@ -124,7 +127,7 @@ export default defineConfig(() => {
               options: {
                 cacheName: 'gstatic-fonts-cache',
                 expiration: {
-                  maxEntries: 10,
+                  maxEntries: 40,
                   maxAgeSeconds: 60 * 60 * 24 * 365,
                 },
                 cacheableResponse: {
@@ -148,7 +151,6 @@ export default defineConfig(() => {
             groups: [
               { name: 'vendor-firebase', test: /node_modules[\\/](?:@?firebase)/, priority: 100 },
               { name: 'vendor-icons', test: /node_modules[\\/]lucide-react/, priority: 95 },
-              { name: 'vendor-motion', test: /node_modules[\\/](?:motion|framer-motion)/, priority: 90 },
               { name: 'vendor-react', test: /node_modules[\\/](?:react|react-dom|scheduler)[\\/]/, priority: 85 },
               { name: 'vendor-misc', test: /node_modules[\\/]/, priority: 80 },
               {

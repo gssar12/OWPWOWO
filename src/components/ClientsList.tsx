@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useDeferredValue, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useDeferredValue, useEffect, useCallback, startTransition } from 'react';
 import {
   Users,
   Plus,
@@ -965,13 +965,17 @@ const ClientsListComponent: React.FC<ClientsListProps> = ({
 
   const resetAllFilters = () => {
     setSearchTerm('');
-    setCategoryFilter('all');
-    setSegmentFilter('all');
-    setSortBy('newest');
+    startTransition(() => {
+      setCategoryFilter('all');
+      setSegmentFilter('all');
+      setSortBy('newest');
+    });
   };
 
   const toggleSegment = (seg: ClientSegmentFilter) => {
-    setSegmentFilter((prev) => (prev === seg ? 'all' : seg));
+    startTransition(() => {
+      setSegmentFilter((prev) => (prev === seg ? 'all' : seg));
+    });
   };
 
   return (
@@ -1013,31 +1017,38 @@ const ClientsListComponent: React.FC<ClientsListProps> = ({
         }
       />
 
-      {/* Unified Calm Summary Strip (Separated Cards with 12px Gap) */}
+      {/* Unified Luxury Summary Strip (Separated Atelier Bevel Cards with 12px Gap) */}
       <section
         aria-label="ملخص العملاء"
         className="grid grid-cols-2 lg:grid-cols-4 gap-3"
       >
         <button
           type="button"
-          onClick={() => setSegmentFilter('all')}
-          className={`relative p-4 rounded-2xl border text-right space-y-1 transition-colors motion-reduce:transition-none cursor-pointer overflow-hidden shadow-[0_6px_18px_-14px_rgba(23,35,32,0.18)] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#1E2B33] dark:focus-visible:outline-[#F0A85E] ${
+          onClick={() => startTransition(() => setSegmentFilter('all'))}
+          className={`group atelier-hover-sheen relative p-4 rounded-2xl border text-right space-y-1 transition-[transform,border-color,background-color,box-shadow] duration-180 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none cursor-pointer overflow-hidden hover:-translate-y-0.5 active:scale-[0.985] motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_8px_20px_-14px_rgba(20,30,38,0.18)] dark:shadow-[inset_0_1px_0_rgba(240,168,94,0.14),0_10px_24px_-14px_rgba(0,0,0,0.48)] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#E08A3C] ${
             segmentFilter === 'all'
-              ? 'bg-[#FFFCF5] dark:bg-[#244951] border-[#1E2B33]/40 dark:border-[#345E67]/50'
-              : 'bg-[#FFFCF5] dark:bg-[#244951] border-[#DECDA6] dark:border-[#345E67] hover:bg-[#FBF3E2] dark:hover:bg-[#264B53]'
+              ? 'bg-gradient-to-b from-[#FFFCF5] to-[#F5E9D0] dark:from-[#264B53] dark:to-[#1E2B33] border-[#E08A3C]/75 dark:border-[#F0A85E]/65 ring-1 ring-[#E08A3C]/22'
+              : 'bg-gradient-to-b from-[#FFFCF5] to-[#F8EEDC] dark:from-[#244951] dark:to-[#1E2B33] border-[#DECDA6] dark:border-[#345E67] hover:border-[#E08A3C]/70 dark:hover:border-[#F0A85E]/55'
           }`}
         >
-          {segmentFilter === 'all' && (
-            <span aria-hidden="true" className="absolute top-0 inset-x-0 h-[2.5px] bg-[#1E2B33] dark:bg-[#264B53]" />
-          )}
-          <div className="flex items-center justify-start gap-1.5 text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]">
-            <Users className="w-3.5 h-3.5 text-[#1E2B33] dark:text-[#A9B7C0] shrink-0" />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-[4px] rounded-[12px] border border-[#E08A3C]/18 dark:border-[#F0A85E]/14"
+          />
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute top-0 inset-x-4 h-[2px] rounded-b-full bg-gradient-to-l from-transparent via-[#E08A3C] to-transparent transition-opacity duration-200 ${
+              segmentFilter === 'all' ? 'opacity-100' : 'opacity-35 group-hover:opacity-85'
+            }`}
+          />
+          <div className="relative z-10 flex items-center justify-start gap-1.5 text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]">
+            <Users className="w-3.5 h-3.5 text-[#1E2B33] dark:text-[#F0A85E] shrink-0 transition-transform duration-180 group-hover:scale-110" />
             <span>إجمالي العملاء</span>
           </div>
-          <div className="text-2xl font-black ghorzah-kpi-num text-[#1E2B33] dark:text-[#F2F4F5] tabular-nums leading-[1.2] py-0.5">
+          <div className="relative z-10 text-2xl font-black ghorzah-kpi-num text-[#1E2B33] dark:text-[#F2F4F5] tabular-nums leading-[1.2] py-0.5">
             {formatCount(clients.length)}
           </div>
-          <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0]">
+          <div className="relative z-10 text-xs text-[#6F6046] dark:text-[#A9B7C0]">
             {formatCount(portfolioSummary.withMeasurementsCount)} بمقاسات محفوظة
           </div>
         </button>
@@ -1045,23 +1056,30 @@ const ClientsListComponent: React.FC<ClientsListProps> = ({
         <button
           type="button"
           onClick={() => toggleSegment('active_orders')}
-          className={`relative p-4 rounded-2xl border text-right space-y-1 transition-colors motion-reduce:transition-none cursor-pointer overflow-hidden shadow-[0_6px_18px_-14px_rgba(23,35,32,0.18)] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#1E2B33] dark:focus-visible:outline-[#F0A85E] ${
+          className={`group atelier-hover-sheen relative p-4 rounded-2xl border text-right space-y-1 transition-[transform,border-color,background-color,box-shadow] duration-180 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none cursor-pointer overflow-hidden hover:-translate-y-0.5 active:scale-[0.985] motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_8px_20px_-14px_rgba(20,30,38,0.18)] dark:shadow-[inset_0_1px_0_rgba(240,168,94,0.14),0_10px_24px_-14px_rgba(0,0,0,0.48)] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#E08A3C] ${
             segmentFilter === 'active_orders'
-              ? 'bg-[#EDF1F3] dark:bg-[#264B53] border-[#1E2B33]/40 dark:border-[#345E67]/50'
-              : 'bg-[#FFFCF5] dark:bg-[#244951] border-[#DECDA6] dark:border-[#345E67] hover:bg-[#FBF3E2] dark:hover:bg-[#264B53]'
+              ? 'bg-gradient-to-b from-[#F4F7F8] to-[#E6EEF1] dark:from-[#2A535C] dark:to-[#1E2B33] border-[#264B53]/70 dark:border-[#F0A85E]/65 ring-1 ring-[#264B53]/20 dark:ring-[#F0A85E]/22'
+              : 'bg-gradient-to-b from-[#FFFCF5] to-[#F8EEDC] dark:from-[#244951] dark:to-[#1E2B33] border-[#DECDA6] dark:border-[#345E67] hover:border-[#E08A3C]/70 dark:hover:border-[#F0A85E]/55'
           }`}
         >
-          {segmentFilter === 'active_orders' && (
-            <span aria-hidden="true" className="absolute top-0 inset-x-0 h-[2.5px] bg-[#1E2B33] dark:bg-[#264B53]" />
-          )}
-          <div className="flex items-center justify-start gap-1.5 text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]">
-            <Clock className="w-3.5 h-3.5 text-[#264B53] dark:text-[#A9B7C0] shrink-0" />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-[4px] rounded-[12px] border border-[#264B53]/14 dark:border-[#F0A85E]/14"
+          />
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute top-0 inset-x-4 h-[2px] rounded-b-full bg-gradient-to-l from-transparent via-[#264B53] dark:via-[#F0A85E] to-transparent transition-opacity duration-200 ${
+              segmentFilter === 'active_orders' ? 'opacity-100' : 'opacity-35 group-hover:opacity-85'
+            }`}
+          />
+          <div className="relative z-10 flex items-center justify-start gap-1.5 text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]">
+            <Clock className="w-3.5 h-3.5 text-[#264B53] dark:text-[#F0A85E] shrink-0 transition-transform duration-180 group-hover:scale-110" />
             <span>بطلبات نشطة</span>
           </div>
-          <div className="text-2xl font-black ghorzah-kpi-num text-[#1E2B33] dark:text-[#A9B7C0] tabular-nums leading-[1.2] py-0.5">
+          <div className="relative z-10 text-2xl font-black ghorzah-kpi-num text-[#1E2B33] dark:text-[#F2F4F5] tabular-nums leading-[1.2] py-0.5">
             {formatCount(portfolioSummary.activeClientsCount)}
           </div>
-          <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0]">
+          <div className="relative z-10 text-xs text-[#6F6046] dark:text-[#A9B7C0]">
             {formatCount(portfolioSummary.totalActiveOrdersCount)} طلب قيد التفصيل
           </div>
         </button>
@@ -1069,23 +1087,30 @@ const ClientsListComponent: React.FC<ClientsListProps> = ({
         <button
           type="button"
           onClick={() => toggleSegment('has_due')}
-          className={`relative p-4 rounded-2xl border text-right space-y-1 transition-colors motion-reduce:transition-none cursor-pointer overflow-hidden shadow-[0_6px_18px_-14px_rgba(23,35,32,0.18)] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#B87355] ${
+          className={`group atelier-hover-sheen relative p-4 rounded-2xl border text-right space-y-1 transition-[transform,border-color,background-color,box-shadow] duration-180 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none cursor-pointer overflow-hidden hover:-translate-y-0.5 active:scale-[0.985] motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_8px_20px_-14px_rgba(20,30,38,0.18)] dark:shadow-[inset_0_1px_0_rgba(240,168,94,0.14),0_10px_24px_-14px_rgba(0,0,0,0.48)] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#B87355] ${
             segmentFilter === 'has_due'
-              ? 'bg-[#F8E7D2] dark:bg-[#2B291C] border-[#B87355]/50'
-              : 'bg-[#FFFCF5] dark:bg-[#244951] border-[#DECDA6] dark:border-[#345E67] hover:bg-[#FBF3E2] dark:hover:bg-[#264B53]'
+              ? 'bg-gradient-to-b from-[#FCF2E6] to-[#F6E2CC] dark:from-[#332B20] dark:to-[#221D16] border-[#B87355]/75 ring-1 ring-[#B87355]/24'
+              : 'bg-gradient-to-b from-[#FFFCF5] to-[#F8EEDC] dark:from-[#244951] dark:to-[#1E2B33] border-[#DECDA6] dark:border-[#345E67] hover:border-[#B87355]/70 dark:hover:border-[#E09F84]/55'
           }`}
         >
-          {segmentFilter === 'has_due' && (
-            <span aria-hidden="true" className="absolute top-0 inset-x-0 h-[2.5px] bg-[#B87355] dark:bg-[#B87355]" />
-          )}
-          <div className="flex items-center justify-start gap-1.5 text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]">
-            <Wallet className="w-3.5 h-3.5 text-[#8E4F37] dark:text-[#E09F84] shrink-0" />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-[4px] rounded-[12px] border border-[#B87355]/18 dark:border-[#E09F84]/14"
+          />
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute top-0 inset-x-4 h-[2px] rounded-b-full bg-gradient-to-l from-transparent via-[#B87355] dark:via-[#E09F84] to-transparent transition-opacity duration-200 ${
+              segmentFilter === 'has_due' ? 'opacity-100' : 'opacity-35 group-hover:opacity-85'
+            }`}
+          />
+          <div className="relative z-10 flex items-center justify-start gap-1.5 text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]">
+            <Wallet className="w-3.5 h-3.5 text-[#8E4F37] dark:text-[#E09F84] shrink-0 transition-transform duration-180 group-hover:scale-110" />
             <span>عليهم متبقي</span>
           </div>
-          <div className="text-2xl font-black ghorzah-kpi-num text-[#8E4F37] dark:text-[#E09F84] tabular-nums leading-[1.2] py-0.5">
+          <div className="relative z-10 text-2xl font-black ghorzah-kpi-num text-[#8E4F37] dark:text-[#E09F84] tabular-nums leading-[1.2] py-0.5">
             {formatCount(portfolioSummary.dueClientsCount)}
           </div>
-          <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0] tabular-nums">
+          <div className="relative z-10 text-xs text-[#6F6046] dark:text-[#A9B7C0] tabular-nums">
             {portfolioSummary.totalDueAmount > 0 ? (
               <MoneyDisplay
                 amount={portfolioSummary.totalDueAmount}
@@ -1102,23 +1127,30 @@ const ClientsListComponent: React.FC<ClientsListProps> = ({
         <button
           type="button"
           onClick={() => toggleSegment('vip')}
-          className={`relative p-4 rounded-2xl border text-right space-y-1 transition-colors motion-reduce:transition-none cursor-pointer overflow-hidden shadow-[0_6px_18px_-14px_rgba(23,35,32,0.18)] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#264B53] ${
+          className={`group atelier-hover-sheen relative p-4 rounded-2xl border text-right space-y-1 transition-[transform,border-color,background-color,box-shadow] duration-180 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none cursor-pointer overflow-hidden hover:-translate-y-0.5 active:scale-[0.985] motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_8px_20px_-14px_rgba(20,30,38,0.18)] dark:shadow-[inset_0_1px_0_rgba(240,168,94,0.16),0_10px_24px_-14px_rgba(0,0,0,0.48)] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#E08A3C] ${
             segmentFilter === 'vip'
-              ? 'bg-[#E3F4EB] dark:bg-[#264B53] border-[#264B53]/45 dark:border-[#345E67]/50'
-              : 'bg-[#FFFCF5] dark:bg-[#244951] border-[#DECDA6] dark:border-[#345E67] hover:bg-[#FBF3E2] dark:hover:bg-[#264B53]'
+              ? 'bg-gradient-to-b from-[#FDF5E4] to-[#F4E3C1] dark:from-[#284E57] dark:to-[#1E2B33] border-[#E08A3C]/80 dark:border-[#F0A85E]/70 ring-1 ring-[#E08A3C]/26'
+              : 'bg-gradient-to-b from-[#FFFCF5] to-[#F8EEDC] dark:from-[#244951] dark:to-[#1E2B33] border-[#DECDA6] dark:border-[#345E67] hover:border-[#E08A3C]/75 dark:hover:border-[#F0A85E]/60'
           }`}
         >
-          {segmentFilter === 'vip' && (
-            <span aria-hidden="true" className="absolute top-0 inset-x-0 h-[2.5px] bg-[#264B53] dark:bg-[#264B53]" />
-          )}
-          <div className="flex items-center justify-start gap-1.5 text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]">
-            <Crown className="w-3.5 h-3.5 text-[#A65C1B] dark:text-[#F0A85E] shrink-0" />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-[4px] rounded-[12px] border border-[#E08A3C]/22 dark:border-[#F0A85E]/16"
+          />
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute top-0 inset-x-4 h-[2px] rounded-b-full bg-gradient-to-l from-transparent via-[#E08A3C] dark:via-[#F0A85E] to-transparent transition-opacity duration-200 ${
+              segmentFilter === 'vip' ? 'opacity-100' : 'opacity-35 group-hover:opacity-85'
+            }`}
+          />
+          <div className="relative z-10 flex items-center justify-start gap-1.5 text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]">
+            <Crown className="w-3.5 h-3.5 text-[#A65C1B] dark:text-[#F0A85E] shrink-0 transition-transform duration-180 group-hover:scale-110" />
             <span>عملاء مميزون</span>
           </div>
-          <div className="text-2xl font-black ghorzah-kpi-num text-[#264B53] dark:text-[#A9B7C0] tabular-nums leading-[1.2] py-0.5">
+          <div className="relative z-10 text-2xl font-black ghorzah-kpi-num text-[#1E2B33] dark:text-[#F0A85E] tabular-nums leading-[1.2] py-0.5">
             {formatCount(portfolioSummary.vipClientsCount)}
           </div>
-          <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0]">
+          <div className="relative z-10 text-xs text-[#6F6046] dark:text-[#A9B7C0]">
             3 طلبات فأكثر
           </div>
         </button>
@@ -1137,7 +1169,10 @@ const ClientsListComponent: React.FC<ClientsListProps> = ({
               <Select
                 aria-label="ترتيب العملاء"
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as ClientSortKey)}
+                onChange={(e) => {
+                  const nextSort = e.target.value as ClientSortKey;
+                  startTransition(() => setSortBy(nextSort));
+                }}
                 className="min-h-[44px] pr-8 pl-3 py-1.5 rounded-xl bg-[#FFFCF5] dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] w-full sm:w-auto min-w-[145px]"
               >
                 <option value="newest">الأحدث إضافة</option>
@@ -1168,11 +1203,11 @@ const ClientsListComponent: React.FC<ClientsListProps> = ({
                   <button
                     key={seg.id}
                     type="button"
-                    onClick={() => setSegmentFilter(seg.id)}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors motion-reduce:transition-none cursor-pointer min-h-[44px] flex items-center gap-1.5 border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E2B33] dark:focus-visible:outline-[#F0A85E] ${
+                    onClick={() => startTransition(() => setSegmentFilter(seg.id))}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-[background-color,border-color,color,transform] duration-150 motion-reduce:transition-none cursor-pointer active:scale-[0.975] motion-reduce:active:scale-100 min-h-[44px] flex items-center gap-1.5 border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C] ${
                       isActive
-                        ? 'bg-[#1E2B33] dark:bg-[#E08A3C]/22 text-white dark:text-[#F0A85E] border-[#1E2B33] dark:border-[#E08A3C]/60 shadow-2xs'
-                        : 'bg-[#FBF3E2] dark:bg-[#141E26] border-[#D1BC8E] dark:border-[#345E67] text-[#1E2B33] dark:text-[#DFD5BE] hover:text-[#1E2B33] dark:hover:text-white hover:bg-[#F0E2C6] dark:hover:bg-[#264B53]'
+                        ? 'bg-gradient-to-b from-[#264B53] to-[#1E2B33] text-white border-[#E08A3C]/65 shadow-[inset_0_1px_0_rgba(240,168,94,0.22),0_4px_10px_-6px_rgba(20,30,38,0.45)]'
+                        : 'bg-[#FBF3E2] dark:bg-[#141E26] border-[#D1BC8E] dark:border-[#345E67] text-[#1E2B33] dark:text-[#DFD5BE] hover:text-[#1E2B33] dark:hover:text-white hover:border-[#E08A3C]/65 hover:bg-[#F0E2C6] dark:hover:bg-[#264B53]'
                     }`}
                   >
                     <span>{seg.label}</span>
@@ -1184,11 +1219,11 @@ const ClientsListComponent: React.FC<ClientsListProps> = ({
 
               <button
                 type="button"
-                onClick={() => setCategoryFilter('all')}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors motion-reduce:transition-none cursor-pointer min-h-[44px] flex items-center gap-1.5 border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E2B33] dark:focus-visible:outline-[#F0A85E] ${
+                onClick={() => startTransition(() => setCategoryFilter('all'))}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-[background-color,border-color,color,transform] duration-150 motion-reduce:transition-none cursor-pointer active:scale-[0.975] motion-reduce:active:scale-100 min-h-[44px] flex items-center gap-1.5 border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C] ${
                   categoryFilter === 'all'
-                    ? 'bg-[#A65C1B] dark:bg-[#264B53] text-white border-[#A65C1B] dark:border-[#345E67]/60 shadow-2xs'
-                    : 'bg-[#FFFCF5] dark:bg-[#244951] border-[#D1BC8E] dark:border-[#345E67] text-[#1E2B33] dark:text-[#DFD5BE] hover:bg-[#FBF3E2] dark:hover:bg-[#264B53]'
+                    ? 'bg-gradient-to-b from-[#C7722B] to-[#9E5619] dark:from-[#264B53] dark:to-[#1E2B33] text-white border-[#F0A85E]/60 shadow-[inset_0_1px_0_rgba(255,250,235,0.28)]'
+                    : 'bg-[#FFFCF5] dark:bg-[#244951] border-[#D1BC8E] dark:border-[#345E67] text-[#1E2B33] dark:text-[#DFD5BE] hover:border-[#E08A3C]/65 hover:bg-[#FBF3E2] dark:hover:bg-[#264B53]'
                 }`}
               >
                 <span>كل الأصناف</span>
@@ -1202,11 +1237,11 @@ const ClientsListComponent: React.FC<ClientsListProps> = ({
                   <button
                     key={opt.id}
                     type="button"
-                    onClick={() => setCategoryFilter(opt.id)}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors motion-reduce:transition-none cursor-pointer min-h-[44px] flex items-center gap-1.5 border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E2B33] dark:focus-visible:outline-[#F0A85E] ${
+                    onClick={() => startTransition(() => setCategoryFilter(opt.id))}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-[background-color,border-color,color,transform] duration-150 motion-reduce:transition-none cursor-pointer active:scale-[0.975] motion-reduce:active:scale-100 min-h-[44px] flex items-center gap-1.5 border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C] ${
                       isActive
-                        ? 'bg-[#A65C1B] dark:bg-[#264B53] text-white border-[#A65C1B] dark:border-[#345E67]/60 shadow-2xs'
-                        : 'bg-[#FFFCF5] dark:bg-[#244951] border-[#D1BC8E] dark:border-[#345E67] text-[#1E2B33] dark:text-[#DFD5BE] hover:bg-[#FBF3E2] dark:hover:bg-[#264B53]'
+                        ? 'bg-gradient-to-b from-[#C7722B] to-[#9E5619] dark:from-[#264B53] dark:to-[#1E2B33] text-white border-[#F0A85E]/60 shadow-[inset_0_1px_0_rgba(255,250,235,0.28)]'
+                        : 'bg-[#FFFCF5] dark:bg-[#244951] border-[#D1BC8E] dark:border-[#345E67] text-[#1E2B33] dark:text-[#DFD5BE] hover:border-[#E08A3C]/65 hover:bg-[#FBF3E2] dark:hover:bg-[#264B53]'
                     }`}
                   >
                     <span>{opt.label}</span>

@@ -39,598 +39,844 @@ const ThobeCompactSvgInner: React.FC<ThobeCompactSvgProps> = ({
     buttonBorder,
   } = palette;
 
-  const compactPath =
-    'M 100 24 Q 91.2 23.5, 82.5 24.8 C 75.5 26.5, 68.0 29.5, 61.5 33.0 C 56.8 35.2, 51.5 43.0, 48.8 54.0 C 42.0 84.0, 37.5 115.0, 33.8 145.0 L 54.8 147.5 C 59.0 125.0, 63.5 101.0, 66.5 80.0 C 64 118, 57 190, 51 266 Q 100 274, 149 266 C 143 190, 136 118, 133.5 80.0 C 136.5 101.0, 141.0 125.0, 145.2 147.5 L 166.2 145.0 C 162.5 115.0, 158.0 84.0, 151.2 54.0 C 148.5 43.0, 143.2 35.2, 138.5 33.0 C 132.0 29.5, 124.5 26.5, 117.5 24.8 Q 108.8 23.5, 100 24 Z';
+  // Tailored bespoke Thobe silhouette — structured masculine shoulders, clean set-in sleeves, graceful A-line drape
+  const torsoAndSleevesPath =
+    'M 100 26 Q 90.5 25.5, 81.5 27.2 C 74.0 29.0, 66.2 31.8, 59.8 35.4 C 55.2 38.0, 50.6 46.0, 48.0 57.5 C 41.8 86.5, 37.5 117.0, 34.0 146.5 L 54.4 148.6 C 58.6 126.0, 63.0 102.5, 66.2 82.0 C 64.2 120.0, 57.5 192.0, 51.8 267.5 Q 100 274.8, 148.2 267.5 C 142.5 192.0, 135.8 120.0, 133.8 82.0 C 137.0 102.5, 141.4 126.0, 145.6 148.6 L 166.0 146.5 C 162.5 117.0, 158.2 86.5, 152.0 57.5 C 149.4 46.0, 144.8 38.0, 140.2 35.4 C 133.8 31.8, 126.0 29.0, 118.5 27.2 Q 109.5 25.5, 100 26 Z';
+
+  // Soft tonal cloth edge & whisper-fine tailoring stitch colors (zero rough wireframe lines)
+  const softEdge = isDarkColor ? 'rgba(232,238,244,0.22)' : mainStroke;
+  const softSeam = isDarkColor ? 'rgba(232,238,244,0.18)' : subtleStroke;
+  const microStitch = isDarkColor ? 'rgba(240,244,248,0.24)' : stitchStroke;
+  const castShadowColor = isDarkColor ? '#000000' : '#1E293B';
+  const castAlpha = isDarkColor ? 0.36 : 0.14;
+  const goldAccent = isDarkColor ? '#E0BF7B' : '#B9924A';
+
+  const renderPearlButton = (cx: number, cy: number, r = 1.55, key?: string) => (
+    <g key={key ?? `tb-${cx}-${cy}`}>
+      <ellipse
+        cx={cx + 0.35}
+        cy={cy + 0.5}
+        rx={r + 0.18}
+        ry={r + 0.1}
+        fill={castShadowColor}
+        opacity={isDarkColor ? '0.45' : '0.18'}
+      />
+      <circle
+        cx={cx}
+        cy={cy}
+        r={r}
+        fill={buttonFill}
+        stroke={buttonBorder}
+        strokeWidth="0.42"
+      />
+      <circle
+        cx={cx - r * 0.25}
+        cy={cy - r * 0.25}
+        r={r * 0.28}
+        fill="#FFFFFF"
+        opacity="0.82"
+      />
+    </g>
+  );
+
+  const placketTopY = collarStyle === 'collar_kuwaiti' ? 47 : 39;
 
   return (
     <svg
-      viewBox="0 0 200 280"
-      className="w-full h-full"
+      viewBox="-8 -8 216 300"
+      className="w-full h-full max-h-[340px] object-contain block"
       fill="none"
       shapeRendering="geometricPrecision"
       preserveAspectRatio="xMidYMid meet"
+      role="img"
+      aria-label="معاينة الثوب التفصيلي"
     >
       <defs>
         <clipPath id={`${uid}_clip`}>
-          <path d={compactPath} />
+          <path d={torsoAndSleevesPath} />
         </clipPath>
+
+        <filter id={`${uid}_softCast`} x="-25%" y="-25%" width="150%" height="150%">
+          <feGaussianBlur stdDeviation="0.9" />
+        </filter>
+
+        {/* Asymmetrical Top-Left Directional Studio Fabric Gradient */}
         <linearGradient
           id={`${uid}_grad`}
-          x1="50"
-          y1="20"
-          x2="150"
-          y2="270"
+          x1="36"
+          y1="22"
+          x2="164"
+          y2="274"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stopColor={fabricLightHex} />
-          <stop offset="48%" stopColor={effectiveColor} />
+          <stop offset="44%" stopColor={effectiveColor} />
           <stop offset="100%" stopColor={fabricGradEnd} />
         </linearGradient>
+
+        {/* Directional Studio Cylindrical Depth (Soft Left Key -> Gentle Right Depth) */}
         <linearGradient
-          id={`${uid}_cyl`}
-          x1="30"
+          id={`${uid}_dirLight`}
+          x1="32"
           y1="140"
-          x2="170"
+          x2="168"
           y2="140"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stopColor="#0F172A" stopOpacity={isDarkColor ? '0.28' : '0.095'} />
-          <stop offset="28%" stopColor="#0F172A" stopOpacity={isDarkColor ? '0.14' : '0.038'} />
-          <stop offset="50%" stopColor="#FFFFFF" stopOpacity={isDarkColor ? '0.14' : '0.40'} />
-          <stop offset="72%" stopColor="#0F172A" stopOpacity={isDarkColor ? '0.14' : '0.038'} />
-          <stop offset="100%" stopColor="#0F172A" stopOpacity={isDarkColor ? '0.28' : '0.095'} />
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity={isDarkColor ? '0.10' : '0.26'} />
+          <stop offset="30%" stopColor="#FFFFFF" stopOpacity={isDarkColor ? '0.14' : '0.32'} />
+          <stop offset="56%" stopColor="#0F172A" stopOpacity="0" />
+          <stop offset="82%" stopColor="#0F172A" stopOpacity={isDarkColor ? '0.18' : '0.055'} />
+          <stop offset="100%" stopColor="#0F172A" stopOpacity={isDarkColor ? '0.32' : '0.11'} />
         </linearGradient>
-        <radialGradient id={`${uid}_chestGlow`} cx="50%" cy="22%" r="48%">
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity={isDarkColor ? '0.14' : '0.40'} />
-          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id={`${uid}_cFluteL`} x1="56" y1="180" x2="88" y2="180" gradientUnits="userSpaceOnUse">
+
+        {/* Subtle Inner Neck Cavity Shading */}
+        <linearGradient id={`${uid}_neckCavity`} x1="0%" y1="0%" x2="20%" y2="100%">
+          <stop offset="0%" stopColor={collarStandShade} />
+          <stop offset="72%" stopColor={interiorCavityHex} />
+          <stop offset="100%" stopColor={collarStandShade} />
+        </linearGradient>
+
+        {/* Subtle Vertical Fabric Drape Flutes */}
+        <linearGradient id={`${uid}_fluteL`} x1="58" y1="180" x2="86" y2="180" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#0F172A" stopOpacity="0" />
-          <stop offset="50%" stopColor="#0F172A" stopOpacity={isDarkColor ? '0.24' : '0.075'} />
+          <stop offset="50%" stopColor="#0F172A" stopOpacity={isDarkColor ? '0.20' : '0.055'} />
           <stop offset="100%" stopColor="#0F172A" stopOpacity="0" />
         </linearGradient>
-        <linearGradient id={`${uid}_cFluteR`} x1="112" y1="180" x2="144" y2="180" gradientUnits="userSpaceOnUse">
+        <linearGradient id={`${uid}_fluteR`} x1="114" y1="180" x2="142" y2="180" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#0F172A" stopOpacity="0" />
-          <stop offset="50%" stopColor="#0F172A" stopOpacity={isDarkColor ? '0.24' : '0.075'} />
+          <stop offset="50%" stopColor="#0F172A" stopOpacity={isDarkColor ? '0.24' : '0.072'} />
           <stop offset="100%" stopColor="#0F172A" stopOpacity="0" />
         </linearGradient>
       </defs>
 
-      {/* Ground contact shadow */}
-      <ellipse cx="100" cy="273" rx="56" ry="4.5" fill="#0F172A" fillOpacity="0.09" />
+      {/* Soft Ground Contact Shadow */}
+      <ellipse cx="100" cy="279" rx="54" ry="4.2" fill="#0F172A" fillOpacity="0.10" />
 
-      {/* Hollow Back-Hem Interior Depth */}
+      {/* Back Hem Interior Peek */}
       <path
-        d="M 48 266 Q 100 274, 152 266 Q 100 278, 48 266 Z"
+        d="M 51 267.5 Q 100 274.8, 149 267.5 Q 100 278.5, 51 267.5 Z"
         fill={interiorCavityHex}
-        opacity="0.58"
+        opacity="0.52"
       />
 
-      {/* Crisp Silhouette Contact Depth Halo */}
+      {/* Soft Ambient Studio Silhouette Halo */}
       <path
-        d={compactPath}
-        transform="translate(0, 1.8)"
-        fill="none"
-        stroke="#0F172A"
-        strokeOpacity={isDarkColor ? '0.16' : '0.085'}
-        strokeWidth="2.8"
-        strokeLinejoin="round"
+        d={torsoAndSleevesPath}
+        transform="translate(1.4, 2.2)"
+        fill="#0F172A"
+        opacity={isDarkColor ? '0.20' : '0.07'}
+        filter={`url(#${uid}_softCast)`}
         pointerEvents="none"
       />
 
       {/* Base Garment Silhouette */}
       <path
-        d={compactPath}
+        d={torsoAndSleevesPath}
         fill={`url(#${uid}_grad)`}
-        stroke={mainStroke}
-        strokeWidth="1.2"
+        stroke={softEdge}
+        strokeWidth="0.72"
         strokeLinejoin="round"
       />
 
-      {/* Clipped 3D Shading & Smooth Silk Drapes */}
+      {/* Clipped Directional Studio Lighting & Graceful Vertical Drapes */}
       <g clipPath={`url(#${uid}_clip)`} pointerEvents="none">
-        <rect x="0" y="0" width="200" height="280" fill={`url(#${uid}_cyl)`} />
-        <ellipse cx="100" cy="70" rx="60" ry="65" fill={`url(#${uid}_chestGlow)`} />
+        <rect x="20" y="16" width="160" height="264" fill={`url(#${uid}_dirLight)`} />
+
+        {/* Soft Key-Light Shoulder Catchlight */}
         <path
-          d="M 75 96 C 79 158, 72 218, 60 274"
-          stroke={`url(#${uid}_cFluteL)`}
-          strokeWidth="18"
+          d="M 61 36.2 C 70 31.8, 80 28.8, 90 27.2"
+          stroke="#FFFFFF"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          opacity={isDarkColor ? '0.16' : '0.52'}
+        />
+
+        {/* Graceful Subtle Vertical Drape Flutes */}
+        <path
+          d="M 76 98 C 79 158, 72 218, 62 272"
+          stroke={`url(#${uid}_fluteL)`}
+          strokeWidth="14"
           strokeLinecap="round"
         />
         <path
-          d="M 125 96 C 121 158, 128 218, 140 274"
-          stroke={`url(#${uid}_cFluteR)`}
-          strokeWidth="18"
+          d="M 124 98 C 121 158, 128 218, 138 272"
+          stroke={`url(#${uid}_fluteR)`}
+          strokeWidth="15"
           strokeLinecap="round"
         />
       </g>
 
-      {/* Soft Sleeve Drape, Armhole & Hem Seams */}
-      <g pointerEvents="none" opacity="0.68">
+      {/* Whisper-Fine Tailoring Armhole, Shoulder & Hem Seam Lines */}
+      <g pointerEvents="none">
+        {/* Clean Hem Micro-Topstitching */}
         <path
-          d="M 50 260.5 Q 100 268.2, 150 260.5"
-          stroke={stitchStroke}
+          d="M 52.8 262.8 Q 100 269.8, 147.2 262.8"
+          stroke={microStitch}
+          strokeWidth="0.48"
+          strokeDasharray="1.4 1.1"
+          strokeLinecap="round"
+          opacity="0.78"
+        />
+        {/* Sculpted Set-In Armhole Seams (Scye) */}
+        <path
+          d="M 59.8 35.4 C 63.0 49.5, 66.2 68.0, 66.2 82.0"
+          stroke={softSeam}
+          strokeWidth="0.58"
+          strokeLinecap="round"
+          opacity="0.76"
+        />
+        <path
+          d="M 61.3 36.4 C 64.4 50.0, 67.4 68.0, 67.4 81.6"
+          stroke={microStitch}
+          strokeWidth="0.38"
+          strokeDasharray="1.2 1.0"
+          strokeLinecap="round"
+          opacity="0.6"
+        />
+        <path
+          d="M 140.2 35.4 C 137.0 49.5, 133.8 68.0, 133.8 82.0"
+          stroke={softSeam}
           strokeWidth="0.62"
-          strokeDasharray="2.2 1.6"
+          strokeLinecap="round"
+          opacity="0.82"
         />
         <path
-          d="M 61.5 33.4 C 64.2 47, 67.0 66, 66.5 80.0"
-          stroke={subtleStroke}
-          strokeWidth="0.68"
-          strokeDasharray="2 1.8"
+          d="M 138.7 36.4 C 135.6 50.0, 132.6 68.0, 132.6 81.6"
+          stroke={microStitch}
+          strokeWidth="0.38"
+          strokeDasharray="1.2 1.0"
+          strokeLinecap="round"
+          opacity="0.6"
         />
-        <path
-          d="M 138.5 33.4 C 135.8 47, 133.0 66, 133.5 80.0"
-          stroke={subtleStroke}
-          strokeWidth="0.68"
-          strokeDasharray="2 1.8"
-        />
+
+        {/* Subtle Natural Sleeve Drape Creases */}
         {sleeveStyle === 'loose_wide' ? (
-          <g opacity="0.38">
-            <path d="M 55 56 Q 49 98, 44 140" stroke={foldShadow} strokeWidth="1.0" strokeLinecap="round" />
-            <path d="M 145 56 Q 151 98, 156 140" stroke={foldShadow} strokeWidth="1.0" strokeLinecap="round" />
+          <g opacity="0.34">
+            <path d="M 55 58 Q 49 100, 44 140" stroke={foldShadow} strokeWidth="0.95" strokeLinecap="round" />
+            <path d="M 145 58 Q 151 100, 156 140" stroke={foldShadow} strokeWidth="0.95" strokeLinecap="round" />
           </g>
         ) : sleeveStyle === 'slim_tapered' ? (
-          <g opacity="0.42">
-            <path
-              d="M 53 58 Q 47 98, 40 140"
-              stroke={subtleStroke}
-              strokeWidth="0.62"
-              strokeDasharray="2.5 2"
-            />
-            <path
-              d="M 147 58 Q 153 98, 160 140"
-              stroke={subtleStroke}
-              strokeWidth="0.62"
-              strokeDasharray="2.5 2"
-            />
+          <g opacity="0.36">
+            <path d="M 53 60 Q 47 100, 40.5 140" stroke={softSeam} strokeWidth="0.5" strokeLinecap="round" />
+            <path d="M 147 60 Q 153 100, 159.5 140" stroke={softSeam} strokeWidth="0.5" strokeLinecap="round" />
           </g>
         ) : (
-          <g opacity="0.28">
-            <path
-              d="M 54 58 Q 49 99, 44.5 140"
-              stroke={foldShadow}
-              strokeWidth="0.75"
-              strokeLinecap="round"
-            />
-            <path
-              d="M 146 58 Q 151 99, 155.5 140"
-              stroke={foldShadow}
-              strokeWidth="0.75"
-              strokeLinecap="round"
-            />
+          <g opacity="0.24">
+            <path d="M 54 60 Q 49 100, 44.5 140" stroke={foldShadow} strokeWidth="0.7" strokeLinecap="round" />
+            <path d="M 146 60 Q 151 100, 155.5 140" stroke={foldShadow} strokeWidth="0.7" strokeLinecap="round" />
           </g>
         )}
       </g>
 
       {isCompactBack ? (
+        /* BACK VIEW: Sculpted Collar Back, Tailored Yoke & Clean Back Pleats */
         <g>
           <path
-            d="M 86.5 24 C 89 19.5, 94 18, 100 18 C 106 18, 111 19.5, 113.5 24 Q 112 29.5, 111 30.5 Q 100 28, 89 30.5 Q 88 29.5, 86.5 24 Z"
-            transform="translate(100, 24.5) scale(1.22, 1.30) translate(-100, -24.5)"
-            fill={collarStandShade}
-            stroke={mainStroke}
-            strokeWidth="1.05"
+            d="M 81.5 27.2 C 84.5 18.5, 92 16.2, 100 16.2 C 108 16.2, 115.5 18.5, 118.5 27.2 Q 116.5 34.5, 114.5 36.2 Q 100 32.5, 85.5 36.2 Q 83.5 34.5, 81.5 27.2 Z"
+            transform="translate(0.8, 1.8)"
+            fill={castShadowColor}
+            opacity={castAlpha}
+            filter={`url(#${uid}_softCast)`}
+          />
+          <path
+            d="M 81.5 27.2 C 84.5 18.5, 92 16.2, 100 16.2 C 108 16.2, 115.5 18.5, 118.5 27.2 Q 116.5 34.5, 114.5 36.2 Q 100 32.5, 85.5 36.2 Q 83.5 34.5, 81.5 27.2 Z"
+            fill={`url(#${uid}_grad)`}
+            stroke={softEdge}
+            strokeWidth="0.72"
             strokeLinejoin="round"
           />
           <path
-            d="M 63.5 52 Q 100 58.5 136.5 52"
-            stroke={subtleStroke}
-            strokeWidth="0.85"
-            strokeDasharray="2.5 1.8"
-            opacity="0.7"
+            d="M 85 33.2 Q 100 30.2, 115 33.2"
+            stroke={microStitch}
+            strokeWidth="0.4"
+            strokeDasharray="1.2 1.0"
           />
-          <path d="M 63 53.8 Q 100 60.5 137 53.8" stroke={foldShadow} strokeWidth="0.9" opacity="0.55" />
+          {/* Back Shoulder Yoke Seam */}
+          <path d="M 63.2 54.5 Q 100 60.5 136.8 54.5" stroke={softSeam} strokeWidth="0.62" opacity="0.78" />
+          <path
+            d="M 63.8 53.0 Q 100 59.0 136.2 53.0"
+            stroke={microStitch}
+            strokeWidth="0.38"
+            strokeDasharray="1.2 1.0"
+            opacity="0.62"
+          />
           {backPleatStyle === 'double_side' ? (
-            <g>
-              <line
-                x1="93"
-                y1="56"
-                x2="93"
-                y2="152"
-                stroke={subtleStroke}
-                strokeWidth="0.82"
-                strokeDasharray="2 1.8"
-              />
-              <line
-                x1="107"
-                y1="56"
-                x2="107"
-                y2="152"
-                stroke={subtleStroke}
-                strokeWidth="0.82"
-                strokeDasharray="2 1.8"
-              />
+            <g opacity="0.72">
+              <line x1="92.5" y1="58" x2="92.5" y2="152" stroke={softSeam} strokeWidth="0.58" />
+              <line x1="107.5" y1="58" x2="107.5" y2="152" stroke={softSeam} strokeWidth="0.58" />
             </g>
           ) : backPleatStyle !== 'straight_plain' ? (
-            <line
-              x1="100"
-              y1="56"
-              x2="100"
-              y2="158"
-              stroke={subtleStroke}
-              strokeWidth="0.82"
-              strokeDasharray="2.5 2"
-              opacity="0.65"
-            />
+            <line x1="100" y1="58" x2="100" y2="156" stroke={softSeam} strokeWidth="0.58" opacity="0.66" />
           ) : null}
         </g>
       ) : (
         <>
-          {/* Placket */}
+          {/* Tailored Front Placket */}
           {placketStyle === 'exposed_buttons' || placketStyle === 'fly_front' ? (
             <g>
+              {/* Soft right cast shadow */}
               <rect
-                x="96.2"
-                y={collarStyle === 'collar_kuwaiti' ? 46 : 36}
-                width="7.6"
-                height={collarStyle === 'collar_kuwaiti' ? 80 : 90}
-                rx="1"
+                x="103.6"
+                y={placketTopY}
+                width="2.2"
+                height={128 - placketTopY}
+                fill={castShadowColor}
+                opacity={castAlpha * 0.72}
+              />
+              <rect
+                x="96.0"
+                y={placketTopY}
+                width="8.0"
+                height={128 - placketTopY}
+                rx="1.2"
                 fill={`url(#${uid}_grad)`}
-                stroke={mainStroke}
-                strokeWidth="1.05"
+                stroke={softSeam}
+                strokeWidth="0.62"
+              />
+              <line
+                x1="97.2"
+                y1={placketTopY + 1.5}
+                x2="97.2"
+                y2="126.5"
+                stroke={microStitch}
+                strokeWidth="0.36"
+                strokeDasharray="1.2 0.9"
+                opacity="0.75"
+              />
+              <line
+                x1="102.8"
+                y1={placketTopY + 1.5}
+                x2="102.8"
+                y2="126.5"
+                stroke={microStitch}
+                strokeWidth="0.36"
+                strokeDasharray="1.2 0.9"
+                opacity="0.75"
+              />
+              {/* Bottom tailored bar-tack */}
+              <line
+                x1="97.6"
+                y1="125.8"
+                x2="102.4"
+                y2="125.8"
+                stroke={goldAccent}
+                strokeWidth="0.55"
+                strokeLinecap="round"
+                opacity="0.72"
               />
               {placketStyle === 'exposed_buttons' && (
-                <g fill={buttonFill} stroke={buttonBorder} strokeWidth="0.55">
-                  <circle cx="100" cy="52" r="1.65" />
-                  <circle cx="100" cy="66" r="1.65" />
-                  <circle cx="100" cy="80" r="1.65" />
-                  <circle cx="100" cy="94" r="1.65" />
+                <g>
+                  {[54, 68, 82, 96, 110].map((by) => renderPearlButton(100, by, 1.48, `pl-btn-${by}`))}
                 </g>
               )}
             </g>
           ) : (
-            <line
-              x1="100"
-              y1={collarStyle === 'collar_kuwaiti' ? 46 : 36}
-              x2="100"
-              y2="126"
-              stroke={mainStroke}
-              strokeWidth="1.35"
-            />
+            /* Hidden zipper / concealed jabzour placket */
+            <g>
+              <rect
+                x="100.3"
+                y={placketTopY}
+                width="1.8"
+                height={127 - placketTopY}
+                fill={castShadowColor}
+                opacity={castAlpha * 0.55}
+              />
+              <line
+                x1="100"
+                y1={placketTopY}
+                x2="100"
+                y2="127"
+                stroke={softSeam}
+                strokeWidth="0.78"
+                strokeLinecap="round"
+              />
+              <line
+                x1="98.2"
+                y1={placketTopY + 2}
+                x2="98.2"
+                y2="125.5"
+                stroke={microStitch}
+                strokeWidth="0.34"
+                strokeDasharray="1.1 0.9"
+                opacity="0.6"
+              />
+              <line
+                x1="98.2"
+                y1="126.5"
+                x2="101.8"
+                y2="126.5"
+                stroke={goldAccent}
+                strokeWidth="0.55"
+                strokeLinecap="round"
+                opacity="0.68"
+              />
+            </g>
           )}
 
-          {/* Collar variations (proportionally scaled to wider neck opening) */}
-          <g transform="translate(100, 24.5) scale(1.22, 1.30) translate(-100, -24.5)">
-          {collarStyle === 'collar_kuwaiti' ? (
-            <g>
-              <path
-                d="M 88 24 Q 100 18 112 24 Q 106 33 100 42 Q 94 33 88 24 Z"
-                fill={collarStandShade}
-                stroke={mainStroke}
-                strokeWidth="1.05"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M 88 24 Q 100 18 112 24 L 110.5 27.5 Q 100 22.5 89.5 27.5 Z"
-                fill={`url(#${uid}_grad)`}
-                stroke={mainStroke}
-                strokeWidth="1"
-              />
-              <path
-                d="M 88 24 C 86.2 26.5, 87 32, 91 37 Q 95 41.5, 99.6 42.2 L 100 40.2 Q 94 33, 90 24.5 Z"
-                fill={`url(#${uid}_grad)`}
-                stroke={mainStroke}
-                strokeWidth="1.15"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M 112 24 C 113.8 26.5, 113 32, 109 37 Q 105 41.5, 100.4 42.2 L 100 40.2 Q 106 33, 110 24.5 Z"
-                fill={`url(#${uid}_grad)`}
-                stroke={mainStroke}
-                strokeWidth="1.15"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M 90 24.5 Q 94.5 33, 100 40.5 Q 105.5 33, 110 24.5"
-                stroke={mainStroke}
-                strokeWidth="1.25"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </g>
-          ) : collarStyle === 'collar_qatari' ? (
-            <g>
-              <path
-                d="M 88 24 Q 100 18 112 24 L 111 29 Q 100 32 89 29 Z"
-                fill={collarStandShade}
-                stroke={mainStroke}
-                strokeWidth="1.1"
-              />
-              <path
-                d="M 88 23 L 97 26 L 100 28.5 L 103 26 L 112 23 L 111 31 Q 100 35 89 31 Z"
-                fill={`url(#${uid}_grad)`}
-                stroke={mainStroke}
-                strokeWidth="1.3"
-                strokeLinejoin="round"
-              />
-              <circle cx="100" cy="28.5" r="1.15" fill={buttonFill} stroke={buttonBorder} strokeWidth="0.5" />
-              <circle cx="100" cy="32" r="1.15" fill={buttonFill} stroke={buttonBorder} strokeWidth="0.5" />
-            </g>
-          ) : collarStyle === 'collar_royal' ? (
-            <g>
-              <path
-                d="M 88 22 Q 100 16 112 22 L 111 29 Q 100 32 89 29 Z"
-                fill={collarStandShade}
-                stroke={mainStroke}
-                strokeWidth="1.1"
-              />
-              <path
-                d="M 88 22 Q 100 26 112 22 L 111 31 Q 100 36 89 31 Z"
-                fill={`url(#${uid}_grad)`}
-                stroke={mainStroke}
-                strokeWidth="1.3"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M 89 24 Q 100 28 111 24"
-                stroke="#D97706"
-                strokeWidth="1"
-                strokeDasharray="1.5 1.2"
-              />
-              <circle cx="100" cy="27" r="1.15" fill={buttonFill} stroke={buttonBorder} strokeWidth="0.5" />
-              <circle cx="100" cy="31" r="1.15" fill={buttonFill} stroke={buttonBorder} strokeWidth="0.5" />
-            </g>
-          ) : collarStyle === 'collar_double_button' ? (
-            <g>
-              <path
-                d="M 88 22 Q 100 16 112 22 L 111 29 Q 100 32 89 29 Z"
-                fill={collarStandShade}
-                stroke={mainStroke}
-                strokeWidth="1.1"
-              />
-              <path
-                d="M 88 22 Q 100 26 112 22 L 111 31 Q 100 36 89 31 Z"
-                fill={`url(#${uid}_grad)`}
-                stroke={mainStroke}
-                strokeWidth="1.3"
-                strokeLinejoin="round"
-              />
-              <circle cx="100" cy="27" r="1.15" fill={buttonFill} stroke={buttonBorder} strokeWidth="0.5" />
-              <circle cx="100" cy="31" r="1.15" fill={buttonFill} stroke={buttonBorder} strokeWidth="0.5" />
-            </g>
-          ) : collarStyle === 'collar_mandarin' || collarStyle === 'collar_kids_soft' ? (
-            <g>
-              <path
-                d="M 88 24 Q 100 19 112 24 L 111 29 Q 100 32 89 29 Z"
-                fill={collarStandShade}
-                stroke={mainStroke}
-                strokeWidth="1.1"
-              />
-              <path
-                d="M 88 24 Q 100 28 112 24 L 111 31 Q 100 35 89 31 Z"
-                fill={`url(#${uid}_grad)`}
-                stroke={mainStroke}
-                strokeWidth="1.3"
-                strokeLinejoin="round"
-              />
-              <circle cx="100" cy="29.5" r="1.2" fill={buttonFill} stroke={buttonBorder} strokeWidth="0.55" />
-            </g>
-          ) : collarStyle === 'collar_emirati_round' ? (
-            <g>
-              <path
-                d="M 88 24 Q 100 19 112 24 Q 100 34 88 24 Z"
-                fill={collarStandShade}
-                stroke={mainStroke}
-                strokeWidth="1.2"
-              />
-              <path
-                d="M 88 24 Q 100 34 112 24"
-                stroke={mainStroke}
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-              <path
-                d="M 90 25 Q 100 32 110 25"
-                stroke="#D97706"
-                strokeWidth="0.8"
-                strokeDasharray="1.5 1.5"
-              />
-              <path
-                d="M 100 32 C 107 43 104 54 105 64"
-                stroke="#D97706"
-                strokeWidth="1.3"
-                strokeLinecap="round"
-              />
-              <circle cx="105" cy="64" r="1.5" fill="#F59E0B" />
-            </g>
-          ) : (
-            <g>
-              <path
-                d="M 88 24 Q 100 18 112 24 L 110 31 Q 100 34 90 31 Z"
-                fill={collarStandShade}
-                stroke={mainStroke}
-                strokeWidth="1.15"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M 88 24 Q 100 28 112 24 L 110 32 Q 100 35 90 32 Z"
-                fill={`url(#${uid}_grad)`}
-                stroke={mainStroke}
-                strokeWidth="1.15"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M 88 24 L 93 38 L 100 29 Z"
-                stroke={mainStroke}
-                strokeWidth="1.25"
-                strokeLinejoin="round"
-                fill={`url(#${uid}_grad)`}
-              />
-              <path
-                d="M 112 24 L 107 38 L 100 29 Z"
-                stroke={mainStroke}
-                strokeWidth="1.25"
-                strokeLinejoin="round"
-                fill={`url(#${uid}_grad)`}
-              />
-              <circle cx="100" cy="30" r="1.05" fill={buttonFill} stroke={buttonBorder} strokeWidth="0.5" />
-              <circle cx="100" cy="34" r="1.05" fill={buttonFill} stroke={buttonBorder} strokeWidth="0.5" />
-            </g>
-          )}
+          {/* Sculpted Bespoke Collar Variations */}
+          <g>
+            {collarStyle === 'collar_kuwaiti' ? (
+              /* Kuwaiti Open V-Collar */
+              <g>
+                <path
+                  d="M 83 25.5 Q 100 17.5 117 25.5 Q 108 38 100 48.5 Q 92 38 83 25.5 Z"
+                  fill={`url(#${uid}_neckCavity)`}
+                  stroke={softSeam}
+                  strokeWidth="0.62"
+                />
+                <path
+                  d="M 83 25.5 C 80.5 29.5, 82 36.5, 87.5 43.2 Q 93.5 48.5, 99.6 49.4 L 100 46.8 Q 92.5 37.5, 86.2 26.2 Z"
+                  fill={`url(#${uid}_grad)`}
+                  stroke={softEdge}
+                  strokeWidth="0.7"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M 117 25.5 C 119.5 29.5, 118 36.5, 112.5 43.2 Q 106.5 48.5, 100.4 49.4 L 100 46.8 Q 107.5 37.5, 113.8 26.2 Z"
+                  fill={`url(#${uid}_grad)`}
+                  stroke={softEdge}
+                  strokeWidth="0.7"
+                  strokeLinejoin="round"
+                />
+              </g>
+            ) : collarStyle === 'collar_qatari' ? (
+              /* Qatari Split-Point Stand Collar */
+              <g>
+                <path
+                  d="M 83 24.5 Q 100 16.5 117 24.5 L 115.8 33 Q 100 37 84.2 33 Z"
+                  fill={`url(#${uid}_neckCavity)`}
+                  stroke={softSeam}
+                  strokeWidth="0.6"
+                />
+                <path
+                  d="M 83 24 L 96.5 28.2 L 100 31.4 L 103.5 28.2 L 117 24 L 115.6 35.4 Q 100 40.2 84.4 35.4 Z"
+                  transform="translate(0.6, 1.4)"
+                  fill={castShadowColor}
+                  opacity={castAlpha}
+                  filter={`url(#${uid}_softCast)`}
+                />
+                <path
+                  d="M 83 24 L 96.5 28.2 L 100 31.4 L 103.5 28.2 L 117 24 L 115.6 35.4 Q 100 40.2 84.4 35.4 Z"
+                  fill={`url(#${uid}_grad)`}
+                  stroke={softEdge}
+                  strokeWidth="0.72"
+                  strokeLinejoin="round"
+                />
+                {renderPearlButton(100, 32.5, 1.32, 'qt-b1')}
+                {renderPearlButton(100, 36.8, 1.32, 'qt-b2')}
+              </g>
+            ) : collarStyle === 'collar_royal' ? (
+              /* Royal High Stand Collar with Subtle Gold Embroidery Trim */
+              <g>
+                <path
+                  d="M 83 22.5 Q 100 14.5 117 22.5 L 115.6 32.5 Q 100 36.5 84.4 32.5 Z"
+                  fill={`url(#${uid}_neckCavity)`}
+                  stroke={softSeam}
+                  strokeWidth="0.6"
+                />
+                <path
+                  d="M 83 22.5 Q 100 28.2 117 22.5 L 115.6 35.5 Q 100 41.2 84.4 35.5 Z"
+                  transform="translate(0.6, 1.5)"
+                  fill={castShadowColor}
+                  opacity={castAlpha}
+                  filter={`url(#${uid}_softCast)`}
+                />
+                <path
+                  d="M 83 22.5 Q 100 28.2 117 22.5 L 115.6 35.5 Q 100 41.2 84.4 35.5 Z"
+                  fill={`url(#${uid}_grad)`}
+                  stroke={softEdge}
+                  strokeWidth="0.72"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M 84.5 25.4 Q 100 30.8 115.5 25.4"
+                  stroke={goldAccent}
+                  strokeWidth="0.85"
+                  strokeDasharray="1.5 1.1"
+                />
+                {renderPearlButton(100, 30.2, 1.35, 'ry-b1')}
+                {renderPearlButton(100, 35.2, 1.35, 'ry-b2')}
+              </g>
+            ) : collarStyle === 'collar_double_button' ? (
+              /* Saudi Double-Button Stand Collar */
+              <g>
+                <path
+                  d="M 83 22.5 Q 100 14.8 117 22.5 L 115.6 32.5 Q 100 36.5 84.4 32.5 Z"
+                  fill={`url(#${uid}_neckCavity)`}
+                  stroke={softSeam}
+                  strokeWidth="0.6"
+                />
+                <path
+                  d="M 83 22.5 Q 100 28.0 117 22.5 L 115.6 35.5 Q 100 41.0 84.4 35.5 Z"
+                  transform="translate(0.6, 1.5)"
+                  fill={castShadowColor}
+                  opacity={castAlpha}
+                  filter={`url(#${uid}_softCast)`}
+                />
+                <path
+                  d="M 83 22.5 Q 100 28.0 117 22.5 L 115.6 35.5 Q 100 41.0 84.4 35.5 Z"
+                  fill={`url(#${uid}_grad)`}
+                  stroke={softEdge}
+                  strokeWidth="0.72"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M 84.8 25.2 Q 100 30.2 115.2 25.2"
+                  stroke={microStitch}
+                  strokeWidth="0.38"
+                  strokeDasharray="1.2 1.0"
+                />
+                {renderPearlButton(100, 30.2, 1.35, 'db-b1')}
+                {renderPearlButton(100, 35.2, 1.35, 'db-b2')}
+              </g>
+            ) : collarStyle === 'collar_mandarin' || collarStyle === 'collar_kids_soft' ? (
+              /* Mandarin / Kids Soft Single-Button Collar */
+              <g>
+                <path
+                  d="M 83.5 24.5 Q 100 17.8 116.5 24.5 L 115.4 32.8 Q 100 36.5 84.6 32.8 Z"
+                  fill={`url(#${uid}_neckCavity)`}
+                  stroke={softSeam}
+                  strokeWidth="0.6"
+                />
+                <path
+                  d="M 83.5 24.5 Q 100 29.8 116.5 24.5 L 115.4 34.8 Q 100 39.8 84.6 34.8 Z"
+                  transform="translate(0.6, 1.4)"
+                  fill={castShadowColor}
+                  opacity={castAlpha}
+                  filter={`url(#${uid}_softCast)`}
+                />
+                <path
+                  d="M 83.5 24.5 Q 100 29.8 116.5 24.5 L 115.4 34.8 Q 100 39.8 84.6 34.8 Z"
+                  fill={`url(#${uid}_grad)`}
+                  stroke={softEdge}
+                  strokeWidth="0.72"
+                  strokeLinejoin="round"
+                />
+                {renderPearlButton(100, 33.4, 1.4, 'md-b1')}
+              </g>
+            ) : collarStyle === 'collar_emirati_round' ? (
+              /* Emirati Round Collar with Tarboosh Tassel */
+              <g>
+                <path
+                  d="M 83 25.2 Q 100 18.2 117 25.2 Q 100 37.8 83 25.2 Z"
+                  fill={`url(#${uid}_neckCavity)`}
+                  stroke={softEdge}
+                  strokeWidth="0.7"
+                />
+                <path
+                  d="M 83 25.2 Q 100 37.8 117 25.2"
+                  stroke={softEdge}
+                  strokeWidth="0.95"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 86 26.8 Q 100 35.8 114 26.8"
+                  stroke={goldAccent}
+                  strokeWidth="0.65"
+                  strokeDasharray="1.4 1.2"
+                />
+                <path
+                  d="M 100 35.2 C 108.5 48.0 104.8 61.5 106.2 74.0"
+                  stroke={goldAccent}
+                  strokeWidth="1.25"
+                  strokeLinecap="round"
+                />
+                <ellipse cx="106.2" cy="75.5" rx="1.6" ry="2.6" fill={goldAccent} />
+              </g>
+            ) : (
+              /* Default: Classic Saudi Fold Collar (سعودي قلاب رسمي) — Sculpted Stand + Crisp Folded Leaves */
+              <g>
+                {/* Raised Outer Back Collar Roll Crest */}
+                <path
+                  d="M 81.2 25.8 C 84.8 15.8, 115.2 15.8, 118.8 25.8 L 116.2 27.0 C 113.0 19.6, 87.0 19.6, 83.8 27.0 Z"
+                  fill={`url(#${uid}_grad)`}
+                  stroke={softEdge}
+                  strokeWidth="0.68"
+                  strokeLinejoin="round"
+                />
+                {/* Shaded Inner Neck Cavity */}
+                <path
+                  d="M 83.6 25.8 C 87.5 19.0, 112.5 19.0, 116.4 25.8 C 111.5 34.0, 88.5 34.0, 83.6 25.8 Z"
+                  fill={`url(#${uid}_neckCavity)`}
+                  stroke={softSeam}
+                  strokeWidth="0.55"
+                />
+                {/* Curved Raised Collar Stand */}
+                <path
+                  d="M 83.2 25.4 Q 100 31.2 116.8 25.4 L 115.4 35.6 Q 100 40.4 84.6 35.6 Z"
+                  fill={`url(#${uid}_grad)`}
+                  stroke={softEdge}
+                  strokeWidth="0.68"
+                  strokeLinejoin="round"
+                />
+                {/* Subtle Under-Collar Directional Cast Shadows */}
+                <path
+                  d="M 82.8 24.4 L 90.2 44.5 L 100 32.8 Z"
+                  transform="translate(0.5, 1.8)"
+                  fill={castShadowColor}
+                  opacity={castAlpha}
+                  filter={`url(#${uid}_softCast)`}
+                />
+                <path
+                  d="M 117.2 24.4 L 109.8 44.5 L 100 32.8 Z"
+                  transform="translate(1.1, 2.0)"
+                  fill={castShadowColor}
+                  opacity={castAlpha * 1.1}
+                  filter={`url(#${uid}_softCast)`}
+                />
+                {/* Crisp Sculpted Left & Right Folded Collar Leaves */}
+                <path
+                  d="M 82.8 24.4 C 86.5 23.0, 93.2 26.2, 99.4 32.6 L 89.8 44.8 C 85.4 38.6, 82.4 31.0, 82.8 24.4 Z"
+                  fill={`url(#${uid}_grad)`}
+                  stroke={softEdge}
+                  strokeWidth="0.72"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M 117.2 24.4 C 113.5 23.0, 106.8 26.2, 100.6 32.6 L 110.2 44.8 C 114.6 38.6, 117.6 31.0, 117.2 24.4 Z"
+                  fill={`url(#${uid}_grad)`}
+                  stroke={softEdge}
+                  strokeWidth="0.72"
+                  strokeLinejoin="round"
+                />
+                {/* Fine Collar Edge Micro-Topstitching */}
+                <path
+                  d="M 97.6 33.4 L 89.8 42.4 C 86.4 37.5, 84.2 31.2, 84.4 26.2"
+                  stroke={microStitch}
+                  strokeWidth="0.36"
+                  strokeDasharray="1.1 0.9"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 102.4 33.4 L 110.2 42.4 C 113.6 37.5, 115.8 31.2, 115.6 26.2"
+                  stroke={microStitch}
+                  strokeWidth="0.36"
+                  strokeDasharray="1.1 0.9"
+                  strokeLinecap="round"
+                />
+                {/* Twin Saudi Collar Stand Pearl Buttons */}
+                {renderPearlButton(100, 33.4, 1.25, 'sd-b1')}
+                {renderPearlButton(100, 37.8, 1.25, 'sd-b2')}
+              </g>
+            )}
           </g>
 
-          {/* Pocket */}
+          {/* Seamlessly Matched Chest Pocket */}
           {pocketStyle === 'external_square' ? (
-            <rect
-              x="73"
-              y="69"
-              width="16"
-              height="21"
-              rx="1"
-              stroke={mainStroke}
-              strokeWidth="0.95"
-              fill={effectiveColor}
-            />
+            <g>
+              <rect
+                x="73.9"
+                y="72.1"
+                width="16"
+                height="20.5"
+                rx="1.2"
+                fill={castShadowColor}
+                opacity={castAlpha * 0.72}
+                filter={`url(#${uid}_softCast)`}
+              />
+              <rect
+                x="73"
+                y="71"
+                width="16"
+                height="20.5"
+                rx="1.2"
+                stroke={softSeam}
+                strokeWidth="0.6"
+                fill={`url(#${uid}_grad)`}
+              />
+              <line x1="74.2" y1="74" x2="87.8" y2="74" stroke={microStitch} strokeWidth="0.36" strokeDasharray="1.1 0.9" />
+              <line x1="73.5" y1="71.9" x2="75.2" y2="71.9" stroke={goldAccent} strokeWidth="0.52" strokeLinecap="round" opacity="0.72" />
+              <line x1="86.8" y1="71.9" x2="88.5" y2="71.9" stroke={goldAccent} strokeWidth="0.52" strokeLinecap="round" opacity="0.72" />
+            </g>
           ) : pocketStyle === 'hidden' ? (
-            <line
-              x1="74"
-              y1="74"
-              x2="88"
-              y2="74"
-              stroke={subtleStroke}
-              strokeWidth="0.95"
-              strokeDasharray="2 1.6"
-            />
+            <g>
+              <line
+                x1="74"
+                y1="75"
+                x2="88.5"
+                y2="75"
+                stroke={softSeam}
+                strokeWidth="0.7"
+                strokeLinecap="round"
+              />
+              <line
+                x1="74.5"
+                y1="76.4"
+                x2="88"
+                y2="76.4"
+                stroke={microStitch}
+                strokeWidth="0.34"
+                strokeDasharray="1.2 1.0"
+              />
+            </g>
           ) : pocketStyle === 'pen_pocket' ? (
             <g>
               <path
-                d="M 73 69 L 89 69 L 89 87 L 81 94 L 73 87 Z"
-                stroke={mainStroke}
-                strokeWidth="0.95"
-                fill={effectiveColor}
+                d="M 73.9 72.1 L 89.9 72.1 L 89.9 89.5 L 81.9 96.2 L 73.9 89.5 Z"
+                fill={castShadowColor}
+                opacity={castAlpha * 0.72}
+                filter={`url(#${uid}_softCast)`}
+              />
+              <path
+                d="M 73 71 L 89 71 L 89 88.4 L 81 95.1 L 73 88.4 Z"
+                stroke={softSeam}
+                strokeWidth="0.6"
+                fill={`url(#${uid}_grad)`}
                 strokeLinejoin="round"
               />
               <line
                 x1="77.5"
-                y1="69"
+                y1="71.2"
                 x2="77.5"
-                y2="88"
-                stroke={subtleStroke}
-                strokeWidth="0.65"
-                strokeDasharray="1.5 1.5"
+                y2="89.5"
+                stroke={microStitch}
+                strokeWidth="0.4"
+                strokeDasharray="1.2 1.0"
               />
-              <rect x="74.3" y="64" width="2.2" height="10.5" rx="0.8" fill="#1E293B" />
+              <rect x="74.4" y="66.2" width="2.1" height="10.2" rx="0.8" fill="#1E293B" />
+              <rect x="74.7" y="66.5" width="0.55" height="6.0" rx="0.25" fill={goldAccent} opacity="0.85" />
             </g>
           ) : (
-            <path
-              d="M 73 69 L 89 69 L 89 87 L 81 94 L 73 87 Z"
-              stroke={mainStroke}
-              strokeWidth="0.95"
-              fill={effectiveColor}
-              strokeLinejoin="round"
-            />
+            /* External Pointed Classic Pocket */
+            <g>
+              <path
+                d="M 73.9 72.1 L 89.9 72.1 L 89.9 89.5 L 81.9 96.2 L 73.9 89.5 Z"
+                fill={castShadowColor}
+                opacity={castAlpha * 0.72}
+                filter={`url(#${uid}_softCast)`}
+              />
+              <path
+                d="M 73 71 L 89 71 L 89 88.4 L 81 95.1 L 73 88.4 Z"
+                stroke={softSeam}
+                strokeWidth="0.6"
+                fill={`url(#${uid}_grad)`}
+                strokeLinejoin="round"
+              />
+              <line x1="74.2" y1="74" x2="87.8" y2="74" stroke={microStitch} strokeWidth="0.36" strokeDasharray="1.1 0.9" />
+              <path
+                d="M 74.2 72.2 L 74.2 87.8 L 81 93.4 L 87.8 87.8 L 87.8 72.2"
+                stroke={microStitch}
+                strokeWidth="0.34"
+                strokeDasharray="1.1 0.9"
+              />
+              <line x1="73.5" y1="71.9" x2="75.2" y2="71.9" stroke={goldAccent} strokeWidth="0.52" strokeLinecap="round" opacity="0.72" />
+              <line x1="86.8" y1="71.9" x2="88.5" y2="71.9" stroke={goldAccent} strokeWidth="0.52" strokeLinecap="round" opacity="0.72" />
+            </g>
           )}
         </>
       )}
 
-      {/* Wrist Cuffs */}
+      {/* Tailored Wrist Cuffs */}
       <g>
         {cuffStyle === 'french_square' ? (
           <g>
             <path
-              d="M 34.7 137.5 Q 45.4 139.5 56.2 140.0 L 54.8 147.5 Q 44.3 148.5 33.8 145.0 Z"
+              d="M 34.8 138.8 Q 45.2 140.8 55.8 141.2 L 54.4 148.6 Q 44.1 149.6 34.0 146.5 Z"
               fill={`url(#${uid}_grad)`}
-              stroke={mainStroke}
-              strokeWidth="1.05"
+              stroke={softEdge}
+              strokeWidth="0.68"
               strokeLinejoin="round"
             />
-            <circle cx="44.8" cy="143.6" r="1.2" fill={buttonFill} stroke={buttonBorder} strokeWidth="0.5" />
+            <path d="M 35.4 142.8 Q 45.0 144.4 55.0 144.6" stroke={softSeam} strokeWidth="0.42" opacity="0.72" />
+            {renderPearlButton(44.8, 145.0, 1.25, 'cf-fs-l')}
             <path
-              d="M 143.8 140.0 Q 154.6 139.5 165.3 137.5 L 166.2 145.0 Q 155.7 148.5 145.2 147.5 Z"
+              d="M 144.2 141.2 Q 154.8 140.8 165.2 138.8 L 166.0 146.5 Q 155.9 149.6 145.6 148.6 Z"
               fill={`url(#${uid}_grad)`}
-              stroke={mainStroke}
-              strokeWidth="1.05"
+              stroke={softEdge}
+              strokeWidth="0.68"
               strokeLinejoin="round"
             />
-            <circle cx="155.2" cy="143.6" r="1.2" fill={buttonFill} stroke={buttonBorder} strokeWidth="0.5" />
+            <path d="M 145.0 144.6 Q 155.0 144.4 164.6 142.8" stroke={softSeam} strokeWidth="0.42" opacity="0.72" />
+            {renderPearlButton(155.2, 145.0, 1.25, 'cf-fs-r')}
           </g>
         ) : cuffStyle === 'french_round' ? (
           <g>
             <path
-              d="M 34.7 137.5 Q 45.4 139.5 56.2 140.0 L 55.0 146.9 Q 53.0 149.0 44.3 148.8 Q 35.6 148.0 33.8 145.0 Z"
+              d="M 34.8 138.8 Q 45.2 140.8 55.8 141.2 L 54.6 148.0 Q 52.8 150.2 44.3 150.0 Q 35.8 149.2 34.0 146.5 Z"
               fill={`url(#${uid}_grad)`}
-              stroke={mainStroke}
-              strokeWidth="1.05"
+              stroke={softEdge}
+              strokeWidth="0.68"
               strokeLinejoin="round"
             />
-            <circle cx="44.8" cy="143.6" r="1.2" fill={buttonFill} stroke={buttonBorder} strokeWidth="0.5" />
+            {renderPearlButton(44.8, 145.2, 1.25, 'cf-fr-l')}
             <path
-              d="M 143.8 140.0 Q 154.6 139.5 165.3 137.5 L 166.2 145.0 Q 164.4 148.0 155.7 148.8 Q 147.0 149.0 145.0 146.9 Z"
+              d="M 144.2 141.2 Q 154.8 140.8 165.2 138.8 L 166.0 146.5 Q 164.2 149.2 155.7 150.0 Q 147.2 150.2 145.4 148.0 Z"
               fill={`url(#${uid}_grad)`}
-              stroke={mainStroke}
-              strokeWidth="1.05"
+              stroke={softEdge}
+              strokeWidth="0.68"
               strokeLinejoin="round"
             />
-            <circle cx="155.2" cy="143.6" r="1.2" fill={buttonFill} stroke={buttonBorder} strokeWidth="0.5" />
+            {renderPearlButton(155.2, 145.2, 1.25, 'cf-fr-r')}
           </g>
         ) : cuffStyle === 'pointed_cut' ? (
           <g>
             <path
-              d="M 34.7 137.5 Q 45.4 139.5 56.2 140.0 L 54.8 146.7 L 44.3 150.8 L 33.8 145.0 Z"
+              d="M 34.8 138.8 Q 45.2 140.8 55.8 141.2 L 54.4 147.8 L 44.3 152.0 L 34.0 146.5 Z"
               fill={`url(#${uid}_grad)`}
-              stroke={mainStroke}
-              strokeWidth="1.05"
+              stroke={softEdge}
+              strokeWidth="0.68"
               strokeLinejoin="round"
             />
-            <circle cx="44.6" cy="144.0" r="1.15" fill={buttonFill} stroke={buttonBorder} strokeWidth="0.5" />
+            {renderPearlButton(44.6, 145.4, 1.2, 'cf-pt-l')}
             <path
-              d="M 143.8 140.0 Q 154.6 139.5 165.3 137.5 L 166.2 145.0 L 155.7 150.8 L 145.2 146.7 Z"
+              d="M 144.2 141.2 Q 154.8 140.8 165.2 138.8 L 166.0 146.5 L 155.7 152.0 L 145.6 147.8 Z"
               fill={`url(#${uid}_grad)`}
-              stroke={mainStroke}
-              strokeWidth="1.05"
+              stroke={softEdge}
+              strokeWidth="0.68"
               strokeLinejoin="round"
             />
-            <circle cx="155.4" cy="144.0" r="1.15" fill={buttonFill} stroke={buttonBorder} strokeWidth="0.5" />
+            {renderPearlButton(155.4, 145.4, 1.2, 'cf-pt-r')}
           </g>
         ) : cuffStyle === 'elastic' ? (
           <g>
             <path
-              d="M 35.0 138.3 Q 45.4 140.1 55.8 140.7 L 54.6 147.3 Q 44.3 148.1 34.3 145.3 Z"
+              d="M 35.1 139.6 Q 45.2 141.4 55.5 141.9 L 54.3 148.4 Q 44.1 149.2 34.4 146.6 Z"
               fill={`url(#${uid}_grad)`}
-              stroke={mainStroke}
-              strokeWidth="1.05"
+              stroke={softEdge}
+              strokeWidth="0.68"
               strokeLinejoin="round"
             />
-            <line x1="39.5" y1="139.6" x2="39.0" y2="146.0" stroke={stitchStroke} strokeWidth="0.68" />
-            <line x1="44.8" y1="140.3" x2="44.4" y2="146.8" stroke={stitchStroke} strokeWidth="0.68" />
-            <line x1="50.1" y1="140.7" x2="49.7" y2="146.6" stroke={stitchStroke} strokeWidth="0.68" />
+            <line x1="39.5" y1="141.0" x2="39.0" y2="147.2" stroke={microStitch} strokeWidth="0.52" />
+            <line x1="44.8" y1="141.6" x2="44.4" y2="147.8" stroke={microStitch} strokeWidth="0.52" />
+            <line x1="50.1" y1="142.0" x2="49.7" y2="147.6" stroke={microStitch} strokeWidth="0.52" />
             <path
-              d="M 144.2 140.7 Q 154.6 140.1 165.0 138.3 L 165.7 145.3 Q 155.7 148.1 145.4 147.3 Z"
+              d="M 144.5 141.9 Q 154.8 141.4 164.9 139.6 L 165.6 146.6 Q 155.9 149.2 145.7 148.4 Z"
               fill={`url(#${uid}_grad)`}
-              stroke={mainStroke}
-              strokeWidth="1.05"
+              stroke={softEdge}
+              strokeWidth="0.68"
               strokeLinejoin="round"
             />
-            <line x1="149.9" y1="140.7" x2="150.3" y2="146.6" stroke={stitchStroke} strokeWidth="0.68" />
-            <line x1="155.2" y1="140.3" x2="155.6" y2="146.8" stroke={stitchStroke} strokeWidth="0.68" />
-            <line x1="160.5" y1="139.6" x2="161.0" y2="146.0" stroke={stitchStroke} strokeWidth="0.68" />
+            <line x1="149.9" y1="142.0" x2="150.3" y2="147.6" stroke={microStitch} strokeWidth="0.52" />
+            <line x1="155.2" y1="141.6" x2="155.6" y2="147.8" stroke={microStitch} strokeWidth="0.52" />
+            <line x1="160.5" y1="141.0" x2="161.0" y2="147.2" stroke={microStitch} strokeWidth="0.52" />
           </g>
         ) : (
+          /* Plain Clean Tailored Sleeve Hem */
           <g>
             <path
-              d="M 33.8 145.0 Q 44.3 147.5 54.8 147.5"
-              stroke={mainStroke}
-              strokeWidth="1.15"
+              d="M 34.0 146.5 Q 44.2 148.8 54.4 148.6"
+              stroke={softEdge}
+              strokeWidth="0.72"
               strokeLinecap="round"
             />
             <path
-              d="M 34.5 142.0 Q 44.7 144.2 55.2 144.2"
-              stroke={stitchStroke}
-              strokeWidth="0.65"
-              strokeDasharray="1.5 1.2"
+              d="M 34.7 143.5 Q 44.6 145.6 54.9 145.5"
+              stroke={microStitch}
+              strokeWidth="0.42"
+              strokeDasharray="1.3 1.0"
             />
             <path
-              d="M 145.2 147.5 Q 155.7 147.5 166.2 145.0"
-              stroke={mainStroke}
-              strokeWidth="1.15"
+              d="M 145.6 148.6 Q 155.8 148.8 166.0 146.5"
+              stroke={softEdge}
+              strokeWidth="0.72"
               strokeLinecap="round"
             />
             <path
-              d="M 144.8 144.2 Q 155.3 144.2 165.5 142.0"
-              stroke={stitchStroke}
-              strokeWidth="0.65"
-              strokeDasharray="1.5 1.2"
+              d="M 145.1 145.5 Q 155.4 145.6 165.3 143.5"
+              stroke={microStitch}
+              strokeWidth="0.42"
+              strokeDasharray="1.3 1.0"
             />
           </g>
         )}
@@ -640,4 +886,3 @@ const ThobeCompactSvgInner: React.FC<ThobeCompactSvgProps> = ({
 };
 
 export const ThobeCompactSvg = React.memo(ThobeCompactSvgInner);
-

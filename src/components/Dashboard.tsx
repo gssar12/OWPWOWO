@@ -63,6 +63,7 @@ import fabricVaultImg from '../assets/images/ghurza_fabric_vault_4k_179829965434
 import clientsSalonImg from '../assets/images/ghurza_clients_salon_4k_1798299657188.jpg';
 import { isImagePreloaded } from '../utils/offlineImagePreloader';
 import { playAtelierSound } from '../utils/atelierAudio';
+import { preloadModal, preloadTabChunk } from '../utils/modalPreloader';
 import { isYalakOrder } from '../data/yalakModels';
 import { isShirtOrder } from '../data/shirtOptions';
 import { isPantsOrder } from '../data/pantsOptions';
@@ -627,6 +628,8 @@ const DashboardComponent: React.FC<DashboardProps> = ({
             <button
               type="button"
               id="btn-dashboard-new-order"
+              onMouseEnter={() => preloadModal('thobe')}
+              onFocus={() => preloadModal('thobe')}
               onClick={() => {
                 playAtelierSound('snip');
                 onOpenNewOrder();
@@ -855,6 +858,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
               img: coutureThobeImg,
               alt: 'ثوب سعودي رجالي فاخر',
               pos: 'object-left',
+              onPreload: () => preloadModal('thobe'),
               onClick: () => {
                 playAtelierSound('snip');
                 onOpenNewOrder();
@@ -868,6 +872,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
               img: coutureSuitImg,
               alt: 'بدلة رجالية مفصلة فاخرة',
               pos: 'object-[50%_22%]',
+              onPreload: () => preloadTabChunk('customizer'),
               onClick: () => {
                 playAtelierSound('softTap');
                 onNavigateTab('customizer');
@@ -881,6 +886,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
               img: fabricVaultImg,
               alt: 'خزانة أقمشة فاخرة مرتبة',
               pos: 'object-left',
+              onPreload: () => preloadTabChunk('inventory'),
               onClick: () => {
                 playAtelierSound('softTap');
                 if (onOpenInventory) onOpenInventory();
@@ -895,6 +901,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
               img: clientsSalonImg,
               alt: 'صالون قياس كبار الشخصيات',
               pos: 'object-left',
+              onPreload: () => preloadTabChunk('clients'),
               onClick: () => {
                 playAtelierSound('softTap');
                 onNavigateTab('clients');
@@ -905,8 +912,10 @@ const DashboardComponent: React.FC<DashboardProps> = ({
               key={card.id}
               id={card.id}
               type="button"
+              onMouseEnter={card.onPreload}
+              onFocus={card.onPreload}
               onClick={card.onClick}
-              className="group relative overflow-hidden rounded-[20px] border border-[#DECDA6] dark:border-[#345E67] hover:border-[#E08A3C] dark:hover:border-[#F0A85E]/75 bg-[#141E26] text-right h-[126px] sm:h-[148px] p-3.5 sm:p-4 flex flex-col justify-between shadow-[0_12px_28px_-14px_rgba(14,24,30,0.48)] hover:shadow-[0_18px_36px_-14px_rgba(14,24,30,0.68)] hover:-translate-y-0.5 transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C]"
+              className="group relative overflow-hidden rounded-[20px] border border-[#DECDA6] dark:border-[#345E67] hover:border-[#E08A3C] dark:hover:border-[#F0A85E]/80 bg-[#141E26] text-right h-[126px] sm:h-[148px] p-3.5 sm:p-4 flex flex-col justify-between shadow-[inset_0_1px_0_rgba(240,168,94,0.2),0_12px_28px_-14px_rgba(14,24,30,0.48)] hover:shadow-[inset_0_1px_0_rgba(240,168,94,0.34),0_20px_38px_-14px_rgba(14,24,30,0.72)] hover:-translate-y-0.5 active:scale-[0.985] motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 transition-[transform,border-color,box-shadow] duration-180 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C]"
             >
               <img
                 src={card.img}
@@ -914,7 +923,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                 loading="eager"
                 decoding="async"
                 referrerPolicy="no-referrer"
-                className={`pointer-events-none absolute inset-0 w-full h-full object-cover ${card.pos} brightness-[0.95] contrast-[1.06] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.07]`}
+                className={`pointer-events-none absolute inset-0 w-full h-full object-cover ${card.pos} brightness-[0.95] contrast-[1.06] transition-transform duration-450 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]`}
               />
               <div
                 aria-hidden="true"
@@ -922,11 +931,11 @@ const DashboardComponent: React.FC<DashboardProps> = ({
               />
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute top-0 inset-x-5 h-[1.5px] bg-gradient-to-l from-transparent via-[#F0A85E]/80 to-transparent opacity-60 group-hover:opacity-100 transition-opacity"
+                className="pointer-events-none absolute top-0 inset-x-5 h-[1.5px] bg-gradient-to-l from-transparent via-[#F0A85E]/85 to-transparent opacity-65 group-hover:opacity-100 transition-opacity duration-200"
               />
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-2 rounded-[13px] border border-[#F0A85E]/20 group-hover:border-[#F0A85E]/45 transition-colors"
+                className="pointer-events-none absolute inset-2 rounded-[13px] border border-[#F0A85E]/22 group-hover:border-[#F0A85E]/50 transition-colors duration-200"
               />
 
               <div className="relative z-10 flex items-center justify-between gap-2">
