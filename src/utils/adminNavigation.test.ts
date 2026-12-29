@@ -206,3 +206,34 @@ test('Unified global search categorizes matches and strictly enforces RBAC', () 
   assert.equal(limitedResults.some((r) => r.category === 'audit_logs'), false);
   assert.equal(limitedResults.some((r) => r.category === 'workshops'), true);
 });
+
+test('ADMIN role can access global_settings (إعدادات المنصة) and resolves without redirect', () => {
+  const adminPerms = new Set<AdminPermission>(ROLE_DEFAULT_PERMISSIONS.ADMIN);
+  const hasPerm = (p: AdminPermission) => adminPerms.has(p);
+
+  assert.equal(canAccessAdminTab('global_settings', hasPerm), true);
+  assert.equal(resolveAuthorizedAdminTab('global_settings', hasPerm), 'global_settings');
+});
+
+test('normalizeGlobalPlatformSettings always hydrates complete safe defaults when settings are null or partial', async () => {
+  const { normalizeGlobalPlatformSettings, DEFAULT_GLOBAL_PLATFORM_SETTINGS } = await import(
+    '../services/adminControlApi'
+  );
+
+  const fromNull = normalizeGlobalPlatformSettings(null);
+  assert.equal(fromNull.platformName, DEFAULT_GLOBAL_PLATFORM_SETTINGS.platformName);
+  assert.equal(fromNull.allowPublicRegistration, false);
+  assert.equal(fromNull.defaultFeatures.thobeCustomizer, true);
+  assert.equal(fromNull.defaultProductTypes.thobe, true);
+
+  const fromPartial = normalizeGlobalPlatformSettings({
+    platformName: 'غُرزة الملكية',
+    defaultTrialDays: 999,
+    defaultProductTypes: { thobe: false, yalak: false, shirt: false, pants: false, suit: false }
+  });
+  assert.equal(fromPartial.platformName, 'غُرزة الملكية');
+  assert.equal(fromPartial.defaultTrialDays, 90);
+  // At least one garment type stays enabled
+  assert.equal(fromPartial.defaultProductTypes.thobe, true);
+});
+

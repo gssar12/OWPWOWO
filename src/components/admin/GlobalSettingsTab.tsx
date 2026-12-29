@@ -9,12 +9,16 @@ import {
   Megaphone
 } from 'lucide-react';
 import type { GlobalPlatformSettings, PlatformAnnouncement } from '../../types';
-import { saveGlobalPlatformSettingsApi } from '../../services/adminControlApi';
+import {
+  normalizeGlobalPlatformSettings,
+  saveGlobalPlatformSettingsApi
+} from '../../services/adminControlApi';
 import { Button, SectionCard, Select, StatusBadge } from '../ui/DesignSystem';
 import { AdminPageHeader } from './AdminUiPrimitives';
 
 interface GlobalSettingsTabProps {
   settings: GlobalPlatformSettings | null;
+  syncSource?: 'server' | 'local';
   canManageSettings: boolean;
   canManageAnnouncements?: boolean;
   announcement?: PlatformAnnouncement | null;
@@ -29,12 +33,13 @@ interface GlobalSettingsTabProps {
   onSaveAnnouncement?: (e: React.FormEvent) => void;
   isLoading: boolean;
   onRefresh: () => void;
-  onSettingsSaved: (next: GlobalPlatformSettings) => void;
+  onSettingsSaved: (next: GlobalPlatformSettings, persistedTo?: 'server' | 'local') => void;
   showToast: (msg: string) => void;
 }
 
 export const GlobalSettingsTab: React.FC<GlobalSettingsTabProps> = ({
   settings,
+  syncSource = 'server',
   canManageSettings,
   canManageAnnouncements = false,
   announcement = null,
@@ -52,39 +57,34 @@ export const GlobalSettingsTab: React.FC<GlobalSettingsTabProps> = ({
   onSettingsSaved,
   showToast
 }) => {
-  const [draft, setDraft] = useState<GlobalPlatformSettings | null>(settings);
+  const [draft, setDraft] = useState<GlobalPlatformSettings>(() =>
+    normalizeGlobalPlatformSettings(settings)
+  );
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
-    if (settings) setDraft(settings);
+    if (settings) {
+      setDraft(normalizeGlobalPlatformSettings(settings));
+    }
   }, [settings]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!draft) return;
     setIsSaving(true);
     const res = await saveGlobalPlatformSettingsApi(draft);
     setIsSaving(false);
     if (res.success && res.data) {
-      onSettingsSaved(res.data);
-      showToast('تم حفظ الإعدادات المركزية للمنصة وتفعيلها على الخادم.');
+      setDraft(res.data);
+      onSettingsSaved(res.data, res.persistedTo);
+      showToast(
+        res.persistedTo === 'local'
+          ? 'تم حفظ إعدادات المنصة محلياً في هذه الجلسة السحابية.'
+          : 'تم حفظ الإعدادات المركزية للمنصة وتفعيلها على الخادم.'
+      );
     } else {
       showToast(res.error || 'تعذر حفظ الإعدادات العامة.');
     }
   };
-
-  if (!draft) {
-    return (
-      <SectionCard padding="lg" className="text-center space-y-3">
-        <p className="text-xs text-[#93A1AA]">
-          {isLoading ? 'جاري تحميل إعدادات المنصة...' : 'تعذر قراءة الإعدادات من الخادم.'}
-        </p>
-        <Button variant="outline" size="sm" onClick={onRefresh} leftIcon={<RefreshCw className="w-3.5 h-3.5" />}>
-          إعادة المحاولة
-        </Button>
-      </SectionCard>
-    );
-  }
 
   return (
     <div className="space-y-5 animate-in fade-in">
@@ -92,9 +92,15 @@ export const GlobalSettingsTab: React.FC<GlobalSettingsTabProps> = ({
         title="إعدادات المنصة"
         description="الهوية الافتراضية، سياسات التسجيل والتجربة، التعميم الرسمي للورش، وحوكمة المساعد الذكي."
         badge={
-          <StatusBadge tone="emerald" size="xs">
-            مطبّقة على الخادم
-          </StatusBadge>
+          syncSource === 'server' ? (
+            <StatusBadge tone="emerald" size="xs">
+              مطبّقة على الخادم
+            </StatusBadge>
+          ) : (
+            <StatusBadge tone="amber" size="xs">
+              نسخة محفوظة محلياً
+            </StatusBadge>
+          )
         }
         secondaryActions={
           <Button
@@ -123,6 +129,25 @@ export const GlobalSettingsTab: React.FC<GlobalSettingsTabProps> = ({
           ) : undefined
         }
       />
+
+      {syncSource === 'local' && (
+        <div className="p-3.5 rounded-2xl bg-amber-950/35 border border-amber-500/35 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 text-xs text-amber-100">
+          <p className="leading-relaxed">
+            أنت تستعرض حالياً النسخة المحفوظة محلياً لإعدادات المنصة (جلسة بصمة/سحابية أو خادم غير متصل). يمكنك التعديل والحفظ بسلاسة أو إعادة المزامنة مع الخادم في أي وقت.
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            loading={isLoading}
+            onClick={onRefresh}
+            leftIcon={<RefreshCw className="w-3.5 h-3.5 text-amber-300" />}
+            className="shrink-0"
+          >
+            مزامنة مع الخادم
+          </Button>
+        </div>
+      )}
 
       <form
         id="ghurza-global-settings-form"
@@ -204,11 +229,11 @@ export const GlobalSettingsTab: React.FC<GlobalSettingsTabProps> = ({
               <input
                 type="number"
                 min="1"
-                max="180"
+                max="90"
                 disabled={!canManageSettings}
                 value={draft.defaultTrialDays}
                 onChange={(e) =>
-                  setDraft({ ...draft, defaultTrialDays: Math.max(1, Number(e.target.value) || 14) })
+                  setDraft({ ...draft, defaultTrialDays: Math.min(90, Math.max(1, Number(e.target.value) || 14)) })
                 }
                 className="kh-input font-mono"
               />
@@ -302,11 +327,11 @@ export const GlobalSettingsTab: React.FC<GlobalSettingsTabProps> = ({
             <input
               type="number"
               min="1"
-              max="200"
+              max="100"
               disabled={!canManageSettings}
               value={draft.aiDemoHourlyLimit}
               onChange={(e) =>
-                setDraft({ ...draft, aiDemoHourlyLimit: Math.max(1, Number(e.target.value) || 5) })
+                setDraft({ ...draft, aiDemoHourlyLimit: Math.min(100, Math.max(1, Number(e.target.value) || 5)) })
               }
               className="kh-input font-mono"
             />
@@ -354,6 +379,19 @@ export const GlobalSettingsTab: React.FC<GlobalSettingsTabProps> = ({
               آخر تحديث محفوظ:{' '}
               <span className="tabular-nums">{draft.updatedAt.slice(0, 19).replace('T', ' ')}</span>
               {draft.updatedBy ? ` · ${draft.updatedBy}` : ''}
+            </div>
+          )}
+          {canManageSettings && (
+            <div className="pt-3 border-t border-[#22353E] flex justify-end">
+              <Button
+                type="submit"
+                variant="luxury"
+                size="sm"
+                loading={isSaving}
+                leftIcon={<Save className="w-4 h-4" />}
+              >
+                حفظ إعدادات المنصة
+              </Button>
             </div>
           )}
         </SectionCard>

@@ -4177,7 +4177,7 @@ app.get('/api/admin/platform-settings', apiRateLimiter(60), requireAdminRole('ST
   return res.json({ success: true, settings: readGlobalPlatformSettings() });
 });
 
-app.put('/api/admin/platform-settings', apiRateLimiter(20), requireAdminRole('SUPER_ADMIN', 'MANAGE_SETTINGS'), (req: Request, res: Response) => {
+app.put('/api/admin/platform-settings', apiRateLimiter(20), requireAdminRole('ADMIN', 'MANAGE_SETTINGS'), (req: Request, res: Response) => {
   const adminUser = (req as any).adminUser as { role: AdminRoleKey; id?: string };
   const saved = saveGlobalPlatformSettings(req.body || {}, adminUser.id || adminUser.role);
   pushAuditLog({

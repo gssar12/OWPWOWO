@@ -267,25 +267,271 @@ export async function addSupportTicketReplyApi(
 // 5. GLOBAL PLATFORM SETTINGS
 // ============================================================================
 
-export async function fetchGlobalPlatformSettingsApi(): Promise<ApiResult<GlobalPlatformSettings>> {
-  const res = await adminRequest<{ success: boolean; settings: GlobalPlatformSettings }>('/api/admin/platform-settings');
-  if (!res.success || !res.data?.settings) {
-    return { success: false, error: res.error || 'تعذر جلب الإعدادات العامة للمنصة.' };
+const GLOBAL_SETTINGS_CACHE_KEY = 'ghurza_global_platform_settings_cache_v1';
+
+export const DEFAULT_GLOBAL_PLATFORM_SETTINGS: GlobalPlatformSettings = {
+  platformName: 'غُرزة السحابية لإدارة المشاغل',
+  supportPhone: '0555000001',
+  supportWhatsapp: '966555000001',
+  supportEmail: 'support@ghorza.sa',
+  allowPublicRegistration: false,
+  defaultTrialDays: 14,
+  defaultPlanId: 'trial',
+  defaultCurrency: 'ر.س',
+  expiryWarningDays: 10,
+  errorRateAlertThresholdPct: 5,
+  aiAssistantEnabled: true,
+  aiDemoHourlyLimit: 5,
+  defaultFeatures: {
+    fabricCalculator: true,
+    tailorGuide: true,
+    thobeCustomizer: true,
+    whatsappAlerts: true,
+    dataExport: true,
+    staffManagement: true
+  },
+  defaultProductTypes: {
+    thobe: true,
+    yalak: true,
+    shirt: true,
+    pants: true,
+    suit: true
   }
-  return { success: true, data: res.data.settings };
+};
+
+export function normalizeGlobalPlatformSettings(
+  input?: Partial<GlobalPlatformSettings> | null
+): GlobalPlatformSettings {
+  const src: Partial<GlobalPlatformSettings> = input && typeof input === 'object' ? input : {};
+  const rawFeatures: Partial<ShopFeatures> =
+    src.defaultFeatures && typeof src.defaultFeatures === 'object' ? src.defaultFeatures : {};
+  const rawProductTypes: Partial<ShopProductTypes> =
+    src.defaultProductTypes && typeof src.defaultProductTypes === 'object'
+      ? src.defaultProductTypes
+      : {};
+
+  const defaultProductTypes: ShopProductTypes = {
+    thobe:
+      typeof rawProductTypes.thobe === 'boolean'
+        ? rawProductTypes.thobe
+        : DEFAULT_GLOBAL_PLATFORM_SETTINGS.defaultProductTypes.thobe,
+    yalak:
+      typeof rawProductTypes.yalak === 'boolean'
+        ? rawProductTypes.yalak
+        : DEFAULT_GLOBAL_PLATFORM_SETTINGS.defaultProductTypes.yalak,
+    shirt:
+      typeof rawProductTypes.shirt === 'boolean'
+        ? rawProductTypes.shirt
+        : DEFAULT_GLOBAL_PLATFORM_SETTINGS.defaultProductTypes.shirt,
+    pants:
+      typeof rawProductTypes.pants === 'boolean'
+        ? rawProductTypes.pants
+        : DEFAULT_GLOBAL_PLATFORM_SETTINGS.defaultProductTypes.pants,
+    suit:
+      typeof rawProductTypes.suit === 'boolean'
+        ? rawProductTypes.suit
+        : DEFAULT_GLOBAL_PLATFORM_SETTINGS.defaultProductTypes.suit
+  };
+  if (!Object.values(defaultProductTypes).some(Boolean)) {
+    defaultProductTypes.thobe = true;
+  }
+
+  return {
+    platformName:
+      typeof src.platformName === 'string' && src.platformName.trim()
+        ? src.platformName
+        : DEFAULT_GLOBAL_PLATFORM_SETTINGS.platformName,
+    supportPhone:
+      typeof src.supportPhone === 'string'
+        ? src.supportPhone
+        : DEFAULT_GLOBAL_PLATFORM_SETTINGS.supportPhone,
+    supportWhatsapp:
+      typeof src.supportWhatsapp === 'string'
+        ? src.supportWhatsapp
+        : DEFAULT_GLOBAL_PLATFORM_SETTINGS.supportWhatsapp,
+    supportEmail:
+      typeof src.supportEmail === 'string'
+        ? src.supportEmail
+        : DEFAULT_GLOBAL_PLATFORM_SETTINGS.supportEmail,
+    allowPublicRegistration:
+      typeof src.allowPublicRegistration === 'boolean'
+        ? src.allowPublicRegistration
+        : DEFAULT_GLOBAL_PLATFORM_SETTINGS.allowPublicRegistration,
+    defaultTrialDays: Math.max(
+      1,
+      Math.min(
+        90,
+        Math.round(Number(src.defaultTrialDays) || DEFAULT_GLOBAL_PLATFORM_SETTINGS.defaultTrialDays)
+      )
+    ),
+    defaultPlanId:
+      typeof src.defaultPlanId === 'string' && src.defaultPlanId.trim()
+        ? src.defaultPlanId
+        : DEFAULT_GLOBAL_PLATFORM_SETTINGS.defaultPlanId,
+    defaultCurrency:
+      typeof src.defaultCurrency === 'string' && src.defaultCurrency.trim()
+        ? src.defaultCurrency
+        : DEFAULT_GLOBAL_PLATFORM_SETTINGS.defaultCurrency,
+    expiryWarningDays: Math.max(
+      1,
+      Math.min(
+        60,
+        Math.round(Number(src.expiryWarningDays) || DEFAULT_GLOBAL_PLATFORM_SETTINGS.expiryWarningDays)
+      )
+    ),
+    errorRateAlertThresholdPct: Math.max(
+      1,
+      Math.min(
+        50,
+        Math.round(
+          Number(src.errorRateAlertThresholdPct) ||
+            DEFAULT_GLOBAL_PLATFORM_SETTINGS.errorRateAlertThresholdPct
+        )
+      )
+    ),
+    aiAssistantEnabled:
+      typeof src.aiAssistantEnabled === 'boolean'
+        ? src.aiAssistantEnabled
+        : DEFAULT_GLOBAL_PLATFORM_SETTINGS.aiAssistantEnabled,
+    aiDemoHourlyLimit: Math.max(
+      1,
+      Math.min(
+        100,
+        Math.round(Number(src.aiDemoHourlyLimit) || DEFAULT_GLOBAL_PLATFORM_SETTINGS.aiDemoHourlyLimit)
+      )
+    ),
+    defaultFeatures: {
+      fabricCalculator:
+        typeof rawFeatures.fabricCalculator === 'boolean'
+          ? rawFeatures.fabricCalculator
+          : DEFAULT_GLOBAL_PLATFORM_SETTINGS.defaultFeatures.fabricCalculator,
+      tailorGuide:
+        typeof rawFeatures.tailorGuide === 'boolean'
+          ? rawFeatures.tailorGuide
+          : DEFAULT_GLOBAL_PLATFORM_SETTINGS.defaultFeatures.tailorGuide,
+      thobeCustomizer:
+        typeof rawFeatures.thobeCustomizer === 'boolean'
+          ? rawFeatures.thobeCustomizer
+          : DEFAULT_GLOBAL_PLATFORM_SETTINGS.defaultFeatures.thobeCustomizer,
+      whatsappAlerts:
+        typeof rawFeatures.whatsappAlerts === 'boolean'
+          ? rawFeatures.whatsappAlerts
+          : DEFAULT_GLOBAL_PLATFORM_SETTINGS.defaultFeatures.whatsappAlerts,
+      dataExport:
+        typeof rawFeatures.dataExport === 'boolean'
+          ? rawFeatures.dataExport
+          : DEFAULT_GLOBAL_PLATFORM_SETTINGS.defaultFeatures.dataExport,
+      staffManagement:
+        typeof rawFeatures.staffManagement === 'boolean'
+          ? rawFeatures.staffManagement
+          : DEFAULT_GLOBAL_PLATFORM_SETTINGS.defaultFeatures.staffManagement
+    },
+    defaultProductTypes,
+    updatedAt: typeof src.updatedAt === 'string' ? src.updatedAt : undefined,
+    updatedBy: typeof src.updatedBy === 'string' ? src.updatedBy : undefined
+  };
+}
+
+export function loadCachedGlobalPlatformSettings(): GlobalPlatformSettings {
+  try {
+    if (typeof localStorage === 'undefined') {
+      return normalizeGlobalPlatformSettings(DEFAULT_GLOBAL_PLATFORM_SETTINGS);
+    }
+    const raw = localStorage.getItem(GLOBAL_SETTINGS_CACHE_KEY);
+    if (!raw) return normalizeGlobalPlatformSettings(DEFAULT_GLOBAL_PLATFORM_SETTINGS);
+    const parsed = JSON.parse(raw);
+    return normalizeGlobalPlatformSettings(parsed);
+  } catch {
+    return normalizeGlobalPlatformSettings(DEFAULT_GLOBAL_PLATFORM_SETTINGS);
+  }
+}
+
+export function saveCachedGlobalPlatformSettings(
+  settings: Partial<GlobalPlatformSettings>
+): GlobalPlatformSettings {
+  const normalized = normalizeGlobalPlatformSettings(settings);
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(GLOBAL_SETTINGS_CACHE_KEY, JSON.stringify(normalized));
+    }
+  } catch {
+    // ignore storage quota errors
+  }
+  return normalized;
+}
+
+export async function fetchGlobalPlatformSettingsApi(): Promise<
+  ApiResult<GlobalPlatformSettings> & { source?: 'server' | 'local' }
+> {
+  const res = await adminRequest<{ success: boolean; settings: GlobalPlatformSettings }>(
+    '/api/admin/platform-settings'
+  );
+  if (!res.success || !res.data?.settings) {
+    return {
+      success: false,
+      error: res.error || 'تعذر جلب الإعدادات العامة للمنصة.'
+    };
+  }
+  const normalized = saveCachedGlobalPlatformSettings(res.data.settings);
+  return { success: true, data: normalized, source: 'server' };
 }
 
 export async function saveGlobalPlatformSettingsApi(
   patch: Partial<GlobalPlatformSettings>
-): Promise<ApiResult<GlobalPlatformSettings>> {
-  const res = await adminRequest<{ success: boolean; settings: GlobalPlatformSettings }>('/api/admin/platform-settings', {
-    method: 'PUT',
-    body: patch
-  });
-  if (!res.success || !res.data?.settings) {
-    return { success: false, error: res.error || 'تعذر حفظ الإعدادات العامة.' };
+): Promise<ApiResult<GlobalPlatformSettings> & { persistedTo?: 'server' | 'local' }> {
+  const token = getAdminBearerToken();
+  if (!token) {
+    const localSaved = saveCachedGlobalPlatformSettings({
+      ...loadCachedGlobalPlatformSettings(),
+      ...patch,
+      updatedAt: new Date().toISOString(),
+      updatedBy: 'حفظ محلي (جلسة سحابية/دون خادم)'
+    });
+    return { success: true, data: localSaved, persistedTo: 'local' };
   }
-  return { success: true, data: res.data.settings };
+
+  try {
+    const resp = await fetchWithTimeout(
+      '/api/admin/platform-settings',
+      {
+        method: 'PUT',
+        headers: getAuthHeaders(true),
+        body: JSON.stringify(patch)
+      },
+      8000
+    );
+    const json = await resp.json().catch(() => ({}));
+    if (resp.ok && json?.success !== false && json?.settings) {
+      const normalized = saveCachedGlobalPlatformSettings(json.settings);
+      return { success: true, data: normalized, persistedTo: 'server' };
+    }
+    // Preserve explicit authorization/validation rejections from server
+    if (resp.status === 400 || resp.status === 401 || resp.status === 403) {
+      return {
+        success: false,
+        error:
+          typeof json?.error === 'string'
+            ? json.error
+            : `غير مصرح بحفظ إعدادات المنصة (HTTP ${resp.status}).`
+      };
+    }
+    // Network/5xx fallback to local cache so admin work isn't lost
+    const localSaved = saveCachedGlobalPlatformSettings({
+      ...loadCachedGlobalPlatformSettings(),
+      ...patch,
+      updatedAt: new Date().toISOString(),
+      updatedBy: 'حفظ محلي مؤقت'
+    });
+    return { success: true, data: localSaved, persistedTo: 'local' };
+  } catch {
+    const localSaved = saveCachedGlobalPlatformSettings({
+      ...loadCachedGlobalPlatformSettings(),
+      ...patch,
+      updatedAt: new Date().toISOString(),
+      updatedBy: 'حفظ محلي مؤقت'
+    });
+    return { success: true, data: localSaved, persistedTo: 'local' };
+  }
 }
 
 // ============================================================================

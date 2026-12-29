@@ -186,7 +186,7 @@ export const DEFAULT_GLOBAL_SETTINGS: GlobalPlatformSettings = {
   supportPhone: '0555000001',
   supportWhatsapp: '966555000001',
   supportEmail: 'support@ghorza.sa',
-  allowPublicRegistration: true,
+  allowPublicRegistration: false,
   defaultTrialDays: 14,
   defaultPlanId: 'trial',
   defaultCurrency: 'ر.س',

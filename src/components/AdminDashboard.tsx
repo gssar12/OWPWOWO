@@ -26,6 +26,7 @@ import {
   fetchFinanceLedgerApi,
   fetchSupportTicketsApi,
   fetchGlobalPlatformSettingsApi,
+  loadCachedGlobalPlatformSettings,
   fetchAlertTriageMapApi,
   updateAlertTriageApi,
   patchShopOnServerWithReason
@@ -345,9 +346,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     hasStaleUnconfiguredOfflineSession ? null : getVerifiedAdminSession()
   );
 
+  // Granular 16-permission RBAC helper bound directly to active adminSession + memory verifier
+  const hasActiveAdminPermission = (perm: AdminPermission): boolean => {
+    if (adminSession) {
+      if (adminSession.role === 'SUPER_ADMIN') return true;
+      return adminSession.permissions?.includes(perm) ?? false;
+    }
+    return hasAdminPermission(perm);
+  };
+
   // Strict RBAC route guard: ensure activeTab is always permitted for current session
   useEffect(() => {
-    const authorized = resolveAuthorizedAdminTab(activeTab, hasAdminPermission);
+    if (!adminSession) return;
+    const authorized = resolveAuthorizedAdminTab(activeTab, hasActiveAdminPermission);
     if (authorized !== activeTab) {
       setActiveTab(authorized);
     }
@@ -403,7 +414,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [supportTickets, setSupportTickets] = useState<SupportTicket[]>([]);
   const [selectedSupportTicketId, setSelectedSupportTicketId] = useState<string | null>(null);
   const [monitoringSnapshot, setMonitoringSnapshot] = useState<SystemMonitoringSnapshot | null>(null);
-  const [globalPlatformSettings, setGlobalPlatformSettings] = useState<GlobalPlatformSettings | null>(null);
+  const [globalPlatformSettings, setGlobalPlatformSettings] = useState<GlobalPlatformSettings>(() =>
+    loadCachedGlobalPlatformSettings()
+  );
+  const [globalSettingsSource, setGlobalSettingsSource] = useState<'server' | 'local'>('local');
   const [alertTriageMap, setAlertTriageMap] = useState<Record<string, AlertTriageRecord>>({});
   const [isLoadingEnterpriseModule, setIsLoadingEnterpriseModule] = useState<boolean>(false);
 
@@ -566,7 +580,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             })
           : Promise.resolve(),
         fetchGlobalPlatformSettingsApi().then((r) => {
-          if (active && r.success && r.data) setGlobalPlatformSettings(r.data);
+          if (active && r.success && r.data) {
+            setGlobalPlatformSettings(r.data);
+            setGlobalSettingsSource('server');
+          }
         }),
         fetchAlertTriageMapApi().then((r) => {
           if (active && r.success && r.data) setAlertTriageMap(r.data);
@@ -609,6 +626,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       active = false;
     };
   }, [isAuthenticated, isGateUnlocked, adminSession?.token, firebaseUser?.uid]);
+
+  useEffect(() => {
+    if (activeTab !== 'global_settings' || !isAuthenticated || !isGateUnlocked) return;
+    if (!getAdminBearerToken() || globalSettingsSource === 'server') return;
+    let active = true;
+    setIsLoadingEnterpriseModule(true);
+    fetchGlobalPlatformSettingsApi()
+      .then((r) => {
+        if (active && r.success && r.data) {
+          setGlobalPlatformSettings(r.data);
+          setGlobalSettingsSource('server');
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoadingEnterpriseModule(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [activeTab, isAuthenticated, isGateUnlocked, globalSettingsSource]);
 
   const executeSensitiveAction = (req: SensitiveActionRequest, callback: () => void | Promise<void>) => {
     setSensitiveActionRequest(req);
@@ -2433,7 +2470,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   const unresolvedAlertsCount = alerts.filter((a) => alertTriageMap[a.id]?.status !== 'resolved').length;
 
-  const navGroups = buildAdminNavGroups(hasAdminPermission, {
+  const navGroups = buildAdminNavGroups(hasActiveAdminPermission, {
     shops: shops.length,
     urgentSubscriptions: analytics.expiringSoonShops + analytics.expiredShops,
     financeEntries: financeLedger.length,
@@ -2454,28 +2491,33 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const activeTabMeta = getAdminTabMeta(activeTab);
 
   const handleGlobalRefresh = async () => {
-    if (hasAdminPermission('VIEW_WORKSHOPS')) {
+    if (hasActiveAdminPermission('VIEW_WORKSHOPS')) {
       const serverShops = await fetchAdminShopsFromServer();
       setShops(serverShops || getAdminShops());
     }
-    const serverUsers = hasAdminPermission('VIEW_USERS') ? await fetchWorkshopUsersFromServer('all') : null;
+    const serverUsers = hasActiveAdminPermission('VIEW_USERS') ? await fetchWorkshopUsersFromServer('all') : null;
     if (serverUsers) {
       persistRegisteredAccounts(serverUsers);
       setRegisteredAccounts(serverUsers);
     } else {
       setRegisteredAccounts(getRegisteredAccounts());
     }
-    const serverLogs = hasAdminPermission('VIEW_LOGS') ? await fetchServerAdminAuditLogs() : null;
+    const serverLogs = hasActiveAdminPermission('VIEW_LOGS') ? await fetchServerAdminAuditLogs() : null;
     setAdminActionLogs(serverLogs || getAdminActionLogs());
     const serverAdmins = await fetchAdminAccountsFromServer();
     if (serverAdmins) setAdminAccountsList(serverAdmins);
     const serverAnn = await fetchPlatformAnnouncementFromServer();
     if (serverAnn) setAnnouncement(serverAnn);
+    const serverPlatformSettings = await fetchGlobalPlatformSettingsApi();
+    if (serverPlatformSettings.success && serverPlatformSettings.data) {
+      setGlobalPlatformSettings(serverPlatformSettings.data);
+      setGlobalSettingsSource('server');
+    }
     showToast('تم تحديث البيانات الحالية بنجاح');
   };
 
   const navigateToTab = (tab: AdminTab) => {
-    const safeTab = resolveAuthorizedAdminTab(tab, hasAdminPermission);
+    const safeTab = resolveAuthorizedAdminTab(tab, hasActiveAdminPermission);
     setSelectedShopForDetail(null);
     setActiveTab(safeTab);
     setIsSidebarOpenMobile(false);
@@ -3451,6 +3493,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             {activeTab === 'global_settings' && (
               <LazyGlobalSettingsTab
                 settings={globalPlatformSettings}
+                syncSource={globalSettingsSource}
                 canManageSettings={canManageSettings}
                 canManageAnnouncements={canManageAnnouncements}
                 announcement={announcement}
@@ -3467,10 +3510,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 onRefresh={async () => {
                   setIsLoadingEnterpriseModule(true);
                   const r = await fetchGlobalPlatformSettingsApi();
-                  if (r.success && r.data) setGlobalPlatformSettings(r.data);
+                  if (r.success && r.data) {
+                    setGlobalPlatformSettings(r.data);
+                    setGlobalSettingsSource('server');
+                    showToast('تمت مزامنة إعدادات المنصة من الخادم بنجاح.');
+                  } else {
+                    setGlobalSettingsSource('local');
+                    showToast(r.error || 'تعذر الاتصال بالخادم حالياً — تعرض الشاشة النسخة المحفوظة محلياً.');
+                  }
                   setIsLoadingEnterpriseModule(false);
                 }}
-                onSettingsSaved={(next) => setGlobalPlatformSettings(next)}
+                onSettingsSaved={(next, persistedTo) => {
+                  setGlobalPlatformSettings(next);
+                  if (persistedTo) setGlobalSettingsSource(persistedTo);
+                }}
                 showToast={showToast}
               />
             )}
