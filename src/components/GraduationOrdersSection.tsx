@@ -185,6 +185,7 @@ export const GraduationOrdersSection: React.FC<GraduationOrdersSectionProps> = (
         subtitle="أطقم التخرج، التطريز، ومقاسات الخريجين في مكان واحد"
         backdropImage={graduationCeremonyHeroImg}
         backdropAlt="روب ووشاح وقبعة تخرج مطرزة فاخرة"
+        backdropPositionClass="object-[50%_28%]"
         actions={
           <Button
             type="button"

@@ -1,6 +1,6 @@
 import { AdminRole, AdminPermission, AdminAccount, AdminSession } from '../types';
 import { addSecurityLog } from './authStorage';
-import { getAdminBearerToken, hasOfflineAdminSessionFlag, setAdminBearerToken, setOfflineAdminSessionFlag } from './sessionTokens';
+import { getAdminBearerToken, setAdminBearerToken, setOfflineAdminSessionFlag } from './sessionTokens';
 import { fetchWithTimeout } from './offlineAuth';
 
 const STORAGE_KEYS = {
@@ -8,36 +8,12 @@ const STORAGE_KEYS = {
 };
 const OFFLINE_ADMIN_SESSION_SS_KEY = 'ghorzah_ss_offline_admin_session_meta_v1';
 
-interface OfflineAdminSessionMeta {
-  role: AdminRole;
-  adminId: string;
-  expiresAt: number;
-  permissions: AdminPermission[];
-}
-
-function writeOfflineAdminSessionMeta(meta: OfflineAdminSessionMeta | null): void {
+function clearLegacyOfflineAdminSessionMeta(): void {
   try {
     if (typeof sessionStorage === 'undefined') return;
-    if (meta) {
-      sessionStorage.setItem(OFFLINE_ADMIN_SESSION_SS_KEY, JSON.stringify(meta));
-    } else {
-      sessionStorage.removeItem(OFFLINE_ADMIN_SESSION_SS_KEY);
-    }
+    sessionStorage.removeItem(OFFLINE_ADMIN_SESSION_SS_KEY);
   } catch {
     // ignore
-  }
-}
-
-function readOfflineAdminSessionMeta(): OfflineAdminSessionMeta | null {
-  try {
-    if (typeof sessionStorage === 'undefined') return null;
-    const raw = sessionStorage.getItem(OFFLINE_ADMIN_SESSION_SS_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object' || !parsed.role || !parsed.expiresAt) return null;
-    return parsed as OfflineAdminSessionMeta;
-  } catch {
-    return null;
   }
 }
 
@@ -599,7 +575,7 @@ export function setVerifiedAdminSessionFromServer(params: {
       : sanitizeAdminPermissionList(params.permissions, params.role);
 
   setOfflineAdminSessionFlag(false);
-  writeOfflineAdminSessionMeta(null);
+  clearLegacyOfflineAdminSessionMeta();
   setAdminBearerToken(params.token);
   const mergedAdmin: AdminAccount = {
     ...matched,
@@ -620,7 +596,7 @@ export function setVerifiedAdminSessionFromServer(params: {
   return session;
 }
 
-// Store offline PBKDF2-verified admin session in module memory + sessionStorage metadata (never sets a fake server Bearer token)
+// Store offline PBKDF2-verified admin session strictly in module memory (never trust unverified sessionStorage metadata)
 export function setOfflineVerifiedAdminSession(params: {
   role: AdminRole;
   adminId?: string;
@@ -650,13 +626,8 @@ export function setOfflineVerifiedAdminSession(params: {
 
   const expiresAt = Date.now() + 4 * 60 * 60 * 1000;
   setAdminBearerToken(null);
-  setOfflineAdminSessionFlag(true);
-  writeOfflineAdminSessionMeta({
-    role: params.role,
-    adminId: matched.id,
-    expiresAt,
-    permissions: resolvedPerms
-  });
+  setOfflineAdminSessionFlag(false);
+  clearLegacyOfflineAdminSessionMeta();
   const session: AdminSession = {
     token: 'OFFLINE_ADMIN_SESSION',
     admin: {
@@ -671,51 +642,6 @@ export function setOfflineVerifiedAdminSession(params: {
   };
   inMemoryAdminSession = session;
   return session;
-}
-
-function restoreOfflineSessionFromStorage(): AdminSession | null {
-  if (!hasOfflineAdminSessionFlag()) return null;
-  const meta = readOfflineAdminSessionMeta();
-  if (!meta) return null;
-  if (Date.now() > meta.expiresAt) {
-    clearAdminSession();
-    return null;
-  }
-  const accounts = getAdminAccounts();
-  const matched =
-    accounts.find((a) => a.id === meta.adminId) ||
-    accounts.find((a) => a.role === meta.role && a.isActive) || {
-      id: meta.adminId || `admin-${meta.role.toLowerCase()}`,
-      name: ROLE_LABELS[meta.role]?.title || meta.role,
-      username: meta.role.toLowerCase(),
-      role: meta.role,
-      email: `${meta.role.toLowerCase()}@tailor.sa`,
-      permissions: ROLE_DEFAULT_PERMISSIONS[meta.role] || [],
-      isActive: true,
-      createdAt: '2026-01-01'
-    };
-  if (matched.isActive === false) {
-    clearAdminSession();
-    return null;
-  }
-  const resolvedPerms =
-    meta.role === 'SUPER_ADMIN'
-      ? [...ALL_ADMIN_PERMISSIONS]
-      : sanitizeAdminPermissionList(meta.permissions, meta.role);
-  const restored: AdminSession = {
-    token: 'OFFLINE_ADMIN_SESSION',
-    admin: {
-      ...matched,
-      role: meta.role,
-      permissions: resolvedPerms
-    },
-    role: meta.role,
-    permissions: resolvedPerms,
-    expiresAt: meta.expiresAt,
-    signature: 'offline-pbkdf2-verified'
-  };
-  inMemoryAdminSession = restored;
-  return restored;
 }
 
 export function isOfflineAdminSessionActive(): boolean {
@@ -750,15 +676,14 @@ export function createAdminSession(adminAccountOrRole: AdminAccount | AdminRole)
 
 export function getVerifiedAdminSession(): AdminSession | null {
   if (!inMemoryAdminSession) {
-    const restored = restoreOfflineSessionFromStorage();
-    if (!restored) return null;
+    return null;
   }
-  const isOfflineVerified = inMemoryAdminSession!.signature === 'offline-pbkdf2-verified';
+  const isOfflineVerified = inMemoryAdminSession.signature === 'offline-pbkdf2-verified';
   const token = getAdminBearerToken();
   if (!token && !isOfflineVerified) {
     return null;
   }
-  if (Date.now() > inMemoryAdminSession!.expiresAt) {
+  if (Date.now() > inMemoryAdminSession.expiresAt) {
     clearAdminSession();
     return null;
   }
@@ -774,7 +699,7 @@ export function getVerifiedAdminSession(): AdminSession | null {
 export function clearAdminSession(): void {
   inMemoryAdminSession = null;
   setOfflineAdminSessionFlag(false);
-  writeOfflineAdminSessionMeta(null);
+  clearLegacyOfflineAdminSessionMeta();
   setAdminBearerToken(null);
   try {
     if (typeof sessionStorage !== 'undefined') {

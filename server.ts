@@ -207,6 +207,10 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   if (req.secure || req.headers['x-forwarded-proto'] === 'https') {
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   }
+  if (req.path.startsWith('/api/admin/') || req.path.startsWith('/api/workshops/')) {
+    res.setHeader('Cache-Control', 'no-store, private');
+    res.setHeader('Pragma', 'no-cache');
+  }
   res.removeHeader('X-Powered-By');
   next();
 });
@@ -214,6 +218,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 // Persistent server-side security data directory (.data/ - excluded from git)
 const DATA_DIR = path.resolve(process.cwd(), '.data');
 const HMAC_SECRET_FILE = path.join(DATA_DIR, 'admin-hmac-secret.key');
+const REVOKED_JTIS_FILE = path.join(DATA_DIR, 'revoked-jtis.json');
 const AUDIT_LOGS_FILE = path.join(DATA_DIR, 'audit-logs.json');
 const SECURITY_LOGS_FILE = path.join(DATA_DIR, 'security-logs.json');
 const ADMIN_SECRETS_FILE = path.join(DATA_DIR, 'admin-secrets.json');
@@ -232,6 +237,11 @@ try {
 function getOrCreateServerHmacSecret(): string {
   if (process.env.ADMIN_SESSION_SECRET && process.env.ADMIN_SESSION_SECRET.length >= 32) {
     return process.env.ADMIN_SESSION_SECRET;
+  }
+  if (process.env.NODE_ENV === 'production') {
+    console.warn(
+      '[SECURITY] ADMIN_SESSION_SECRET is missing or shorter than 32 chars in production; falling back to local file/ephemeral secret. Configure ADMIN_SESSION_SECRET in environment secrets for stable, secure sessions.'
+    );
   }
   try {
     if (fs.existsSync(HMAC_SECRET_FILE)) {
@@ -296,9 +306,9 @@ const DEFAULT_ADMIN_SECURITY_POLICY: AdminSecurityPolicy = {
   lockoutDurationSeconds: 60,
   adminSessionHours: 24,
   workshopSessionHours: 12,
-  inactivityTimeoutMinutes: 0,
-  minPasswordLength: 4,
-  requireStrongPasswords: false,
+  inactivityTimeoutMinutes: 15,
+  minPasswordLength: 8,
+  requireStrongPasswords: true,
   enforcePreGateLock: false
 };
 
@@ -311,6 +321,7 @@ interface ServerAdminPasskey {
   label: string;
   createdAt: string;
   lastUsedAt?: string;
+  signCount?: number;
 }
 
 interface AdminSecretsStore {
@@ -485,8 +496,31 @@ interface LockoutRecord {
 const MAX_LOCKOUT_KEYS = 10000;
 const serverLockoutMap = new Map<string, LockoutRecord>();
 
-// Revoked token JTIs -> expiresAtMs
+// Revoked token JTIs -> expiresAtMs (persisted to .data so logouts survive server restarts)
 const revokedJtis = new Map<string, number>();
+
+function loadPersistedRevokedJtis(): void {
+  const now = Date.now();
+  const stored = readJsonObjectSafe<Record<string, number>>(REVOKED_JTIS_FILE, {});
+  let loaded = 0;
+  for (const [jti, exp] of Object.entries(stored)) {
+    if (typeof exp === 'number' && exp > now && loaded < 20000) {
+      revokedJtis.set(jti, exp);
+      loaded++;
+    }
+  }
+}
+
+function persistRevokedJtisAsync(): void {
+  const now = Date.now();
+  const out: Record<string, number> = {};
+  for (const [jti, exp] of revokedJtis.entries()) {
+    if (exp > now) out[jti] = exp;
+  }
+  serverJsonCache.writeAsyncQueued(REVOKED_JTIS_FILE, out);
+}
+
+loadPersistedRevokedJtis();
 
 function pruneTimedMaps(): void {
   const now = Date.now();
@@ -498,8 +532,15 @@ function pruneTimedMaps(): void {
       serverLockoutMap.delete(k);
     }
   }
+  let revokedPruned = false;
   for (const [jti, exp] of revokedJtis.entries()) {
-    if (now > exp) revokedJtis.delete(jti);
+    if (now > exp) {
+      revokedJtis.delete(jti);
+      revokedPruned = true;
+    }
+  }
+  if (revokedPruned) {
+    persistRevokedJtisAsync();
   }
 }
 
@@ -516,6 +557,7 @@ function revokeJti(jti: string | undefined, expMs: number): void {
     }
   }
   revokedJtis.set(jti, expMs);
+  persistRevokedJtisAsync();
 }
 
 function getEffectiveSecurityPolicy(): AdminSecurityPolicy {
@@ -1661,27 +1703,179 @@ function upsertWorkshopInRegistry(shopId: string, updater: (existing: ServerWork
 // API ROUTES FOR ADMIN AUTHENTICATION & RBAC
 // ==========================================
 
-app.get('/api/admin/bootstrap-status', apiRateLimiter(60), (_req: Request, res: Response) => {
+interface ServerCloudBootstrapFlag {
+  initialized: boolean;
+  pinRequired: boolean;
+  hasPinConfigured: boolean;
+  biometricConfigured: boolean;
+  passkeyCount: number;
+  hasRecoveryCodes: boolean;
+}
+
+type ServerCloudBootstrapProbe =
+  | { status: 'initialized'; flag: ServerCloudBootstrapFlag }
+  | { status: 'not_initialized' }
+  | { status: 'unreachable' };
+
+const SERVER_AUTHORIZED_ADMIN_EMAILS = new Set([
+  'gssar982@gmail.com',
+  'xxgssar123@gmail.com',
+  'imamal.nawawi.mosque@gmail.com',
+  'asem0177556@gmail.com'
+]);
+
+let serverFirebaseConfigCache: { projectId: string; firestoreDatabaseId: string; apiKey: string } | null = null;
+let serverCloudBootstrapCache: { value: ServerCloudBootstrapProbe; expiresAt: number } | null = null;
+
+function getServerFirebasePublicConfig(): { projectId: string; firestoreDatabaseId: string; apiKey: string } | null {
+  if (serverFirebaseConfigCache) return serverFirebaseConfigCache;
+  try {
+    const cfgPath = path.join(process.cwd(), 'firebase-applet-config.json');
+    if (!fs.existsSync(cfgPath)) return null;
+    const raw = JSON.parse(fs.readFileSync(cfgPath, 'utf-8')) as {
+      projectId?: string;
+      firestoreDatabaseId?: string;
+      apiKey?: string;
+    };
+    if (!raw?.projectId || !raw?.firestoreDatabaseId) return null;
+    serverFirebaseConfigCache = {
+      projectId: String(raw.projectId).trim(),
+      firestoreDatabaseId: String(raw.firestoreDatabaseId).trim(),
+      apiKey: String(raw.apiKey || '').trim()
+    };
+    return serverFirebaseConfigCache;
+  } catch {
+    return null;
+  }
+}
+
+async function verifyAuthorizedAdminFirebaseIdToken(idToken: string): Promise<{ ok: boolean; email?: string }> {
+  const clean = String(idToken || '').trim();
+  if (!clean || clean.length < 40) return { ok: false };
+  const cfg = getServerFirebasePublicConfig();
+  if (!cfg?.apiKey) return { ok: false };
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3500);
+  try {
+    const resp = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(cfg.apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken: clean }),
+        signal: controller.signal
+      }
+    );
+    if (!resp.ok) return { ok: false };
+    const data = (await resp.json().catch(() => null)) as {
+      users?: Array<{ email?: string; emailVerified?: boolean; disabled?: boolean }>;
+    } | null;
+    const user = data?.users?.[0];
+    const email = typeof user?.email === 'string' ? user.email.trim().toLowerCase() : '';
+    if (!email || !user?.emailVerified || user?.disabled) return { ok: false };
+    if (!SERVER_AUTHORIZED_ADMIN_EMAILS.has(email)) return { ok: false };
+    return { ok: true, email };
+  } catch {
+    return { ok: false };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function invalidateServerCloudBootstrapCache(): void {
+  serverCloudBootstrapCache = null;
+}
+
+async function probeCloudAdminBootstrapFromServer(forceFresh = false): Promise<ServerCloudBootstrapProbe> {
+  if (!forceFresh && serverCloudBootstrapCache && Date.now() < serverCloudBootstrapCache.expiresAt) {
+    return serverCloudBootstrapCache.value;
+  }
+  const cfg = getServerFirebasePublicConfig();
+  if (!cfg) {
+    return { status: 'unreachable' };
+  }
+  const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(cfg.projectId)}/databases/${encodeURIComponent(cfg.firestoreDatabaseId)}/documents/platformConfig/adminBootstrap`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3500);
+  try {
+    const resp = await fetch(url, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      signal: controller.signal
+    });
+    if (resp.status === 404) {
+      const result: ServerCloudBootstrapProbe = { status: 'not_initialized' };
+      serverCloudBootstrapCache = { value: result, expiresAt: Date.now() + 4000 };
+      return result;
+    }
+    if (!resp.ok) {
+      return { status: 'unreachable' };
+    }
+    const body = (await resp.json().catch(() => null)) as {
+      fields?: Record<string, { booleanValue?: boolean; integerValue?: string; doubleValue?: number }>;
+    } | null;
+    const fields = body?.fields;
+    if (!fields || typeof fields.initialized?.booleanValue !== 'boolean') {
+      return { status: 'unreachable' };
+    }
+    if (!fields.initialized.booleanValue) {
+      const result: ServerCloudBootstrapProbe = { status: 'not_initialized' };
+      serverCloudBootstrapCache = { value: result, expiresAt: Date.now() + 4000 };
+      return result;
+    }
+    const rawCount = fields.passkeyCount?.integerValue ?? fields.passkeyCount?.doubleValue ?? 0;
+    const result: ServerCloudBootstrapProbe = {
+      status: 'initialized',
+      flag: {
+        initialized: true,
+        pinRequired: Boolean(fields.pinRequired?.booleanValue),
+        hasPinConfigured: Boolean(fields.hasPinConfigured?.booleanValue),
+        biometricConfigured: Boolean(fields.biometricConfigured?.booleanValue),
+        passkeyCount: Math.max(0, Number(rawCount) || 0),
+        hasRecoveryCodes: Boolean(fields.hasRecoveryCodes?.booleanValue)
+      }
+    };
+    serverCloudBootstrapCache = { value: result, expiresAt: Date.now() + 15000 };
+    return result;
+  } catch {
+    return { status: 'unreachable' };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+app.get('/api/admin/bootstrap-status', apiRateLimiter(60), async (_req: Request, res: Response) => {
   const env = getEnvAdminSecrets();
   const store = readAdminSecrets();
   const policy = getEffectiveSecurityPolicy();
   const passkeys = Array.isArray(store.passkeys) ? store.passkeys : [];
   const recoveryHashes = Array.isArray(store.recoveryCodeHashes) ? store.recoveryCodeHashes : [];
+  const localConfigured = isAdminConfigured();
+  const cloudProbe: ServerCloudBootstrapProbe | null = localConfigured
+    ? null
+    : await probeCloudAdminBootstrapFromServer();
+  const cloudFlag = cloudProbe?.status === 'initialized' ? cloudProbe.flag : null;
+  const cloudCheckFailed = !localConfigured && cloudProbe?.status === 'unreachable';
+  const needsSetup = !localConfigured && cloudProbe?.status === 'not_initialized';
+  const effectivePinRequired = localConfigured ? isPinRequired() : Boolean(cloudFlag?.pinRequired);
+
   return res.json({
-    needsSetup: !isAdminConfigured(),
+    needsSetup,
+    cloudBootstrapInitialized: Boolean(cloudFlag?.initialized),
+    cloudCheckFailed,
     envConfigured: Boolean(env.masterPassword),
     envMasterPasswordSet: Boolean(env.masterPassword),
     envGatePasscodeSet: Boolean(env.gatePasscode),
     hasCustomPortalPasscode: Boolean(env.gatePasscode || store.portalPasscodeHash),
     envSecurityPinSet: Boolean(env.securityPin),
     envMfaKeySet: Boolean(env.mfaKey),
-    pinRequired: isPinRequired(),
-    hasPinConfigured: Boolean(env.securityPin || store.pinHash || store.roles?.SUPER_ADMIN?.pinHash),
-    requirePinSetting: isPinRequired(),
+    pinRequired: effectivePinRequired,
+    hasPinConfigured: Boolean(env.securityPin || store.pinHash || store.roles?.SUPER_ADMIN?.pinHash || cloudFlag?.hasPinConfigured),
+    requirePinSetting: effectivePinRequired,
     enforcePreGateLock: policy.enforcePreGateLock,
-    biometricConfigured: passkeys.length > 0,
-    passkeyCount: passkeys.length,
-    hasRecoveryCodes: recoveryHashes.length > 0
+    biometricConfigured: passkeys.length > 0 || Boolean(cloudFlag?.biometricConfigured),
+    passkeyCount: Math.max(passkeys.length, cloudFlag?.passkeyCount || 0),
+    hasRecoveryCodes: recoveryHashes.length > 0 || Boolean(cloudFlag?.hasRecoveryCodes)
   });
 });
 
@@ -1713,9 +1907,33 @@ app.post('/api/admin/bootstrap-claim', apiRateLimiter(10), async (req: Request, 
   if (isAdminConfigured() || adminBootstrapInProgress) {
     return res.status(409).json({
       success: false,
+      alreadyInitialized: true,
       error: 'تمت تهيئة إعدادات أمان الإدارة مسبقاً.'
     });
   }
+
+  const firebaseAdminToken = String(req.headers['x-firebase-admin-token'] || '').trim();
+  const firebaseAdminCheck = firebaseAdminToken
+    ? await verifyAuthorizedAdminFirebaseIdToken(firebaseAdminToken)
+    : { ok: false };
+
+  if (!firebaseAdminCheck.ok) {
+    const cloudProbe = await probeCloudAdminBootstrapFromServer(true);
+    if (cloudProbe.status === 'initialized') {
+      return res.status(409).json({
+        success: false,
+        alreadyInitialized: true,
+        error: 'تم تفعيل كلمة مرور الإدارة مسبقاً على جهاز آخر ولا يمكن إعادة التعيين. يرجى تسجيل الدخول.'
+      });
+    }
+    if (cloudProbe.status === 'unreachable') {
+      return res.status(503).json({
+        success: false,
+        error: 'تعذر التحقق من حالة الأمان السحابية حالياً. يرجى المحاولة لاحقاً.'
+      });
+    }
+  }
+  invalidateServerCloudBootstrapCache();
 
   const requiredBootstrapToken = String(process.env.ADMIN_BOOTSTRAP_TOKEN || '').trim();
   if (requiredBootstrapToken) {
@@ -1726,7 +1944,7 @@ app.post('/api/admin/bootstrap-claim', apiRateLimiter(10), async (req: Request, 
         error: 'رمز التهيئة الأولي غير صحيح أو مفقود.'
       });
     }
-  } else if (process.env.NODE_ENV === 'production') {
+  } else if (process.env.NODE_ENV === 'production' && !firebaseAdminCheck.ok) {
     return res.status(403).json({
       success: false,
       error: 'تم تعطيل التهيئة المفتوحة في بيئة الإنتاج. يرجى ضبط ADMIN_MASTER_PASSWORD أو ADMIN_BOOTSTRAP_TOKEN في إعدادات الأسرار.'
@@ -1739,11 +1957,12 @@ app.post('/api/admin/bootstrap-claim', apiRateLimiter(10), async (req: Request, 
   const cleanPin = typeof securityPin === 'string' ? normalizeDigitsServer(securityPin.trim()) : '';
   const cleanMfa = typeof mfaKey === 'string' ? mfaKey.trim().toUpperCase() : '';
 
-  if (cleanPass.length < 4) {
-    return res.status(400).json({ success: false, error: 'كلمة المرور الرئيسية يجب أن لا تقل عن 4 خانات.' });
+  const passCheck = validatePasswordAgainstPolicy(cleanPass);
+  if (!passCheck.ok) {
+    return res.status(400).json({ success: false, error: passCheck.error || 'كلمة المرور الرئيسية لا تستوفي متطلبات الأمان.' });
   }
-  if (cleanPortalPass && cleanPortalPass.length < 4) {
-    return res.status(400).json({ success: false, error: 'كلمة مرور البوابة المبدئية يجب أن لا تقل عن 4 خانات.' });
+  if (cleanPortalPass && cleanPortalPass.length < 6) {
+    return res.status(400).json({ success: false, error: 'كلمة مرور البوابة المبدئية يجب أن لا تقل عن 6 خانات.' });
   }
   if (cleanPin && !/^\d{4,8}$/.test(cleanPin)) {
     return res.status(400).json({ success: false, error: 'رمز PIN (في حال إدخاله) يجب أن يتكون من 4 إلى 8 أرقام.' });
@@ -1840,29 +2059,7 @@ app.post('/api/admin/bootstrap-claim', apiRateLimiter(10), async (req: Request, 
 // Unified Single-Step Admin Sign-In (verifies account/role + single password + optional PIN only if enabled)
 app.post('/api/admin/login', apiRateLimiter(30), async (req: Request, res: Response) => {
   const clientIp = getClientIp(req);
-  const lock = getLockoutState('admin_unified_login', clientIp);
-  if (lock.isLocked) {
-    return res.status(429).json({
-      success: false,
-      isLocked: true,
-      remainingSeconds: lock.remainingSeconds,
-      error: `بوابة الإدارة مقفلة مؤقتاً. يرجى الانتظار ${lock.remainingSeconds} ثانية.`
-    });
-  }
-
-  if (!isAdminConfigured()) {
-    return res.status(412).json({
-      success: false,
-      needsSetup: true,
-      error: 'لم تتم تهيئة كلمة مرور الإدارة بعد. يرجى ضبط كلمة المرور لأول مرة.'
-    });
-  }
-
   const { role, adminId, username, password, pin, mfaKey } = req.body || {};
-  const cleanPass = typeof password === 'string' ? password.trim() : '';
-  const cleanPin = typeof pin === 'string' ? normalizeDigitsServer(pin.trim()) : '';
-  const cleanMfa = typeof mfaKey === 'string' ? mfaKey.trim().toUpperCase() : '';
-  const cleanAdminId = typeof adminId === 'string' ? adminId.trim() : '';
   const rawUsername = typeof username === 'string' ? normalizeDigitsServer(username.trim()) : '';
   const lowerUsername = rawUsername.toLowerCase();
   const envSecretsForLogin = getEnvAdminSecrets();
@@ -1876,6 +2073,60 @@ app.post('/api/admin/login', apiRateLimiter(30), async (req: Request, res: Respo
       rawUsername === 'الأدمن')
       ? 'superadmin'
       : lowerUsername;
+  const acctLockKey = normalizedUsername || (typeof adminId === 'string' ? adminId.trim().toLowerCase() : '') || (typeof role === 'string' ? role.toLowerCase() : 'super_admin');
+
+  const ipLock = getLockoutState('admin_unified_login', clientIp);
+  const acctLock = getLockoutState('admin_unified_acct', acctLockKey);
+  if (ipLock.isLocked || acctLock.isLocked) {
+    const remainingSeconds = Math.max(ipLock.remainingSeconds, acctLock.remainingSeconds);
+    return res.status(429).json({
+      success: false,
+      isLocked: true,
+      remainingSeconds,
+      error: `بوابة الإدارة مقفلة مؤقتاً. يرجى الانتظار ${remainingSeconds} ثانية.`
+    });
+  }
+
+  const recordAdminLoginFailure = () => {
+    const ipAttempt = recordServerFailedAttempt('admin_unified_login', clientIp);
+    const acctAttempt = recordServerFailedAttempt('admin_unified_acct', acctLockKey);
+    const isLocked = ipAttempt.isLocked || acctAttempt.isLocked;
+    return {
+      isLocked,
+      remainingSeconds: Math.max(ipAttempt.remainingSeconds, acctAttempt.remainingSeconds),
+      remainingAttempts: Math.min(ipAttempt.remainingAttempts, acctAttempt.remainingAttempts)
+    };
+  };
+
+  if (!isAdminConfigured()) {
+    const cloudProbe = await probeCloudAdminBootstrapFromServer();
+    if (cloudProbe.status === 'initialized') {
+      return res.status(412).json({
+        success: false,
+        needsSetup: false,
+        needsCloudSync: true,
+        cloudBootstrapInitialized: true,
+        error: 'تم تفعيل الإدارة مسبقاً على جهاز آخر. يرجى التحقق عبر حساب الإدارة المعتمد.'
+      });
+    }
+    if (cloudProbe.status === 'unreachable') {
+      return res.status(503).json({
+        success: false,
+        needsSetup: false,
+        error: 'تعذر التحقق من حالة الأمان السحابية حالياً. يرجى إعادة المحاولة.'
+      });
+    }
+    return res.status(412).json({
+      success: false,
+      needsSetup: true,
+      error: 'لم تتم تهيئة كلمة مرور الإدارة بعد. يرجى ضبط كلمة المرور لأول مرة.'
+    });
+  }
+
+  const cleanPass = typeof password === 'string' ? password.trim() : '';
+  const cleanPin = typeof pin === 'string' ? normalizeDigitsServer(pin.trim()) : '';
+  const cleanMfa = typeof mfaKey === 'string' ? mfaKey.trim().toUpperCase() : '';
+  const cleanAdminId = typeof adminId === 'string' ? adminId.trim() : '';
 
   if (!cleanPass) {
     return res.status(400).json({ success: false, error: 'يرجى إدخال كلمة مرور الإدارة.' });
@@ -1890,7 +2141,7 @@ app.post('/api/admin/login', apiRateLimiter(30), async (req: Request, res: Respo
         a.email.toLowerCase() === normalizedUsername
     );
     if (!targetAccount) {
-      const attempt = recordServerFailedAttempt('admin_unified_login', clientIp);
+      const attempt = recordAdminLoginFailure();
       pushSecurityLog({
         id: `sec-admin-fail-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
         timestamp: new Date().toISOString(),
@@ -1918,7 +2169,7 @@ app.post('/api/admin/login', apiRateLimiter(30), async (req: Request, res: Respo
   }
 
   if (!targetAccount) {
-    const attempt = recordServerFailedAttempt('admin_unified_login', clientIp);
+    const attempt = recordAdminLoginFailure();
     return res.status(attempt.isLocked ? 429 : 401).json({
       success: false,
       isLocked: attempt.isLocked,
@@ -1942,7 +2193,7 @@ app.post('/api/admin/login', apiRateLimiter(30), async (req: Request, res: Respo
   }
 
   if (!passOk) {
-    const attempt = recordServerFailedAttempt('admin_unified_login', clientIp);
+    const attempt = recordAdminLoginFailure();
     pushSecurityLog({
       id: `sec-admin-fail-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
       timestamp: new Date().toISOString(),
@@ -1979,7 +2230,7 @@ app.post('/api/admin/login', apiRateLimiter(30), async (req: Request, res: Respo
       });
     }
     if (!(await verifyAdminPinForRoleAsync(cleanPin, targetRole))) {
-      const attempt = recordServerFailedAttempt('admin_unified_login', clientIp);
+      const attempt = recordAdminLoginFailure();
       return res.status(attempt.isLocked ? 429 : 401).json({
         success: false,
         requiresPin: true,
@@ -1998,6 +2249,7 @@ app.post('/api/admin/login', apiRateLimiter(30), async (req: Request, res: Respo
   }
 
   clearServerFailedAttempts('admin_unified_login', clientIp);
+  clearServerFailedAttempts('admin_unified_acct', acctLockKey);
 
   const policy = getEffectiveSecurityPolicy();
   const now = Date.now();
@@ -2058,6 +2310,23 @@ app.post('/api/admin/gate', apiRateLimiter(30), async (req: Request, res: Respon
   }
 
   if (!isAdminConfigured() && !getEnvAdminSecrets().gatePasscode && !readAdminSecrets().portalPasscodeHash) {
+    const cloudProbe = await probeCloudAdminBootstrapFromServer();
+    if (cloudProbe.status === 'initialized') {
+      return res.status(412).json({
+        success: false,
+        needsSetup: false,
+        needsCloudSync: true,
+        cloudBootstrapInitialized: true,
+        error: 'تم تفعيل الإدارة مسبقاً على جهاز آخر. يرجى التحقق عبر حساب الإدارة المعتمد.'
+      });
+    }
+    if (cloudProbe.status === 'unreachable') {
+      return res.status(503).json({
+        success: false,
+        needsSetup: false,
+        error: 'تعذر التحقق من حالة الأمان السحابية حالياً.'
+      });
+    }
     return res.status(412).json({
       success: false,
       needsSetup: true,
@@ -2147,7 +2416,7 @@ app.post('/api/admin/session', apiRateLimiter(30), async (req: Request, res: Res
   const [pinOk, passOk, mfaOk] = await Promise.all([
     pinRequiredNow ? verifyAdminPinForRoleAsync(cleanPin, role) : Promise.resolve(true),
     cleanPass
-      ? (role === 'SUPER_ADMIN' && envSecrets.masterPassword
+      ? (matched?.id === 'admin-super-primary' && envSecrets.masterPassword
           ? Promise.resolve(timingSafeComparePlain(cleanPass, envSecrets.masterPassword))
           : matched?.passwordHash
             ? verifyScryptSecretAsync(cleanPass, matched.passwordHash)
@@ -2283,10 +2552,11 @@ function verifyWebAuthnAssertionOnServer(params: {
   publicKeySpkiB64: string;
   expectedChallengeB64: string;
   expectedHosts: string[];
+  expectedSignCount?: number;
   clientDataJSONB64: string;
   authenticatorDataB64: string;
   signatureB64: string;
-}): boolean {
+}): { valid: boolean; signCount: number } {
   try {
     const clientDataBuf = base64UrlToBufferServer(params.clientDataJSONB64);
     const clientData = JSON.parse(clientDataBuf.toString('utf8')) as {
@@ -2294,24 +2564,35 @@ function verifyWebAuthnAssertionOnServer(params: {
       challenge?: string;
       origin?: string;
     };
-    if (clientData.type !== 'webauthn.get') return false;
-    if (clientData.challenge !== params.expectedChallengeB64) return false;
-    if (clientData.origin && params.expectedHosts.length > 0) {
+    if (clientData.type !== 'webauthn.get') return { valid: false, signCount: 0 };
+    if (clientData.challenge !== params.expectedChallengeB64) return { valid: false, signCount: 0 };
+    if (typeof clientData.origin !== 'string' || !clientData.origin) return { valid: false, signCount: 0 };
+    if (params.expectedHosts.length > 0) {
       let originHost = '';
       try {
         originHost = new URL(clientData.origin).hostname.toLowerCase();
       } catch {
-        return false;
+        return { valid: false, signCount: 0 };
       }
       if (!params.expectedHosts.some((h) => h === originHost)) {
-        return false;
+        return { valid: false, signCount: 0 };
       }
     }
 
     const authDataBuf = base64UrlToBufferServer(params.authenticatorDataB64);
-    if (authDataBuf.length < 37) return false;
-    // User Present (0x01) required
-    if ((authDataBuf[32] & 0x01) === 0) return false;
+    if (authDataBuf.length < 37) return { valid: false, signCount: 0 };
+    // Both User Present (0x01) and User Verified (0x04) are required for biometric login
+    if ((authDataBuf[32] & 0x05) !== 0x05) return { valid: false, signCount: 0 };
+
+    const signCount = authDataBuf.readUInt32BE(33);
+    if (
+      typeof params.expectedSignCount === 'number' &&
+      params.expectedSignCount > 0 &&
+      signCount > 0 &&
+      signCount <= params.expectedSignCount
+    ) {
+      return { valid: false, signCount };
+    }
 
     if (params.expectedHosts.length > 0) {
       const rpIdHash = authDataBuf.subarray(0, 32);
@@ -2319,7 +2600,7 @@ function verifyWebAuthnAssertionOnServer(params: {
         const expectedHash = crypto.createHash('sha256').update(h).digest();
         return crypto.timingSafeEqual(rpIdHash, expectedHash);
       });
-      if (!hostMatches) return false;
+      if (!hostMatches) return { valid: false, signCount };
     }
 
     const clientDataHash = crypto.createHash('sha256').update(clientDataBuf).digest();
@@ -2330,9 +2611,12 @@ function verifyWebAuthnAssertionOnServer(params: {
       format: 'der',
       type: 'spki'
     });
-    return crypto.verify('sha256', signedPayload, pubKeyObj, sigBuf);
+    return {
+      valid: crypto.verify('sha256', signedPayload, pubKeyObj, sigBuf),
+      signCount
+    };
   } catch {
-    return false;
+    return { valid: false, signCount: 0 };
   }
 }
 
@@ -2353,9 +2637,9 @@ app.post('/api/admin/passkey/challenge', apiRateLimiter(30), (_req: Request, res
     expiresAt: Date.now() + 2 * 60 * 1000
   });
   const store = readAdminSecrets();
+  // Return only opaque credential IDs needed for WebAuthn allowCredentials (never expose device labels unauthenticated)
   const credentials = (Array.isArray(store.passkeys) ? store.passkeys : []).map((p) => ({
-    id: p.id,
-    label: p.label
+    id: p.id
   }));
   return res.json({
     success: true,
@@ -2514,22 +2798,33 @@ app.post('/api/admin/passkey/login', apiRateLimiter(30), async (req: Request, re
     });
   }
 
-  const hostCandidates = [
-    String(req.hostname || '').toLowerCase(),
-    String(req.headers['x-forwarded-host'] || '').split(':')[0].trim().toLowerCase(),
-    String(req.headers.host || '').split(':')[0].trim().toLowerCase()
-  ].filter(Boolean);
+  const appUrlHost = (() => {
+    try {
+      return process.env.APP_URL ? new URL(process.env.APP_URL).hostname.toLowerCase() : '';
+    } catch {
+      return '';
+    }
+  })();
+  const hostCandidates = Array.from(
+    new Set(
+      [
+        String(req.hostname || '').toLowerCase(),
+        appUrlHost
+      ].filter(Boolean)
+    )
+  );
 
-  const verified = verifyWebAuthnAssertionOnServer({
+  const verificationResult = verifyWebAuthnAssertionOnServer({
     publicKeySpkiB64: matchedCred.publicKeySpkiB64,
     expectedChallengeB64: challengeEntry.challengeB64,
     expectedHosts: hostCandidates,
+    expectedSignCount: matchedCred.signCount,
     clientDataJSONB64,
     authenticatorDataB64,
     signatureB64
   });
 
-  if (!verified) {
+  if (!verificationResult.valid) {
     const attempt = recordServerFailedAttempt('admin_unified_login', clientIp);
     return res.status(attempt.isLocked ? 429 : 401).json({
       success: false,
@@ -2566,7 +2861,13 @@ app.post('/api/admin/passkey/login', apiRateLimiter(30), async (req: Request, re
   });
 
   store.passkeys = passkeys.map((p) =>
-    p.id === matchedCred.id ? { ...p, lastUsedAt: new Date().toISOString() } : p
+    p.id === matchedCred.id
+      ? {
+          ...p,
+          lastUsedAt: new Date().toISOString(),
+          signCount: verificationResult.signCount > 0 ? verificationResult.signCount : p.signCount
+        }
+      : p
   );
   writeAdminSecrets(store);
 
@@ -2694,6 +2995,9 @@ app.post('/api/admin/recovery-login', apiRateLimiter(15), async (req: Request, r
   clearServerFailedAttempts('admin_unified_login', clientIp);
   const accounts = readServerAdminAccounts();
   const targetAccount = accounts.find((a) => a.id === 'admin-super-primary') || accounts[0];
+  if (!targetAccount || targetAccount.isActive === false) {
+    return res.status(403).json({ success: false, error: 'الحساب الإداري معطل حالياً.' });
+  }
   const targetRole = targetAccount.role;
   const policy = getEffectiveSecurityPolicy();
   const now = Date.now();
@@ -2816,14 +3120,19 @@ app.post('/api/admin/security-settings', apiRateLimiter(20), requireAdminRole('S
       return res.status(400).json({ success: false, error: passCheck.error });
     }
     const nextHash = await hashScryptSecretAsync(nextPass);
+    const changedAt = Date.now();
     store.gateHash = nextHash;
     store.roles = store.roles || {};
     store.roles.SUPER_ADMIN = { ...(store.roles.SUPER_ADMIN || {}), passwordHash: nextHash };
     store.claimedAt = store.claimedAt || new Date().toISOString();
     const accounts = readServerAdminAccounts();
     const superIdx = accounts.findIndex((a) => a.id === 'admin-super-primary');
-    if (superIdx !== -1 && accounts[superIdx].passwordHash) {
-      accounts[superIdx] = { ...accounts[superIdx], passwordHash: nextHash };
+    if (superIdx !== -1) {
+      accounts[superIdx] = {
+        ...accounts[superIdx],
+        ...(accounts[superIdx].passwordHash ? { passwordHash: nextHash } : {}),
+        passwordChangedAt: changedAt
+      };
       writeServerAdminAccounts(accounts);
     }
     updatedLabel = 'تحديث كلمة المرور الرئيسية لبوابة الإدارة';
@@ -2857,6 +3166,23 @@ app.post('/api/admin/security-settings', apiRateLimiter(20), requireAdminRole('S
   store.updatedAt = new Date().toISOString();
   writeAdminSecrets(store);
 
+  // If the master password changed, re-issue a fresh session token for the active primary SUPER_ADMIN caller while all older sessions stay invalidated
+  let refreshedToken: string | undefined;
+  let refreshedExpiresAt: number | undefined;
+  if (typeof newMasterPassword === 'string' && newMasterPassword.trim() && verification.id === 'admin-super-primary') {
+    const policy = getEffectiveSecurityPolicy();
+    const issueTime = Date.now() + 1;
+    refreshedExpiresAt = issueTime + policy.adminSessionHours * 60 * 60 * 1000;
+    refreshedToken = signStructuredToken('TK_SRV_', {
+      jti: crypto.randomBytes(12).toString('hex'),
+      role: verification.role,
+      id: verification.id,
+      permissions: [...(ROLE_PERMISSIONS[verification.role] || [])],
+      iat: issueTime,
+      exp: refreshedExpiresAt
+    });
+  }
+
   pushAuditLog({
     id: `srv-log-${crypto.randomUUID()}`,
     timestamp: new Date().toLocaleString('ar-SA', { timeZone: 'Asia/Riyadh' }),
@@ -2874,7 +3200,8 @@ app.post('/api/admin/security-settings', apiRateLimiter(20), requireAdminRole('S
     pinRequired: isPinRequired(),
     hasPinConfigured: Boolean(env.securityPin || store.pinHash || store.roles?.SUPER_ADMIN?.pinHash),
     hasCustomPortalPasscode: Boolean(env.gatePasscode || store.portalPasscodeHash),
-    envGatePasscodeSet: Boolean(env.gatePasscode)
+    envGatePasscodeSet: Boolean(env.gatePasscode),
+    ...(refreshedToken ? { refreshedToken, refreshedExpiresAt } : {})
   });
 });
 
@@ -4250,6 +4577,10 @@ function authorizeWorkshopManager(req: Request, targetShopId: string): { ok: boo
   }
   const wksVer = verifyWorkshopToken(req.headers.authorization);
   if (wksVer.valid && wksVer.user && wksVer.user.role === 'owner' && wksVer.user.shopId === targetShopId) {
+    const isMutation = req.method !== 'GET' && req.method !== 'HEAD';
+    if (isMutation && wksVer.user.isSimulation && wksVer.user.simulationMode === 'readonly') {
+      return { ok: false, actor: '', isAdmin: false };
+    }
     return { ok: true, actor: wksVer.user.userId, isAdmin: false };
   }
   return { ok: false, actor: '', isAdmin: false };
@@ -5759,7 +6090,14 @@ function authorizeWorkshopStaffOrAdmin(req: Request, workshopId: string): boolea
   const adminVer = verifyAdminToken(authHeader);
   if (adminVer.valid) return true;
   const workshopVer = verifyWorkshopToken(authHeader);
-  return Boolean(workshopVer.valid && workshopVer.user && workshopVer.user.shopId === workshopId);
+  if (!workshopVer.valid || !workshopVer.user || workshopVer.user.shopId !== workshopId) {
+    return false;
+  }
+  const isMutation = req.method !== 'GET' && req.method !== 'HEAD';
+  if (isMutation && workshopVer.user.isSimulation && workshopVer.user.simulationMode === 'readonly') {
+    return false;
+  }
+  return true;
 }
 
 // Upsert single or batch order tracking snapshot for a workshop
@@ -8003,7 +8341,7 @@ app.get('/manifest.webmanifest', (req: Request, res: Response) => {
 });
 
 // Ensure unknown /api/* routes always return JSON 404 instead of SPA index.html
-app.all('/api/*', (_req: Request, res: Response) => {
+app.use('/api', (_req: Request, res: Response) => {
   return res.status(404).json({
     success: false,
     error: 'نقطة النهاية غير موجودة.',
@@ -8132,7 +8470,10 @@ async function startServer() {
 
     const STATIC_ASSET_EXT_RE = /\.(?:js|mjs|cjs|css|map|png|jpg|jpeg|webp|gif|svg|ico|woff|woff2|ttf|otf|json|webmanifest)$/i;
 
-    app.get('*', (req: Request, res: Response) => {
+    app.use((req: Request, res: Response, next) => {
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        return next();
+      }
       // Never serve index.html (200 text/html) for missing assets — causes MIME errors & blank screens
       if (
         req.path.startsWith('/assets/') ||

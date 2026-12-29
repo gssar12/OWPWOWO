@@ -421,37 +421,22 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
           aria-label="ملخص حالة الطلب"
           className="relative overflow-hidden atelier-card atelier-luxe-frame atelier-copper-edge-highlight space-y-5"
         >
-          {/* 4K Stage-Aware Editorial Banner */}
-          <div className="relative min-h-[168px] sm:min-h-[205px] w-full overflow-hidden bg-[#141E26] flex items-end">
-            <img
-              src={stageHero.src}
-              alt={stageHero.alt}
-              loading="eager"
-              decoding="async"
-              className="absolute inset-0 w-full h-full object-cover object-center opacity-90"
-            />
+          {/* 4K Stage-Aware Editorial Banner (Royal Split Showcase — Crystal Clear on iPad & Laptop) */}
+          <div className="atelier-royal-stage group relative w-full overflow-hidden grid grid-cols-1 md:grid-cols-12 items-stretch">
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-l from-[#141E26]/95 via-[#1E2B33]/78 to-[#141E26]/38"
+              className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] z-30 atelier-gold-hairline opacity-95"
             />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#141E26]/90 via-transparent to-[#141E26]/20"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute top-0 inset-x-10 h-[1.5px] bg-gradient-to-l from-transparent via-[#F0A85E]/80 to-transparent"
-            />
-            <AtelierCornerCrests tone="gold" className="inset-2.5 opacity-75" />
 
-            <div className="relative z-10 w-full p-4 sm:p-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            {/* Right Editorial Status & Progress Column */}
+            <div className="order-2 md:order-1 md:col-span-7 relative z-10 p-4 sm:p-6 lg:p-7 flex flex-col justify-center gap-4 min-w-0">
               <div className="space-y-2 max-w-2xl">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="w-9 h-9 rounded-xl bg-[#1E2B33]/85 border border-[#E08A3C]/50 flex items-center justify-center shrink-0 backdrop-blur-[2px]">
+                  <span className="w-10 h-10 rounded-xl bg-gradient-to-b from-[#264B53] to-[#112028] border border-[#F0A85E]/55 flex items-center justify-center shrink-0">
                     <AtelierQualitySeal className="w-6 h-6 text-[#F0A85E]" />
                   </span>
-                  <h1 className="text-lg sm:text-2xl font-black text-[#FFFCF5] tracking-tight drop-shadow-xs">
-                    متابعة طلب التفصيل <bdi dir="ltr" className="tabular-nums text-[#F0A85E]">#{tracking.orderNumber}</bdi>
+                  <h1 className="text-lg sm:text-2xl font-black text-[#FFFDF8] tracking-tight drop-shadow-[0_2px_8px_rgba(7,17,22,0.55)]">
+                    متابعة طلب التفصيل <bdi dir="ltr" className="tabular-nums text-[#F4BC78]">#{tracking.orderNumber}</bdi>
                   </h1>
                   <StatusBadge tone={getStatusBadgeTone(tracking.status)} size="sm">
                     {currentCfg?.label || tracking.status}
@@ -462,7 +447,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                     </StatusBadge>
                   )}
                 </div>
-                <p className="text-xs sm:text-sm text-[#D6E1E6] leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#DAE5EB] leading-relaxed">
                   {isCancelled
                     ? 'تم إلغاء هذا الطلب — يرجى التواصل مع المشغل لمزيد من التفاصيل.'
                     : `${TIMELINE_STAGES[currentStageIdx]?.title}: ${TIMELINE_STAGES[currentStageIdx]?.desc}`}
@@ -470,15 +455,38 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
               </div>
 
               {!isCancelled && (
-                <div className="shrink-0 self-start sm:self-end rounded-2xl bg-[#141E26]/80 border border-[#E08A3C]/45 px-4 py-2.5 backdrop-blur-sm text-right sm:text-center shadow-[0_8px_20px_-10px_rgba(0,0,0,0.65)]">
-                  <span className="block text-[10.5px] font-bold text-[#A9B7C0]">
-                    نسبة الإنجاز
-                  </span>
-                  <strong className="text-xl sm:text-2xl font-black text-[#F0A85E] tabular-nums leading-tight">
-                    {progressPercent}%
-                  </strong>
+                <div className="inline-flex items-center gap-4 self-start rounded-2xl bg-[#0D1C23]/82 border border-[#F0A85E]/45 px-4 py-2.5 shadow-[0_10px_24px_-12px_rgba(0,0,0,0.68)]">
+                  <div>
+                    <span className="block text-[10.5px] font-bold text-[#B3C4CC]">
+                      نسبة الإنجاز
+                    </span>
+                    <strong className="text-xl sm:text-2xl font-black text-[#F4BC78] tabular-nums leading-tight">
+                      {progressPercent}%
+                    </strong>
+                  </div>
                 </div>
               )}
+            </div>
+
+            {/* Left Crystal-Clear 4K Stage Photography Window */}
+            <div className="order-1 md:order-2 md:col-span-5 atelier-gallery-stage relative aspect-[16/9] md:aspect-auto md:min-h-[228px] lg:min-h-[252px] overflow-hidden shrink-0">
+              <img
+                src={stageHero.src}
+                alt={stageHero.alt}
+                loading="eager"
+                decoding="async"
+                className="atelier-photo-crisp w-full h-full object-cover object-center group-hover:scale-[1.03]"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none hidden md:block absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-[#18323B] via-[#18323B]/48 to-transparent"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none md:hidden absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#10222A] via-[#10222A]/45 to-transparent"
+              />
+              <span aria-hidden="true" className="atelier-gallery-mat z-10" />
+              <AtelierCornerCrests tone="gold" className="inset-2.5 opacity-85 z-20" />
             </div>
           </div>
 

@@ -729,6 +729,7 @@ service cloud.firestore {
           incoming().subscriptionPlan == 'trial' &&
           incoming().subscriptionStatus == 'trial' &&
           (!('isTrial' in incoming()) || incoming().isTrial == true) &&
+          !('subscriptionEndDate' in incoming()) &&
           !('featuresEnabled' in incoming()) &&
           !('availableProductTypes' in incoming())
         )) &&

@@ -65,13 +65,6 @@ export function isAdminGoogleUser(user?: FirebaseUser | null): boolean {
   );
 }
 
-const TEMPORARY_PREVIEW_BYPASS_HOSTS = new Set(['owpwowo.netlify.app']);
-
-export function isTemporaryNetlifyBypassHost(): boolean {
-  if (typeof window === 'undefined' || !window.location?.hostname) return false;
-  return TEMPORARY_PREVIEW_BYPASS_HOSTS.has(window.location.hostname.toLowerCase());
-}
-
 let firestoreNetworkEnabled = true;
 
 export async function ensureFirestoreNetworkState(shouldEnable?: boolean): Promise<boolean> {
@@ -112,9 +105,6 @@ export async function signInWithGooglePopup(): Promise<{
   error?: string;
   code?: string;
 }> {
-  if (isTemporaryNetlifyBypassHost()) {
-    return { success: false };
-  }
   try {
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });

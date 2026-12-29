@@ -67,7 +67,6 @@ import { copyTextToClipboard } from '../utils/clipboard';
 import {
   auth,
   isAdminGoogleUser,
-  isTemporaryNetlifyBypassHost,
   signInWithGooglePopup,
   subscribeToFirebaseAuth,
   type FirebaseUser
@@ -144,7 +143,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   isForcedLock = false
 }) => {
   const { isOnline } = useOnlineStatus();
-  const isTempBypassHost = isTemporaryNetlifyBypassHost();
   const [isAdminMode, setIsAdminMode] = useState<boolean>(initialTab === 'admin');
   const [introPhase, setIntroPhase] = useState<IntroPhase>('entering');
 
@@ -331,10 +329,10 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         setBackendAvailable(st.backendAvailable);
         setNeedsAdminSetup(st.needsSetup);
         setShowAdminSetupForm(st.needsSetup);
-        setCloudCheckFailed(isTempBypassHost ? false : Boolean(st.cloudCheckFailed));
-        setLocalOnlyUnsynced(isTempBypassHost ? false : Boolean(st.localOnlyUnsynced));
+        setCloudCheckFailed(Boolean(st.cloudCheckFailed));
+        setLocalOnlyUnsynced(Boolean(st.localOnlyUnsynced));
         setHasLocalAdminVault(Boolean(st.hasLocalAdminVault));
-        setCloudBootstrapInitialized(isTempBypassHost ? false : Boolean(st.cloudBootstrapInitialized));
+        setCloudBootstrapInitialized(Boolean(st.cloudBootstrapInitialized));
         setAdminPinRequired(st.pinRequired);
         setAdminBiometricConfigured(st.biometricConfigured);
         setAdminAuthMethod(st.biometricConfigured ? 'biometric' : 'password');
@@ -611,7 +609,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
           );
           return;
         }
-        if (adminRes.needsSetup) {
+        if (adminRes.needsSetup && !cloudBootstrapInitialized) {
           setIsAdminMode(true);
           setNeedsAdminSetup(true);
           setShowAdminSetupForm(true);
@@ -761,9 +759,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   };
 
   const handleLinkGoogleForAdminSync = async () => {
-    if (isTempBypassHost) {
-      return;
-    }
     setAdminErrorMsg('');
     setAdminSuccessMsg('');
     setBiometricDeviceMismatchHint(false);
@@ -781,7 +776,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     }
   };
 
-  // First-Run Admin Setup (Strictly Cloud-Locked via Authorized Google Admin + Firestore on standard hosts)
+  // First-Run Admin Setup (Strictly Cloud-Locked via Authorized Google Admin + Firestore)
   const handleClaimAdminSetup = async (e: React.FormEvent) => {
     e.preventDefault();
     setAdminErrorMsg('');
@@ -789,12 +784,12 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     const cleanPass = bootMasterPass.trim();
     const cleanPin = bootSecurityPin ? normalizeNumericDigits(bootSecurityPin).trim() : '';
 
-    if (!isOnline && !isTempBypassHost) {
+    if (!isOnline) {
       setAdminErrorMsg('يتطلب تعيين كلمة مرور الإدارة لأول مرة اتصالاً بالإنترنت لتثبيتها سحابياً على جميع الأجهزة.');
       return;
     }
-    if (cleanPass.length < 4) {
-      setAdminErrorMsg('كلمة المرور الاحتياطية يجب أن لا تقل عن 4 خانات.');
+    if (cleanPass.length < 8 || !/[A-Za-z]/.test(cleanPass) || !/\d/.test(cleanPass)) {
+      setAdminErrorMsg('كلمة المرور الاحتياطية يجب أن لا تقل عن 8 خانات وتحتوي على حروف إنجليزية وأرقام.');
       return;
     }
     if (cleanPin && !/^\d{4,8}$/.test(cleanPin)) {
@@ -805,20 +800,18 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     try {
       setIsSubmittingAuth(true);
 
-      if (!isTempBypassHost) {
-        // Strictly require Authorized Google Admin verification BEFORE creating first-time credentials.
-        // Never allow silent local-only fallback, so no second device can ever re-run first-time setup.
-        const cloudSync = await ensureCloudVaultSyncedOnThisDevice();
-        if (!cloudSync.ok) {
-          setAdminErrorMsg(cloudSync.error || 'يرجى تأكيد حساب جوجل المعتمد للإدارة لتثبيت كلمة المرور على جميع الأجهزة.');
-          return;
-        }
-        if (cloudSync.alreadyInitializedRemotely) {
-          setAdminSuccessMsg(
-            'الإدارة مفعّلة مسبقاً وتمت مزامنة بياناتك على هذا الجهاز الآن. سجّل الدخول باستخدام البصمة أو كلمة المرور.'
-          );
-          return;
-        }
+      // Strictly require Authorized Google Admin verification BEFORE creating first-time credentials.
+      // Never allow silent local-only fallback, so no second device can ever re-run first-time setup.
+      const cloudSync = await ensureCloudVaultSyncedOnThisDevice();
+      if (!cloudSync.ok) {
+        setAdminErrorMsg(cloudSync.error || 'يرجى تأكيد حساب جوجل المعتمد للإدارة لتثبيت كلمة المرور على جميع الأجهزة.');
+        return;
+      }
+      if (cloudSync.alreadyInitializedRemotely) {
+        setAdminSuccessMsg(
+          'الإدارة مفعّلة مسبقاً وتمت مزامنة بياناتك على هذا الجهاز الآن. سجّل الدخول باستخدام البصمة أو كلمة المرور.'
+        );
+        return;
       }
 
       let enrolledPasskey: BiometricRegistrationResult | undefined;
@@ -921,7 +914,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     setBiometricDeviceMismatchHint(false);
     try {
       setIsSubmittingAuth(true);
-      if (!isTempBypassHost && isOnline && !hasLocalAdminVault && (cloudBootstrapInitialized || !backendAvailable)) {
+      if (isOnline && !hasLocalAdminVault && (cloudBootstrapInitialized || !backendAvailable)) {
         const cloudSync = await ensureCloudVaultSyncedOnThisDevice();
         if (!cloudSync.ok) {
           setAdminErrorMsg(cloudSync.error || 'تعذر مزامنة بيانات الإدارة على هذا الجهاز.');
@@ -930,7 +923,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       }
 
       let res = await loginAdminBiometricOnServer();
-      if (!isTempBypassHost && res.needsCloudSync && isOnline) {
+      if (res.needsCloudSync && isOnline) {
         const cloudSync = await ensureCloudVaultSyncedOnThisDevice();
         if (!cloudSync.ok) {
           setAdminErrorMsg(cloudSync.error || res.error || 'يرجى مزامنة هذا الجهاز بحساب جوجل أولاً.');
@@ -987,7 +980,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     }
     try {
       setIsSubmittingAuth(true);
-      if (!isTempBypassHost && isOnline && !hasLocalAdminVault && (cloudBootstrapInitialized || !backendAvailable)) {
+      if (isOnline && !hasLocalAdminVault && (cloudBootstrapInitialized || !backendAvailable)) {
         const cloudSync = await ensureCloudVaultSyncedOnThisDevice();
         if (!cloudSync.ok) {
           setAdminErrorMsg(cloudSync.error || 'تعذر مزامنة بيانات الإدارة على هذا الجهاز.');
@@ -996,7 +989,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       }
 
       let res = await loginAdminRecoveryOnServer(cleanCode);
-      if (!isTempBypassHost && res.needsCloudSync && isOnline) {
+      if (res.needsCloudSync && isOnline) {
         const cloudSync = await ensureCloudVaultSyncedOnThisDevice();
         if (!cloudSync.ok) {
           setAdminErrorMsg(cloudSync.error || res.error || 'يرجى مزامنة هذا الجهاز بحساب جوجل أولاً.');
@@ -1057,7 +1050,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
     try {
       setIsSubmittingAuth(true);
-      if (!isTempBypassHost && isOnline && !hasLocalAdminVault && (cloudBootstrapInitialized || !backendAvailable)) {
+      if (isOnline && !hasLocalAdminVault && (cloudBootstrapInitialized || !backendAvailable)) {
         const cloudSync = await ensureCloudVaultSyncedOnThisDevice();
         if (!cloudSync.ok) {
           setAdminErrorMsg(cloudSync.error || 'تعذر مزامنة بيانات الإدارة على هذا الجهاز.');
@@ -1070,7 +1063,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         password: cleanPass,
         pin: adminPinRequired ? adminPinInput.trim() : undefined
       });
-      if (!isTempBypassHost && res.needsCloudSync && isOnline) {
+      if (res.needsCloudSync && isOnline) {
         const cloudSync = await ensureCloudVaultSyncedOnThisDevice();
         if (!cloudSync.ok) {
           setAdminErrorMsg(cloudSync.error || res.error || 'يرجى ربط حساب جوجل للمزامنة على هذا الجهاز.');
@@ -1091,7 +1084,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         setAdminErrorMsg(res.error || 'يرجى ربط حساب جوجل للمزامنة على هذا الجهاز.');
         return;
       }
-      if (res.needsSetup) {
+      if (res.needsSetup && !cloudBootstrapInitialized) {
         setNeedsAdminSetup(true);
         setShowAdminSetupForm(true);
         if (cleanPass.length >= 4) setBootMasterPass(cleanPass);
@@ -1166,7 +1159,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const isAdminSetupVisible =
     isAdminMode &&
     !isCheckingAdminBootstrap &&
-    ((showAdminSetupForm && needsAdminSetup) || Boolean(setupRecoveryCodes));
+    ((showAdminSetupForm && needsAdminSetup && !cloudBootstrapInitialized) || Boolean(setupRecoveryCodes));
   const bootPassLen = bootMasterPass.trim().length;
   const bootStrengthRatio = Math.min(100, Math.round((bootPassLen / 8) * 100));
   const lockoutPct = Math.max(0, Math.min(100, Math.round((lockoutSec / lockoutTotalSec) * 100)));
@@ -1221,42 +1214,42 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         />
       </div>
 
-      {/* المنصة المركزية المعمارية الموحدة (ملء الشاشة على الجوال ومركز معماري على الكمبيوتر) */}
-      <div className="relative z-10 min-h-[100dvh] w-full flex items-stretch sm:items-center justify-center p-0 sm:p-6 lg:p-8 xl:p-10">
+      {/* المنصة المركزية المعمارية الموحدة (ملء الشاشة على الجوال وجناحان متكاملان على الايباد واللابتوب) */}
+      <div className="relative z-10 min-h-[100dvh] w-full flex items-stretch sm:items-center justify-center p-0 sm:p-5 md:p-6 lg:p-8 xl:p-10">
         <div
-          className={`relative w-full min-h-[100dvh] sm:min-h-0 sm:max-w-[560px] lg:max-w-[1160px] rounded-none sm:rounded-[30px] overflow-hidden border-0 sm:border sm:border-[#DFC2A0]/28 bg-[#07171C] lg:bg-[#FAF7F2] lg:dark:bg-[#141E26] shadow-none sm:shadow-[0_38px_96px_-24px_rgba(2,10,13,0.92),0_0_0_1px_rgba(223,194,160,0.08)] flex flex-col lg:grid lg:grid-cols-12 lg:items-stretch transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          className={`relative w-full min-h-[100dvh] sm:min-h-0 sm:max-w-[560px] md:max-w-[940px] lg:max-w-[1180px] rounded-none sm:rounded-[30px] overflow-hidden border-0 sm:border sm:border-[#DFC2A0]/32 bg-[#07171C] md:bg-[#FAF7F2] md:dark:bg-[#141E26] shadow-none sm:shadow-[0_38px_96px_-24px_rgba(2,10,13,0.92),0_0_0_1px_rgba(223,194,160,0.1)] flex flex-col md:grid md:grid-cols-12 md:items-stretch transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
             isRevealed ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-2 scale-[0.985]'
           }`}
         >
           {/* ================================================================= */}
           {/* الجناح الأيمن: تجربة الجوال الأصلية + ملاذ الدخول العاجي المنحوت   */}
           {/* ================================================================= */}
-          <div className="lg:col-span-5 relative flex-1 flex flex-col justify-between bg-[#07171C] lg:bg-[#FAF7F2] lg:dark:bg-[#141E26] lg:login-linen-texture overflow-hidden">
-            {/* خط تاج ذهبي نحاسي أعلى جناح الدخول على الكمبيوتر */}
+          <div className="md:col-span-6 lg:col-span-5 relative flex-1 flex flex-col justify-between bg-[#07171C] md:bg-[#FAF7F2] md:dark:bg-[#141E26] md:login-linen-texture overflow-hidden">
+            {/* خط تاج ذهبي نحاسي أعلى جناح الدخول على الايباد والكمبيوتر */}
             <div
-              className="hidden lg:block h-[3px] w-full bg-gradient-to-l from-[#B68B59] via-[#E5CCA8] to-[#B68B59] shrink-0"
+              className="hidden md:block h-[3px] w-full bg-gradient-to-l from-[#B68B59] via-[#E5CCA8] to-[#B68B59] shrink-0"
               aria-hidden="true"
             />
 
             {/* =============================================================== */}
-            {/* المشهد السينمائي الكامل لدار «غُرزة» على الجوال والتابلت        */}
+            {/* المشهد السينمائي الكامل لدار «غُرزة» على الجوال                 */}
             {/* =============================================================== */}
-            <div className="ghorzah-login-mobile-hero lg:hidden relative min-h-[162px] sm:min-h-[268px] pt-[max(0.65rem,env(safe-area-inset-top))] sm:pt-[max(1rem,env(safe-area-inset-top))] pb-10 sm:pb-14 px-5 flex flex-col justify-between overflow-hidden bg-[#07171C] shrink-0">
-              {/* صورة دار التفصيل بحركة عمق هادئة */}
+            <div className="ghorzah-login-mobile-hero md:hidden relative min-h-[188px] sm:min-h-[278px] pt-[max(0.65rem,env(safe-area-inset-top))] sm:pt-[max(1rem,env(safe-area-inset-top))] pb-10 sm:pb-14 px-5 flex flex-col justify-between overflow-hidden bg-[#07171C] shrink-0">
+              {/* صورة دار التفصيل بحركة عمق هادئة ووضوح فائق */}
               <img
                 src={luxuryAtelierEditorialImg}
                 alt="دار غرزة للتفصيل"
                 referrerPolicy="no-referrer"
-                className="absolute inset-0 w-full h-full object-cover object-[50%_22%] opacity-62 contrast-[1.04] login-ken-burns"
+                className="atelier-photo-crisp absolute inset-0 w-full h-full object-cover object-[50%_18%] opacity-82 contrast-[1.05] login-ken-burns"
               />
 
-              {/* تدرج سينمائي بترولي عميق لضمان تباين فائق للنصوص والشعار */}
+              {/* تدرج سينمائي بترولي متوازن يحافظ على وضوح الصورة وتباين الشعار */}
               <div
                 className="absolute inset-0"
                 aria-hidden="true"
                 style={{
                   background:
-                    'linear-gradient(180deg, rgba(20,30,38,0.68) 0%, rgba(30,43,51,0.44) 46%, rgba(20,30,38,0.94) 100%)',
+                    'linear-gradient(180deg, rgba(14,27,34,0.56) 0%, rgba(20,38,46,0.34) 46%, rgba(12,24,31,0.92) 100%)',
                 }}
               />
 
@@ -1387,13 +1380,13 @@ export const LoginModal: React.FC<LoginModalProps> = ({
             {/* الورقة العاجية الصاعدة المنحوتة (Bottom Sheet أصيل على الجوال)  */}
             {/* =============================================================== */}
             <div
-              className={`relative z-10 flex-1 flex flex-col justify-between -mt-7 sm:-mt-8 lg:mt-0 rounded-t-[28px] sm:rounded-t-[32px] lg:rounded-none bg-[#FAF7F2] dark:bg-[#141E26] login-linen-texture border-t border-[#DFC2A0]/65 dark:border-[#345E67] lg:border-t-0 shadow-[0_-22px_48px_-14px_rgba(2,10,13,0.78)] lg:shadow-none px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8 sm:pt-5 sm:pb-7 lg:px-9 lg:py-8 ${
-                isRevealed ? 'login-mobile-sheet-rise lg:animate-none' : 'opacity-0'
+              className={`relative z-10 flex-1 flex flex-col justify-between -mt-7 sm:-mt-8 md:mt-0 rounded-t-[28px] sm:rounded-t-[32px] md:rounded-none bg-[#FAF7F2] dark:bg-[#141E26] login-linen-texture border-t border-[#DFC2A0]/65 dark:border-[#345E67] md:border-t-0 shadow-[0_-22px_48px_-14px_rgba(2,10,13,0.78)] md:shadow-none px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8 sm:pt-5 sm:pb-7 md:px-7 md:py-7 lg:px-9 lg:py-8 ${
+                isRevealed ? 'login-mobile-sheet-rise md:animate-none' : 'opacity-0'
               }`}
             >
               {/* زخرفة مقبض الورقة الذهبية الأنيقة للجوال */}
               <div
-                className="lg:hidden flex items-center justify-center gap-2 mb-2.5 sm:mb-4"
+                className="md:hidden flex items-center justify-center gap-2 mb-2.5 sm:mb-4"
                 aria-hidden="true"
               >
                 <span className="w-7 h-[3px] rounded-full bg-[#DDD0BA] dark:bg-[#345E67]" />
@@ -1401,9 +1394,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 <span className="w-7 h-[3px] rounded-full bg-[#DDD0BA] dark:bg-[#345E67]" />
               </div>
 
-              {/* الترويسة العلوية على الكمبيوتر */}
+              {/* الترويسة العلوية على الايباد والكمبيوتر */}
               <header
-                className={`hidden lg:flex items-center justify-between gap-3 pb-5 border-b border-[#E8DFCE] dark:border-[#345E67] ${
+                className={`hidden md:flex items-center justify-between gap-3 pb-5 border-b border-[#E8DFCE] dark:border-[#345E67] ${
                   isRevealed ? 'login-stagger-1' : 'opacity-0'
                 }`}
               >
@@ -1438,14 +1431,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               </header>
 
               {/* محور النموذج */}
-              <main className="w-full my-auto py-1 sm:py-3 lg:py-6">
+              <main className="w-full my-auto py-1 sm:py-3 md:py-5 lg:py-6">
                 {/* العنوان الترحيبي */}
                 <div
                   className={`mb-4 sm:mb-5 text-right ${
                     isRevealed ? 'login-stagger-2' : 'opacity-0'
                   }`}
                 >
-                  <div className="hidden lg:flex items-center gap-2 mb-2.5" aria-hidden="true">
+                  <div className="hidden md:flex items-center gap-2 mb-2.5" aria-hidden="true">
                     <span className="w-7 h-[1.5px] bg-[#C6A276] dark:bg-[#E08A3C]" />
                     <span className="w-1.5 h-1.5 rotate-45 bg-[#B68B59] dark:bg-[#F0A85E]" />
                   </div>
@@ -1512,11 +1505,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     aria-selected={isAdminMode}
                     onClick={() => {
                       setIsAdminMode(true);
-                      setShowAdminSetupForm(needsAdminSetup);
+                      setShowAdminSetupForm(needsAdminSetup && !cloudBootstrapInitialized);
                       setErrorMsg('');
                       setAdminErrorMsg('');
                       setAdminSuccessMsg('');
                       setCapsLockOn(false);
+                      if (!isCheckingAdminBootstrap && !setupRecoveryCodes) {
+                        void refreshAdminBootstrapStatus();
+                      }
                     }}
                     className={`relative z-10 min-h-[46px] lg:min-h-[40px] px-3 font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap rounded-xl active:scale-[0.99] ${
                       isAdminMode ? 'text-[#FBF3E2]' : 'text-[#596366] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5]'
@@ -1954,7 +1950,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       isRevealed ? 'login-stagger-4' : 'opacity-0'
                     }`}
                   >
-                    {isOnline && !isTempBypassHost && (
+                    {isOnline && (
                       <div
                         className={`p-3 rounded-2xl border text-[11px] leading-relaxed space-y-2 ${
                           isAdminGoogleUser(firebaseUser)
@@ -2002,7 +1998,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           <AlertCircle className="w-4 h-4 text-[#C24554] dark:text-[#E87E8B] shrink-0" />
                           <span>{adminErrorMsg}</span>
                         </div>
-                        {unauthorizedDomainHost && !isTempBypassHost && (
+                        {unauthorizedDomainHost && (
                           <div className="pt-2 border-t border-[#F1CDD1]/80 dark:border-[#8C453E]/60 space-y-2 text-[11px] text-[#6E1F2A] dark:text-[#F7E7E1]">
                             <p className="leading-relaxed">
                               لحماية التعيين الأولي عبر جميع الأجهزة، أضف هذا النطاق في{' '}
@@ -2308,7 +2304,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       </div>
                     )}
 
-                    {cloudCheckFailed && !hasLocalAdminVault && !isTempBypassHost && (
+                    {cloudCheckFailed && !hasLocalAdminVault && (
                       <div className="p-4 rounded-2xl bg-[#FDF7EC] dark:bg-[#2F2614]/80 border border-[#E7CFA1] dark:border-[#A65C1B] text-[#5C431C] dark:text-[#F2F4F5] text-xs leading-relaxed space-y-3 atelier-fade-slide">
                         <div className="flex items-start gap-2.5">
                           <ShieldAlert className="w-4 h-4 text-[#9E7438] dark:text-[#F0A85E] shrink-0 mt-0.5" />
@@ -2333,7 +2329,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       </div>
                     )}
 
-                    {localOnlyUnsynced && hasLocalAdminVault && !isTempBypassHost && (
+                    {localOnlyUnsynced && hasLocalAdminVault && (
                       <div className="p-3.5 rounded-2xl bg-[#FDF7EC] dark:bg-[#2F2614]/80 border border-[#E7CFA1] dark:border-[#A65C1B] text-[#5C431C] dark:text-[#F2F4F5] text-[11px] leading-relaxed flex flex-col gap-2 atelier-fade-slide">
                         <div className="flex items-start gap-2">
                           <ShieldAlert className="w-4 h-4 text-[#9E7438] dark:text-[#F0A85E] shrink-0 mt-0.5" />
@@ -2362,7 +2358,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       </div>
                     )}
 
-                    {!hasLocalAdminVault && !cloudCheckFailed && !isTempBypassHost && (cloudBootstrapInitialized || !backendAvailable) && (
+                    {!hasLocalAdminVault && !cloudCheckFailed && (cloudBootstrapInitialized || !backendAvailable) && (
                       <div className="p-3 rounded-2xl bg-[#F4EEE3] dark:bg-[#244951] border border-[#DFD4C0] dark:border-[#345E67] text-[#4B4439] dark:text-[#A9B7C0] text-[11px] leading-relaxed flex flex-col gap-2">
                         <div>
                           <span className="font-bold text-[#0E2C33] dark:text-[#F2F4F5]">
@@ -2390,7 +2386,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       </div>
                     )}
 
-                    {unauthorizedDomainHost && !isAdminSetupVisible && !isTempBypassHost && (
+                    {unauthorizedDomainHost && !isAdminSetupVisible && (
                       <div className="p-3.5 rounded-2xl bg-[#FDF3F4] dark:bg-[#3A1B1A]/80 border border-[#F1CDD1] dark:border-[#8C453E] text-[#6E1F2A] dark:text-[#F7E7E1] text-[11px] space-y-2 atelier-fade-slide">
                         <p className="leading-relaxed">
                           لتفعيل التحقق السحابي على هذا الرابط، أضف النطاق التالي في{' '}
@@ -2779,7 +2775,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               </main>
 
               {/* تذييل الثقة الهادئ وروابط الخصوصية والشروط */}
-              <footer className="mt-5 lg:mt-0 pt-4 border-t border-[#E8DFCE] dark:border-[#345E67] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5B6569] dark:text-[#A9B7C0]">
+              <footer className="mt-5 md:mt-0 pt-4 border-t border-[#E8DFCE] dark:border-[#345E67] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5B6569] dark:text-[#A9B7C0]">
                 <span className="inline-flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-[#264B53] dark:text-[#A9B7C0] shrink-0" />
                   <span>اتصال مشفر وجلسة محمية</span>
@@ -2805,8 +2801,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
               {/* نافذة مساعدة نسيان كلمة المرور (ورقة أصلية ناعمة على الجوال) */}
               {showForgotHelp && (
-                <div className="absolute inset-0 rounded-t-[32px] lg:rounded-none bg-[#FAF7F2] dark:bg-[#141E26] z-30 px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-9 flex flex-col justify-between text-right atelier-fade-slide">
-                  <div className="lg:hidden flex items-center justify-center gap-2 mb-3" aria-hidden="true">
+                <div className="absolute inset-0 rounded-t-[32px] md:rounded-none bg-[#FAF7F2] dark:bg-[#141E26] z-30 px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-9 flex flex-col justify-between text-right atelier-fade-slide">
+                  <div className="md:hidden flex items-center justify-center gap-2 mb-3" aria-hidden="true">
                     <span className="w-7 h-[3px] rounded-full bg-[#DDD0BA] dark:bg-[#345E67]" />
                     <span className="w-1.5 h-1.5 rotate-45 bg-[#B68B59] dark:bg-[#E08A3C]" />
                     <span className="w-7 h-[3px] rounded-full bg-[#DDD0BA] dark:bg-[#345E67]" />
@@ -2880,7 +2876,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   role="dialog"
                   aria-modal="true"
                   aria-label={legalDocModal === 'privacy' ? 'سياسة الخصوصية' : 'شروط الاستخدام'}
-                  className="absolute inset-0 rounded-t-[32px] lg:rounded-none bg-[#FAF7F2] dark:bg-[#141E26] z-30 px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-8 flex flex-col justify-between text-right atelier-fade-slide overflow-hidden"
+                  className="absolute inset-0 rounded-t-[32px] md:rounded-none bg-[#FAF7F2] dark:bg-[#141E26] z-30 px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-8 flex flex-col justify-between text-right atelier-fade-slide overflow-hidden"
                 >
                   <div className="flex items-center justify-between border-b border-[#DDD0B8] dark:border-[#345E67] pb-3.5 shrink-0">
                     <div className="flex items-center gap-2.5">

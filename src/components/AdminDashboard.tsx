@@ -76,7 +76,6 @@ import {
   auth,
   FirebaseUser,
   isAdminGoogleUser,
-  isTemporaryNetlifyBypassHost,
   signInWithGooglePopup,
   signOutFirebase,
   subscribeToFirebaseAuth
@@ -209,7 +208,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onLoginAsUser,
   onStartSimulation
 }) => {
-  const isTempBypassHost = isTemporaryNetlifyBypassHost();
   const hasStaleUnconfiguredOfflineSession =
     !getAdminBearerToken() && isOfflineAdminSessionActive() && !hasAnyOfflineAdminConfigured();
   if (hasStaleUnconfiguredOfflineSession) {
@@ -1968,9 +1966,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   const handleConnectGoogleCloudVault = async () => {
-    if (isTempBypassHost) {
-      return;
-    }
     setIsVaultSyncing(true);
     try {
       const res = await signInWithGooglePopup();

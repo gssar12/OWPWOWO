@@ -40,6 +40,7 @@ import { Button, EmptyState, MoneyDisplay, StatCard, GhurzahAlertBadge } from '.
 import {
   Atelier3DShears,
   AtelierCornerCrests,
+  AtelierSilkThreadArc,
   AtelierStageCrest,
   BespokeGarmentSilhouette,
 } from './ui/AtelierCraftVectors';
@@ -563,110 +564,122 @@ const DashboardComponent: React.FC<DashboardProps> = ({
     <div className="space-y-4 sm:space-y-5 pb-16 overflow-x-hidden select-text">
 
       {/* ======================================================================= */}
-      {/* 1. ترويسة هادئة و3 إجراءات سريعة فقط (بدون أرقام مكررة)                 */}
+      {/* 1. ترويسة الدار الملكية + نافذة العرض 4K الواضحة و3 إجراءات سريعة       */}
       {/* ======================================================================= */}
       <section
         aria-label="ترحيب المشغل والإجراءات السريعة"
-        className="ghorzah-hero-depth relative rounded-[22px] sm:rounded-[26px] overflow-hidden bg-[#141E26] border border-[#F0A85E]/44 ring-1 ring-inset ring-[#F0A85E]/16 px-4 py-5 sm:px-8 sm:py-8 lg:px-10 lg:py-9 min-h-[158px] sm:min-h-[192px] flex items-center text-white atelier-fade-slide motion-reduce:animate-none"
+        className="atelier-royal-stage group relative rounded-[22px] sm:rounded-[28px] overflow-hidden border border-[#F0A85E]/48 ring-1 ring-inset ring-[#F0A85E]/20 text-white atelier-fade-slide motion-reduce:animate-none"
       >
-        <img
-          src={atelierHeroBg}
-          alt=""
-          loading="eager"
-          decoding={isImagePreloaded(atelierHeroBg) ? 'sync' : 'async'}
-          className={`${isImagePreloaded(atelierHeroBg) ? '' : 'atelier-hero-backdrop-settle '}absolute inset-0 w-full h-full object-cover object-left pointer-events-none opacity-100 brightness-[1.04] contrast-[1.05] saturate-[1.05]`}
-          aria-hidden="true"
-        />
-        <div
-          className="absolute inset-0 bg-gradient-to-l from-[#141E26]/92 via-[#1E2B33]/68 to-[#244951]/20 pointer-events-none"
-          aria-hidden="true"
-        />
-        <div
-          className="absolute inset-0 bg-gradient-to-b from-[#141E26]/22 via-transparent to-[#141E26]/45 pointer-events-none"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute -top-24 left-6 w-80 h-80 rounded-full"
-          style={{ background: 'radial-gradient(circle, rgba(224,138,60,0.16) 0%, transparent 70%)' }}
-          aria-hidden="true"
-        />
-        <div className="absolute inset-0 atelier-silk-grid pointer-events-none opacity-10" aria-hidden="true" />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] bg-gradient-to-l from-transparent via-[#F0A85E]/85 to-transparent"
+          className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] z-30 atelier-gold-hairline opacity-95"
         />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-[8px] rounded-[15px] sm:rounded-[17px] border border-[#F0A85E]/26"
-        />
-        <AtelierCornerCrests tone="gold" className="hidden sm:block inset-3 opacity-80" />
 
-        <div className="relative z-10 w-full flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
-          <div className="space-y-1.5 sm:space-y-2.5 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap text-xs sm:text-[13px]">
-              <span className="text-[#F0A85E] font-extrabold tracking-normal drop-shadow-[0_1px_3px_rgba(20,30,38,0.85)]">
-                {timeGreeting}
-              </span>
-              <span className="text-[#F0A85E]/55 font-bold" aria-hidden="true">·</span>
-              <span className="text-[#FFFFFF] font-bold inline-flex items-center gap-1.5 tabular-nums drop-shadow-[0_1px_3px_rgba(20,30,38,0.85)]">
-                <Calendar className="w-3.5 h-3.5 stroke-[2.1] text-[#F0A85E] shrink-0" />
-                <span>{todayFormatted}</span>
-              </span>
+        <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
+          {/* العمود التحريري الأيمن: الترحيب واسم الدار والإجراءات السريعة */}
+          <div className="order-2 md:order-1 md:col-span-7 lg:col-span-7 relative px-4 py-5 sm:px-7 sm:py-7 lg:px-9 lg:py-8 flex flex-col justify-center gap-4 sm:gap-5 min-w-0">
+            <div
+              className="pointer-events-none absolute -top-24 -right-10 w-80 h-80 rounded-full"
+              style={{ background: 'radial-gradient(circle, rgba(240,168,94,0.17) 0%, transparent 70%)' }}
+              aria-hidden="true"
+            />
+            <div className="absolute inset-0 atelier-silk-grid pointer-events-none opacity-[0.09]" aria-hidden="true" />
+            <AtelierSilkThreadArc className="pointer-events-none absolute inset-x-0 bottom-0 h-20 opacity-35" />
+
+            <div className="relative z-10 space-y-2 sm:space-y-2.5 min-w-0">
+              <div className="flex items-center gap-2 flex-wrap text-xs sm:text-[13px]">
+                <span className="w-5 h-[1.5px] bg-[#E08A3C] rounded-full hidden sm:inline-block" aria-hidden="true" />
+                <span className="text-[#F4BC78] font-extrabold tracking-normal">
+                  {timeGreeting}
+                </span>
+                <span className="text-[#F0A85E]/55 font-bold" aria-hidden="true">·</span>
+                <span className="text-[#F7F3EA] font-bold inline-flex items-center gap-1.5 tabular-nums">
+                  <Calendar className="w-3.5 h-3.5 stroke-[2.1] text-[#F0A85E] shrink-0" />
+                  <span>{todayFormatted}</span>
+                </span>
+              </div>
+
+              <h1 className="text-xl sm:text-[27px] lg:text-[32px] font-black tracking-tight text-[#FFFDF8] leading-snug text-balance break-words drop-shadow-[0_2px_10px_rgba(7,17,22,0.55)]">
+                {shop?.name || 'لوحة إدارة المشغل'}
+              </h1>
+
+              <p className="text-xs sm:text-[14.5px] font-medium text-[#D8E4EA] leading-relaxed max-w-xl">
+                ملخص عمل اليوم وأهم الطلبات التي تحتاج متابعتك الآن
+              </p>
             </div>
 
-            <h1 className="text-xl sm:text-[26px] lg:text-[29px] font-black tracking-tight text-white leading-snug text-balance break-words drop-shadow-[0_2px_8px_rgba(20,30,38,0.75)]">
-              {shop?.name || 'لوحة إدارة المشغل'}
-            </h1>
-
-            <p className="text-xs sm:text-[14.5px] font-semibold text-[#E4EAEF] leading-relaxed max-w-xl drop-shadow-[0_1px_4px_rgba(20,30,38,0.75)]">
-              ملخص عمل اليوم وأهم الطلبات التي تحتاج متابعتك الآن
-            </p>
-          </div>
-
-          {/* 3 إجراءات سريعة فقط: طلب جديد، عميل جديد، تسجيل دفعة */}
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2 sm:gap-3 pt-0.5 lg:pt-0 w-full lg:w-auto shrink-0">
-            <button
-              type="button"
-              id="btn-dashboard-new-order"
-              onMouseEnter={() => preloadModal('thobe')}
-              onFocus={() => preloadModal('thobe')}
-              onClick={() => {
-                playAtelierSound('snip');
-                onOpenNewOrder();
-              }}
-              className="group/btn relative overflow-hidden col-span-2 sm:col-span-1 btn-new-order flex items-center justify-center gap-2 px-5 sm:px-6 py-2.5 text-[13.5px] sm:text-sm cursor-pointer min-h-[46px] whitespace-nowrap"
-            >
-              <Scissors className="relative z-[2] w-[17px] h-[17px] stroke-[1.85] text-[#FFFFFF] shrink-0 transition-transform duration-150 group-hover/btn:-rotate-6" />
-              <span className="relative z-[2]">طلب جديد</span>
-            </button>
-
-            <button
-              type="button"
-              id="btn-dashboard-new-client"
-              onClick={() => {
-                playAtelierSound('pop');
-                onOpenNewClient();
-              }}
-              className="group/btn ghorzah-hero-btn-secondary relative overflow-hidden min-w-0 flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 bg-gradient-to-b from-[#264B53]/95 to-[#1E2B33]/95 hover:from-[#264B53] hover:to-[#1E2B33] text-[#FFFFFF] border border-[#345E67]/85 hover:border-[#F0A85E]/65 rounded-[12px] text-[12.5px] sm:text-[13px] font-bold transition-[background-color,border-color,transform] duration-150 motion-reduce:transition-none cursor-pointer min-h-[44px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C]"
-            >
-              <UserPlus className="relative z-[1] w-[16px] h-[16px] sm:w-[17px] sm:h-[17px] stroke-[1.85] text-[#F0A85E] shrink-0" />
-              <span className="relative z-[1] truncate">عميل جديد</span>
-            </button>
-
-            {onOpenQuickPos && (
+            {/* 3 إجراءات سريعة فقط: طلب جديد، عميل جديد، تسجيل دفعة */}
+            <div className="relative z-10 grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2 sm:gap-3 pt-1 w-full">
               <button
                 type="button"
-                id="btn-dashboard-quick-pos"
+                id="btn-dashboard-new-order"
+                onMouseEnter={() => preloadModal('thobe')}
+                onFocus={() => preloadModal('thobe')}
                 onClick={() => {
-                  playAtelierSound('cash');
-                  onOpenQuickPos();
+                  playAtelierSound('snip');
+                  onOpenNewOrder();
                 }}
-                className="group/btn ghorzah-hero-btn-secondary relative overflow-hidden min-w-0 flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 bg-gradient-to-b from-[#264B53]/95 to-[#1E2B33]/95 hover:from-[#264B53] hover:to-[#1E2B33] text-[#FFFFFF] border border-[#345E67]/85 hover:border-[#F0A85E]/65 rounded-[12px] text-[12.5px] sm:text-[13px] font-bold transition-[background-color,border-color,transform] duration-150 motion-reduce:transition-none cursor-pointer min-h-[44px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C]"
+                className="group/btn relative overflow-hidden col-span-2 sm:col-span-1 btn-new-order flex items-center justify-center gap-2 px-5 sm:px-6 py-2.5 text-[13.5px] sm:text-sm cursor-pointer min-h-[46px] whitespace-nowrap"
               >
-                <Receipt className="relative z-[1] w-[16px] h-[16px] sm:w-[17px] sm:h-[17px] stroke-[1.85] text-[#F0A85E] shrink-0" />
-                <span className="relative z-[1] truncate">تسجيل دفعة</span>
+                <Scissors className="relative z-[2] w-[17px] h-[17px] stroke-[1.85] text-[#FFFFFF] shrink-0 transition-transform duration-150 group-hover/btn:-rotate-6" />
+                <span className="relative z-[2]">طلب جديد</span>
               </button>
-            )}
+
+              <button
+                type="button"
+                id="btn-dashboard-new-client"
+                onClick={() => {
+                  playAtelierSound('pop');
+                  onOpenNewClient();
+                }}
+                className="group/btn ghorzah-hero-btn-secondary relative overflow-hidden min-w-0 flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 bg-gradient-to-b from-[#264B53]/95 to-[#162B33]/95 hover:from-[#2E5963] hover:to-[#1B343D] text-[#FFFFFF] border border-[#F0A85E]/32 hover:border-[#F0A85E]/70 rounded-[12px] text-[12.5px] sm:text-[13px] font-bold transition-[background-color,border-color,transform] duration-150 motion-reduce:transition-none cursor-pointer min-h-[44px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C]"
+              >
+                <UserPlus className="relative z-[1] w-[16px] h-[16px] sm:w-[17px] sm:h-[17px] stroke-[1.85] text-[#F0A85E] shrink-0" />
+                <span className="relative z-[1] truncate">عميل جديد</span>
+              </button>
+
+              {onOpenQuickPos && (
+                <button
+                  type="button"
+                  id="btn-dashboard-quick-pos"
+                  onClick={() => {
+                    playAtelierSound('cash');
+                    onOpenQuickPos();
+                  }}
+                  className="group/btn ghorzah-hero-btn-secondary relative overflow-hidden min-w-0 flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 bg-gradient-to-b from-[#264B53]/95 to-[#162B33]/95 hover:from-[#2E5963] hover:to-[#1B343D] text-[#FFFFFF] border border-[#F0A85E]/32 hover:border-[#F0A85E]/70 rounded-[12px] text-[12.5px] sm:text-[13px] font-bold transition-[background-color,border-color,transform] duration-150 motion-reduce:transition-none cursor-pointer min-h-[44px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C]"
+                >
+                  <Receipt className="relative z-[1] w-[16px] h-[16px] sm:w-[17px] sm:h-[17px] stroke-[1.85] text-[#F0A85E] shrink-0" />
+                  <span className="relative z-[1] truncate">تسجيل دفعة</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* نافذة العرض الفوتوغرافي 4K غير المقصوصة (واضحة بالكامل على الايباد واللابتوب والجوال) */}
+          <div className="order-1 md:order-2 md:col-span-5 lg:col-span-5 atelier-gallery-stage relative aspect-[16/9] md:aspect-auto md:min-h-[234px] lg:min-h-[258px] xl:min-h-[272px] overflow-hidden shrink-0">
+            <img
+              src={atelierHeroBg}
+              alt="مشهد حصري لدار غُرزة للتفصيل الرجالي الفاخر"
+              loading="eager"
+              decoding={isImagePreloaded(atelierHeroBg) ? 'sync' : 'async'}
+              referrerPolicy="no-referrer"
+              className={`${isImagePreloaded(atelierHeroBg) ? '' : 'atelier-hero-backdrop-settle '}atelier-photo-crisp w-full h-full object-cover object-center group-hover:scale-[1.03]`}
+            />
+            {/* تلاشي ناعم جداً على الحافة اليمنى فقط لدمج الصورة بالخلفية البترولية بدون تعتيم المشهد */}
+            <div
+              className="hidden md:block absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-[#18333C] via-[#18333C]/48 to-transparent pointer-events-none"
+              aria-hidden="true"
+            />
+            <div
+              className="md:hidden absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#10222A] via-[#10222A]/45 to-transparent pointer-events-none"
+              aria-hidden="true"
+            />
+            <div
+              className="absolute inset-0 bg-gradient-to-t from-[#0D1E25]/22 via-transparent to-[#0D1E25]/08 pointer-events-none"
+              aria-hidden="true"
+            />
+            <span aria-hidden="true" className="atelier-gallery-mat z-10" />
+            <AtelierCornerCrests tone="gold" className="inset-2.5 opacity-90 z-20" />
           </div>
         </div>
       </section>
@@ -845,7 +858,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
       </section>
 
       {/* ======================================================================= */}
-      {/* 2.5 معرض الدار البصري السريع (بوابات 4K لأقسام المشغل الرئيسية)        */}
+      {/* 2.5 معرض الدار البصري الفاخر (بطاقات Lookbook 4K متناسقة الأبعاد)       */}
       {/* ======================================================================= */}
       <section aria-label="أقسام الدار السريعة">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -857,7 +870,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
               metric: `${activeOrders.length} طلب جارٍ`,
               img: coutureThobeImg,
               alt: 'ثوب سعودي رجالي فاخر',
-              pos: 'object-left',
+              pos: 'object-center',
               onPreload: () => preloadModal('thobe'),
               onClick: () => {
                 playAtelierSound('snip');
@@ -871,7 +884,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
               metric: 'ثوب · يلق · بدلة',
               img: coutureSuitImg,
               alt: 'بدلة رجالية مفصلة فاخرة',
-              pos: 'object-[50%_22%]',
+              pos: 'object-[50%_20%]',
               onPreload: () => preloadTabChunk('customizer'),
               onClick: () => {
                 playAtelierSound('softTap');
@@ -885,7 +898,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
               metric: `${totalFabricsCount} صنف مسجل`,
               img: fabricVaultImg,
               alt: 'خزانة أقمشة فاخرة مرتبة',
-              pos: 'object-left',
+              pos: 'object-center',
               onPreload: () => preloadTabChunk('inventory'),
               onClick: () => {
                 playAtelierSound('softTap');
@@ -900,7 +913,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
               metric: `${clients.length} عميل محفوظ`,
               img: clientsSalonImg,
               alt: 'صالون قياس كبار الشخصيات',
-              pos: 'object-left',
+              pos: 'object-center',
               onPreload: () => preloadTabChunk('clients'),
               onClick: () => {
                 playAtelierSound('softTap');
@@ -915,43 +928,45 @@ const DashboardComponent: React.FC<DashboardProps> = ({
               onMouseEnter={card.onPreload}
               onFocus={card.onPreload}
               onClick={card.onClick}
-              className="group relative overflow-hidden rounded-[20px] border border-[#DECDA6] dark:border-[#345E67] hover:border-[#E08A3C] dark:hover:border-[#F0A85E]/80 bg-[#141E26] text-right h-[126px] sm:h-[148px] p-3.5 sm:p-4 flex flex-col justify-between shadow-[inset_0_1px_0_rgba(240,168,94,0.2),0_12px_28px_-14px_rgba(14,24,30,0.48)] hover:shadow-[inset_0_1px_0_rgba(240,168,94,0.34),0_20px_38px_-14px_rgba(14,24,30,0.72)] hover:-translate-y-0.5 active:scale-[0.985] motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 transition-[transform,border-color,box-shadow] duration-180 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C]"
+              className="atelier-lookbook-card atelier-hover-sheen group rounded-[20px] sm:rounded-[22px] border border-[#DECDA6] dark:border-[#345E67] hover:border-[#E08A3C] dark:hover:border-[#F0A85E]/80 text-right flex flex-col active:scale-[0.985] motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C]"
             >
-              <img
-                src={card.img}
-                alt={card.alt}
-                loading="eager"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                className={`pointer-events-none absolute inset-0 w-full h-full object-cover ${card.pos} brightness-[0.95] contrast-[1.06] transition-transform duration-450 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]`}
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141E26]/95 via-[#141E26]/48 to-[#141E26]/18"
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute top-0 inset-x-5 h-[1.5px] bg-gradient-to-l from-transparent via-[#F0A85E]/85 to-transparent opacity-65 group-hover:opacity-100 transition-opacity duration-200"
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-2 rounded-[13px] border border-[#F0A85E]/22 group-hover:border-[#F0A85E]/50 transition-colors duration-200"
-              />
+              {/* مسرح الصورة 4K بنسبة 16:10 المثالية لمنع الطي أو القص على الايباد واللابتوب */}
+              <div className="atelier-gallery-stage relative w-full aspect-[16/10] overflow-hidden shrink-0">
+                <img
+                  src={card.img}
+                  alt={card.alt}
+                  loading="eager"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className={`atelier-photo-crisp w-full h-full object-cover ${card.pos} group-hover:scale-[1.06]`}
+                />
+                {/* تدرج خفيف جداً أسفل الحافة فقط مع الحفاظ على سطوع الصورة بالكامل */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#0D1E25]/62 via-[#0D1E25]/18 to-transparent"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 inset-x-5 h-[1.5px] atelier-gold-hairline opacity-70 group-hover:opacity-100 transition-opacity duration-200"
+                />
+                <span aria-hidden="true" className="atelier-gallery-mat" />
 
-              <div className="relative z-10 flex items-center justify-between gap-2">
-                <span className="text-[11px] font-bold text-[#F0A85E] tracking-wide drop-shadow-[0_1px_3px_rgba(14,24,30,0.9)] truncate">
-                  {card.kicker}
-                </span>
-                <span className="w-7 h-7 rounded-lg bg-[#141E26]/72 backdrop-blur-sm border border-[#F0A85E]/38 flex items-center justify-center text-[#F0A85E] shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5">
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                </span>
+                <div className="absolute bottom-2.5 inset-x-3 z-10 flex items-center justify-between gap-2">
+                  <span className="text-[10.5px] sm:text-[11px] font-bold text-[#F7DFBA] tracking-wide drop-shadow-[0_1px_4px_rgba(7,17,22,0.9)] truncate">
+                    {card.kicker}
+                  </span>
+                  <span className="w-7 h-7 rounded-lg bg-[#0D1E25]/78 backdrop-blur-sm border border-[#F0A85E]/45 flex items-center justify-center text-[#F4BC78] shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5">
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                  </span>
+                </div>
               </div>
 
-              <div className="relative z-10 space-y-0.5 min-w-0">
-                <div className="text-sm sm:text-[15.5px] font-black text-white leading-snug drop-shadow-[0_2px_6px_rgba(14,24,30,0.85)] truncate">
+              {/* لوحة البيانات التحريرية النظيفة أسفل الصورة */}
+              <div className="relative px-3.5 py-3 sm:px-4 sm:py-3.5 flex flex-col justify-between gap-0.5 min-w-0 flex-1">
+                <div className="text-[13.5px] sm:text-[15.5px] font-black text-[#1E2B33] dark:text-[#F8F4EC] group-hover:text-[#244951] dark:group-hover:text-[#F4BC78] transition-colors leading-snug truncate">
                   {card.title}
                 </div>
-                <div className="text-[11.5px] font-semibold text-[#D6E1E7] tabular-nums drop-shadow-[0_1px_3px_rgba(14,24,30,0.85)] truncate">
+                <div className="text-[11.5px] sm:text-xs font-semibold text-[#6F6046] dark:text-[#B2C3CC] tabular-nums truncate">
                   {card.metric}
                 </div>
               </div>

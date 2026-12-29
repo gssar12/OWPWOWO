@@ -1,4 +1,4 @@
-import { doc, getDoc, serverTimestamp, writeBatch } from 'firebase/firestore';
+import { doc, getDocFromServer, serverTimestamp, writeBatch } from 'firebase/firestore';
 import {
   auth,
   db,
@@ -118,7 +118,7 @@ export async function probeCloudAdminBootstrap(): Promise<CloudBootstrapProbeRes
   try {
     await ensureFirestoreNetworkState(true);
     const ref = doc(db, 'platformConfig', 'adminBootstrap');
-    const snap = await withTimeout(getDoc(ref), 8000, 'firestore_admin_bootstrap_get');
+    const snap = await withTimeout(getDocFromServer(ref), 8000, 'firestore_admin_bootstrap_get');
     if (!snap.exists()) {
       return { status: 'not_initialized' };
     }
@@ -272,8 +272,8 @@ export async function pullAdminAuthFromCloud(): Promise<{
   try {
     const [vaultSnap, bootstrapSnap] = await withTimeout(
       Promise.all([
-        getDoc(doc(db, 'platformAdminVault', 'primary')),
-        getDoc(doc(db, 'platformConfig', 'adminBootstrap')),
+        getDocFromServer(doc(db, 'platformAdminVault', 'primary')),
+        getDocFromServer(doc(db, 'platformConfig', 'adminBootstrap')),
       ]),
       8000,
       'firestore_admin_auth_pull'

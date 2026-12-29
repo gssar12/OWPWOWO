@@ -165,7 +165,9 @@ const CustomizerWorkspaceTabComponent: React.FC<CustomizerWorkspaceTabProps> = (
             : coutureThobeImg
         }
         backdropPositionClass={
-          customizerGarment === 'thobe' ? 'object-left' : 'object-[22%_35%]'
+          customizerGarment === 'yalak' || customizerGarment === 'suit'
+            ? 'object-[50%_20%]'
+            : 'object-center'
         }
         backdropAlt="المخصص البصري لتصميم الأزياء في غرزة"
         icon={

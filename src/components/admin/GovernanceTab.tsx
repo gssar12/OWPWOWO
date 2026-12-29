@@ -211,9 +211,9 @@ const DEFAULT_POLICY_FALLBACK: ServerSecurityPolicy = {
   lockoutDurationSeconds: 60,
   adminSessionHours: 24,
   workshopSessionHours: 12,
-  inactivityTimeoutMinutes: 0,
-  minPasswordLength: 4,
-  requireStrongPasswords: false,
+  inactivityTimeoutMinutes: 15,
+  minPasswordLength: 8,
+  requireStrongPasswords: true,
   enforcePreGateLock: false
 };
 
@@ -2418,7 +2418,7 @@ export const GovernanceTab: React.FC<GovernanceTabProps> = ({
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-[#C5CDD2] font-bold">مهلة الخمول قبل القفل التلقائي للشاشة:</span>
                     <span className="text-amber-400 font-bold tabular-nums">
-                      {inactivityMinutes <= 0 ? 'معطّل (مريح)' : `${inactivityMinutes} دقيقة`}
+                      {inactivityMinutes <= 0 ? 'معطّل' : `${inactivityMinutes} دقيقة`}
                     </span>
                   </div>
                   <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
@@ -2437,7 +2437,7 @@ export const GovernanceTab: React.FC<GovernanceTabProps> = ({
                         className="!text-center py-2 px-1 min-h-[42px] sm:min-h-0 tabular-nums font-bold flex flex-col items-center justify-center"
                       >
                         <span>{mins === 0 ? 'معطّل' : `${mins} د`}</span>
-                        {mins === 0 && <span className="text-[9px] text-emerald-400 font-normal">مريح</span>}
+                        {mins === 15 && <span className="text-[9px] text-emerald-400 font-normal">موصى به</span>}
                       </OptionTile>
                     ))}
                   </div>

@@ -69,17 +69,24 @@ function getFirebaseWebApiKey(): string {
   return '';
 }
 
+const PLATFORM_ADMIN_EMAILS = new Set([
+  'gssar982@gmail.com',
+  'xxgssar123@gmail.com',
+  'imamal.nawawi.mosque@gmail.com',
+  'asem0177556@gmail.com',
+]);
+
 interface VerifiedCaller {
   subjectId: string;
-  roleOverride?: WorkshopRoleKey;
+  roleOverride: WorkshopRoleKey;
 }
 
 function verifyHmacSessionToken(rawToken: string): VerifiedCaller | null {
   const secret = String(process.env.ADMIN_SESSION_SECRET || '').trim();
-  if (!secret || secret.length < 16) return null;
+  if (!secret || secret.length < 32) return null;
 
-  const prefix = rawToken.startsWith('TK_ADM_')
-    ? 'TK_ADM_'
+  const prefix = rawToken.startsWith('TK_SRV_')
+    ? 'TK_SRV_'
     : rawToken.startsWith('TK_WKS_')
       ? 'TK_WKS_'
       : '';
@@ -90,16 +97,16 @@ function verifyHmacSessionToken(rawToken: string): VerifiedCaller | null {
   if (dotIdx <= 0) return null;
 
   const payloadB64 = body.slice(0, dotIdx);
-  const sigB64 = body.slice(dotIdx + 1);
-  if (!payloadB64 || !sigB64) return null;
+  const providedHmac = body.slice(dotIdx + 1);
+  if (!payloadB64 || !/^[a-f0-9]{64}$/i.test(providedHmac)) return null;
 
-  const expectedSig = crypto
+  const expectedHmac = crypto
     .createHmac('sha256', secret)
     .update(`${prefix}${payloadB64}`)
-    .digest('base64url');
+    .digest('hex');
 
-  const sigBuf = Buffer.from(sigB64);
-  const expectedBuf = Buffer.from(expectedSig);
+  const sigBuf = Buffer.from(providedHmac.toLowerCase(), 'hex');
+  const expectedBuf = Buffer.from(expectedHmac, 'hex');
   if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
     return null;
   }
@@ -107,15 +114,22 @@ function verifyHmacSessionToken(rawToken: string): VerifiedCaller | null {
   try {
     const decoded = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as {
       exp?: number;
+      id?: string;
       userId?: string;
       email?: string;
       role?: string;
     };
-    if (!decoded || typeof decoded.exp !== 'number' || decoded.exp <= Date.now()) {
+    const now = Date.now();
+    if (
+      !decoded ||
+      typeof decoded.exp !== 'number' ||
+      decoded.exp <= now ||
+      decoded.exp - now > 24 * 60 * 60 * 1000
+    ) {
       return null;
     }
-    const subjectId = `srv:${String(decoded.userId || decoded.email || 'user').slice(0, 80)}`;
-    if (prefix === 'TK_ADM_') {
+    const subjectId = `srv:${String(decoded.userId || decoded.id || decoded.email || 'user').slice(0, 80)}`;
+    if (prefix === 'TK_SRV_') {
       return { subjectId, roleOverride: 'owner' };
     }
     const roleCandidate = String(decoded.role || 'tailor') as WorkshopRoleKey;
@@ -146,13 +160,18 @@ async function verifyFirebaseIdToken(idToken: string): Promise<VerifiedCaller | 
     );
     if (!resp.ok) return null;
     const data = (await resp.json().catch(() => null)) as {
-      users?: Array<{ localId?: string; disabled?: boolean }>;
+      users?: Array<{ localId?: string; email?: string; emailVerified?: boolean; disabled?: boolean }>;
     } | null;
     const user = Array.isArray(data?.users) ? data.users[0] : null;
-    if (!user?.localId || user.disabled === true) {
+    if (!user?.localId || user.disabled === true || user.emailVerified !== true) {
       return null;
     }
-    return { subjectId: `fb:${String(user.localId).slice(0, 128)}` };
+    const normalizedEmail = String(user.email || '').trim().toLowerCase();
+    const isAdminEmail = Boolean(normalizedEmail && PLATFORM_ADMIN_EMAILS.has(normalizedEmail));
+    return {
+      subjectId: `fb:${String(user.localId).slice(0, 128)}`,
+      roleOverride: isAdminEmail ? 'owner' : 'tailor',
+    };
   } catch {
     return null;
   }
@@ -446,10 +465,7 @@ export default async function handler(req: Request): Promise<Response> {
       ? parsedBody.shopContext
       : undefined;
 
-  const requestedRole = rawShopContext?.role as WorkshopRoleKey | undefined;
-  const derivedRole: WorkshopRoleKey =
-    caller.roleOverride ||
-    (requestedRole && VALID_ROLES.has(requestedRole) ? requestedRole : 'tailor');
+  const derivedRole: WorkshopRoleKey = caller.roleOverride;
 
   const lastUserMsg = [...messages]
     .reverse()

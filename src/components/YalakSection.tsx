@@ -287,6 +287,7 @@ const YalakSectionComponent: React.FC<YalakSectionProps> = ({
         subtitle="إدارة متكاملة لطلبات السديري بمقاساته وموديلاته وألوانه وتسعيره المستقل"
         backdropImage={yalakVestHeroImg}
         backdropAlt="يلق وسديري رجالي فاخر بتفصيل يدوي"
+        backdropPositionClass="object-[50%_20%]"
         actions={
           <>
             {combinedThobeYalakEnabled && (

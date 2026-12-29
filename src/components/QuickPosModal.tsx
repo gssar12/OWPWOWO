@@ -520,45 +520,48 @@ export const QuickPosModal: React.FC<QuickPosModalProps> = ({
         ) : (
           /* VIEW 2: ORDER SELECTION & PAYMENT FORM */
           <div className="space-y-4">
-            {/* 4K Luxury Concierge Cashier Banner */}
-            <div className="relative h-[86px] sm:h-[98px] rounded-2xl overflow-hidden border border-[#DECDA6] dark:border-[#345E67] bg-[#141E26] shadow-[0_10px_24px_-16px_rgba(20,30,38,0.55)]">
-              <img
-                src={posCashierBannerImg}
-                alt="منضدة التحصيل والكاشير الفاخرة في الدار"
-                loading="eager"
-                decoding="async"
-                className="absolute inset-0 w-full h-full object-cover object-center opacity-85"
-              />
+            {/* 4K Luxury Concierge Cashier Banner (Split Uncropped Showcase) */}
+            <div className="atelier-royal-stage group relative rounded-2xl overflow-hidden border border-[#E08A3C]/45 grid grid-cols-1 sm:grid-cols-12 items-stretch">
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-l from-[#141E26]/95 via-[#1E2B33]/76 to-[#141E26]/30"
+                className="pointer-events-none absolute top-0 inset-x-8 h-[1.5px] z-30 atelier-gold-hairline opacity-90"
               />
-              <div
-                aria-hidden="true"
-                className="absolute top-0 inset-x-8 h-[1.5px] bg-gradient-to-l from-transparent via-[#F0A85E]/80 to-transparent"
-              />
-              <div className="relative z-10 h-full px-4 sm:px-5 flex items-center justify-between gap-3">
-                <div className="min-w-0 space-y-0.5">
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-black tracking-wide text-[#F0A85E]">
+              <div className="order-2 sm:order-1 sm:col-span-8 relative z-10 px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
+                <div className="min-w-0 space-y-1">
+                  <span className="inline-flex items-center gap-1.5 text-[10.5px] font-black tracking-wide text-[#F4BC78]">
                     <Wallet className="w-3.5 h-3.5 shrink-0" />
                     منضدة التحصيل الفوري — {effectiveShop?.name || 'دار غُرزة'}
                   </span>
-                  <p className="text-xs sm:text-sm font-black text-[#FFFCF5] truncate">
+                  <p className="text-xs sm:text-sm font-black text-[#FFFDF8] leading-snug line-clamp-2">
                     {selectedOrder
                       ? `تحصيل دفعة للعميل ${selectedOrder.clientName} (#${selectedOrder.orderNumber})`
                       : 'اختر طلباً لتحصيل الدفعة وإصدار سند قبض معتمد'}
                   </p>
                 </div>
-                <div className="shrink-0 rounded-xl bg-[#141E26]/82 border border-[#E08A3C]/45 px-3 py-1.5 backdrop-blur-xs text-left">
-                  <span className="block text-[10px] font-bold text-[#A9B7C0]">
+                <div className="shrink-0 rounded-xl bg-[#0C1920]/85 border border-[#F0A85E]/45 px-3 py-2 text-left">
+                  <span className="block text-[10px] font-bold text-[#B3C4CC]">
                     {selectedOrder ? 'المتبقي للتحصيل' : 'طلبات بذمم مفتوحة'}
                   </span>
-                  <strong className="text-xs sm:text-sm font-black text-[#F0A85E] tabular-nums">
+                  <strong className="text-xs sm:text-sm font-black text-[#F4BC78] tabular-nums">
                     {selectedOrder
                       ? `${formatNumber(fin.remainingPrice)} ${currency}`
                       : `${filteredOrders.length} طلب`}
                   </strong>
                 </div>
+              </div>
+              <div className="order-1 sm:order-2 sm:col-span-4 atelier-gallery-stage relative aspect-[16/9] sm:aspect-auto sm:min-h-[126px] overflow-hidden shrink-0">
+                <img
+                  src={posCashierBannerImg}
+                  alt="منضدة التحصيل والكاشير الفاخرة في الدار"
+                  loading="eager"
+                  decoding="async"
+                  className="atelier-photo-crisp w-full h-full object-cover object-center group-hover:scale-[1.04]"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none hidden sm:block absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[#18323B] via-[#18323B]/45 to-transparent"
+                />
+                <span aria-hidden="true" className="atelier-gallery-mat z-10" />
               </div>
             </div>
 

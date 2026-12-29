@@ -395,8 +395,8 @@ export async function verifyBiometricAssertionLocally(params: {
 
     const authData = base64UrlToUint8Array(params.assertion.authenticatorDataB64);
     if (authData.length < 37) return false;
-    // User Present (0x01) must be set; User Verified (0x04) checked when supported
-    if ((authData[32] & 0x01) === 0) return false;
+    // Both User Present (0x01) and User Verified (0x04) must be set for biometric auth
+    if ((authData[32] & 0x05) !== 0x05) return false;
 
     // Verify RP ID hash matches current hostname when present
     if (typeof window !== 'undefined' && window.location.hostname) {

@@ -70,6 +70,7 @@ import {
   MoneyDisplay,
 } from './ui/DesignSystem';
 import {
+  AtelierCornerCrests,
   AtelierSilkThreadArc,
   AtelierTextileCrest,
 } from './ui/AtelierCraftVectors';
@@ -927,91 +928,107 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
 
   return (
     <div className="space-y-5 sm:space-y-6 pb-8">
-      {/* 1. Serene Luxury Atelier Orders Header */}
+      {/* 1. Serene Luxury Atelier Orders Header (Royal 4K Editorial Split Panorama) */}
       <section
         aria-label="إدارة الطلبات والتفصيل"
-        className="ghorzah-hero-depth relative rounded-[20px] sm:rounded-[24px] overflow-hidden bg-gradient-to-l from-[#1E2B33] via-[#1E2B33] to-[#141E26] border border-[#F0A85E]/42 px-4 py-4 sm:px-7 sm:py-6 text-white min-h-[120px] sm:min-h-[156px] flex items-center"
+        className="atelier-royal-stage group relative rounded-[22px] sm:rounded-[26px] overflow-hidden border border-[#F0A85E]/46 ring-1 ring-inset ring-[#F0A85E]/18 text-white"
       >
-        <img
-          src={ordersTailoringHeroImg}
-          alt="طاولة قص وتفصيل الثياب الرجالية الفاخرة"
-          loading="eager"
-          decoding="sync"
-          referrerPolicy="no-referrer"
-          className="pointer-events-none absolute inset-0 w-full h-full object-cover object-left opacity-92 sm:opacity-100 brightness-[1.03] contrast-[1.05]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#141E26]/92 via-[#1E2B33]/68 to-[#244951]/22"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#141E26]/24 via-transparent to-[#141E26]/46"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-20 left-4 w-72 h-72 rounded-full"
-          style={{ background: 'radial-gradient(circle, rgba(224,138,60,0.16) 0%, transparent 70%)' }}
-        />
-        <AtelierSilkThreadArc className="pointer-events-none absolute inset-x-0 bottom-0 h-20 opacity-40" />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] bg-gradient-to-l from-transparent via-[#F0A85E]/85 to-transparent"
+          className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] z-30 atelier-gold-hairline opacity-95"
         />
 
-        <div className="relative z-10 w-full flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 sm:gap-5">
-          <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
-            <div className="w-11 h-11 sm:w-[52px] sm:h-[52px] rounded-2xl bg-[#141E26]/90 border border-[#F0A85E]/45 shadow-[inset_0_1px_0_rgba(245,199,148,0.28),0_8px_20px_-8px_rgba(0,0,0,0.48)] flex items-center justify-center shrink-0 text-[#F0A85E]">
-              <AtelierTextileCrest className="w-6 h-6 sm:w-7 sm:h-7" />
+        <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
+          <div className="order-2 md:order-1 md:col-span-7 lg:col-span-7 xl:col-span-8 relative px-4 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-7 flex flex-col justify-center gap-4 min-w-0">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 atelier-silk-grid opacity-[0.08]"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-20 -right-10 w-72 h-72 rounded-full"
+              style={{ background: 'radial-gradient(circle, rgba(240,168,94,0.16) 0%, transparent 70%)' }}
+            />
+            <AtelierSilkThreadArc className="pointer-events-none absolute inset-x-0 bottom-0 h-16 opacity-35" />
+
+            <div className="relative z-10 flex items-center gap-3.5 sm:gap-4 min-w-0">
+              <div className="atelier-medallion w-11 h-11 sm:w-[52px] sm:h-[52px] rounded-2xl bg-gradient-to-b from-[#264B53] to-[#112028] border border-[#F0A85E]/52 shadow-[inset_0_1px_0_rgba(245,199,148,0.28),0_10px_22px_-10px_rgba(0,0,0,0.6)] flex items-center justify-center shrink-0 text-[#F0A85E]">
+                <AtelierTextileCrest className="w-6 h-6 sm:w-7 sm:h-7" />
+              </div>
+
+              <div className="min-w-0 space-y-1">
+                <h1 className="text-xl sm:text-2xl lg:text-[26px] font-black text-[#FFFDF8] tracking-tight leading-snug drop-shadow-[0_2px_8px_rgba(7,17,22,0.55)]">
+                  الطلبات والتفصيل
+                </h1>
+                <p className="text-xs sm:text-[14px] font-medium text-[#DAE5EB] leading-relaxed">
+                  متابعة هادئة لمراحل التفصيل، مواعيد التسليم، والمدفوعات من لوحة واحدة
+                </p>
+              </div>
             </div>
 
-            <div className="min-w-0 space-y-1">
-              <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight leading-snug drop-shadow-[0_2px_6px_rgba(20,30,38,0.72)]">
-                الطلبات والتفصيل
-              </h1>
-              <p className="text-xs sm:text-[14px] font-semibold text-[#E4EAEF] leading-relaxed drop-shadow-[0_1px_3px_rgba(20,30,38,0.68)]">
-                متابعة هادئة لمراحل التفصيل، مواعيد التسليم، والمدفوعات من لوحة واحدة
-              </p>
+            <div className="relative z-10 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 w-full">
+              <Button
+                id="btn-new-order-main"
+                type="button"
+                variant="luxury"
+                size="lg"
+                onClick={onOpenNewOrder}
+                leftIcon={<Plus className="w-4 h-4 stroke-[2.5] shrink-0" />}
+                className="col-span-2 sm:order-3 sm:w-auto min-h-[46px] px-5 atelier-gold-sheen border border-amber-200/45 shadow-[0_8px_18px_-8px_rgba(130,92,42,0.42)] whitespace-nowrap motion-reduce:transition-none"
+              >
+                <span>طلب جديد</span>
+              </Button>
+
+              <Button
+                id="btn-orders-scan-barcode"
+                type="button"
+                variant="primary"
+                size="md"
+                onClick={() => setIsScanLookupOpen(true)}
+                leftIcon={<ScanLine className="w-4 h-4 text-[#F0A85E] shrink-0" />}
+                title="قراءة باركود أو رمز QR للطلب"
+                className="sm:order-2 min-w-0 min-h-[44px] px-2.5 sm:px-4 !bg-[#162C34] hover:!bg-[#244951] !text-[#FFFDF8] !border-[#F0A85E]/55 shadow-[inset_0_1px_0_rgba(255,250,232,0.2),0_6px_16px_-6px_rgba(7,17,22,0.6)] font-extrabold motion-reduce:transition-none"
+              >
+                <span className="truncate">فحص باركود</span>
+              </Button>
+
+              <Button
+                type="button"
+                variant="primary"
+                size="md"
+                onClick={handleExportOrdersCsv}
+                leftIcon={<Download className="w-4 h-4 text-[#F0A85E] shrink-0" />}
+                title="تصدير الطلبات الظاهرة إلى ملف Excel / CSV"
+                className="sm:order-1 min-w-0 min-h-[44px] px-2.5 sm:px-4 !bg-[#162C34] hover:!bg-[#244951] !text-[#FFFDF8] !border-[#F0A85E]/55 shadow-[inset_0_1px_0_rgba(255,250,232,0.2),0_6px_16px_-6px_rgba(7,17,22,0.6)] font-extrabold motion-reduce:transition-none"
+              >
+                <span className="truncate">تصدير الجدول</span>
+              </Button>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 w-full lg:w-auto shrink-0">
-            <Button
-              id="btn-new-order-main"
-              type="button"
-              variant="luxury"
-              size="lg"
-              onClick={onOpenNewOrder}
-              leftIcon={<Plus className="w-4 h-4 stroke-[2.5] shrink-0" />}
-              className="col-span-2 sm:order-3 sm:w-auto min-h-[46px] px-5 atelier-gold-sheen border border-amber-200/45 shadow-[0_8px_18px_-8px_rgba(130,92,42,0.42)] whitespace-nowrap motion-reduce:transition-none"
-            >
-              <span>طلب جديد</span>
-            </Button>
-
-            <Button
-              id="btn-orders-scan-barcode"
-              type="button"
-              variant="primary"
-              size="md"
-              onClick={() => setIsScanLookupOpen(true)}
-              leftIcon={<ScanLine className="w-4 h-4 text-[#F0A85E] shrink-0" />}
-              title="قراءة باركود أو رمز QR للطلب"
-              className="sm:order-2 min-w-0 min-h-[44px] px-2.5 sm:px-4 !bg-[#1E2B33] hover:!bg-[#264B53] !text-[#FFFCF5] !border-[#E08A3C]/75 shadow-[inset_0_1px_0_rgba(255,250,232,0.22),0_6px_16px_-6px_rgba(20,30,38,0.6)] font-extrabold motion-reduce:transition-none"
-            >
-              <span className="truncate">فحص باركود</span>
-            </Button>
-
-            <Button
-              type="button"
-              variant="primary"
-              size="md"
-              onClick={handleExportOrdersCsv}
-              leftIcon={<Download className="w-4 h-4 text-[#F0A85E] shrink-0" />}
-              title="تصدير الطلبات الظاهرة إلى ملف Excel / CSV"
-              className="sm:order-1 min-w-0 min-h-[44px] px-2.5 sm:px-4 !bg-[#1E2B33] hover:!bg-[#264B53] !text-[#FFFCF5] !border-[#E08A3C]/75 shadow-[inset_0_1px_0_rgba(255,250,232,0.22),0_6px_16px_-6px_rgba(20,30,38,0.6)] font-extrabold motion-reduce:transition-none"
-            >
-              <span className="truncate">تصدير الجدول</span>
-            </Button>
+          <div className="order-1 md:order-2 md:col-span-5 lg:col-span-5 xl:col-span-4 atelier-gallery-stage relative aspect-[16/9] md:aspect-auto md:min-h-[214px] lg:min-h-[234px] overflow-hidden shrink-0">
+            <img
+              src={ordersTailoringHeroImg}
+              alt="طاولة قص وتفصيل الثياب الرجالية الفاخرة"
+              loading="eager"
+              decoding="sync"
+              referrerPolicy="no-referrer"
+              className="atelier-photo-crisp w-full h-full object-cover object-center group-hover:scale-[1.03]"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none hidden md:block absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-[#18323B] via-[#18323B]/48 to-transparent"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none md:hidden absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#10222A] via-[#10222A]/45 to-transparent"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D1E25]/22 via-transparent to-[#0D1E25]/08"
+            />
+            <span aria-hidden="true" className="atelier-gallery-mat z-10" />
+            <AtelierCornerCrests tone="gold" className="inset-2.5 opacity-85 z-20" />
           </div>
         </div>
       </section>

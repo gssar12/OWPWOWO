@@ -279,70 +279,101 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
 }) => {
   if (backdropImage) {
     const isPreloaded = isImagePreloaded(backdropImage);
+    // Normalize legacy full-bleed left-anchored positions into balanced centered framing inside the dedicated 4K gallery stage
+    const normalizedGalleryPosition =
+      !backdropPositionClass ||
+      backdropPositionClass === 'object-left' ||
+      backdropPositionClass.startsWith('object-[18%') ||
+      backdropPositionClass.startsWith('object-[0%') ||
+      backdropPositionClass.startsWith('object-[22%')
+        ? 'object-center'
+        : backdropPositionClass;
+
     return (
       <section
-        className={`relative overflow-hidden rounded-[20px] sm:rounded-[24px] bg-gradient-to-l from-[#141E26] via-[#1E2B33] to-[#244951] border border-[#E08A3C]/42 ring-1 ring-inset ring-[#F0A85E]/18 px-4 py-3.5 sm:px-7 sm:py-5 text-white ghorzah-hero-depth min-h-[120px] sm:min-h-[150px] flex flex-col justify-center gap-2.5 sm:gap-3.5 ${className}`}
+        className={`atelier-royal-stage group relative overflow-hidden rounded-[22px] sm:rounded-[26px] border border-[#E08A3C]/48 ring-1 ring-inset ring-[#F0A85E]/20 text-white ${className}`}
       >
-        <img
-          src={backdropImage}
-          alt={backdropAlt || title}
-          loading="eager"
-          decoding={isPreloaded ? 'sync' : 'async'}
-          referrerPolicy="no-referrer"
-          className={`${isPreloaded ? '' : 'atelier-hero-backdrop-settle '}pointer-events-none absolute inset-0 w-full h-full object-cover ${backdropPositionClass} opacity-95 sm:opacity-100 brightness-[1.04] contrast-[1.04]`}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 w-full h-full bg-gradient-to-l from-[#141E26]/92 via-[#1E2B33]/64 to-[#244951]/18"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 w-full h-full bg-gradient-to-b from-[#141E26]/22 via-transparent to-[#141E26]/48"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-14 left-6 w-60 h-60 rounded-full bg-[radial-gradient(circle,rgba(240,168,94,0.22)_0%,rgba(224,138,60,0.06)_48%,transparent_72%)]"
-        />
+        {/* Top champagne-gold filigree crown line */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-[7px] rounded-[15px] sm:rounded-[18px] border border-[#F0A85E]/18"
+          className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] z-30 atelier-gold-hairline opacity-95"
         />
-        <AtelierSilkThreadArc className="pointer-events-none absolute inset-x-0 bottom-0 h-20 opacity-40" />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] bg-gradient-to-l from-transparent via-[#F0A85E]/90 to-transparent"
-        />
-        <AtelierCornerCrests tone="gold" className="inset-2.5 opacity-80" />
 
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-4">
-          <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
-            <div className="atelier-medallion w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-b from-[#264B53]/92 to-[#141E26]/92 backdrop-blur-md border border-[#F0A85E]/48 flex items-center justify-center shrink-0 text-[#F0A85E]">
-              {icon}
-            </div>
-            <div className="min-w-0 flex-1 space-y-1">
-              <div className="flex items-center gap-2 flex-wrap min-w-0">
-                <h1 className="text-lg sm:text-2xl font-black text-white tracking-tight leading-snug break-words min-w-0 drop-shadow-[0_2px_6px_rgba(20,30,38,0.72)]">
-                  {title}
-                </h1>
-                {badge}
+        <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
+          {/* Editorial Content Column (RTL Right on iPad & Laptop) */}
+          <div className="order-2 md:order-1 md:col-span-7 lg:col-span-7 xl:col-span-8 relative px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-6 flex flex-col justify-center gap-3.5 sm:gap-4 min-w-0">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 atelier-silk-grid opacity-[0.08]"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-20 -right-12 w-64 h-64 rounded-full bg-[radial-gradient(circle,rgba(240,168,94,0.16)_0%,rgba(224,138,60,0.04)_48%,transparent_72%)]"
+            />
+            <AtelierSilkThreadArc className="pointer-events-none absolute inset-x-0 bottom-0 h-16 opacity-35" />
+
+            <div className="relative z-10 flex items-start gap-3 sm:gap-4 min-w-0">
+              <div className="atelier-medallion w-11 h-11 sm:w-[52px] sm:h-[52px] rounded-2xl bg-gradient-to-b from-[#264B53] to-[#112028] border border-[#F0A85E]/55 shadow-[inset_0_1px_0_rgba(255,244,220,0.28),0_10px_22px_-10px_rgba(0,0,0,0.6)] flex items-center justify-center shrink-0 text-[#F0A85E]">
+                {icon}
               </div>
-              {subtitle && (
-                <div className="text-xs sm:text-[13.5px] text-[#DCE5EB] flex flex-wrap items-center gap-x-2.5 gap-y-0.5 leading-relaxed line-clamp-2 sm:line-clamp-none break-words drop-shadow-[0_1px_3px_rgba(20,30,38,0.68)]">
-                  {subtitle}
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex items-center gap-2 flex-wrap min-w-0">
+                  <h1 className="text-lg sm:text-2xl lg:text-[26px] font-black text-[#FFFDF8] tracking-tight leading-snug break-words min-w-0 drop-shadow-[0_2px_8px_rgba(7,17,22,0.55)]">
+                    {title}
+                  </h1>
+                  {badge}
                 </div>
-              )}
+                {subtitle && (
+                  <div className="text-xs sm:text-[13.5px] text-[#D7E3E8] flex flex-wrap items-center gap-x-2.5 gap-y-0.5 leading-relaxed break-words">
+                    {subtitle}
+                  </div>
+                )}
+              </div>
             </div>
+
+            {actions && (
+              <div className="relative z-10 flex flex-wrap items-center gap-2 pt-0.5 w-full">
+                {actions}
+              </div>
+            )}
+
+            {bottomSlot && (
+              <div className="relative z-10 pt-2.5 border-t border-[#F0A85E]/18">
+                {bottomSlot}
+              </div>
+            )}
           </div>
 
-          {actions && (
-            <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto shrink-0">
-              {actions}
-            </div>
-          )}
+          {/* Dedicated Crystal-Clear 4K Gallery Showcase (RTL Left on iPad & Laptop, Full-Width Top on Mobile) */}
+          <div className="order-1 md:order-2 md:col-span-5 lg:col-span-5 xl:col-span-4 atelier-gallery-stage relative aspect-[16/9] md:aspect-auto md:min-h-[208px] lg:min-h-[228px] xl:min-h-[238px] overflow-hidden shrink-0">
+            <img
+              src={backdropImage}
+              alt={backdropAlt || title}
+              loading="eager"
+              decoding={isPreloaded ? 'sync' : 'async'}
+              referrerPolicy="no-referrer"
+              className={`${isPreloaded ? '' : 'atelier-hero-backdrop-settle '}atelier-photo-crisp w-full h-full object-cover ${normalizedGalleryPosition} group-hover:scale-[1.03]`}
+            />
+            {/* Seamless editorial edge feathering — leaves 90% of the 4K image completely clear and luminous */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none hidden md:block absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-[#18323B] via-[#18323B]/48 to-transparent"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none md:hidden absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#11232B] via-[#11232B]/45 to-transparent"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D1E25]/24 via-transparent to-[#0D1E25]/10"
+            />
+            {/* Champagne-gold museum interior mat & corner crests */}
+            <span aria-hidden="true" className="atelier-gallery-mat z-10" />
+            <AtelierCornerCrests tone="gold" className="inset-2.5 opacity-85 z-20" />
+          </div>
         </div>
 
-        {bottomSlot && <div className="relative z-10">{bottomSlot}</div>}
-        <AtelierTapeRulerTrim className="absolute bottom-0 inset-x-8 opacity-32" />
+        <AtelierTapeRulerTrim className="absolute bottom-0 inset-x-8 opacity-30 z-20" />
       </section>
     );
   }
@@ -831,41 +862,39 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       <section
         role="status"
         aria-live="polite"
-        className={`empty-state-root relative rounded-[24px] overflow-hidden border border-[#DECDA6] dark:border-[#345E67] bg-gradient-to-b from-[#FFFCF5] to-[#FBF3E2] dark:from-[#264B53] dark:to-[#1E2B33] shadow-[0_12px_32px_-16px_rgba(20,30,38,0.24)] ${className}`}
+        className={`empty-state-root group relative rounded-[26px] overflow-hidden border border-[#DECDA6] dark:border-[#345E67] bg-gradient-to-b from-[#FFFDFA] to-[#F7ECDA] dark:from-[#1F3A42] dark:to-[#13232A] shadow-[0_16px_38px_-18px_rgba(14,28,34,0.28)] ${className}`}
       >
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] z-10 bg-gradient-to-l from-transparent via-[#E08A3C]/70 to-transparent"
+          className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] z-20 atelier-gold-hairline opacity-85"
         />
-        <div className="grid grid-cols-1 md:grid-cols-12 items-center">
-          <div className="md:col-span-5 relative h-48 md:h-full md:min-h-[260px] bg-gradient-to-br from-[#F0E2C6] to-[#DECDA6] dark:from-[#141E26] dark:to-[#1E2B33] overflow-hidden">
+        <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
+          <div className="md:col-span-5 lg:col-span-5 atelier-gallery-stage relative aspect-[4/3] sm:aspect-[16/10] md:aspect-auto md:min-h-[296px] bg-gradient-to-br from-[#F0E2C6] to-[#DECDA6] dark:from-[#112027] dark:to-[#182E36] overflow-hidden">
             <img
               src={backdropImage}
               alt={backdropAlt || title}
               loading="eager"
               decoding={isImagePreloaded(backdropImage) ? 'sync' : 'async'}
               referrerPolicy="no-referrer"
-              className="w-full h-full object-cover object-center contrast-[1.04] saturate-[1.04]"
+              className="atelier-photo-crisp w-full h-full object-cover object-center group-hover:scale-[1.03]"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141E26]/38 via-transparent to-[#141E26]/12 dark:from-[#141E26]/55"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E1E25]/22 via-transparent to-transparent"
             />
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-3 rounded-[16px] border border-[#F0A85E]/28"
-            />
+            <span aria-hidden="true" className="atelier-gallery-mat z-10" />
+            <AtelierCornerCrests tone="gold" className="inset-2.5 opacity-80 z-20" />
           </div>
-          <div className="md:col-span-7 p-6 sm:p-10 text-center md:text-right space-y-4">
-            <div className="empty-state-medallion inline-flex items-center justify-center min-w-12 min-h-12 p-2.5 rounded-2xl bg-[#B87355]/12 dark:bg-[#E08A3C]/14 border border-[#B87355]/28 dark:border-[#E08A3C]/30 text-[#8A523B] dark:text-[#F0A85E] mx-auto md:mx-0">
+          <div className="md:col-span-7 lg:col-span-7 p-6 sm:p-10 text-center md:text-right flex flex-col justify-center space-y-4">
+            <div className="empty-state-medallion inline-flex items-center justify-center w-12 h-12 p-2.5 rounded-2xl bg-gradient-to-b from-[#FFFDF8] to-[#F2E3C6] dark:from-[#264B53] dark:to-[#162B32] border border-[#E08A3C]/40 dark:border-[#F0A85E]/38 text-[#8A523B] dark:text-[#F0A85E] mx-auto md:mx-0 shadow-xs">
               {resolvedIcon}
             </div>
             <div className="space-y-1.5">
-              <h3 className="text-lg sm:text-xl font-black text-[#1E2B33] dark:text-[#F2F4F5] tracking-tight">
+              <h3 className="text-lg sm:text-xl font-black text-[#1E2B33] dark:text-[#F5F2EB] tracking-tight">
                 {title}
               </h3>
               {description && (
-                <p className="text-xs sm:text-sm text-[#7A6B50] dark:text-[#A9B7C0] leading-relaxed max-w-md mx-auto md:mx-0 font-medium">
+                <p className="text-xs sm:text-sm text-[#6E5F47] dark:text-[#B5C6CE] leading-relaxed max-w-md mx-auto md:mx-0 font-medium">
                   {description}
                 </p>
               )}

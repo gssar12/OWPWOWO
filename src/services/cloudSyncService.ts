@@ -389,9 +389,11 @@ function buildWorkshopPayload(
     payload.isTrial = true;
     payload.createdAt = isoDateOrOmit(shop?.subscriptionStartDate) || nowIso;
     payload.subscriptionStartDate = isoDateOrOmit(shop?.subscriptionStartDate) || nowIso.slice(0, 10);
-    payload.subscriptionEndDate =
-      isoDateOrOmit(shop?.subscriptionEndDate) ||
-      new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+    if (isFirebaseAdmin) {
+      payload.subscriptionEndDate =
+        isoDateOrOmit(shop?.subscriptionEndDate) ||
+        new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+    }
   }
 
   if (isFirebaseAdmin) {

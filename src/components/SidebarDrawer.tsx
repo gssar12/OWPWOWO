@@ -751,8 +751,8 @@ const SidebarDrawerComponent: React.FC<SidebarDrawerProps> = ({
           isVisible ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
-        {/* Top Imperial Maison Header with 4K Atelier Backdrop */}
-        <div className="relative overflow-hidden shrink-0 px-4 py-4.5 pt-[max(1.1rem,env(safe-area-inset-top))] bg-gradient-to-l from-[#141E26] via-[#1E2B33] to-[#244951] text-[#F2F4F5] border-b border-[#E08A3C]/45 flex items-center justify-between gap-2.5">
+        {/* Top Imperial Maison Header with Crisp 4K Atelier Backdrop */}
+        <div className="atelier-royal-stage relative overflow-hidden shrink-0 px-4 py-5 pt-[max(1.2rem,env(safe-area-inset-top))] text-[#F2F4F5] border-b border-[#E08A3C]/48 flex items-center justify-between gap-2.5">
           <img
             src={atelierHeroBgImg}
             alt=""
@@ -760,17 +760,17 @@ const SidebarDrawerComponent: React.FC<SidebarDrawerProps> = ({
             loading="eager"
             decoding="async"
             referrerPolicy="no-referrer"
-            className="pointer-events-none absolute inset-0 w-full h-full object-cover object-left opacity-45 contrast-[1.06]"
+            className="atelier-photo-crisp pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-58"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#141E26]/92 via-[#1E2B33]/78 to-[#244951]/55"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#0E1E25]/92 via-[#152B34]/74 to-[#1B3741]/42"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-l from-transparent via-[#F0A85E]/90 to-transparent"
+            className="pointer-events-none absolute top-0 inset-x-0 h-[1.5px] atelier-gold-hairline opacity-95"
           />
-          <AtelierCornerCrests tone="gold" className="inset-1.5 opacity-65" />
+          <AtelierCornerCrests tone="gold" className="inset-1.5 opacity-75" />
 
           <div className="relative z-10 flex items-center gap-3 min-w-0 flex-1">
             <GhorzahEmblem
