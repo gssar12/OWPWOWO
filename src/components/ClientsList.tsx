@@ -309,7 +309,7 @@ const ClientCardItem = React.memo<ClientItemRenderProps>(({
         </div>
 
         {/* المقاسات */}
-        <div className="rounded-xl bg-[#FBF3E2]/90 dark:bg-[#141E26] border border-[#DECDA6] dark:border-[#345E67] px-3 py-2">
+        <div className="rounded-xl bg-gradient-to-b from-[#FFFEFB] to-[#F6E9D2] dark:from-[#172C34] dark:to-[#112128] border border-[#DECDA6] dark:border-[#345E67] shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[inset_0_1px_0_rgba(244,188,120,0.12)] px-3 py-2.5 transition-colors group-hover:border-[#E08A3C]/55">
           {hasMeasurements ? (
             <button
               type="button"
@@ -424,10 +424,10 @@ const ClientCardItem = React.memo<ClientItemRenderProps>(({
           <button
             type="button"
             onClick={() => onViewMeasurements(client)}
-            className="flex-1 min-h-[44px] px-3 rounded-xl bg-[#FBF3E2] dark:bg-[#264B53] hover:bg-[#F0E2C6] dark:hover:bg-[#134D45] border border-[#D1BC8E] dark:border-[#245C52] text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+            className="atelier-btn-parchment flex-1 min-h-[44px] px-3 rounded-xl bg-gradient-to-b from-[#FFFEFB] to-[#F2E3C6] dark:from-[#264B53] dark:to-[#1B3740] hover:from-[#FFFFFF] hover:to-[#F7ECDA] dark:hover:from-[#2D5761] dark:hover:to-[#22444D] border border-[#D1BC8E] dark:border-[#345E67] hover:border-[#E08A3C]/70 text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all duration-180 active:scale-[0.98]"
             title="عرض ملف ومقاسات العميل"
           >
-            <Ruler className="w-3.5 h-3.5 text-[#1E2B33] dark:text-[#A9B7C0]" />
+            <Ruler className="w-3.5 h-3.5 text-[#A65C1B] dark:text-[#F4BC78]" />
             <span>المقاسات</span>
           </button>
 
@@ -435,10 +435,10 @@ const ClientCardItem = React.memo<ClientItemRenderProps>(({
             <button
               type="button"
               onClick={() => onCreateOrderForClient(client)}
-              className="flex-1 min-h-[44px] px-3 rounded-xl bg-[#1E2B33] hover:bg-[#264B53] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-2xs"
+              className="atelier-primary-interactive flex-1 min-h-[44px] px-3 rounded-xl bg-gradient-to-b from-[#2A535C] to-[#193038] hover:from-[#33636D] hover:to-[#203D47] border border-[#E08A3C]/50 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all duration-180 active:scale-[0.98]"
               title="طلب جديد للعميل"
             >
-              <Scissors className="w-3.5 h-3.5 text-[#F0A85E]" />
+              <Scissors className="w-3.5 h-3.5 text-[#F4BC78]" />
               <span>تفصيل جديد</span>
             </button>
           )}

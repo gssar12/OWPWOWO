@@ -789,7 +789,7 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
           onOpenOrder(order);
         }
       }}
-      className={`atelier-row-card group relative rounded-[20px] border flex flex-col cursor-pointer transition-[border-color,transform,box-shadow] duration-200 ease-out motion-reduce:transition-none motion-reduce:hover:translate-y-0 bg-gradient-to-b from-[#FFFCF5] via-[#FDF9EE] to-[#FBF3E2] dark:from-[#244951] dark:via-[#1E2B33] dark:to-[#141E26] shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_3px_14px_-8px_rgba(30,43,51,0.12)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_6px_20px_-10px_rgba(0,0,0,0.46)] hover:-translate-y-0.5 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_14px_28px_-16px_rgba(30,43,51,0.22)] dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.055),0_18px_34px_-16px_rgba(0,0,0,0.65)] ${
+      className={`atelier-row-card atelier-luxe-frame group relative rounded-[20px] border flex flex-col cursor-pointer transition-[border-color,transform,box-shadow] duration-220 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 bg-gradient-to-b from-[#FFFEFB] via-[#FDF7E9] to-[#F7ECDA] dark:from-[#23454E] dark:via-[#1C3841] dark:to-[#14262E] hover:-translate-y-0.5 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_16px_32px_-16px_rgba(20,30,38,0.24),0_4px_14px_-4px_rgba(224,138,60,0.16)] dark:hover:shadow-[inset_0_1px_0_rgba(244,188,120,0.22),0_20px_38px_-16px_rgba(0,0,0,0.7),0_4px_16px_-4px_rgba(240,168,94,0.16)] ${
         isMenuOpen ? 'z-30' : 'content-visibility-auto'
       } ${
         isSelected
@@ -798,16 +798,20 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
           ? 'border-[#B94A58]/75 dark:border-[#B94A58]/55 hover:border-[#B94A58]'
           : schedule.isDueToday
           ? 'border-[#B87355]/75 dark:border-[#B87355]/55 hover:border-[#B87355]'
-          : 'border-[#DECDA6] dark:border-[#345E67] hover:border-[#E08A3C] dark:hover:border-[#F0A85E]/60'
+          : 'border-[#DECDA6] dark:border-[#345E67] hover:border-[#E08A3C]/90 dark:hover:border-[#F0A85E]/70'
       }`}
     >
       {/* Whisper-soft radial wash inspired by the order's fabric hue */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-[20px] opacity-[0.045] dark:opacity-[0.09] transition-opacity duration-200 group-hover:opacity-[0.08] dark:group-hover:opacity-[0.14]"
+        className="pointer-events-none absolute inset-0 rounded-[20px] opacity-[0.05] dark:opacity-[0.1] transition-opacity duration-250 group-hover:opacity-[0.095] dark:group-hover:opacity-[0.16]"
         style={{
-          background: `radial-gradient(circle at 92% 16%, ${washAccent} 0%, transparent 52%)`,
+          background: `radial-gradient(circle at 92% 16%, ${washAccent} 0%, transparent 56%)`,
         }}
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 inset-x-8 h-[1.5px] atelier-gold-hairline opacity-0 group-hover:opacity-85 transition-opacity duration-220 z-10"
       />
 
       {/* Delicate top status hairline (graceful, never harsh) */}

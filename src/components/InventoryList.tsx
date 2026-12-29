@@ -1951,113 +1951,96 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
 
   return (
     <div className="space-y-4 sm:space-y-5 pb-6 overflow-x-hidden">
-      {/* 1. Editorial Luxury Fabric Vault Hero (Royal 4K Split Panorama) */}
+      {/* 1. Editorial Luxury Fabric Vault Hero (Full-Bleed Backdrop) */}
       <section
         aria-label="مخزون الأقمشة والخامات"
-        className="atelier-royal-stage group relative rounded-[22px] sm:rounded-[26px] overflow-hidden border border-[#E08A3C]/46 ring-1 ring-inset ring-[#F0A85E]/20 text-white"
+        className="group atelier-hero-crown relative rounded-[22px] sm:rounded-[26px] overflow-hidden bg-[#141E26] border border-[#E08A3C]/52 text-white max-w-full"
       >
+        <img
+          src={fabricVaultHeroImg}
+          alt="خزانة أقمشة فاخرة مرتبة على أرفف خشبية"
+          loading="eager"
+          decoding="sync"
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.02] pointer-events-none select-none"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#0E1A22]/94 via-[#152731]/78 to-[#141E26]/30"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D1820]/72 via-transparent to-[#0D1820]/18"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-16 -right-10 w-64 h-64 rounded-full bg-[radial-gradient(circle,rgba(240,168,94,0.18)_0%,rgba(240,168,94,0.04)_48%,transparent_72%)]"
+        />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] z-30 atelier-gold-hairline opacity-95"
+          className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] z-20 atelier-gold-hairline opacity-95"
         />
+        <AtelierSilkThreadArc className="pointer-events-none absolute inset-x-0 bottom-0 h-16 opacity-35 z-10" />
 
-        <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
-          <div className="order-2 md:order-1 md:col-span-7 lg:col-span-7 xl:col-span-8 relative px-4 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-7 flex flex-col justify-center gap-4 min-w-0">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 atelier-silk-grid opacity-[0.08]"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-20 -right-10 w-72 h-72 rounded-full"
-              style={{ background: 'radial-gradient(circle, rgba(240,168,94,0.16) 0%, transparent 70%)' }}
-            />
-            <AtelierSilkThreadArc className="pointer-events-none absolute inset-x-0 bottom-0 h-16 opacity-35" />
-
-            <div className="relative z-10 flex items-center gap-3 sm:gap-5 min-w-0">
-              <div className="hidden sm:flex items-center justify-center shrink-0 rounded-2xl bg-[#13262E]/85 backdrop-blur-sm p-1.5 border border-[#F0A85E]/38 shadow-[0_8px_20px_-10px_rgba(0,0,0,0.55)]">
-                <AtelierPrecisionDial
-                  percentage={stockReadinessPct}
-                  secondaryPercentage={
-                    fabrics.length > 0
-                      ? Math.max(0, Math.round(((fabrics.length - outOfStockFabrics.length) / fabrics.length) * 100))
-                      : 100
-                  }
-                  label="الجاهزية"
-                  tooltip={`جاهزية مخزون الأقمشة: ${stockReadinessPct}% من الأصناف فوق حد التنبيه (${Math.max(0, fabrics.length - lowStockFabrics.length - outOfStockFabrics.length)} من ${fabrics.length} صنف)`}
-                />
-              </div>
-
-              <div className="sm:hidden w-11 h-11 rounded-2xl bg-[#13262E]/90 border border-[#F0A85E]/45 flex items-center justify-center shrink-0 text-[#F0A85E]">
-                <AtelierTextileCrest className="w-6 h-6" />
-              </div>
-
-              <div className="min-w-0 space-y-1">
-                <div className="text-xs font-bold tracking-wide text-[#F4BC78]">
-                  خزانة الأتيليه · {fabrics.length} صنف مسجل
-                </div>
-
-                <h1 className="text-lg sm:text-2xl lg:text-[26px] font-black text-[#FFFDF8] leading-tight tracking-tight break-words drop-shadow-[0_2px_8px_rgba(7,17,22,0.55)]">
-                  مخزون الأقمشة والخامات
-                </h1>
-
-                <p className="text-xs sm:text-sm text-[#DAE5EB] leading-relaxed">
-                  متابعة الأرصدة والألوان وحركة الأقمشة بوضوح
-                </p>
-              </div>
+        <div className="relative z-10 px-4 py-5 sm:px-7 sm:py-6 lg:px-8 lg:py-7 flex flex-col xl:flex-row xl:items-center justify-between gap-4 min-w-0 max-w-full">
+          <div className="flex items-center gap-3 sm:gap-5 min-w-0 flex-1">
+            <div className="hidden sm:flex items-center justify-center shrink-0 rounded-2xl bg-[#13262E]/85 backdrop-blur-sm p-1.5 border border-[#F4BC78]/45 shadow-[inset_0_1px_0_rgba(255,246,224,0.22),0_10px_22px_-10px_rgba(0,0,0,0.6)]">
+              <AtelierPrecisionDial
+                percentage={stockReadinessPct}
+                secondaryPercentage={
+                  fabrics.length > 0
+                    ? Math.max(0, Math.round(((fabrics.length - outOfStockFabrics.length) / fabrics.length) * 100))
+                    : 100
+                }
+                label="الجاهزية"
+                tooltip={`جاهزية مخزون الأقمشة: ${stockReadinessPct}% من الأصناف فوق حد التنبيه (${Math.max(0, fabrics.length - lowStockFabrics.length - outOfStockFabrics.length)} من ${fabrics.length} صنف)`}
+              />
             </div>
 
-            {/* Primary Actions Only: Add Fabric & Record Movement */}
-            <div className="relative z-10 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 w-full">
-              <Button
-                id="btn-add-inventory-fabric"
-                type="button"
-                variant="luxury"
-                size="md"
-                onClick={handleOpenAdd}
-                leftIcon={<Plus className="w-4 h-4 stroke-[2.5] shrink-0" />}
-                className="sm:order-2 min-w-0 min-h-[46px] px-3 sm:px-4 atelier-gold-sheen border border-amber-200/45 shadow-lg shadow-black/25"
-              >
-                <span className="truncate">إضافة قماش</span>
-              </Button>
+            <div className="sm:hidden w-11 h-11 rounded-2xl bg-gradient-to-b from-[#2A535C] to-[#102028] border border-[#F4BC78]/52 flex items-center justify-center shrink-0 text-[#F4BC78]">
+              <AtelierTextileCrest className="w-6 h-6" />
+            </div>
 
-              <Button
-                id="guide-inventory-movement-btn"
-                type="button"
-                variant="secondary"
-                size="md"
-                onClick={() => handleOpenMovement()}
-                leftIcon={<History className="w-4 h-4 text-[#F0A85E] shrink-0" />}
-                className="sm:order-1 min-w-0 min-h-[44px] px-3 sm:px-4 bg-[#162C34]/95! hover:bg-[#244951]! text-white! border-[#F0A85E]/55!"
-              >
-                <span className="truncate">تسجيل حركة</span>
-              </Button>
+            <div className="min-w-0 space-y-1">
+              <div className="text-xs font-bold tracking-wide text-[#F4BC78]">
+                خزانة الأتيليه · {fabrics.length} صنف مسجل
+              </div>
+
+              <h1 className="text-lg sm:text-2xl lg:text-[26px] font-black text-[#FFFDF8] leading-tight tracking-tight break-words drop-shadow-[0_2px_10px_rgba(7,17,22,0.7)]">
+                مخزون الأقمشة والخامات
+              </h1>
+
+              <p className="text-xs sm:text-sm text-[#E4EEF1] leading-relaxed drop-shadow-[0_1px_4px_rgba(7,17,22,0.55)]">
+                متابعة الأرصدة والألوان وحركة الأقمشة بوضوح
+              </p>
             </div>
           </div>
 
-          {/* 4K Editorial Fabric Vault Gallery Window (Uncropped on iPad & Laptop) */}
-          <div className="order-1 md:order-2 md:col-span-5 lg:col-span-5 xl:col-span-4 atelier-gallery-stage relative aspect-[16/9] md:aspect-auto md:min-h-[214px] lg:min-h-[234px] overflow-hidden shrink-0">
-            <img
-              src={fabricVaultHeroImg}
-              alt="خزانة أقمشة فاخرة مرتبة على أرفف خشبية"
-              loading="eager"
-              decoding="sync"
-              referrerPolicy="no-referrer"
-              className="atelier-photo-crisp w-full h-full object-cover object-center group-hover:scale-[1.03]"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none hidden md:block absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-[#18323B] via-[#18323B]/48 to-transparent"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none md:hidden absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#10222A] via-[#10222A]/45 to-transparent"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D1E25]/22 via-transparent to-[#0D1E25]/08"
-            />
-            <span aria-hidden="true" className="atelier-gallery-mat z-10" />
+          {/* Primary Actions Only: Add Fabric & Record Movement */}
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 w-full xl:w-auto xl:justify-end min-w-0 max-w-full">
+            <Button
+              id="btn-add-inventory-fabric"
+              type="button"
+              variant="luxury"
+              size="md"
+              onClick={handleOpenAdd}
+              leftIcon={<Plus className="w-4 h-4 stroke-[2.5] shrink-0" />}
+              className="sm:order-2 min-w-0 max-w-full min-h-[46px] px-3 sm:px-4 atelier-gold-sheen border border-amber-200/50 shadow-lg shadow-black/25"
+            >
+              <span className="truncate">إضافة قماش</span>
+            </Button>
+
+            <Button
+              id="guide-inventory-movement-btn"
+              type="button"
+              variant="secondary"
+              size="md"
+              onClick={() => handleOpenMovement()}
+              leftIcon={<History className="w-4 h-4 text-[#F4BC78] shrink-0" />}
+              className="atelier-royal-header-glass-btn sm:order-1 min-w-0 max-w-full min-h-[44px] px-3 sm:px-4"
+            >
+              <span className="truncate">تسجيل حركة</span>
+            </Button>
           </div>
         </div>
       </section>

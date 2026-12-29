@@ -590,8 +590,11 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         if (adminRes.success) {
           const resolvedRole = (adminRes.role || 'SUPER_ADMIN') as AdminRole;
           setAdminAuthenticated(true, resolvedRole);
-          onClose();
-          onOpenAdmin?.();
+          if (onOpenAdmin) {
+            onOpenAdmin();
+          } else {
+            onClose();
+          }
           return;
         }
         if (adminRes.needsCloudSync) {
@@ -893,8 +896,11 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     setSetupRecoveryCodes(null);
     setShowAdminSetupForm(false);
     setAdminAuthenticated(true, pendingSetupRole);
-    onClose();
-    onOpenAdmin?.();
+    if (onOpenAdmin) {
+      onOpenAdmin();
+    } else {
+      onClose();
+    }
   };
 
   const handleCopySetupRecoveryCodes = async () => {
@@ -960,8 +966,11 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         details: 'تم تسجيل الدخول بنجاح عبر بصمة الجهاز.'
       });
       setTimeout(() => {
-        onClose();
-        onOpenAdmin?.();
+        if (onOpenAdmin) {
+          onOpenAdmin();
+        } else {
+          onClose();
+        }
       }, 140);
     } finally {
       setIsSubmittingAuth(false);
@@ -1015,8 +1024,11 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         `تم التحقق برمز الاسترداد! (متبقي ${res.remainingRecoveryCodes ?? 0} أكواد). يمكنك إعادة تفعيل بصمتك من الإعدادات.`
       );
       setTimeout(() => {
-        onClose();
-        onOpenAdmin?.();
+        if (onOpenAdmin) {
+          onOpenAdmin();
+        } else {
+          onClose();
+        }
       }, 240);
     } finally {
       setIsSubmittingAuth(false);
@@ -1147,8 +1159,11 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       });
 
       setTimeout(() => {
-        onClose();
-        onOpenAdmin?.();
+        if (onOpenAdmin) {
+          onOpenAdmin();
+        } else {
+          onClose();
+        }
       }, 160);
     } finally {
       setIsSubmittingAuth(false);

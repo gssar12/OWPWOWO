@@ -639,7 +639,7 @@ const SidebarDrawerComponent: React.FC<SidebarDrawerProps> = ({
           }
         }}
         aria-current={isActive ? 'page' : undefined}
-        className={`group/btn relative overflow-hidden w-full flex items-center justify-between gap-2.5 px-3 rounded-xl text-right transition-[background-color,border-color,color,transform,opacity,box-shadow] duration-180 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none cursor-pointer active:scale-[0.985] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C] ${
+        className={`group/btn relative overflow-hidden w-full flex items-center justify-between gap-2.5 px-3 rounded-xl text-right transition-[background-color,border-color,color,transform,opacity,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none cursor-pointer active:scale-[0.985] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C] ${
           staggerIndex !== undefined
             ? isVisible
               ? 'opacity-100 translate-x-0'
@@ -649,34 +649,34 @@ const SidebarDrawerComponent: React.FC<SidebarDrawerProps> = ({
           compact ? 'min-h-[44px] py-1.5' : 'min-h-[46px] py-2'
         } ${
           isActive
-            ? 'bg-gradient-to-l from-[#264B53] to-[#1E2B33] text-[#FFFCF5] border border-[#E08A3C]/75 shadow-[inset_0_1px_0_rgba(240,168,94,0.22),0_6px_16px_-8px_rgba(14,24,30,0.5)] atelier-btn-highlight'
-            : 'bg-transparent hover:bg-[#FFFCF5] dark:hover:bg-[#264B53] text-[#1E2B33] dark:text-[#A9B7C0] border border-transparent hover:border-[#DECDA6] dark:hover:border-[#345E67] hover:shadow-[0_4px_12px_-8px_rgba(20,30,38,0.16)]'
+            ? 'bg-gradient-to-l from-[#2A535C] via-[#1F3E47] to-[#162C34] text-[#FFFCF5] border border-[#F0A85E]/78 shadow-[inset_0_1px_0_rgba(255,248,228,0.28),0_8px_18px_-8px_rgba(12,22,28,0.58)] atelier-btn-highlight'
+            : 'bg-transparent hover:bg-[#FFFEFB] dark:hover:bg-[#244951]/90 text-[#1E2B33] dark:text-[#C5D2D8] border border-transparent hover:border-[#DECDA6] dark:hover:border-[#345E67] hover:-translate-x-0.5 hover:shadow-[0_6px_16px_-10px_rgba(20,30,38,0.18)]'
         }`}
       >
         {isActive ? (
           <>
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 inset-x-4 h-[1px] bg-gradient-to-l from-transparent via-[#F0A85E]/80 to-transparent"
+              className="pointer-events-none absolute top-0 inset-x-4 h-[1px] atelier-gold-hairline opacity-90"
             />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-l-full bg-gradient-to-b from-[#F0A85E] via-[#E08A3C] to-[#F0A85E] shadow-[0_0_8px_rgba(240,168,94,0.55)]"
+              className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 w-[3.5px] h-5 rounded-l-full bg-gradient-to-b from-[#F7D199] via-[#E08A3C] to-[#F7D199] shadow-[0_0_10px_rgba(244,188,120,0.7)]"
             />
           </>
         ) : (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 inset-x-4 h-[1px] bg-gradient-to-l from-transparent via-[#E08A3C]/65 dark:via-[#F0A85E]/55 to-transparent opacity-0 group-hover/btn:opacity-100 transition-opacity duration-180"
+            className="pointer-events-none absolute top-0 inset-x-4 h-[1px] atelier-gold-hairline opacity-0 group-hover/btn:opacity-75 transition-opacity duration-200"
           />
         )}
 
         <span className="relative z-[1] flex items-center gap-3 min-w-0 flex-1">
           <span
-            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-[background-color,border-color,transform] duration-200 ${
+            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-[background-color,border-color,transform,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
               isActive
-                ? 'bg-[#F0A85E]/20 text-[#F0A85E] border border-[#E08A3C]/65 shadow-[inset_0_1px_0_rgba(255,250,235,0.28)]'
-                : 'bg-[#FFFCF5] dark:bg-[#244951] text-[#1E2B33] dark:text-[#F0A85E] border border-[#DECDA6] dark:border-[#345E67] shadow-[0_1px_2px_rgba(30,43,51,0.05)] group-hover/btn:border-[#E08A3C]/70 dark:group-hover/btn:border-[#F0A85E]/55'
+                ? 'bg-[#F4BC78]/22 text-[#F4BC78] border border-[#F0A85E]/70 shadow-[inset_0_1px_0_rgba(255,250,235,0.32),0_0_12px_-4px_rgba(240,168,94,0.45)]'
+                : 'bg-gradient-to-b from-[#FFFEFB] to-[#F5E9D0] dark:from-[#264B53] dark:to-[#1B3740] text-[#1E2B33] dark:text-[#F4BC78] border border-[#DECDA6] dark:border-[#345E67] shadow-[0_1px_2px_rgba(30,43,51,0.06)] group-hover/btn:border-[#E08A3C]/75 dark:group-hover/btn:border-[#F0A85E]/65'
             }`}
           >
             <IconComp className="w-4 h-4 transition-transform duration-200 group-hover/btn:scale-110" />
@@ -733,7 +733,7 @@ const SidebarDrawerComponent: React.FC<SidebarDrawerProps> = ({
         ref={backdropRef}
         onClick={isOpen ? onClose : undefined}
         aria-hidden="true"
-        className={`fixed inset-0 bg-[#141E26]/72 dark:bg-[#141E26]/84 md:bg-[#141E26]/64 md:dark:bg-[#141E26]/78 md:backdrop-blur-[3px] transition-opacity duration-[190ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+        className={`fixed inset-0 bg-[#0D1921]/72 dark:bg-[#091218]/84 md:bg-[#0D1921]/64 md:dark:bg-[#091218]/78 md:backdrop-blur-[5px] transition-opacity duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
           isVisible ? 'opacity-100' : 'opacity-0'
         }`}
       />
@@ -747,7 +747,7 @@ const SidebarDrawerComponent: React.FC<SidebarDrawerProps> = ({
         onTouchEnd={handleTouchEnd}
         onTouchCancel={handleTouchEnd}
         onClick={(e) => e.stopPropagation()}
-        className={`relative z-10 h-[100dvh] max-h-[100dvh] w-[86vw] max-w-[336px] sm:w-[356px] sm:max-w-[372px] bg-[#FBF3E2] dark:bg-[#1E2B33] text-[#1E2B33] dark:text-[#F2F4F5] border-l border-[#D1BC8E] dark:border-[#345E67] atelier-modal-elevation flex flex-col overflow-hidden transition-transform duration-[215ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+        className={`relative z-10 h-[100dvh] max-h-[100dvh] w-[86vw] max-w-[336px] sm:w-[356px] sm:max-w-[372px] bg-gradient-to-b from-[#FDF7EA] to-[#F5E9D0] dark:from-[#1B2D35] dark:to-[#132128] text-[#1E2B33] dark:text-[#F2F4F5] border-l border-[#D1BC8E] dark:border-[#345E67] atelier-modal-elevation flex flex-col overflow-hidden transition-transform duration-[260ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none will-change-transform ${
           isVisible ? 'translate-x-0' : 'translate-x-full'
         }`}
       >

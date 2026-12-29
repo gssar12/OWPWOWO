@@ -1411,6 +1411,11 @@ export async function loginAdminBiometricOnServer(): Promise<{
       };
     }
 
+    const matchedLocalBeforeServer = localPasskeys.find((p) => p.id === promptOut.assertion.credentialId);
+    if (!serverIds.includes(promptOut.assertion.credentialId) && matchedLocalBeforeServer) {
+      return completeLocalPasskeyAssertion(matchedLocalBeforeServer, promptOut);
+    }
+
     const loginResp = await fetchWithTimeout('/api/admin/passkey/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

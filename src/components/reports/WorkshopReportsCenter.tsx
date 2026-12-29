@@ -10,6 +10,12 @@ import {
   MoreHorizontal,
   Printer,
   TrendingUp,
+  Wallet,
+  CreditCard,
+  Building2,
+  Coins,
+  FileCheck2,
+  ArrowUpLeft,
 } from 'lucide-react';
 import { computeFloatingMenuPosition, FloatingMenuPosition } from '../../utils/floatingMenuPosition';
 import {
@@ -36,6 +42,7 @@ import {
   exportExpensesDetailedCSV,
 } from '../../utils/exportUtils';
 import {
+  computeFinancialSnapshot,
   exportWorkshopReportExcelXls,
   exportWorkshopReportHtml,
   exportWorkshopReportJson,
@@ -119,7 +126,7 @@ const WorkshopReportsCenterComponent: React.FC<WorkshopReportsCenterProps> = ({
     return () => window.removeEventListener('currencyChange', handleCurr);
   }, []);
 
-  // Re-render when expenses update (used for rare export payload inside «المزيد»)
+  // Re-render when expenses update
   const [expensesVersion, setExpensesVersion] = useState(0);
   useEffect(() => {
     const onExp = () => setExpensesVersion((v) => v + 1);
@@ -145,8 +152,8 @@ const WorkshopReportsCenterComponent: React.FC<WorkshopReportsCenterProps> = ({
     setMoreMenuPos(
       computeFloatingMenuPosition({
         anchorRect: rect,
-        menuWidth: 256,
-        menuHeight: 420,
+        menuWidth: 272,
+        menuHeight: 460,
         viewportWidth: window.innerWidth,
         viewportHeight: window.innerHeight,
         margin: 12,
@@ -205,6 +212,10 @@ const WorkshopReportsCenterComponent: React.FC<WorkshopReportsCenterProps> = ({
     return computeSalesSummary(filteredOrders);
   }, [filteredOrders]);
 
+  const financialSnapshot = useMemo(() => {
+    return computeFinancialSnapshot(filteredOrders, filteredExpenses);
+  }, [filteredOrders, filteredExpenses]);
+
   const productSplit = useMemo(() => {
     return computeProductSplitSummary(filteredOrders);
   }, [filteredOrders]);
@@ -241,6 +252,51 @@ const WorkshopReportsCenterComponent: React.FC<WorkshopReportsCenterProps> = ({
     return { paidPct, remainingPct };
   }, [salesSummary.totalSales, salesSummary.collectionRate]);
 
+  // Payment method rows for the financial breakdown card
+  const paymentMethodRows = useMemo(() => {
+    const m = financialSnapshot.methodTotals;
+    const total = m.cash.amount + m.card.amount + m.transfer.amount + m.installments.amount;
+    const pct = (v: number) => (total > 0 ? Math.round((v / total) * 100) : 0);
+    return [
+      {
+        key: 'cash',
+        label: 'نقداً (كاش)',
+        amount: m.cash.amount,
+        count: m.cash.count,
+        share: pct(m.cash.amount),
+        icon: Coins,
+        barClass: 'bg-gradient-to-l from-[#264B53] to-[#3B717D]',
+      },
+      {
+        key: 'card',
+        label: 'شبكة / مدى',
+        amount: m.card.amount,
+        count: m.card.count,
+        share: pct(m.card.amount),
+        icon: CreditCard,
+        barClass: 'bg-gradient-to-l from-[#C87129] to-[#F0A85E]',
+      },
+      {
+        key: 'transfer',
+        label: 'تحويل بنكي',
+        amount: m.transfer.amount,
+        count: m.transfer.count,
+        share: pct(m.transfer.amount),
+        icon: Building2,
+        barClass: 'bg-gradient-to-l from-[#1D6F56] to-[#39A584]',
+      },
+      {
+        key: 'installments',
+        label: 'أقساط (تمارا / تابي)',
+        amount: m.installments.amount,
+        count: m.installments.count,
+        share: pct(m.installments.amount),
+        icon: Wallet,
+        barClass: 'bg-gradient-to-l from-[#8E4F37] to-[#D48A6A]',
+      },
+    ];
+  }, [financialSnapshot.methodTotals]);
+
   const reportPeriodLabel = useMemo(() => {
     if (periodPreset === 'all') return 'جميع الفترات';
     const presetLabel = PERIOD_PRESETS.find((p) => p.id === periodPreset)?.label;
@@ -255,6 +311,7 @@ const WorkshopReportsCenterComponent: React.FC<WorkshopReportsCenterProps> = ({
   const defaultPrintSections = useMemo<Partial<ReportSectionsSelection>>(
     () => ({
       summaryAndMethods: true,
+      productBreakdown: true,
       ordersList: true,
       paymentsLedger: true,
       receivablesList: true,
@@ -268,7 +325,7 @@ const WorkshopReportsCenterComponent: React.FC<WorkshopReportsCenterProps> = ({
     () => ({
       shop,
       workshopType,
-      reportTitle: 'تقرير المشغل',
+      reportTitle: 'التقرير المالي والتشغيلي للمشغل',
       periodLabel: reportPeriodLabel,
       orders: filteredOrders,
       clients,
@@ -288,195 +345,227 @@ const WorkshopReportsCenterComponent: React.FC<WorkshopReportsCenterProps> = ({
     <div className="space-y-4 sm:space-y-5 pb-6 max-w-full overflow-x-clip">
       <PageHeader
         icon={<BarChart3 className="w-5 h-5 sm:w-6 sm:h-6" />}
-        title="التقارير"
-        subtitle="إجابات واضحة وسريعة عن المبيعات والتحصيل والمتبقي والأكثر طلباً"
+        title="التقارير والتصدير الفاخر"
+        subtitle="إجابات واضحة عن المبيعات والتحصيل مع تقارير رسمية منسّقة للطباعة و Excel"
         tone="navy"
         backdropImage={accountingLedgerHeroImg}
         backdropAlt="تقارير المبيعات والتحصيل ودفاتر الأتيليه"
         backdropPositionClass="object-[0%_78%]"
         actions={
-          <div className="relative" ref={moreMenuRef}>
+          <div className="flex items-center gap-2 flex-wrap">
             <Button
-              variant="outline"
+              variant="luxury"
               size="md"
-              aria-haspopup="menu"
-              aria-expanded={isMoreOpen}
-              leftIcon={<MoreHorizontal className="w-4 h-4 text-[#F0A85E]" />}
-              onClick={() => setIsMoreOpen((v) => !v)}
-              className="min-h-[44px] bg-[#1E2B33]/95! hover:bg-[#264B53]! text-white! border-[#E08A3C]/55!"
+              leftIcon={<Printer className="w-4 h-4" />}
+              onClick={() => setIsPrintPreviewOpen(true)}
+              className="min-h-[44px]"
             >
-              المزيد
+              <span className="sm:hidden">طباعة PDF</span>
+              <span className="hidden sm:inline">معاينة وطباعة A4</span>
             </Button>
 
-            {isMoreOpen &&
-              moreMenuPos &&
-              typeof document !== 'undefined' &&
-              createPortal(
-                <div
-                  ref={moreDropdownRef}
-                  dir="rtl"
-                  role="menu"
-                  aria-label="أدوات التقرير والتصدير"
-                  style={{
-                    position: 'fixed',
-                    top: moreMenuPos.top,
-                    left: moreMenuPos.left,
-                    maxHeight: moreMenuPos.maxHeight,
-                  }}
-                  className="w-64 max-w-[calc(100vw-24px)] z-[140] overflow-y-auto overscroll-contain rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#244951] shadow-[0_20px_48px_-12px_rgba(20,30,38,0.45)] dark:shadow-[0_20px_48px_-10px_rgba(0,0,0,0.78)] p-2 space-y-1 animate-in fade-in"
-                >
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setIsMoreOpen(false);
-                      setIsPrintPreviewOpen(true);
+            {canExport && (
+              <Button
+                variant="outline"
+                size="md"
+                leftIcon={<FileSpreadsheet className="w-4 h-4 text-[#6EE7B7]" />}
+                onClick={() => {
+                  exportWorkshopReportExcelXls(exportPayload);
+                  toast.success('تم تحميل تقرير Excel المنسّق بنجاح', 'مرتب بالجداول والإجماليات باللغة العربية');
+                }}
+                className="min-h-[44px] bg-[#1E2B33]/92! hover:bg-[#264B53]! text-white! border-[#6EE7B7]/40!"
+              >
+                <span className="sm:hidden">Excel</span>
+                <span className="hidden sm:inline">تحميل Excel</span>
+              </Button>
+            )}
+
+            <div className="relative" ref={moreMenuRef}>
+              <Button
+                variant="outline"
+                size="md"
+                aria-haspopup="menu"
+                aria-expanded={isMoreOpen}
+                leftIcon={<MoreHorizontal className="w-4 h-4 text-[#F0A85E]" />}
+                onClick={() => setIsMoreOpen((v) => !v)}
+                className="min-h-[44px] bg-[#1E2B33]/95! hover:bg-[#264B53]! text-white! border-[#E08A3C]/55!"
+              >
+                المزيد
+              </Button>
+
+              {isMoreOpen &&
+                moreMenuPos &&
+                typeof document !== 'undefined' &&
+                createPortal(
+                  <div
+                    ref={moreDropdownRef}
+                    dir="rtl"
+                    role="menu"
+                    aria-label="أدوات التقرير والتصدير"
+                    style={{
+                      position: 'fixed',
+                      top: moreMenuPos.top,
+                      left: moreMenuPos.left,
+                      maxHeight: moreMenuPos.maxHeight,
                     }}
-                    className={menuItemCls}
+                    className="w-[272px] max-w-[calc(100vw-24px)] z-[140] overflow-y-auto overscroll-contain rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#244951] shadow-[0_20px_48px_-12px_rgba(20,30,38,0.45)] dark:shadow-[0_20px_48px_-10px_rgba(0,0,0,0.78)] p-2 space-y-1 animate-in fade-in"
                   >
-                    <Printer className="w-4 h-4 text-[#264B53] dark:text-[#A9B7C0] shrink-0" />
-                    <span>معاينة التقرير للطباعة (A4)</span>
-                  </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setIsMoreOpen(false);
+                        setIsPrintPreviewOpen(true);
+                      }}
+                      className={menuItemCls}
+                    >
+                      <Printer className="w-4 h-4 text-[#E08A3C] shrink-0" />
+                      <span>معاينة وتخصيص التقرير (A4 / PDF)</span>
+                    </button>
 
-                  {canExport && (
-                    <>
-                      <div className="my-1.5 border-t border-[#F0E2C6] dark:border-[#345E67]" />
-                      <div className="px-3 py-1 text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]">
-                        تصدير البيانات
-                      </div>
+                    {canExport && (
+                      <>
+                        <div className="my-1.5 border-t border-[#F0E2C6] dark:border-[#345E67]" />
+                        <div className="px-3 py-1 text-[11px] font-extrabold text-[#6F6046] dark:text-[#A9B7C0]">
+                          التقارير الشاملة المنسّقة
+                        </div>
 
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          setIsMoreOpen(false);
-                          exportWorkshopReportExcelXls(exportPayload);
-                          toast.success('تم تصدير التقرير بصيغة Excel');
-                        }}
-                        className={menuItemCls}
-                      >
-                        <FileSpreadsheet className="w-4 h-4 text-[#264B53] dark:text-[#A9B7C0] shrink-0" />
-                        <span>تصدير Excel (.xls)</span>
-                      </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setIsMoreOpen(false);
+                            exportWorkshopReportExcelXls(exportPayload);
+                            toast.success('تم تصدير تقرير Excel المنسّق');
+                          }}
+                          className={menuItemCls}
+                        >
+                          <FileSpreadsheet className="w-4 h-4 text-[#217860] dark:text-[#5CD1B0] shrink-0" />
+                          <span>تقرير Excel منسّق (.xls)</span>
+                        </button>
 
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          setIsMoreOpen(false);
-                          exportWorkshopReportHtml(exportPayload);
-                          toast.success('تم تصدير التقرير بصيغة HTML');
-                        }}
-                        className={menuItemCls}
-                      >
-                        <FileCode2 className="w-4 h-4 text-[#8E4F37] dark:text-[#E09F84] shrink-0" />
-                        <span>تصدير HTML</span>
-                      </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setIsMoreOpen(false);
+                            exportWorkshopReportHtml(exportPayload);
+                            toast.success('تم تحميل التقرير التفاعلي (HTML)');
+                          }}
+                          className={menuItemCls}
+                        >
+                          <FileCode2 className="w-4 h-4 text-[#E08A3C] shrink-0" />
+                          <span>تقرير ويب تفاعلي فاخر (HTML)</span>
+                        </button>
 
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          setIsMoreOpen(false);
-                          exportWorkshopReportJson(exportPayload);
-                          toast.success('تم تصدير التقرير بصيغة JSON');
-                        }}
-                        className={menuItemCls}
-                      >
-                        <Braces className="w-4 h-4 text-[#6F6046] dark:text-[#B3C2CB] shrink-0" />
-                        <span>تصدير JSON</span>
-                      </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setIsMoreOpen(false);
+                            exportWorkshopReportJson(exportPayload);
+                            toast.success('تم تصدير التقرير بصيغة JSON');
+                          }}
+                          className={menuItemCls}
+                        >
+                          <Braces className="w-4 h-4 text-[#6F6046] dark:text-[#B3C2CB] shrink-0" />
+                          <span>أرشيف بيانات (JSON)</span>
+                        </button>
 
-                      <div className="my-1.5 border-t border-[#D1BC8E]/70 dark:border-[#345E67]" />
+                        <div className="my-1.5 border-t border-[#D1BC8E]/70 dark:border-[#345E67]" />
+                        <div className="px-3 py-1 text-[11px] font-extrabold text-[#6F6046] dark:text-[#A9B7C0]">
+                          جداول محاسبية تفصيلية (CSV)
+                        </div>
 
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          setIsMoreOpen(false);
-                          exportOrdersDetailedCSV(filteredOrders, shop?.name);
-                          toast.success('تم تصدير ملف الطلبات CSV');
-                        }}
-                        className={menuItemCls}
-                      >
-                        <Download className="w-4 h-4 text-[#6F6046] dark:text-[#A9B7C0] shrink-0" />
-                        <span>الطلبات (CSV)</span>
-                      </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setIsMoreOpen(false);
+                            exportOrdersDetailedCSV(filteredOrders, shop?.name);
+                            toast.success('تم تصدير ملف الطلبات CSV');
+                          }}
+                          className={menuItemCls}
+                        >
+                          <Download className="w-4 h-4 text-[#6F6046] dark:text-[#A9B7C0] shrink-0" />
+                          <span>الطلبات والمبيعات (CSV)</span>
+                        </button>
 
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          setIsMoreOpen(false);
-                          exportPaymentVouchersCSV(filteredOrders, shop?.name);
-                          toast.success('تم تصدير سندات القبض CSV');
-                        }}
-                        className={menuItemCls}
-                      >
-                        <Download className="w-4 h-4 text-[#6F6046] dark:text-[#A9B7C0] shrink-0" />
-                        <span>سندات القبض (CSV)</span>
-                      </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setIsMoreOpen(false);
+                            exportPaymentVouchersCSV(filteredOrders, shop?.name);
+                            toast.success('تم تصدير سندات القبض CSV');
+                          }}
+                          className={menuItemCls}
+                        >
+                          <Download className="w-4 h-4 text-[#6F6046] dark:text-[#A9B7C0] shrink-0" />
+                          <span>سندات القبض (CSV)</span>
+                        </button>
 
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          setIsMoreOpen(false);
-                          exportReceivablesDetailedCSV(filteredOrders, shop?.name);
-                          toast.success('تم تصدير المتبقي عند العملاء CSV');
-                        }}
-                        className={menuItemCls}
-                      >
-                        <Download className="w-4 h-4 text-[#6F6046] dark:text-[#A9B7C0] shrink-0" />
-                        <span>المتبقي عند العملاء (CSV)</span>
-                      </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setIsMoreOpen(false);
+                            exportReceivablesDetailedCSV(filteredOrders, shop?.name);
+                            toast.success('تم تصدير المتبقي عند العملاء CSV');
+                          }}
+                          className={menuItemCls}
+                        >
+                          <Download className="w-4 h-4 text-[#6F6046] dark:text-[#A9B7C0] shrink-0" />
+                          <span>الذمم المتبقية (CSV)</span>
+                        </button>
 
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          setIsMoreOpen(false);
-                          exportExpensesDetailedCSV(filteredExpenses, shop?.name);
-                          toast.success('تم تصدير المصروفات CSV');
-                        }}
-                        className={menuItemCls}
-                      >
-                        <Download className="w-4 h-4 text-[#6F6046] dark:text-[#A9B7C0] shrink-0" />
-                        <span>المصروفات (CSV)</span>
-                      </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setIsMoreOpen(false);
+                            exportExpensesDetailedCSV(filteredExpenses, shop?.name);
+                            toast.success('تم تصدير المصروفات CSV');
+                          }}
+                          className={menuItemCls}
+                        >
+                          <Download className="w-4 h-4 text-[#6F6046] dark:text-[#A9B7C0] shrink-0" />
+                          <span>المصروفات التشغيلية (CSV)</span>
+                        </button>
 
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          setIsMoreOpen(false);
-                          exportClientsDetailedCSV(clients, shop?.name);
-                          toast.success('تم تصدير العملاء CSV');
-                        }}
-                        className={menuItemCls}
-                      >
-                        <Download className="w-4 h-4 text-[#6F6046] dark:text-[#A9B7C0] shrink-0" />
-                        <span>العملاء (CSV)</span>
-                      </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setIsMoreOpen(false);
+                            exportClientsDetailedCSV(clients, shop?.name);
+                            toast.success('تم تصدير العملاء CSV');
+                          }}
+                          className={menuItemCls}
+                        >
+                          <Download className="w-4 h-4 text-[#6F6046] dark:text-[#A9B7C0] shrink-0" />
+                          <span>سجل العملاء (CSV)</span>
+                        </button>
 
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          setIsMoreOpen(false);
-                          exportFabricsInventoryCSV(fabrics, shop?.name);
-                          toast.success('تم تصدير المخزون CSV');
-                        }}
-                        className={menuItemCls}
-                      >
-                        <Download className="w-4 h-4 text-[#6F6046] dark:text-[#A9B7C0] shrink-0" />
-                        <span>المخزون والأقمشة (CSV)</span>
-                      </button>
-                    </>
-                  )}
-                </div>,
-                document.body
-              )}
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setIsMoreOpen(false);
+                            exportFabricsInventoryCSV(fabrics, shop?.name);
+                            toast.success('تم تصدير المخزون CSV');
+                          }}
+                          className={menuItemCls}
+                        >
+                          <Download className="w-4 h-4 text-[#6F6046] dark:text-[#A9B7C0] shrink-0" />
+                          <span>المخزون والأقمشة (CSV)</span>
+                        </button>
+                      </>
+                    )}
+                  </div>,
+                  document.body
+                )}
+            </div>
           </div>
         }
         bottomSlot={
@@ -542,7 +631,7 @@ const WorkshopReportsCenterComponent: React.FC<WorkshopReportsCenterProps> = ({
         </SectionCard>
       )}
 
-      {/* Owner's 4 Core Questions — Single Unified Summary Strip (No Duplicate Cards) */}
+      {/* Owner's 4 Core Questions — Single Unified Summary Strip */}
       <StatStrip
         items={[
           {
@@ -578,7 +667,7 @@ const WorkshopReportsCenterComponent: React.FC<WorkshopReportsCenterProps> = ({
       {/* Decorative tailoring stitch band above charts */}
       <StitchSeparatorBand className="my-0.5" />
 
-      {/* Two Calm, Owner-Friendly Charts Max */}
+      {/* Primary Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
         {/* Chart 1: Collection Progress (المحصّل مقابل المتبقي) */}
         <SectionCard className="space-y-4">
@@ -591,7 +680,7 @@ const WorkshopReportsCenterComponent: React.FC<WorkshopReportsCenterProps> = ({
                 مقارنة بين ما حصّلته وما زال عند العملاء
               </p>
             </div>
-            <span className="text-lg sm:text-2xl font-black text-[#264B53] dark:text-[#A9B7C0] tabular-nums shrink-0">
+            <span className="text-lg sm:text-2xl font-black text-[#264B53] dark:text-[#F0A85E] tabular-nums shrink-0">
               {salesSummary.totalSales > 0 ? `${collectionBreakdown.paidPct}%` : '—'}
             </span>
           </div>
@@ -620,18 +709,18 @@ const WorkshopReportsCenterComponent: React.FC<WorkshopReportsCenterProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
                 <div className="flex items-center justify-between gap-2 rounded-xl bg-[#F0E2C6]/45 dark:bg-[#141E26] px-3.5 py-2.5 border border-[#D1BC8E] dark:border-[#345E67]">
                   <span className="flex items-center gap-2 font-bold text-[#1E2B33] dark:text-[#F2F4F5]">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#264B53] dark:bg-[#264B53] shrink-0" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#264B53] dark:bg-[#5CD1B0] shrink-0" />
                     المحصّل
                   </span>
                   <MoneyDisplay
                     amount={salesSummary.totalPaid}
-                    amountClassName="font-black text-[#264B53] dark:text-[#A9B7C0]"
+                    amountClassName="font-black text-[#264B53] dark:text-[#5CD1B0]"
                     unitClassName="text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0]"
                   />
                 </div>
                 <div className="flex items-center justify-between gap-2 rounded-xl bg-[#F0E2C6]/45 dark:bg-[#141E26] px-3.5 py-2.5 border border-[#D1BC8E] dark:border-[#345E67]">
                   <span className="flex items-center gap-2 font-bold text-[#1E2B33] dark:text-[#F2F4F5]">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#B87355] dark:bg-[#B87355] shrink-0" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#B87355] shrink-0" />
                     المتبقي
                   </span>
                   <MoneyDisplay
@@ -652,7 +741,7 @@ const WorkshopReportsCenterComponent: React.FC<WorkshopReportsCenterProps> = ({
           )}
         </SectionCard>
 
-        {/* Chart 2: Most Requested Garment Types (وش الأكثر طلباً؟) */}
+        {/* Chart 2: Most Requested Garment Types */}
         <SectionCard className="space-y-4">
           <div>
             <h2 className="text-sm sm:text-base font-black text-[#1E2B33] dark:text-[#F2F4F5]">
@@ -706,7 +795,224 @@ const WorkshopReportsCenterComponent: React.FC<WorkshopReportsCenterProps> = ({
         </SectionCard>
       </div>
 
-      {/* A4 Print Preview Modal (opened from «المزيد») */}
+      {/* Payment Channels Breakdown + Luxury Export Studio */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+        {/* Payment Methods & Net Cashflow Card */}
+        <SectionCard className="lg:col-span-5 space-y-4">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <h2 className="text-sm sm:text-base font-black text-[#1E2B33] dark:text-[#F2F4F5]">
+                قنوات الدفع والتدفق الصافي
+              </h2>
+              <p className="text-xs text-[#6F6046] dark:text-[#A9B7C0] mt-0.5">
+                تفصيل المقبوضات حسب طريقة السداد خلال الفترة
+              </p>
+            </div>
+            <span className="text-xs font-extrabold text-[#264B53] dark:text-[#F0A85E] tabular-nums shrink-0">
+              {financialSnapshot.payments.length} سند
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            {paymentMethodRows.map((row) => {
+              const Icon = row.icon;
+              return (
+                <div key={row.key} className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="inline-flex items-center gap-2 font-bold text-[#1E2B33] dark:text-[#F2F4F5] min-w-0">
+                      <Icon className="w-3.5 h-3.5 text-[#E08A3C] shrink-0" />
+                      <span className="truncate">{row.label}</span>
+                      <span className="text-[11px] font-semibold text-[#7A6B50] dark:text-[#A9B7C0] tabular-nums">
+                        ({row.count})
+                      </span>
+                    </span>
+                    <span className="inline-flex items-center gap-2 shrink-0 tabular-nums">
+                      <MoneyDisplay
+                        amount={row.amount}
+                        amountClassName="font-black text-[#1E2B33] dark:text-[#F2F4F5]"
+                        unitClassName="text-[11px] font-bold text-[#7A6B50] dark:text-[#A9B7C0]"
+                      />
+                      <span className="text-[11px] font-bold text-[#6F6046] dark:text-[#A9B7C0] min-w-[3ch] text-left">
+                        {row.share}%
+                      </span>
+                    </span>
+                  </div>
+                  <div className="w-full h-2 rounded-full overflow-hidden bg-[#F0E2C6] dark:bg-[#141E26]">
+                    <div
+                      className={`h-full rounded-full ${row.barClass} transition-[width] duration-500`}
+                      style={{ width: `${row.share > 0 ? Math.max(4, row.share) : 0}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="pt-2.5 border-t border-[#E5D6B7] dark:border-[#345E67] grid grid-cols-2 gap-2.5 text-xs">
+            <div className="rounded-xl bg-[#FBF4E5] dark:bg-[#141E26] border border-[#DFCEAD] dark:border-[#2C474F] px-3 py-2">
+              <div className="text-[11px] font-bold text-[#7A6B50] dark:text-[#A9B7C0]">المصروفات</div>
+              <div className="mt-0.5">
+                <MoneyDisplay
+                  amount={financialSnapshot.totalExpenses}
+                  amountClassName="font-black text-[#A62639] dark:text-[#F08A98]"
+                  unitClassName="text-[10.5px] font-bold opacity-75"
+                />
+              </div>
+            </div>
+            <div className="rounded-xl bg-[#FBF4E5] dark:bg-[#141E26] border border-[#DFCEAD] dark:border-[#2C474F] px-3 py-2">
+              <div className="text-[11px] font-bold text-[#7A6B50] dark:text-[#A9B7C0]">صافي التدفق</div>
+              <div className="mt-0.5">
+                <MoneyDisplay
+                  amount={financialSnapshot.netCashFlow}
+                  amountClassName={`font-black ${
+                    financialSnapshot.netCashFlow >= 0
+                      ? 'text-[#1D6F56] dark:text-[#5CD1B0]'
+                      : 'text-[#A62639] dark:text-[#F08A98]'
+                  }`}
+                  unitClassName="text-[10.5px] font-bold opacity-75"
+                />
+              </div>
+            </div>
+          </div>
+        </SectionCard>
+
+        {/* Luxury Export & Download Center Card */}
+        <SectionCard className="lg:col-span-7 space-y-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h2 className="text-sm sm:text-base font-black text-[#1E2B33] dark:text-[#F2F4F5] flex items-center gap-2">
+                <FileCheck2 className="w-4 h-4 text-[#E08A3C]" />
+                <span>مركز تحميل التقارير المنسّقة</span>
+              </h2>
+              <p className="text-xs text-[#6F6046] dark:text-[#A9B7C0] mt-0.5">
+                حمّل تقاريرك بهوية غُرزة الملكية مع الشعار والإجماليات وجاهزية الطباعة على الجوال والكمبيوتر
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {/* Tile 1: A4 Royal Print / PDF */}
+            <button
+              type="button"
+              onClick={() => setIsPrintPreviewOpen(true)}
+              className="group text-right rounded-2xl p-3.5 border border-[#DEC89B] dark:border-[#345E67] bg-gradient-to-br from-[#141E26] via-[#1E2B33] to-[#264B53] text-[#FFFCF5] hover:border-[#F0A85E] transition-all cursor-pointer active:scale-[0.99] shadow-sm"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="w-9 h-9 rounded-xl bg-[#F0A85E]/18 border border-[#F0A85E]/45 text-[#F0A85E] inline-flex items-center justify-center shrink-0">
+                  <Printer className="w-4.5 h-4.5" />
+                </span>
+                <ArrowUpLeft className="w-4 h-4 text-[#F0A85E] opacity-75 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+              </div>
+              <div className="mt-3 font-black text-sm text-[#FFFCF5]">تقرير رسمي للطباعة و PDF</div>
+              <p className="mt-1 text-[11.5px] text-[#CBD6DC] leading-relaxed">
+                تصميم A4 فاخر بشعار المشغل، مؤشرات التحصيل، إجماليات كل جدول، وخانة التوقيع والختم.
+              </p>
+            </button>
+
+            {/* Tile 2: Excel Native RTL Styled Workbook */}
+            {canExport && (
+              <button
+                type="button"
+                onClick={() => {
+                  exportWorkshopReportExcelXls(exportPayload);
+                  toast.success('تم تحميل ملف Excel المنسّق بنجاح', 'يفتح بوضوح تام في Excel و Google Sheets');
+                }}
+                className="group text-right rounded-2xl p-3.5 border border-[#D8C59E] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#192831] hover:border-[#217860] dark:hover:border-[#5CD1B0]/60 transition-all cursor-pointer active:scale-[0.99]"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="w-9 h-9 rounded-xl bg-[#E7F6F1] dark:bg-[#217860]/25 border border-[#B2DEC9] dark:border-[#5CD1B0]/35 text-[#1D6F56] dark:text-[#5CD1B0] inline-flex items-center justify-center shrink-0">
+                    <FileSpreadsheet className="w-4.5 h-4.5" />
+                  </span>
+                  <ArrowUpLeft className="w-4 h-4 text-[#7A6B50] dark:text-[#A9B7C0] group-hover:text-[#1D6F56] dark:group-hover:text-[#5CD1B0] transition-colors" />
+                </div>
+                <div className="mt-3 font-black text-sm text-[#1E2B33] dark:text-[#F2F4F5]">ملف Excel منسّق (.xls)</div>
+                <p className="mt-1 text-[11.5px] text-[#6F6046] dark:text-[#A9B7C0] leading-relaxed">
+                  جداول عربية من اليمين لليسار بألوان غُرزة وتنسيق أرقام محاسبي وإجماليات جاهزة للجمع.
+                </p>
+              </button>
+            )}
+
+            {/* Tile 3: Standalone Mobile-Friendly Interactive HTML */}
+            {canExport && (
+              <button
+                type="button"
+                onClick={() => {
+                  exportWorkshopReportHtml(exportPayload);
+                  toast.success('تم تحميل التقرير التفاعلي (HTML)', 'يمكنك فتحه مباشرة على الجوال ومشاركته عبر واتساب');
+                }}
+                className="group text-right rounded-2xl p-3.5 border border-[#D8C59E] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#192831] hover:border-[#E08A3C] transition-all cursor-pointer active:scale-[0.99]"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="w-9 h-9 rounded-xl bg-[#FBF1DF] dark:bg-[#E08A3C]/20 border border-[#E5C287] dark:border-[#E08A3C]/40 text-[#B46218] dark:text-[#F0A85E] inline-flex items-center justify-center shrink-0">
+                    <FileCode2 className="w-4.5 h-4.5" />
+                  </span>
+                  <ArrowUpLeft className="w-4 h-4 text-[#7A6B50] dark:text-[#A9B7C0] group-hover:text-[#E08A3C] transition-colors" />
+                </div>
+                <div className="mt-3 font-black text-sm text-[#1E2B33] dark:text-[#F2F4F5]">تقرير ويب تفاعلي للجوال (HTML)</div>
+                <p className="mt-1 text-[11.5px] text-[#6F6046] dark:text-[#A9B7C0] leading-relaxed">
+                  ملف مستقل يُفتح بجمالية عالية على أي جوال أو كمبيوتر مع زر مباشر لحفظه كـ PDF.
+                </p>
+              </button>
+            )}
+
+            {/* Tile 4: Orders & Payments CSV Quick Pack */}
+            {canExport && (
+              <div className="rounded-2xl p-3.5 border border-[#D8C59E] dark:border-[#345E67] bg-[#FBF4E5]/70 dark:bg-[#16232B] flex flex-col justify-between gap-2.5">
+                <div>
+                  <div className="font-black text-sm text-[#1E2B33] dark:text-[#F2F4F5]">تصدير الجداول التفصيلية (CSV)</div>
+                  <p className="mt-0.5 text-[11px] text-[#6F6046] dark:text-[#A9B7C0]">
+                    ملفات منفصلة للمحاسبة أو الأرشفة السريعة
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      exportOrdersDetailedCSV(filteredOrders, shop?.name);
+                      toast.success('تم تصدير جدول الطلبات CSV');
+                    }}
+                    className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[#FFFCF5] dark:bg-[#244951] border border-[#D1BC8E] dark:border-[#345E67] text-[11.5px] font-bold text-[#1E2B33] dark:text-[#F2F4F5] hover:border-[#E08A3C] transition-colors cursor-pointer"
+                  >
+                    الطلبات
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      exportPaymentVouchersCSV(filteredOrders, shop?.name);
+                      toast.success('تم تصدير سندات القبض CSV');
+                    }}
+                    className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[#FFFCF5] dark:bg-[#244951] border border-[#D1BC8E] dark:border-[#345E67] text-[11.5px] font-bold text-[#1E2B33] dark:text-[#F2F4F5] hover:border-[#E08A3C] transition-colors cursor-pointer"
+                  >
+                    السندات
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      exportReceivablesDetailedCSV(filteredOrders, shop?.name);
+                      toast.success('تم تصدير الذمم CSV');
+                    }}
+                    className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[#FFFCF5] dark:bg-[#244951] border border-[#D1BC8E] dark:border-[#345E67] text-[11.5px] font-bold text-[#1E2B33] dark:text-[#F2F4F5] hover:border-[#E08A3C] transition-colors cursor-pointer"
+                  >
+                    الذمم
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      exportWorkshopReportJson(exportPayload);
+                      toast.success('تم تصدير أرشيف JSON');
+                    }}
+                    className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[#FFFCF5] dark:bg-[#244951] border border-[#D1BC8E] dark:border-[#345E67] text-[11.5px] font-bold text-[#1E2B33] dark:text-[#F2F4F5] hover:border-[#E08A3C] transition-colors cursor-pointer"
+                  >
+                    JSON
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </SectionCard>
+      </div>
+
+      {/* A4 Print Preview Modal */}
       {isPrintPreviewOpen && (
         <React.Suspense fallback={null}>
           <LazyReportPrintPreviewModal

@@ -2798,18 +2798,25 @@ app.post('/api/admin/passkey/login', apiRateLimiter(30), async (req: Request, re
     });
   }
 
-  const appUrlHost = (() => {
+  const parseHostnameSafe = (raw?: string): string => {
+    const clean = String(raw || '').trim();
+    if (!clean) return '';
     try {
-      return process.env.APP_URL ? new URL(process.env.APP_URL).hostname.toLowerCase() : '';
+      return new URL(clean.includes('://') ? clean : `https://${clean}`).hostname.toLowerCase();
     } catch {
-      return '';
+      return clean.split(',')[0].trim().replace(/:\d+$/, '').toLowerCase();
     }
-  })();
+  };
+  const forwardedHostRaw = String(req.headers['x-forwarded-host'] || '').split(',')[0].trim();
+  const hostHeaderRaw = String(req.headers.host || '').trim();
   const hostCandidates = Array.from(
     new Set(
       [
-        String(req.hostname || '').toLowerCase(),
-        appUrlHost
+        parseHostnameSafe(req.hostname),
+        parseHostnameSafe(forwardedHostRaw),
+        parseHostnameSafe(hostHeaderRaw),
+        parseHostnameSafe(process.env.APP_URL),
+        parseHostnameSafe(process.env.SHARED_APP_URL)
       ].filter(Boolean)
     )
   );

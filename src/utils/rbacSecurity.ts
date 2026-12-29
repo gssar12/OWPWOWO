@@ -626,7 +626,7 @@ export function setOfflineVerifiedAdminSession(params: {
 
   const expiresAt = Date.now() + 4 * 60 * 60 * 1000;
   setAdminBearerToken(null);
-  setOfflineAdminSessionFlag(false);
+  setOfflineAdminSessionFlag(true);
   clearLegacyOfflineAdminSessionMeta();
   const session: AdminSession = {
     token: 'OFFLINE_ADMIN_SESSION',

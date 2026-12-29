@@ -34,17 +34,16 @@ function writeSS(key: string, val: string | null): void {
 let adminGateToken: string | null = readSS(SS_KEYS.ADMIN_GATE);
 let adminBearerToken: string | null = readSS(SS_KEYS.ADMIN_BEARER);
 let workshopBearerToken: string | null = readSS(SS_KEYS.WORKSHOP_BEARER);
-let offlineAdminSessionFlag = readSS(SS_KEYS.OFFLINE_ADMIN_ACTIVE) === '1';
+// Strictly in-memory only: never persisted to or trusted from sessionStorage
+// (prevents sessionStorage forgery while allowing verified in-memory cloud/offline admin sessions to unlock the portal gate).
+let offlineAdminSessionFlag = false;
 
 export function setOfflineAdminSessionFlag(active: boolean): void {
-  offlineAdminSessionFlag = active;
-  writeSS(SS_KEYS.OFFLINE_ADMIN_ACTIVE, active ? '1' : null);
+  offlineAdminSessionFlag = Boolean(active);
+  writeSS(SS_KEYS.OFFLINE_ADMIN_ACTIVE, null);
 }
 
 export function hasOfflineAdminSessionFlag(): boolean {
-  if (!offlineAdminSessionFlag) {
-    offlineAdminSessionFlag = readSS(SS_KEYS.OFFLINE_ADMIN_ACTIVE) === '1';
-  }
   return offlineAdminSessionFlag;
 }
 

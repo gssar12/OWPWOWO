@@ -168,7 +168,14 @@ import {
   countCurrentMonthOrders,
   checkMonthlyOrderQuota,
 } from '../src/utils/featureFlags.ts';
-import { getShopSubscriptionDetails } from '../src/utils/adminStorage.ts';
+import { getShopSubscriptionDetails, isAdminAuthenticated, setAdminAuthenticated } from '../src/utils/adminStorage.ts';
+import {
+  setOfflineVerifiedAdminSession,
+  isOfflineAdminSessionActive,
+  clearAdminSession,
+} from '../src/utils/rbacSecurity.ts';
+import { isPortalGateUnlocked, lockPortalGate } from '../src/utils/cryptoSecurity.ts';
+import { hasOfflineAdminSessionFlag } from '../src/utils/sessionTokens.ts';
 import {
   escapeCsvCell,
   exportOrdersToCsv,
@@ -2078,5 +2085,131 @@ describe('Admin Cross-Device Fail-Closed Bootstrap Security', () => {
       }
     }
   });
+
+  it('unlocks portal gate in-memory for cloud/offline biometric admin sessions without trusting sessionStorage forgery', () => {
+    clearAdminSession();
+    lockPortalGate();
+
+    // Forged sessionStorage flag must NEVER unlock the gate or offline admin session
+    sessionStorage.setItem('ghorzah_ss_offline_admin_active', '1');
+    assert.equal(hasOfflineAdminSessionFlag(), false);
+    assert.equal(isPortalGateUnlocked(), false);
+    assert.equal(isAdminAuthenticated(), false);
+
+    // Genuine verified offline/cloud-vault session (e.g. WebAuthn passkey or PBKDF2 login) unlocks gate strictly in memory
+    setOfflineVerifiedAdminSession({
+      role: 'SUPER_ADMIN',
+      adminId: 'admin-super-primary',
+    });
+    setAdminAuthenticated(true, 'SUPER_ADMIN');
+    assert.equal(isOfflineAdminSessionActive(), true);
+    assert.equal(isAdminAuthenticated(), true);
+    assert.equal(isPortalGateUnlocked(), true);
+    assert.equal(sessionStorage.getItem('ghorzah_ss_offline_admin_active'), null);
+
+    // Clearing or locking re-locks immediately
+    clearAdminSession();
+    assert.equal(isPortalGateUnlocked(), false);
+    assert.equal(isAdminAuthenticated(), false);
+    assert.equal(isOfflineAdminSessionActive(), false);
+  });
 });
+
+describe('Luxury Report Export Engine (A4 Editorial & Excel-Native RTL)', () => {
+  it('renders luxury A4 HTML with garment breakdown, status badges, and grand totals footers', async () => {
+    const { buildFormalReportHtml } = await import('../src/utils/reportPrintAndExport.ts');
+    const sampleOrder: any = {
+      id: 'ord-rpt-1',
+      orderNumber: '9001',
+      clientId: 'cl-1',
+      clientName: 'خالد المنصور',
+      clientPhone: '0551234567',
+      garmentType: 'ثوب شتوي',
+      status: 'ready',
+      receivedDate: '2026-03-01',
+      deliveryDate: '2026-03-10',
+      price: 450,
+      deposit: 200,
+      paidAmount: 200,
+      remainingAmount: 250,
+      paymentMethod: 'card',
+      payments: [
+        {
+          id: 'pay-1',
+          voucherNumber: 'REC-9001-01',
+          amount: 200,
+          date: '2026-03-01',
+          paymentMethod: 'card',
+          receiverName: 'المحاسب',
+          note: 'عربون مقدم',
+        },
+      ],
+    };
+
+    const html = buildFormalReportHtml({
+      shop: { id: 'shop-1', name: 'دار غُرزة الملكية', city: 'الرياض', phone: '0500000000' } as any,
+      workshopType: 'thobe',
+      reportTitle: 'التقرير المالي الشهري',
+      periodLabel: 'مارس 2026',
+      orders: [sampleOrder],
+      expenses: [
+        {
+          id: 'exp-1',
+          shopId: 'shop-1',
+          title: 'شراء أزرار فاخرة',
+          category: 'materials',
+          paymentMethod: 'cash',
+          amount: 80,
+          date: '2026-03-02',
+          createdAt: '2026-03-02',
+        } as any,
+      ],
+    });
+
+    assert.ok(html.includes('royal-header'), 'should use luxury royal header banner');
+    assert.ok(html.includes('توزيع الطلبات حسب نوع التفصيل'), 'should include garment demand breakdown section');
+    assert.ok(html.includes('<tfoot>'), 'should render grand totals footer rows');
+    assert.ok(html.includes('الإجمالي المعتمد'), 'should label orders grand total row');
+    assert.ok(html.includes('badge-emerald'), 'should render semantic status badges');
+    assert.ok(html.includes('دار غُرزة الملكية'), 'should embed shop name');
+  });
+
+  it('renders Excel-native RTL workbook with mso-number-format, totals, and spreadsheet formula neutralization', async () => {
+    const { buildFormalReportHtml } = await import('../src/utils/reportPrintAndExport.ts');
+    const maliciousOrder: any = {
+      id: 'ord-rpt-2',
+      orderNumber: '9002',
+      clientId: 'cl-2',
+      clientName: '=CMD|"/C calc"!A0',
+      clientPhone: '0559999999',
+      garmentType: 'ثوب صيفي',
+      status: 'delivered',
+      receivedDate: '2026-03-05',
+      deliveryDate: '2026-03-12',
+      price: 300,
+      deposit: 300,
+      paidAmount: 300,
+      remainingAmount: 0,
+      paymentMethod: 'transfer',
+    };
+
+    const excelHtml = buildFormalReportHtml(
+      {
+        shop: { id: 'shop-1', name: 'مشغل الأصالة' } as any,
+        workshopType: 'thobe',
+        reportTitle: 'تقرير إكسل',
+        periodLabel: 'الكل',
+        orders: [maliciousOrder],
+      },
+      true
+    );
+
+    assert.ok(excelHtml.includes('<x:DisplayRightToLeft/>'), 'should enable native Excel RTL layout');
+    assert.ok(excelHtml.includes('mso-number-format'), 'should declare Excel accounting numeric formats');
+    assert.ok(excelHtml.includes('total-row'), 'should include bold Excel grand-total rows');
+    assert.ok(excelHtml.includes('&#39;=CMD|'), 'should neutralize leading formula injection in Excel mode');
+  });
+});
+
+
 

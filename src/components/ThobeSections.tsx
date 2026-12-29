@@ -780,38 +780,49 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
         backdropAlt="دفتر الحسابات والفواتير المالية للأتيليه"
         backdropPositionClass="object-[0%_78%]"
         actions={
-          <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2 w-full xl:w-auto xl:justify-end min-w-0 max-w-full">
             <Button
               variant="luxury"
               size="md"
               onClick={openAddExpenseModal}
               leftIcon={<Plus className="w-4 h-4 stroke-[2.5]" />}
-              className="flex-1 sm:flex-initial min-h-[44px] atelier-gold-sheen border border-amber-200/45 shadow-lg shadow-black/25"
+              className="min-w-0 max-w-full w-full sm:w-auto min-h-[44px] px-3 sm:px-4 atelier-gold-sheen border border-amber-200/50 shadow-lg shadow-black/25"
             >
-              تسجيل مصروف
+              <span className="truncate">تسجيل مصروف</span>
             </Button>
 
             <Button
               variant="outline"
               size="md"
               onClick={openAddSalaryModal}
-              leftIcon={<Users className="w-4 h-4 text-[#A9B7C0]" />}
-              className="flex-1 sm:flex-initial min-h-[44px] bg-[#1E2B33]/85! hover:bg-[#1E2B33]/95! text-white! border-[#F0A85E]/35! backdrop-blur-sm"
+              leftIcon={<Users className="w-4 h-4 text-[#F4BC78]" />}
+              className="atelier-royal-header-glass-btn min-w-0 max-w-full w-full sm:w-auto min-h-[44px] px-3 sm:px-4"
             >
-              إضافة راتب
+              <span className="truncate">إضافة راتب</span>
             </Button>
 
-            <div className="relative" ref={exportMenuRef}>
+            <Button
+              variant="outline"
+              size="md"
+              onClick={() => setIsPrintPreviewOpen(true)}
+              leftIcon={<Eye className="w-4 h-4 text-[#F4BC78]" />}
+              className="atelier-royal-header-glass-btn min-w-0 max-w-full w-full sm:w-auto min-h-[44px] px-3 sm:px-4"
+            >
+              <span className="sm:hidden truncate">تقرير A4</span>
+              <span className="hidden sm:inline truncate">معاينة وطباعة A4</span>
+            </Button>
+
+            <div className="relative min-w-0 w-full sm:w-auto" ref={exportMenuRef}>
               <Button
                 variant="outline"
                 size="md"
                 onClick={() => setIsExportMenuOpen((v) => !v)}
-                leftIcon={<MoreHorizontal className="w-4 h-4 text-[#F0A85E]" />}
+                leftIcon={<MoreHorizontal className="w-4 h-4 text-[#F4BC78]" />}
                 aria-expanded={isExportMenuOpen}
                 aria-label="المزيد من الأدوات"
-                className="min-h-[44px] bg-[#1E2B33]/85! hover:bg-[#1E2B33]/95! text-white! border-[#F0A85E]/35! backdrop-blur-sm"
+                className="atelier-royal-header-glass-btn min-w-0 max-w-full w-full sm:w-auto min-h-[44px] px-3 sm:px-4"
               >
-                المزيد
+                <span className="truncate">المزيد</span>
               </Button>
 
               {isExportMenuOpen &&
@@ -829,7 +840,7 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
                       left: exportMenuPos.left,
                       maxHeight: exportMenuPos.maxHeight,
                     }}
-                    className="w-64 max-w-[calc(100vw-24px)] z-[140] overflow-y-auto overscroll-contain bg-[#FFFCF5] dark:bg-[#244951] rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] shadow-[0_20px_48px_-12px_rgba(20,30,38,0.45)] dark:shadow-[0_20px_48px_-10px_rgba(0,0,0,0.78)] p-1.5 text-xs space-y-1 animate-in fade-in"
+                    className="w-68 max-w-[calc(100vw-24px)] z-[140] overflow-y-auto overscroll-contain bg-[#FFFCF5] dark:bg-[#244951] rounded-2xl border border-[#D1BC8E] dark:border-[#345E67] shadow-[0_20px_48px_-12px_rgba(20,30,38,0.45)] dark:shadow-[0_20px_48px_-10px_rgba(0,0,0,0.78)] p-1.5 text-xs space-y-1 animate-in fade-in"
                     onClick={() => setIsExportMenuOpen(false)}
                   >
                     <button
@@ -839,7 +850,7 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
                       className="w-full text-right px-3 py-2 min-h-[44px] rounded-xl hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] text-[#1E2B33] dark:text-[#F2F4F5] font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E08A3C]"
                     >
                       <Eye className="w-4 h-4 text-[#A65C1B] dark:text-[#F0A85E] shrink-0" />
-                      <span>معاينة التقرير (A4)</span>
+                      <span>معاينة التقرير الرسمي (A4 / PDF)</span>
                     </button>
 
                     {canExportData && (
@@ -850,13 +861,13 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
                           role="menuitem"
                           onClick={() => {
                             exportWorkshopReportExcelXls(exportPayload);
-                            toast.success('تم تصدير التقرير المالي بصيغة Excel (.xls)');
+                            toast.success('تم تحميل تقرير Excel المنسّق (.xls)', 'بجداول عربية وإجماليات جاهزة');
                           }}
                           className="w-full text-right px-3 py-2 min-h-[44px] rounded-xl hover:bg-[#E6ECEF]/50 dark:hover:bg-[#264B53] text-[#1E2B33] dark:text-[#F2F4F5] font-bold flex items-center justify-between cursor-pointer"
                         >
                           <span className="flex items-center gap-2">
-                            <FileSpreadsheet className="w-4 h-4 text-[#264B53] dark:text-[#A9B7C0]" />
-                            <span>تصدير Excel شامل</span>
+                            <FileSpreadsheet className="w-4 h-4 text-[#217860] dark:text-[#5CD1B0]" />
+                            <span>تقرير Excel منسّق شامل</span>
                           </span>
                           <span className="text-xs font-mono text-[#264B53] dark:text-[#A9B7C0]">.xls</span>
                         </button>
@@ -866,13 +877,13 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
                           role="menuitem"
                           onClick={() => {
                             exportWorkshopReportHtml(exportPayload);
-                            toast.success('تم تنزيل التقرير كصفحة ويب مستقلة');
+                            toast.success('تم تحميل التقرير التفاعلي للجوال (HTML)');
                           }}
                           className="w-full text-right px-3 py-2 min-h-[44px] rounded-xl hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] text-[#1E2B33] dark:text-[#F2F4F5] font-medium flex items-center justify-between cursor-pointer"
                         >
                           <span className="flex items-center gap-2">
-                            <FileCode2 className="w-4 h-4 text-[#1E2B33] dark:text-[#A9B7C0]" />
-                            <span>تقرير ويب للمشاركة</span>
+                            <FileCode2 className="w-4 h-4 text-[#E08A3C]" />
+                            <span>تقرير ويب تفاعلي فاخر</span>
                           </span>
                           <span className="text-xs font-mono text-[#6F6046] dark:text-[#A9B7C0]">.html</span>
                         </button>
@@ -1054,18 +1065,18 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
               ? Math.min(100, Math.round((snapshot.totalCollected / snapshot.totalSales) * 100))
               : 100;
           return (
-            <div className="rounded-2xl bg-[#FFFCF5] dark:bg-[#244951] border border-[#DECDA6] dark:border-[#345E67] px-4 py-3 flex items-center justify-between gap-3">
+            <div className="atelier-luxe-frame relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#FFFEFB] to-[#FAF1DF] dark:from-[#244951] dark:to-[#1A353D] border border-[#DECDA6] dark:border-[#345E67] px-4 py-3.5 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 shrink-0">
-                <span className="text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0] whitespace-nowrap">
+                <span className="text-xs font-extrabold text-[#6F6046] dark:text-[#C5D2D8] whitespace-nowrap">
                   نسبة التحصيل
                 </span>
-                <span className="text-xs font-black text-[#1E2B33] dark:text-[#F0A85E] tabular-nums whitespace-nowrap">
+                <span className="text-xs font-black text-[#1E2B33] dark:text-[#F4BC78] tabular-nums whitespace-nowrap">
                   <bdi dir="ltr">{collectedPct}%</bdi>
                 </span>
               </div>
-              <div className="flex-1 max-w-2xl h-2.5 rounded-full bg-[#F0E2C6] dark:bg-[#141E26] overflow-hidden">
+              <div className="flex-1 max-w-2xl h-2.5 rounded-full bg-[#EFE0C2] dark:bg-[#122027] shadow-[inset_0_1px_2px_rgba(20,30,38,0.12)] overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-gradient-to-l from-[#1E2B33] via-[#264B53] to-[#E08A3C] transition-all duration-300"
+                  className="h-full rounded-full bg-gradient-to-l from-[#1E2B33] via-[#2A555F] to-[#E69342] shadow-[0_0_10px_rgba(224,138,60,0.35)] transition-all duration-300"
                   style={{ width: `${collectedPct}%` }}
                 />
               </div>
@@ -1146,7 +1157,7 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
                   {visiblePayments.map((p) => (
                     <div
                       key={p.id}
-                      className="rounded-xl border border-[#DDD0B8] dark:border-[#345E67] bg-[#FBF3E2] dark:bg-[#141E26] p-3.5 flex flex-col justify-between gap-3 hover:border-amber-500/50 transition-colors"
+                      className="atelier-luxe-frame atelier-card-interactive rounded-xl border border-[#DDD0B8] dark:border-[#345E67] bg-gradient-to-b from-[#FFFEFB] to-[#F8EEDB] dark:from-[#1B343D] dark:to-[#13252C] p-3.5 flex flex-col justify-between gap-3 hover:border-[#E08A3C]/70 dark:hover:border-[#F0A85E]/55 transition-all"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
@@ -1415,7 +1426,7 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
                 {visibleSalaries.map((exp) => (
                   <div
                     key={exp.id}
-                    className="rounded-xl border border-[#DDD0B8] dark:border-[#345E67] bg-[#FBF3E2] dark:bg-[#141E26] p-3.5 flex flex-col justify-between gap-2.5 hover:border-amber-500/50 transition-colors"
+                    className="atelier-luxe-frame atelier-card-interactive rounded-xl border border-[#DDD0B8] dark:border-[#345E67] bg-gradient-to-b from-[#FFFEFB] to-[#F8EEDB] dark:from-[#1B343D] dark:to-[#13252C] p-3.5 flex flex-col justify-between gap-2.5 hover:border-[#E08A3C]/70 dark:hover:border-[#F0A85E]/55 transition-all"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">

@@ -225,9 +225,9 @@ export const SectionCard: React.FC<SectionCardProps> = ({
 
   return (
     <div
-      className={`kh-surface atelier-luxe-frame atelier-copper-edge-highlight rounded-2xl border border-[#DECDA6] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#244951] ${padCls} ${
+      className={`kh-surface atelier-luxe-frame atelier-copper-edge-highlight relative rounded-2xl border border-[#DECDA6] dark:border-[#345E67] bg-gradient-to-b from-[#FFFEFB] to-[#FAF2E1] dark:from-[#244951] dark:to-[#1B3740] ${padCls} ${
         interactive
-          ? 'atelier-card-interactive atelier-hover-sheen hover:border-[#E08A3C]/75 dark:hover:border-[#F0A85E]/60 cursor-pointer'
+          ? 'atelier-card-interactive atelier-hover-sheen hover:border-[#E08A3C]/80 dark:hover:border-[#F0A85E]/65 cursor-pointer'
           : ''
       } ${className}`}
       {...rest}
@@ -279,108 +279,80 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
 }) => {
   if (backdropImage) {
     const isPreloaded = isImagePreloaded(backdropImage);
-    // Normalize legacy full-bleed left-anchored positions into balanced centered framing inside the dedicated 4K gallery stage
-    const normalizedGalleryPosition =
-      !backdropPositionClass ||
-      backdropPositionClass === 'object-left' ||
-      backdropPositionClass.startsWith('object-[18%') ||
-      backdropPositionClass.startsWith('object-[0%') ||
-      backdropPositionClass.startsWith('object-[22%')
-        ? 'object-center'
-        : backdropPositionClass;
 
     return (
       <section
-        className={`atelier-royal-stage group relative overflow-hidden rounded-[22px] sm:rounded-[26px] border border-[#E08A3C]/48 ring-1 ring-inset ring-[#F0A85E]/20 text-white ${className}`}
+        className={`group atelier-hero-crown relative overflow-hidden rounded-[22px] sm:rounded-[26px] bg-[#141E26] border border-[#E08A3C]/52 text-white px-4 py-5 sm:px-7 sm:py-6 lg:px-8 lg:py-7 flex flex-col gap-3.5 sm:gap-4 max-w-full ${className}`}
       >
-        {/* Top champagne-gold filigree crown line */}
+        {/* Full-bleed header background image */}
+        <img
+          src={backdropImage}
+          alt={backdropAlt || title}
+          loading="eager"
+          decoding={isPreloaded ? 'sync' : 'async'}
+          referrerPolicy="no-referrer"
+          className={`${isPreloaded ? '' : 'atelier-hero-backdrop-settle '}absolute inset-0 w-full h-full object-cover ${backdropPositionClass} transition-transform duration-700 ease-out group-hover:scale-[1.02] pointer-events-none select-none`}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#0E1A22]/94 via-[#152731]/78 to-[#141E26]/32"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D1820]/74 via-transparent to-[#0D1820]/22"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-16 -right-10 w-64 h-64 rounded-full bg-[radial-gradient(circle,rgba(240,168,94,0.18)_0%,rgba(240,168,94,0.04)_48%,transparent_72%)]"
+        />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] z-30 atelier-gold-hairline opacity-95"
+          className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] z-20 atelier-gold-hairline opacity-95"
         />
+        <AtelierSilkThreadArc className="pointer-events-none absolute inset-x-0 bottom-0 h-16 opacity-35 z-10" />
+        <AtelierCornerCrests tone="gold" className="inset-3 opacity-80 z-20 hidden sm:block" />
 
-        <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
-          {/* Editorial Content Column (RTL Right on iPad & Laptop) */}
-          <div className="order-2 md:order-1 md:col-span-7 lg:col-span-7 xl:col-span-8 relative px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-6 flex flex-col justify-center gap-3.5 sm:gap-4 min-w-0">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 atelier-silk-grid opacity-[0.08]"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-20 -right-12 w-64 h-64 rounded-full bg-[radial-gradient(circle,rgba(240,168,94,0.16)_0%,rgba(224,138,60,0.04)_48%,transparent_72%)]"
-            />
-            <AtelierSilkThreadArc className="pointer-events-none absolute inset-x-0 bottom-0 h-16 opacity-35" />
-
-            <div className="relative z-10 flex items-start gap-3 sm:gap-4 min-w-0">
-              <div className="atelier-medallion w-11 h-11 sm:w-[52px] sm:h-[52px] rounded-2xl bg-gradient-to-b from-[#264B53] to-[#112028] border border-[#F0A85E]/55 shadow-[inset_0_1px_0_rgba(255,244,220,0.28),0_10px_22px_-10px_rgba(0,0,0,0.6)] flex items-center justify-center shrink-0 text-[#F0A85E]">
-                {icon}
-              </div>
-              <div className="min-w-0 flex-1 space-y-1">
-                <div className="flex items-center gap-2 flex-wrap min-w-0">
-                  <h1 className="text-lg sm:text-2xl lg:text-[26px] font-black text-[#FFFDF8] tracking-tight leading-snug break-words min-w-0 drop-shadow-[0_2px_8px_rgba(7,17,22,0.55)]">
-                    {title}
-                  </h1>
-                  {badge}
-                </div>
-                {subtitle && (
-                  <div className="text-xs sm:text-[13.5px] text-[#D7E3E8] flex flex-wrap items-center gap-x-2.5 gap-y-0.5 leading-relaxed break-words">
-                    {subtitle}
-                  </div>
-                )}
-              </div>
+        <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 sm:gap-4 min-w-0 max-w-full">
+          <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0 flex-1">
+            <div className="atelier-medallion w-11 h-11 sm:w-[54px] sm:h-[54px] rounded-2xl bg-gradient-to-b from-[#2A535C] via-[#1B3841] to-[#102028] border border-[#F4BC78]/60 shadow-[inset_0_1px_0_rgba(255,246,224,0.34),0_12px_24px_-10px_rgba(0,0,0,0.65)] flex items-center justify-center shrink-0 text-[#F4BC78]">
+              {icon}
             </div>
-
-            {actions && (
-              <div className="relative z-10 flex flex-wrap items-center gap-2 pt-0.5 w-full">
-                {actions}
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="flex items-center gap-2 flex-wrap min-w-0">
+                <h1 className="text-lg sm:text-2xl lg:text-[26px] font-black text-[#FFFDF8] tracking-tight leading-snug break-words min-w-0 drop-shadow-[0_2px_10px_rgba(7,17,22,0.7)]">
+                  {title}
+                </h1>
+                {badge}
               </div>
-            )}
-
-            {bottomSlot && (
-              <div className="relative z-10 pt-2.5 border-t border-[#F0A85E]/18">
-                {bottomSlot}
-              </div>
-            )}
+              {subtitle && (
+                <div className="text-xs sm:text-[13.5px] text-[#E4EEF1] flex flex-wrap items-center gap-x-2.5 gap-y-0.5 leading-relaxed break-words drop-shadow-[0_1px_4px_rgba(7,17,22,0.55)]">
+                  {subtitle}
+                </div>
+              )}
+            </div>
           </div>
 
-          {/* Dedicated Crystal-Clear 4K Gallery Showcase (RTL Left on iPad & Laptop, Full-Width Top on Mobile) */}
-          <div className="order-1 md:order-2 md:col-span-5 lg:col-span-5 xl:col-span-4 atelier-gallery-stage relative aspect-[16/9] md:aspect-auto md:min-h-[208px] lg:min-h-[228px] xl:min-h-[238px] overflow-hidden shrink-0">
-            <img
-              src={backdropImage}
-              alt={backdropAlt || title}
-              loading="eager"
-              decoding={isPreloaded ? 'sync' : 'async'}
-              referrerPolicy="no-referrer"
-              className={`${isPreloaded ? '' : 'atelier-hero-backdrop-settle '}atelier-photo-crisp w-full h-full object-cover ${normalizedGalleryPosition} group-hover:scale-[1.03]`}
-            />
-            {/* Seamless editorial edge feathering — leaves 90% of the 4K image completely clear and luminous */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none hidden md:block absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-[#18323B] via-[#18323B]/48 to-transparent"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none md:hidden absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#11232B] via-[#11232B]/45 to-transparent"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D1E25]/24 via-transparent to-[#0D1E25]/10"
-            />
-            {/* Champagne-gold museum interior mat & corner crests */}
-            <span aria-hidden="true" className="atelier-gallery-mat z-10" />
-            <AtelierCornerCrests tone="gold" className="inset-2.5 opacity-85 z-20" />
-          </div>
+          {actions && (
+            <div className="flex flex-wrap items-center gap-2 w-full xl:w-auto xl:justify-end min-w-0 max-w-full">
+              {actions}
+            </div>
+          )}
         </div>
 
-        <AtelierTapeRulerTrim className="absolute bottom-0 inset-x-8 opacity-30 z-20" />
+        {bottomSlot && (
+          <div className="relative z-10 pt-3 border-t border-[#F0A85E]/24 min-w-0 max-w-full">
+            {bottomSlot}
+          </div>
+        )}
+
+        <AtelierTapeRulerTrim className="absolute bottom-0 inset-x-8 opacity-32 z-20" />
       </section>
     );
   }
 
   return (
     <section
-      className={`relative overflow-hidden bg-gradient-to-b from-[#FFFCF5] to-[#F5E9D0] dark:from-[#244951] dark:to-[#141E26] rounded-[20px] border border-[#DECDA6] dark:border-[#345E67] atelier-luxe-frame px-4 py-3.5 sm:px-6 sm:py-5 flex flex-col gap-2.5 sm:gap-3.5 ${className}`}
+      className={`relative overflow-hidden bg-gradient-to-b from-[#FFFEFB] to-[#F5E9D0] dark:from-[#244951] dark:to-[#141E26] rounded-[20px] border border-[#DECDA6] dark:border-[#345E67] atelier-luxe-frame px-4 py-3.5 sm:px-6 sm:py-5 flex flex-col gap-2.5 sm:gap-3.5 max-w-full ${className}`}
     >
       <div
         aria-hidden="true"
@@ -388,11 +360,11 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 inset-x-8 h-[1.5px] bg-gradient-to-l from-transparent via-[#E08A3C]/75 to-transparent"
+        className="pointer-events-none absolute top-0 inset-x-8 h-[1.5px] atelier-gold-hairline opacity-90"
       />
       <AtelierCornerCrests tone="subtle" className="inset-2 opacity-65" />
-      <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-4">
-        <div className="flex items-start sm:items-center gap-2.5 sm:gap-3.5 min-w-0">
+      <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 sm:gap-4 min-w-0 max-w-full">
+        <div className="flex items-start sm:items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
           <div
             className={`atelier-medallion w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl border flex items-center justify-center shrink-0 ${HEADER_ICON_TONES[tone]}`}
           >
@@ -414,7 +386,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
         </div>
 
         {actions && (
-          <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto shrink-0">
+          <div className="flex flex-wrap items-center gap-2 w-full xl:w-auto xl:justify-end min-w-0 max-w-full">
             {actions}
           </div>
         )}
@@ -517,27 +489,27 @@ export const StatCard: React.FC<StatCardProps> = React.memo(({
   return (
     <Tag
       {...(handleStatClick ? { type: 'button' as const, onClick: handleStatClick } : {})}
-      className={`ghorzah-stat-card group relative overflow-hidden text-right w-full bg-gradient-to-b from-[#FFFCF5] to-[#F5E9D0] dark:from-[#264B53] dark:to-[#244951] rounded-2xl border p-3.5 sm:p-5 transition-[transform,border-color,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] shadow-[inset_0_1px_0_rgba(255,255,255,0.96),inset_0_-1px_0_rgba(209,188,142,0.22),0_1px_2px_rgba(30,43,51,0.05),0_8px_20px_-8px_rgba(20,30,38,0.11)] dark:shadow-[inset_0_1px_0_rgba(240,168,94,0.16),inset_0_-1px_0_rgba(0,0,0,0.36),0_2px_4px_rgba(0,0,0,0.3),0_12px_26px_-10px_rgba(0,0,0,0.58)] ${
+      className={`ghorzah-stat-card group relative overflow-hidden text-right w-full bg-gradient-to-b from-[#FFFEFB] via-[#FCF6E8] to-[#F4E6CA] dark:from-[#254A53] dark:via-[#1E3D45] dark:to-[#162D34] rounded-2xl border p-3.5 sm:p-5 transition-[transform,border-color,background-color,box-shadow] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] shadow-[inset_0_1px_0_rgba(255,255,255,0.98),inset_0_-1px_0_rgba(209,188,142,0.26),0_1px_2px_rgba(30,43,51,0.05),0_10px_24px_-10px_rgba(20,30,38,0.12)] dark:shadow-[inset_0_1px_0_rgba(244,188,120,0.2),inset_0_-1px_0_rgba(0,0,0,0.4),0_2px_5px_rgba(0,0,0,0.34),0_14px_30px_-10px_rgba(0,0,0,0.62)] ${
         active
-          ? STAT_ACTIVE_TONES[tone] + ' shadow-[inset_0_1px_0_rgba(255,255,255,0.98),0_12px_26px_-8px_rgba(20,30,38,0.16)] atelier-hover-sheen'
+          ? STAT_ACTIVE_TONES[tone] + ' shadow-[inset_0_1px_0_rgba(255,255,255,0.98),0_14px_28px_-8px_rgba(20,30,38,0.18)] atelier-hover-sheen'
           : 'border-[#DECDA6] dark:border-[#345E67] ' +
             (onClick
-              ? 'atelier-card-interactive atelier-hover-sheen hover:border-[#E08A3C]/80 dark:hover:border-[#F0A85E]/65 hover:-translate-y-0.5 cursor-pointer active:scale-[0.985]'
+              ? 'atelier-card-interactive atelier-hover-sheen hover:border-[#E08A3C]/85 dark:hover:border-[#F0A85E]/70 hover:-translate-y-0.5 cursor-pointer active:scale-[0.985]'
               : 'hover:border-[#D1BC8E] dark:hover:border-[#264B53]')
       } ${className}`}
     >
       {/* Silky architectural inner bevel & soft warm corner glow (zero-blur GPU-free) */}
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-[5px] rounded-[12px] border transition-colors duration-200 opacity-55 ${STAT_STITCH_TONES[tone]}`}
+        className={`pointer-events-none absolute inset-[5px] rounded-[12px] border transition-colors duration-250 opacity-58 ${STAT_STITCH_TONES[tone]}`}
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -top-8 -left-8 w-32 h-32 rounded-full bg-[radial-gradient(circle,rgba(224,138,60,0.18)_0%,rgba(224,138,60,0.04)_52%,transparent_72%)] dark:bg-[radial-gradient(circle,rgba(240,168,94,0.20)_0%,rgba(240,168,94,0.04)_52%,transparent_72%)] opacity-0 group-hover:opacity-100 transition-opacity duration-250"
+        className="pointer-events-none absolute -top-8 -left-8 w-36 h-36 rounded-full bg-[radial-gradient(circle,rgba(224,138,60,0.22)_0%,rgba(224,138,60,0.05)_52%,transparent_72%)] dark:bg-[radial-gradient(circle,rgba(244,188,120,0.24)_0%,rgba(244,188,120,0.05)_52%,transparent_72%)] opacity-0 group-hover:opacity-100 transition-opacity duration-300"
       />
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute top-0 inset-x-4 h-[2px] rounded-b-full bg-gradient-to-l ${topAccentColor} transition-[opacity,transform] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`pointer-events-none absolute top-0 inset-x-4 h-[2px] rounded-b-full bg-gradient-to-l ${topAccentColor} transition-[opacity,transform] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           active ? 'opacity-100 scale-x-100' : 'opacity-45 scale-x-75 group-hover:opacity-100 group-hover:scale-x-100'
         }`}
       />
@@ -656,7 +628,7 @@ export function SegmentedTabs<T extends string = string>({
             height: `${indicator.height}px`,
             transform: `translate3d(${indicator.left}px, ${indicator.top}px, 0)`,
           }}
-          className="pointer-events-none absolute top-0 left-0 z-0 rounded-lg bg-gradient-to-b from-[#264B53] to-[#1E2B33] dark:from-[#264B53] dark:to-[#1E2B33] border border-[#E08A3C]/65 shadow-[inset_0_1px_0_rgba(255,250,232,0.28),inset_0_-1.5px_0_rgba(20,30,38,0.42),0_4px_12px_-3px_rgba(30,43,51,0.45)] transition-[transform,width,height] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          className="pointer-events-none absolute top-0 left-0 z-0 rounded-lg bg-gradient-to-b from-[#2A535C] via-[#203E47] to-[#172C34] dark:from-[#2C5862] dark:to-[#182E36] border border-[#F0A85E]/70 shadow-[inset_0_1px_0_rgba(255,250,232,0.32),inset_0_-1.5px_0_rgba(14,24,30,0.48),0_5px_14px_-3px_rgba(20,30,38,0.48)] transition-[transform,width,height] duration-[280ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
         />
       )}
       {items.map((item) => {
@@ -732,11 +704,15 @@ export const FilterToolbar: React.FC<FilterToolbarProps> = ({
 }) => {
   return (
     <section
-      className={`bg-[#FFFCF5] dark:bg-[#244951] rounded-2xl border border-[#DECDA6] dark:border-[#345E67] p-3 sm:p-4 atelier-luxe-frame space-y-3 ${className}`}
+      className={`relative overflow-hidden bg-gradient-to-b from-[#FFFEFB] to-[#FAF1DF] dark:from-[#244951] dark:to-[#1B3740] rounded-2xl border border-[#DECDA6] dark:border-[#345E67] p-3 sm:p-4 atelier-luxe-frame space-y-3 ${className}`}
     >
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] atelier-gold-hairline opacity-70"
+      />
       <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2.5">
         <div className="group relative flex-1 min-w-0">
-          <Search className="w-4 h-4 text-[#7A6B50] dark:text-[#A9B7C0] group-focus-within:text-[#E08A3C] dark:group-focus-within:text-[#F0A85E] transition-colors absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#7A6B50] dark:text-[#A9B7C0] group-focus-within:text-[#E08A3C] dark:group-focus-within:text-[#F4BC78] transition-colors duration-200 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             id={inputId}
             data-atelier-search="true"
@@ -750,7 +726,7 @@ export const FilterToolbar: React.FC<FilterToolbarProps> = ({
               }
             }}
             placeholder={searchPlaceholder}
-            className="w-full min-h-[44px] pr-10 pl-10 py-2 bg-[#FBF3E2] dark:bg-[#141E26] border border-[#DECDA6] dark:border-[#345E67] rounded-xl text-xs sm:text-sm font-medium text-[#1E2B33] dark:text-[#F2F4F5] placeholder:text-[#7A6B50] dark:text-[#A9B7C0]/75 shadow-[inset_0_1.5px_3px_rgba(30,43,51,0.055),0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[inset_0_1.5px_3px_rgba(0,0,0,0.42)] focus:bg-[#FFFFFF] dark:focus:bg-[#244951] focus:outline-none focus:border-[#E08A3C] dark:focus:border-[#E08A3C] focus:ring-2 focus:ring-[#E08A3C]/22 transition-[border-color,background-color,box-shadow]"
+            className="w-full min-h-[44px] pr-10 pl-10 py-2 bg-[#FBF3E2] dark:bg-[#141E26] border border-[#DECDA6] dark:border-[#345E67] rounded-xl text-xs sm:text-sm font-medium text-[#1E2B33] dark:text-[#F2F4F5] placeholder:text-[#7A6B50] dark:placeholder:text-[#A9B7C0]/75 shadow-[inset_0_1.5px_3px_rgba(30,43,51,0.055),0_1px_0_rgba(255,255,255,0.88)] dark:shadow-[inset_0_1.5px_3px_rgba(0,0,0,0.44)] focus:bg-[#FFFFFF] dark:focus:bg-[#1D3B44] focus:outline-none focus:border-[#E08A3C] dark:focus:border-[#F0A85E] focus:ring-3 focus:ring-[#E08A3C]/18 transition-[border-color,background-color,box-shadow] duration-200"
           />
           {searchValue ? (
             <button
@@ -965,8 +941,12 @@ export const DataTableContainer: React.FC<{
   className?: string;
 }> = ({ children, className = '' }) => (
   <div
-    className={`bg-[#FFFCF5] dark:bg-[#244951] rounded-2xl border border-[#DECDA6] dark:border-[#345E67] atelier-luxe-frame atelier-copper-edge-highlight overflow-hidden ${className}`}
+    className={`atelier-table-luxe relative bg-gradient-to-b from-[#FFFEFB] to-[#FAF2E1] dark:from-[#244951] dark:to-[#1A353D] rounded-2xl border border-[#DECDA6] dark:border-[#345E67] atelier-luxe-frame atelier-copper-edge-highlight overflow-hidden ${className}`}
   >
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] z-10 atelier-gold-hairline opacity-75"
+    />
     <div className="overflow-x-auto">{children}</div>
   </div>
 );
@@ -1112,8 +1092,8 @@ export const ModalShell: React.FC<ModalShellProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby={ariaLabelledBy}
-      className={`fixed inset-0 ${zIndexClass} overflow-y-auto overflow-x-hidden overscroll-contain bg-[#141E26]/78 md:bg-[#141E26]/74 md:backdrop-blur-[2px] flex items-center justify-center ${
-        mobileFullScreen ? 'p-0 sm:p-4 md:p-6' : 'p-2 sm:p-4 md:p-6'
+      className={`fixed inset-0 ${zIndexClass} overflow-y-auto overflow-x-hidden overscroll-contain bg-[#0D1921]/78 md:bg-[#0D1921]/70 md:backdrop-blur-[5px] flex ${
+        mobileFullScreen ? 'items-center justify-center p-0 sm:p-4 md:p-6' : 'items-end sm:items-center justify-center p-0 sm:p-4 md:p-6'
       } ${
         printable
           ? 'print-modal-root print:static print:inset-auto print:bg-white print:p-0 print:block print:overflow-visible'
@@ -1128,19 +1108,33 @@ export const ModalShell: React.FC<ModalShellProps> = ({
 
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`relative w-full ${MODAL_SIZES[size]} bg-[#FFFCF5] dark:bg-[#244951] text-[#1E2B33] dark:text-[#F2F4F5] atelier-modal-elevation border border-[#DECDA6] dark:border-[#345E67] overflow-clip flex flex-col ${
+        className={`relative w-full ${MODAL_SIZES[size]} bg-gradient-to-b from-[#FFFEFB] to-[#FAF2E2] dark:from-[#22444D] dark:to-[#172F37] text-[#1E2B33] dark:text-[#F2F4F5] atelier-modal-elevation border border-[#DECDA6] dark:border-[#345E67] overflow-clip flex flex-col ${
           mobileFullScreen
-            ? 'h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[94dvh] rounded-none sm:rounded-3xl border-0 sm:border'
-            : 'rounded-2xl sm:rounded-3xl max-h-[92dvh] sm:max-h-[92dvh]'
+            ? 'h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[94dvh] rounded-none sm:rounded-3xl border-0 sm:border my-auto'
+            : 'rounded-t-[26px] sm:rounded-3xl max-h-[92dvh] sm:max-h-[92dvh] border-b-0 sm:border-b sm:my-auto'
         } ${
           printable
             ? 'print:max-w-none print:w-full print:h-auto print:max-h-none print:rounded-none print:border-0 print:shadow-none print:overflow-visible print:bg-white print:text-slate-900'
             : ''
-        } my-auto ${isClosing ? 'modal-panel-closing' : panelClassName ? panelClassName : 'modal-content-animate'}`}
+        } ${isClosing ? 'modal-panel-closing' : panelClassName ? panelClassName : 'modal-content-animate'}`}
       >
+        {!mobileFullScreen && (
+          <div
+            aria-hidden="true"
+            className={`sm:hidden shrink-0 flex justify-center pt-2 pb-1 ${
+              isLightHeader
+                ? 'bg-[#FFFEFB] dark:bg-[#141E26]'
+                : headerTone === 'rose'
+                ? 'bg-[#8F3B32]'
+                : 'bg-[#1E2B33]'
+            }`}
+          >
+            <span className="w-11 h-1 rounded-full bg-gradient-to-l from-[#E08A3C]/45 via-[#F4BC78]/85 to-[#E08A3C]/45" />
+          </div>
+        )}
         {/* Unified Modal Header */}
         <div
-          className={`relative overflow-hidden shrink-0 px-3 py-2 sm:px-5 sm:py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 ${MODAL_HEADERS[headerTone]} ${
+          className={`relative overflow-hidden shrink-0 px-3 py-2.5 sm:px-5 sm:py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 ${MODAL_HEADERS[headerTone]} ${
             printable ? 'no-print' : ''
           }`}
         >
@@ -1149,9 +1143,9 @@ export const ModalShell: React.FC<ModalShellProps> = ({
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 atelier-silk-grid opacity-45" />
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] bg-gradient-to-l from-transparent via-[#F0A85E]/75 to-transparent"
+                className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] atelier-gold-hairline opacity-95"
               />
-              <AtelierCornerCrests tone="gold" className="inset-1.5 opacity-60 hidden sm:block" />
+              <AtelierCornerCrests tone="gold" className="inset-1.5 opacity-65 hidden sm:block" />
             </>
           )}
           <div className="relative z-10 flex items-center justify-between gap-2.5 min-w-0 flex-1">
@@ -1243,6 +1237,8 @@ export const ModalShell: React.FC<ModalShellProps> = ({
         {/* Scrollable Body */}
         <div
           className={`flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y ${
+            !footer ? 'pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:pb-6' : ''
+          } ${
             printable ? 'print:overflow-visible print:max-h-none' : ''
           } ${bodyClassName}`}
         >
@@ -1465,24 +1461,24 @@ export const StatStrip: React.FC<{
         return (
           <div
             key={idx}
-            className={`group relative overflow-hidden rounded-2xl border border-[#DECDA6] dark:border-[#345E67] bg-[#FFFCF5] dark:bg-[#244951] atelier-luxe-frame p-3.5 sm:p-4 text-right min-w-0 transition-colors hover:bg-[#F5E9D0] dark:hover:bg-[#264B53] ${autoThirdSpan} ${item.className || ''}`}
+            className={`group relative overflow-hidden rounded-2xl border border-[#DECDA6] dark:border-[#345E67] bg-gradient-to-b from-[#FFFCF5] to-[#F7EEDB] dark:from-[#264B53] dark:to-[#1E3B42] atelier-luxe-frame p-3.5 sm:p-4 text-right min-w-0 transition-[background-color,border-color,transform] duration-200 hover:border-[#E08A3C]/70 dark:hover:border-[#F0A85E]/55 ${autoThirdSpan} ${item.className || ''}`}
           >
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 inset-x-4 h-[1.5px] bg-gradient-to-l from-transparent via-[#E08A3C]/50 to-transparent opacity-45 group-hover:opacity-100 transition-opacity"
+              className="pointer-events-none absolute top-0 inset-x-4 h-[1.5px] bg-gradient-to-l from-transparent via-[#E08A3C]/65 to-transparent opacity-60 group-hover:opacity-100 transition-opacity"
             />
-            <div className="text-xs font-bold text-[#6F6046] dark:text-[#A9B7C0] leading-snug line-clamp-2 sm:line-clamp-none">
+            <div className="text-[11.5px] sm:text-xs font-extrabold text-[#6F6046] dark:text-[#C5D2DA] leading-snug line-clamp-2 sm:line-clamp-none">
               {item.label}
             </div>
             <div
-              className={`ghorzah-kpi-num text-[15px] sm:text-lg font-extrabold tabular-nums leading-[1.25] py-0.5 mt-1 max-w-full overflow-hidden text-ellipsis ${
+              className={`ghorzah-kpi-num text-[16px] sm:text-[20px] font-black tabular-nums leading-[1.25] py-0.5 mt-1.5 max-w-full overflow-hidden text-ellipsis ${
                 STAT_STRIP_TONES[item.tone || 'default']
               }`}
             >
               {item.value}
             </div>
             {item.hint && (
-              <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0]/90 mt-0.5 leading-snug line-clamp-2 sm:line-clamp-none break-words">
+              <div className="text-[11px] sm:text-xs text-[#6F6046] dark:text-[#A9B7C0]/95 mt-1 leading-snug line-clamp-2 sm:line-clamp-none break-words font-semibold">
                 {item.hint}
               </div>
             )}

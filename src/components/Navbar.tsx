@@ -195,10 +195,10 @@ const NavbarComponent: React.FC<NavbarProps> = ({
   const userFirstName = currentUser?.name?.trim().split(/\s+/)[0] || '';
 
   return (
-    <header className="sticky top-0 z-30 w-full max-w-full bg-[#FFFCF5]/97 dark:bg-[#1E2B33]/97 md:backdrop-blur-md border-b border-[#DECDA6] dark:border-[#345E67] shadow-[inset_0_-1px_0_rgba(255,255,255,0.82),0_2px_4px_rgba(20,30,38,0.04),0_10px_24px_-10px_rgba(20,30,38,0.12)] dark:shadow-[inset_0_-1px_0_rgba(240,168,94,0.1),0_10px_28px_-10px_rgba(0,0,0,0.68)] transition-[background-color,border-color,box-shadow] [contain:layout_style]">
+    <header className="sticky top-0 z-30 w-full max-w-full bg-gradient-to-b from-[#FFFEFB]/98 to-[#FAF2E2]/96 dark:from-[#1B2C34]/98 dark:to-[#16242B]/96 md:backdrop-blur-md border-b border-[#DECDA6] dark:border-[#345E67] shadow-[inset_0_-1px_0_rgba(255,255,255,0.86),0_2px_6px_rgba(20,30,38,0.045),0_12px_28px_-12px_rgba(20,30,38,0.14)] dark:shadow-[inset_0_-1px_0_rgba(244,188,120,0.14),0_12px_32px_-10px_rgba(0,0,0,0.72)] transition-[background-color,border-color,box-shadow] [contain:layout_style]">
       <div
         aria-hidden="true"
-        className="atelier-top-ribbon h-[2.5px] w-full bg-gradient-to-l from-[#141E26] via-[#F0A85E] to-[#141E26]"
+        className="atelier-top-ribbon h-[2.5px] w-full bg-gradient-to-l from-[#141E26] via-[#F4BC78] to-[#141E26]"
       />
       <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8">
         <div className="ghorzah-mobile-navbar-row flex items-center justify-between h-14 sm:h-16 gap-1.5 sm:gap-4 min-w-0">
