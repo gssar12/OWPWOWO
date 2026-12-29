@@ -1,4 +1,4 @@
-import { User, TailorShop, SubscriptionPlan, SubscriptionPlanId, SimulationSession, AdminRole, AdminPermission, AdminAccount } from '../types';
+import { User, TailorShop, SubscriptionPlan, SubscriptionPlanId, SimulationSession, AdminRole, AdminPermission, AdminAccount, AdminSession } from '../types';
 import {
   getAdminAccounts,
   createAdminAccount,
@@ -10,7 +10,8 @@ import {
   getVerifiedAdminSession,
   isOfflineAdminSessionActive,
   clearAdminSession,
-  syncAdminAccountsFromServer
+  syncAdminAccountsFromServer,
+  ROLE_DEFAULT_PERMISSIONS
 } from './rbacSecurity';
 import {
   generateSalt,
@@ -1229,6 +1230,47 @@ export async function removeAdminBiometricPasskey(credentialId: string): Promise
   }
 }
 
+export async function tryBridgeServerAdminSessionFromFirebase(): Promise<{
+  bridged: boolean;
+  session?: AdminSession;
+}> {
+  if (isDeviceOffline()) return { bridged: false };
+  const currentFbUser = auth.currentUser;
+  if (!currentFbUser || !isAdminGoogleUser(currentFbUser)) {
+    return { bridged: false };
+  }
+  try {
+    const idToken = await currentFbUser.getIdToken();
+    if (!idToken) return { bridged: false };
+    const resp = await fetchWithTimeout(
+      '/api/admin/cloud-session-bridge',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Firebase-Admin-Token': idToken
+        }
+      },
+      5000
+    );
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok || !data?.success || !data?.token || !data?.role) {
+      return { bridged: false };
+    }
+    const session = setVerifiedAdminSessionFromServer({
+      token: String(data.token),
+      role: data.role as AdminRole,
+      adminId: String(data.adminId || 'admin-super-primary'),
+      expiresAt: Number(data.expiresAt) || Date.now() + 4 * 60 * 60 * 1000,
+      permissions: Array.isArray(data.permissions) ? data.permissions : ROLE_DEFAULT_PERMISSIONS[data.role as AdminRole],
+      adminProfile: data.adminProfile
+    });
+    return { bridged: true, session };
+  } catch {
+    return { bridged: false };
+  }
+}
+
 export async function loginAdminBiometricOnServer(): Promise<{
   success: boolean;
   role?: AdminRole;
@@ -1297,6 +1339,18 @@ export async function loginAdminBiometricOnServer(): Promise<{
     setOfflineAdminGateUnlocked(false);
     const resolvedRole = (matchedAdmin?.role || matchedCred.role || 'SUPER_ADMIN') as AdminRole;
     const resolvedId = matchedAdmin?.id || matchedCred.adminId || 'admin-super-primary';
+
+    // Upgrade seamlessly to a real HMAC-signed server session when authorized Google Admin is active
+    const bridged = await tryBridgeServerAdminSessionFromFirebase();
+    if (bridged.bridged && bridged.session) {
+      return {
+        success: true,
+        role: bridged.session.role,
+        adminId: bridged.session.admin.id,
+        isOfflineAuth: false
+      };
+    }
+
     setOfflineVerifiedAdminSession({
       role: resolvedRole,
       adminId: resolvedId,

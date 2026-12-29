@@ -2496,6 +2496,68 @@ app.post('/api/admin/verify-session', apiRateLimiter(60), (req: Request, res: Re
   });
 });
 
+// Secure bridge: upgrades a verified authorized Admin Google Firebase ID Token (e.g., after Cloud Biometric passkey login on a fresh container) to a real HMAC-signed TK_SRV_ server session
+app.post('/api/admin/cloud-session-bridge', apiRateLimiter(20), async (req: Request, res: Response) => {
+  const clientIp = getClientIp(req);
+  const firebaseAdminToken = String(req.headers['x-firebase-admin-token'] || '').trim();
+  const check = await verifyAuthorizedAdminFirebaseIdToken(firebaseAdminToken);
+  if (!check.ok || !check.email) {
+    return res.status(401).json({
+      success: false,
+      error: 'يتطلب التحقق من حساب جوجل المصرح للإدارة لربط الجلسة بالخادم.'
+    });
+  }
+
+  const accounts = readServerAdminAccounts();
+  const matched =
+    accounts.find((a) => a.id === 'admin-super-primary' && a.isActive !== false) ||
+    accounts.find((a) => a.role === 'SUPER_ADMIN' && a.isActive !== false);
+  if (!matched) {
+    return res.status(403).json({
+      success: false,
+      error: 'حساب المدير العام الرئيسي معطل حالياً.'
+    });
+  }
+
+  const policy = getEffectiveSecurityPolicy();
+  const now = Date.now();
+  const expiresAt = now + policy.adminSessionHours * 60 * 60 * 1000;
+  const resolvedRole: AdminRoleKey = matched.role;
+  const resolvedPermissions = sanitizeServerAdminPermissions(matched.permissions, resolvedRole);
+
+  const signedToken = signStructuredToken('TK_SRV_', {
+    jti: crypto.randomBytes(12).toString('hex'),
+    role: resolvedRole,
+    id: matched.id,
+    permissions: resolvedPermissions,
+    iat: now,
+    exp: expiresAt
+  });
+
+  pushAuditLog({
+    id: `srv-log-${crypto.randomUUID()}`,
+    timestamp: new Date().toLocaleString('ar-SA', { timeZone: 'Asia/Riyadh' }),
+    actor: sanitizeSecurityText(matched.id, 80),
+    actorRole: resolvedRole,
+    action: 'تفعيل جلسة إدارة عبر الربط السحابي الموثّق',
+    targetShopName: check.email,
+    details: 'تم التحقق من هوية جوجل المصرحة للإدارة وإصدار جلسة خادم موقّعة.',
+    ip: clientIp,
+    userAgent: sanitizeSecurityText(req.headers['user-agent'] || '', 200)
+  });
+
+  return res.json({
+    success: true,
+    token: signedToken,
+    role: resolvedRole,
+    adminId: matched.id,
+    adminProfile: sanitizeServerAdminAccountOutput(matched),
+    expiresAt,
+    permissions: resolvedPermissions,
+    pinRequired: isPinRequired()
+  });
+});
+
 app.post('/api/admin/verify-pin', apiRateLimiter(30), requireAdminRole('STAFF'), async (req: Request, res: Response) => {
   const adminUser = (req as any).adminUser as { role: AdminRoleKey; id?: string };
   if (!isPinRequired()) {

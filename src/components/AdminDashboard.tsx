@@ -70,7 +70,7 @@ import {
   fetchAdminSecurityOverview, updateAdminSecurityPolicyOnServer, clearServerLockoutsOnServer,
   revokeAllAdminSessionsOnServer, fetchSecuritySnapshotFromServer,
   fetchAdminPasskeysOverview, registerAdminBiometricPasskey, removeAdminBiometricPasskey,
-  regenerateAdminRecoveryCodesOnServer, loginAdminBiometricOnServer,
+  regenerateAdminRecoveryCodesOnServer, loginAdminBiometricOnServer, tryBridgeServerAdminSessionFromFirebase,
   type AdminPasskeySummary, type ServerSecurityOverview, type ServerSecurityPolicy
 } from '../utils/authStorage';
 import {
@@ -519,6 +519,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     if (!isAuthenticated || !isGateUnlocked || !adminSession?.token) return;
     let active = true;
     const hydrateFromServer = async () => {
+      if (!getAdminBearerToken() && isAdminGoogleUser(auth.currentUser)) {
+        const bridged = await tryBridgeServerAdminSessionFromFirebase();
+        if (active && bridged.bridged && bridged.session) {
+          setAdminSession(bridged.session);
+        }
+      }
       await Promise.allSettled([
         hasAdminPermission('VIEW_LOGS')
           ? fetchServerAdminAuditLogs().then((serverLogs) => {
@@ -3509,6 +3515,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 isLoading={isLoadingEnterpriseModule}
                 onRefresh={async () => {
                   setIsLoadingEnterpriseModule(true);
+                  if (!getAdminBearerToken() && isAdminGoogleUser(auth.currentUser)) {
+                    const bridged = await tryBridgeServerAdminSessionFromFirebase();
+                    if (bridged.bridged && bridged.session) {
+                      setAdminSession(bridged.session);
+                    }
+                  }
                   const r = await fetchGlobalPlatformSettingsApi();
                   if (r.success && r.data) {
                     setGlobalPlatformSettings(r.data);
