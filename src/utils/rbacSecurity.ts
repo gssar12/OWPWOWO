@@ -399,46 +399,31 @@ export const ROLE_LABELS: Record<
   }
 };
 
+export const SUPER_ADMIN_PRIMARY_EMAIL = 'xxgssar123@gmail.com';
+
 export const DEFAULT_ADMIN_ACCOUNTS: AdminAccount[] = [
   {
     id: 'admin-super-primary',
     name: 'المدير العام الأعلى',
-    username: 'superadmin',
+    username: SUPER_ADMIN_PRIMARY_EMAIL,
     role: 'SUPER_ADMIN',
-    email: 'superadmin@tailor.sa',
-    phone: '0555000001',
+    email: SUPER_ADMIN_PRIMARY_EMAIL,
+    phone: '',
     permissions: ROLE_DEFAULT_PERMISSIONS.SUPER_ADMIN,
     isActive: true,
     createdAt: '2026-01-01'
-  },
-  {
-    id: 'admin-ops-general',
-    name: 'مدير العمليات',
-    username: 'admin',
-    role: 'ADMIN',
-    email: 'ops@tailor.sa',
-    phone: '0555000002',
-    permissions: ROLE_DEFAULT_PERMISSIONS.ADMIN,
-    isActive: true,
-    createdAt: '2026-01-05'
-  },
-  {
-    id: 'admin-support-agent',
-    name: 'مشرف الدعم والمتابعة',
-    username: 'staff',
-    role: 'STAFF',
-    email: 'support@tailor.sa',
-    phone: '0555000003',
-    permissions: ROLE_DEFAULT_PERMISSIONS.STAFF,
-    isActive: true,
-    createdAt: '2026-01-10'
   }
 ];
 
 function sanitizeStoredAdminAccount(acc: AdminAccount): AdminAccount {
   const { password: _removed, ...rest } = acc;
+  const isLegacySuperSeed =
+    acc.id === 'admin-super-primary' &&
+    (acc.email?.toLowerCase() === 'superadmin@tailor.sa' || acc.username?.toLowerCase() === 'superadmin');
   return {
     ...rest,
+    username: isLegacySuperSeed ? SUPER_ADMIN_PRIMARY_EMAIL : acc.username,
+    email: isLegacySuperSeed ? SUPER_ADMIN_PRIMARY_EMAIL : acc.email,
     permissions: sanitizeAdminPermissionList(acc.permissions, acc.role)
   };
 }

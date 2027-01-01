@@ -79,17 +79,9 @@ type IntroPhase = 'entering' | 'parting' | 'done';
 
 const REMEMBER_PREF_STORAGE_KEY = 'ghorzah_login_remember_v1';
 
-const ADMIN_ALIASES = new Set([
-  'staff',
-  'admin',
-  'superadmin',
-  'root',
-  'مدير',
-  'ادارة',
-  'الإدارة',
-  'ادمن',
-  'الأدمن'
-]);
+const SUPER_ADMIN_PRIMARY_EMAIL = 'xxgssar123@gmail.com';
+
+const ADMIN_ALIASES = new Set([SUPER_ADMIN_PRIMARY_EMAIL]);
 
 function loadRememberPreference(): boolean {
   if (typeof window === 'undefined') return true;
@@ -111,19 +103,7 @@ function saveRememberPreference(enabled: boolean): void {
 }
 
 function mapAdminAliasToUsername(raw: string): string {
-  const clean = raw.trim();
-  const lower = clean.toLowerCase();
-  if (
-    lower === 'root' ||
-    clean === 'مدير' ||
-    clean === 'ادارة' ||
-    clean === 'الإدارة' ||
-    clean === 'ادمن' ||
-    clean === 'الأدمن'
-  ) {
-    return 'superadmin';
-  }
-  return lower;
+  return raw.trim().toLowerCase();
 }
 
 export const LoginModal: React.FC<LoginModalProps> = ({
@@ -764,50 +744,43 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     }
   };
 
-  // First-Run Admin Setup (Strictly Cloud-Locked via Authorized Google Admin + Firestore)
+  // First-Run Super Admin Setup (Simple one-time server-hashed password claim)
   const handleClaimAdminSetup = async (e: React.FormEvent) => {
     e.preventDefault();
     setAdminErrorMsg('');
     setAdminSuccessMsg('');
-    const cleanPass = bootMasterPass.trim();
-    const cleanPin = bootSecurityPin ? normalizeNumericDigits(bootSecurityPin).trim() : '';
+    const cleanPass = normalizeNumericDigits(bootMasterPass.trim());
 
-    if (!isOnline) {
-      setAdminErrorMsg('يتطلب تعيين كلمة مرور الإدارة لأول مرة اتصالاً بالإنترنت لتثبيتها سحابياً على جميع الأجهزة.');
-      return;
-    }
-    if (cleanPass.length < 8 || !/[A-Za-z]/.test(cleanPass) || !/\d/.test(cleanPass)) {
-      setAdminErrorMsg('كلمة مرور الإدارة يجب أن لا تقل عن 8 خانات وتحتوي على حروف إنجليزية وأرقام.');
-      return;
-    }
-    if (cleanPin && !/^\d{4,8}$/.test(cleanPin)) {
-      setAdminErrorMsg('رمز PIN الأمان (في حال إدخاله) يجب أن يتكون من 4 إلى 8 أرقام.');
+    if (cleanPass.length < 6) {
+      setAdminErrorMsg('كلمة مرور السوبر أدمن يجب أن لا تقل عن 6 خانات.');
       return;
     }
 
     try {
       setIsSubmittingAuth(true);
 
-      // Strictly require Authorized Google Admin verification BEFORE creating first-time credentials.
-      // Never allow silent local-only fallback, so no second device can ever re-run first-time setup.
-      const cloudSync = await ensureCloudVaultSyncedOnThisDevice();
-      if (!cloudSync.ok) {
-        setAdminErrorMsg(cloudSync.error || 'يرجى تأكيد حساب جوجل المعتمد للإدارة لتثبيت كلمة المرور على جميع الأجهزة.');
-        return;
-      }
-      if (cloudSync.alreadyInitializedRemotely) {
-        setAdminSuccessMsg(
-          'الإدارة مفعّلة مسبقاً وتمت مزامنة بياناتك على هذا الجهاز الآن. يمكنك الدخول بكلمة المرور أو عبر حساب جوجل المعتمد.'
-        );
-        return;
-      }
-
       const generatedCodes = generateRecoveryCodes(4);
-      const res = await claimAdminBootstrap({
+      let res = await claimAdminBootstrap({
         masterPassword: cleanPass,
-        securityPin: cleanPin || undefined,
         recoveryCodes: generatedCodes
       });
+
+      if (!res.success && res.requiresGoogleAdmin && isOnline) {
+        const cloudSync = await ensureCloudVaultSyncedOnThisDevice();
+        if (!cloudSync.ok) {
+          setAdminErrorMsg(cloudSync.error || 'يرجى تأكيد حساب جوجل المعتمد للإدارة لإكمال التفعيل.');
+          return;
+        }
+        if (cloudSync.alreadyInitializedRemotely) {
+          setAdminSuccessMsg('الإدارة مفعّلة مسبقاً وتمت مزامنة هذا الجهاز الآن. يمكنك تسجيل الدخول مباشرة.');
+          return;
+        }
+        res = await claimAdminBootstrap({
+          masterPassword: cleanPass,
+          recoveryCodes: generatedCodes
+        });
+      }
+
       if (!res.success) {
         if (res.alreadyInitialized) {
           const st = await fetchAdminBootstrapStatus();
@@ -820,7 +793,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
           setAdminPinRequired(st.pinRequired);
           setAdminAuthMethod('password');
         }
-        setAdminErrorMsg(res.error || 'تعذر حفظ وتثبيت بيانات الأمان سحابياً.');
+        setAdminErrorMsg(res.error || 'تعذر حفظ كلمة مرور السوبر أدمن.');
         return;
       }
 
@@ -828,29 +801,34 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       setCloudCheckFailed(false);
       setLocalOnlyUnsynced(false);
       setHasLocalAdminVault(true);
-      setCloudBootstrapInitialized(true);
+      setCloudBootstrapInitialized(Boolean(res.cloudSynced));
       setAdminPinRequired(Boolean(res.pinRequired));
       setAdminAuthMethod('password');
 
       const loginRes = await loginAdminUnifiedOnServer({
-        username: 'superadmin',
-        password: cleanPass,
-        pin: cleanPin || undefined
+        username: SUPER_ADMIN_PRIMARY_EMAIL,
+        password: cleanPass
       });
       setBootMasterPass('');
       setBootSecurityPin('');
 
       if (loginRes.success) {
         const resolvedRole = (loginRes.role || 'SUPER_ADMIN') as AdminRole;
-        setPendingSetupRole(resolvedRole);
-        setSetupRecoveryCodes(generatedCodes);
-        setShowAdminSetupForm(true);
-        setAdminSuccessMsg(
-          'تم تثبيت كلمة المرور وأكواد الاسترداد سحابياً عبر جميع الأجهزة بنجاح — تم إغلاق التعيين الأولي نهائياً.'
-        );
+        setShowAdminSetupForm(false);
+        setSetupRecoveryCodes(null);
+        setAdminAuthenticated(true, resolvedRole);
+        setAdminSuccessMsg('تم تثبيت كلمة مرور السوبر أدمن بنجاح! جاري فتح لوحة الإدارة...');
+        setTimeout(() => {
+          if (onOpenAdmin) {
+            onOpenAdmin();
+          } else {
+            onClose();
+          }
+        }, 140);
       } else {
         setShowAdminSetupForm(false);
-        setAdminSuccessMsg('تم تثبيت إعدادات الأمان سحابياً بنجاح. يمكنك تسجيل الدخول الآن.');
+        setAdminUsername(SUPER_ADMIN_PRIMARY_EMAIL);
+        setAdminSuccessMsg('تم تثبيت كلمة مرور السوبر أدمن بنجاح. يمكنك تسجيل الدخول الآن.');
       }
     } finally {
       setIsSubmittingAuth(false);
@@ -1923,44 +1901,19 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       isRevealed ? 'login-stagger-4' : 'opacity-0'
                     }`}
                   >
-                    {isOnline && (
-                      <div
-                        className={`p-3 rounded-2xl border text-[11px] leading-relaxed space-y-2 ${
-                          isAdminGoogleUser(firebaseUser)
-                            ? 'bg-[#F1FAF5] border-[#BDE5CF] text-[#1D5C3F] dark:bg-[#264B53] dark:border-[#1F6A57] dark:text-[#E6ECEF]'
-                            : 'bg-[#F4EEE3] border-[#DFD4C0] text-[#4B4439] dark:bg-[#244951] dark:border-[#345E67] dark:text-[#A9B7C0]'
-                        }`}
-                      >
-                        {isAdminGoogleUser(firebaseUser) ? (
-                          <div className="flex items-center gap-2">
-                            <CheckCircle2 className="w-4 h-4 text-[#264B53] dark:text-[#A9B7C0] shrink-0" />
-                            <span>
-                              حساب الإدارة (<span className="font-bold">{firebaseUser?.email}</span>) مرتبط — سيتم تثبيت التفعيل سحابياً لمرة واحدة وسيظهر تلقائياً في جميع أجهزتك.
-                            </span>
-                          </div>
-                        ) : (
-                          <>
-                            <div>
-                              <span className="font-bold text-[#0E2C33] dark:text-[#F2F4F5]">التفعيل الدائم عبر كل الأجهزة: </span>
-                              سيُطلب تأكيد حساب جوجل الخاص بالإدارة عند الحفظ لتثبيت كلمة المرور وتفعيل الدخول السريع تلقائياً على جميع أجهزتك.
-                            </div>
-                            <button
-                              type="button"
-                              disabled={isSyncingCloudVault || isSubmittingAuth}
-                              onClick={handleLinkGoogleForAdminSync}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#FAF7F2] dark:bg-[#141E26] dark:hover:bg-[#264B53] border border-[#C6A276]/50 dark:border-[#E08A3C]/50 text-[#0E2C33] dark:text-[#F2F4F5] font-bold text-[11px] cursor-pointer transition-colors"
-                            >
-                              {isSyncingCloudVault ? (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#8C6134] dark:text-[#F0A85E]" />
-                              ) : (
-                                <ShieldCheck className="w-3.5 h-3.5 text-[#264B53] dark:text-[#A9B7C0]" />
-                              )}
-                              <span>ربط حساب جوجل أو مزامنة جهاز مفعّل مسبقاً</span>
-                            </button>
-                          </>
-                        )}
+                    <div className="p-3.5 rounded-2xl bg-[#F4EEE3] dark:bg-[#244951] border border-[#DFD4C0] dark:border-[#345E67] flex items-center justify-between gap-2 text-xs">
+                      <div className="min-w-0">
+                        <div className="text-[11px] font-bold text-[#6E6659] dark:text-[#A9B7C0]">
+                          حساب السوبر أدمن الأساسي
+                        </div>
+                        <div dir="ltr" className="font-mono text-xs font-extrabold text-[#0E2C33] dark:text-[#F2F4F5] truncate mt-0.5 text-right">
+                          {SUPER_ADMIN_PRIMARY_EMAIL}
+                        </div>
                       </div>
-                    )}
+                      <span className="px-2.5 py-1 rounded-xl bg-[#0E2C33] text-[#DFC2A0] text-[10px] font-bold shrink-0">
+                        Super Admin
+                      </span>
+                    </div>
 
                     {adminErrorMsg && (
                       <div
@@ -1974,7 +1927,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                         {unauthorizedDomainHost && (
                           <div className="pt-2 border-t border-[#F1CDD1]/80 dark:border-[#8C453E]/60 space-y-2 text-[11px] text-[#6E1F2A] dark:text-[#F7E7E1]">
                             <p className="leading-relaxed">
-                              لحماية التعيين الأولي عبر جميع الأجهزة، أضف هذا النطاق في{' '}
+                              لتفعيل التحقق السحابي، أضف هذا النطاق في{' '}
                               <span className="font-bold">Firebase Console &gt; Authentication &gt; Settings &gt; Authorized domains</span>:
                             </p>
                             <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#141E26] border border-[#EBC0C6] dark:border-[#8C453E]">
@@ -2001,7 +1954,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           htmlFor="boot-master-pass-input"
                           className="block text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5]"
                         >
-                          كلمة مرور الإدارة الأساسية (8 خانات فأكثر)
+                          كلمة مرور السوبر أدمن (6 خانات فأكثر)
                         </label>
                         <button
                           type="button"
@@ -2009,7 +1962,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           className="inline-flex items-center gap-1 min-h-[36px] text-xs font-semibold text-[#8C6134] hover:text-[#0E2C33] dark:text-[#F0A85E] dark:hover:text-[#F2F4F5] transition-colors cursor-pointer whitespace-nowrap"
                         >
                           <Wand2 className="w-3.5 h-3.5" />
-                          <span>توليد رمز آمن</span>
+                          <span>توليد رمز</span>
                         </button>
                       </div>
                       <div className="relative group">
@@ -2018,8 +1971,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           type={showBootMasterPass ? 'text' : 'password'}
                           required
                           autoFocus
-                          minLength={4}
-                          enterKeyHint="next"
+                          minLength={6}
+                          enterKeyHint="go"
                           value={bootMasterPass}
                           onKeyDown={handlePasswordKeyCheck}
                           onKeyUp={handlePasswordKeyCheck}
@@ -2028,7 +1981,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                             setCopiedGeneratedPass(false);
                             setAdminErrorMsg('');
                           }}
-                          placeholder="أدخل كلمة مرور قوية (حروف إنجليزية وأرقام)"
+                          placeholder="أدخل كلمة المرور الخاصة بالسوبر أدمن"
                           className="w-full min-h-[54px] lg:min-h-[52px] pr-14 lg:pr-13 pl-24 py-3 text-[16px] sm:text-sm bg-white dark:bg-[#141E26] border border-[#DFD4C0] dark:border-[#345E67] rounded-2xl text-[#0E2C33] dark:text-[#F2F4F5] placeholder:text-[#8E9699] dark:placeholder:text-[#7E968F] focus:outline-none focus:border-[#B68B59] dark:focus:border-[#E08A3C] focus:ring-4 focus:ring-[#C6A276]/18 font-mono transition-all duration-150 text-right shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
                         />
                         <span className="w-9 h-9 lg:w-8 lg:h-8 rounded-xl bg-[#F4EEE3] dark:bg-[#264B53] text-[#7D7466] dark:text-[#A9B7C0] group-focus-within:bg-[#0E2C33] group-focus-within:text-[#DFC2A0] dark:group-focus-within:bg-[#E08A3C] dark:group-focus-within:text-[#141E26] transition-colors duration-150 flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
@@ -2071,7 +2024,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                             className={`h-full transition-all duration-200 ${
                               bootPassLen >= 8
                                 ? 'bg-[#264B53] dark:bg-[#264B53]'
-                                : bootPassLen >= 4
+                                : bootPassLen >= 6
                                   ? 'bg-[#B68B59] dark:bg-[#E08A3C]'
                                   : 'bg-[#B94A58]'
                             }`}
@@ -2081,52 +2034,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                         <div className="flex items-center justify-between text-[11px] text-[#5B6569] dark:text-[#A9B7C0] tabular-nums">
                           <span>
                             {bootPassLen === 0
-                              ? 'أدخل 4 خانات على الأقل'
-                              : bootPassLen < 4
-                                ? 'قصيرة جداً — أكمل 4 خانات'
-                                : bootPassLen < 8
-                                  ? 'جاهزة للحفظ'
-                                  : 'قوة ممتازة'}
+                              ? 'أدخل 6 خانات على الأقل'
+                              : bootPassLen < 6
+                                ? 'قصيرة — أكمل 6 خانات'
+                                : 'جاهزة للحفظ'}
                           </span>
                           <span>{bootPassLen} خانة</span>
                         </div>
                       </div>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between">
-                        <label
-                          htmlFor="boot-security-pin-input"
-                          className="block text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5]"
-                        >
-                          رمز PIN الإضافي (اختياري — 4 إلى 8 أرقام)
-                        </label>
-                        <button
-                          type="button"
-                          onClick={() => setShowBootPin(!showBootPin)}
-                          className="text-[11px] text-[#8C6134] hover:text-[#0E2C33] dark:text-[#F0A85E] dark:hover:text-[#F2F4F5] font-semibold flex items-center gap-1 cursor-pointer"
-                        >
-                          {showBootPin ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                          <span>{showBootPin ? 'إخفاء' : 'إظهار'}</span>
-                        </button>
-                      </div>
-                      <input
-                        id="boot-security-pin-input"
-                        type={showBootPin ? 'text' : 'password'}
-                        inputMode="numeric"
-                        pattern="[0-9]*"
-                        maxLength={8}
-                        value={bootSecurityPin}
-                        onChange={(e) => {
-                          const val = normalizeNumericDigits(e.target.value)
-                            .replace(/\D/g, '')
-                            .slice(0, 8);
-                          setBootSecurityPin(val);
-                          if (adminErrorMsg) setAdminErrorMsg('');
-                        }}
-                        placeholder="اتركه فارغاً للدخول بدون PIN، أو أدخل 4–8 أرقام"
-                        className="w-full min-h-[48px] px-4 py-2.5 text-[15px] sm:text-sm bg-white dark:bg-[#141E26] border border-[#DFD4C0] dark:border-[#345E67] rounded-2xl text-[#0E2C33] dark:text-[#F2F4F5] text-center font-mono tracking-[0.25em] placeholder:tracking-normal placeholder:font-sans placeholder:text-xs placeholder:text-[#8E9699] dark:placeholder:text-[#7E968F] focus:outline-none focus:border-[#B68B59] dark:focus:border-[#E08A3C] focus:ring-4 focus:ring-[#C6A276]/18 tabular-nums shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
-                      />
                     </div>
 
                     <button
@@ -2137,11 +2052,11 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       {isSubmittingAuth ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin text-[#DEC5A4] shrink-0" />
-                          <span>جاري الحفظ والتفعيل...</span>
+                          <span>جاري التثبيت والدخول...</span>
                         </>
                       ) : (
                         <>
-                          <span>حفظ الكلمة والدخول</span>
+                          <span>تثبيت كلمة مرور السوبر أدمن والدخول</span>
                           <ArrowLeft className="w-4 h-4 text-[#DFC2A0] transition-transform duration-150 group-hover:-translate-x-1" />
                         </>
                       )}
@@ -2338,7 +2253,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                             htmlFor="admin-username-input"
                             className="block text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5]"
                           >
-                            اسم المستخدم الإداري
+                            البريد الإلكتروني أو اسم المستخدم
                           </label>
                           <div className="relative group">
                             <input
@@ -2360,7 +2275,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                                 setAdminUsername(e.target.value);
                                 setAdminErrorMsg('');
                               }}
-                              placeholder="أدخل اسم المستخدم الإداري (مثل superadmin)"
+                              placeholder={SUPER_ADMIN_PRIMARY_EMAIL}
                               className="w-full min-h-[54px] lg:min-h-[52px] pr-14 lg:pr-13 pl-4 py-3 text-[16px] sm:text-sm bg-white dark:bg-[#141E26] border border-[#DFD4C0] dark:border-[#345E67] rounded-2xl text-[#0E2C33] dark:text-[#F2F4F5] placeholder:text-[#8E9699] dark:placeholder:text-[#7E968F] hover:border-[#C6B69C] dark:hover:border-[#246A57] focus:outline-none focus:border-[#B68B59] dark:focus:border-[#E08A3C] focus:ring-4 focus:ring-[#C6A276]/18 font-medium transition-all duration-150 text-right shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
                             />
                             <span className="w-9 h-9 lg:w-8 lg:h-8 rounded-xl bg-[#F4EEE3] dark:bg-[#264B53] text-[#7D7466] dark:text-[#A9B7C0] group-focus-within:bg-[#0E2C33] group-focus-within:text-[#DFC2A0] dark:group-focus-within:bg-[#E08A3C] dark:group-focus-within:text-[#141E26] transition-colors duration-150 flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">

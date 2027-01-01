@@ -559,20 +559,12 @@ export async function claimAdminBootstrap(payload: {
   requiresGoogleAdmin?: boolean;
   error?: string;
 }> {
-  const cleanPass = payload.masterPassword.trim();
-  const cleanPortal = payload.portalPasscode?.trim() || '';
+  const cleanPass = normalizeNumericDigits(payload.masterPassword.trim());
+  const cleanPortal = payload.portalPasscode ? normalizeNumericDigits(payload.portalPasscode.trim()) : '';
   const cleanPin = payload.securityPin ? normalizeNumericDigits(payload.securityPin).trim() : '';
 
-  // 1. Fail-closed: NEVER allow offline / local-only first-time admin bootstrap
-  if (isDeviceOffline()) {
-    return {
-      success: false,
-      error: 'يتطلب تعيين كلمة مرور الإدارة لأول مرة اتصالاً بالإنترنت وتأكيد حساب الإدارة السحابي حتى لا يتمكن أي جهاز آخر من إعادة التعيين.'
-    };
-  }
-
-  if (cleanPass.length < 8 || !/[A-Za-z]/.test(cleanPass) || !/\d/.test(cleanPass)) {
-    return { success: false, error: 'كلمة المرور يجب أن لا تقل عن 8 خانات وأن تحتوي على حروف إنجليزية وأرقام.' };
+  if (cleanPass.length < 6) {
+    return { success: false, error: 'كلمة المرور يجب أن لا تقل عن 6 خانات.' };
   }
   if (cleanPortal && cleanPortal.length < 6) {
     return { success: false, error: 'كلمة مرور البوابة المبدئية يجب أن لا تقل عن 6 خانات.' };
@@ -581,135 +573,143 @@ export async function claimAdminBootstrap(payload: {
     return { success: false, error: 'رمز PIN (في حال إدخاله) يجب أن يتكون من 4 إلى 8 أرقام.' };
   }
 
-  // 2. Fail-closed check against Firestore BEFORE claiming
-  const probeBefore = await probeCloudAdminBootstrap();
-  if (probeBefore.status === 'initialized') {
-    return {
-      success: false,
-      alreadyInitialized: true,
-      error: 'تم تفعيل كلمة مرور الإدارة مسبقاً على جهاز آخر ولا يمكن إعادة التعيين. يرجى تسجيل الدخول.'
-    };
-  }
-  if (probeBefore.status === 'unreachable') {
-    return {
-      success: false,
-      error: 'تعذر التحقق من حالة الأمان السحابية في السحابة. تأكد من اتصالك بالإنترنت ثم أعد المحاولة.'
-    };
-  }
-
-  // 3. Require verified Owner Google account so Firestore rules lock the system globally across all devices
-  if (!isAdminGoogleUser(auth.currentUser)) {
-    return {
-      success: false,
-      requiresGoogleAdmin: true,
-      error: 'لحماية لوحة الإدارة عبر جميع الأجهزة، يجب تأكيد حساب جوجل المعتمد للإدارة قبل تعيين كلمة المرور لأول مرة.'
-    };
-  }
-
   const persistLocalBootstrapCaches = async () => {
     await cacheAdminGateOfflineVerifier(cleanPass);
     await cacheAdminRolePasswordOfflineVerifier(cleanPass, 'SUPER_ADMIN');
-    cacheAdminUsernameMap('admin-super-primary', 'SUPER_ADMIN', ['superadmin', 'superadmin@tailor.sa']);
+    cacheAdminUsernameMap('admin-super-primary', 'SUPER_ADMIN', ['xxgssar123@gmail.com']);
     if (cleanPortal) {
       await cacheAdminPortalPasscodeOfflineVerifier(cleanPortal);
     }
     if (cleanPin) {
       await cacheAdminPinOfflineVerifier(cleanPin, 'SUPER_ADMIN');
     }
-    if (payload.passkey) {
-      saveOfflineAdminPasskey({
-        id: payload.passkey.credentialId,
-        publicKeySpkiB64: payload.passkey.publicKeySpkiB64,
-        alg: payload.passkey.algorithm,
-        adminId: 'admin-super-primary',
-        role: 'SUPER_ADMIN',
-        label: payload.passkey.deviceLabel || 'بصمة الإدارة الرئيسية',
-        createdAt: new Date().toISOString()
-      });
-    }
     if (Array.isArray(payload.recoveryCodes) && payload.recoveryCodes.length > 0) {
       await cacheOfflineAdminRecoveryCodes(payload.recoveryCodes);
     }
   };
 
+  // 1. Primary path: claim atomically on Express server (scrypt-hashed & locked once claimed)
+  let serverClaimed = false;
+  let serverPinRequired = Boolean(cleanPin);
+  let serverHasCustomPortal = Boolean(cleanPortal);
+  let serverRecovery = Boolean(payload.recoveryCodes?.length);
+  if (!isDeviceOffline()) {
+    try {
+      const firebaseIdToken = isAdminGoogleUser(auth.currentUser)
+        ? await auth.currentUser?.getIdToken().catch(() => '')
+        : '';
+      const resp = await fetchWithTimeout('/api/admin/bootstrap-claim', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(firebaseIdToken ? { 'X-Firebase-Admin-Token': firebaseIdToken } : {})
+        },
+        body: JSON.stringify({
+          ...payload,
+          masterPassword: cleanPass,
+          ...(cleanPortal ? { portalPasscode: cleanPortal } : {}),
+          ...(cleanPin ? { securityPin: cleanPin } : {})
+        })
+      }, 4000);
+      const data = await resp.json().catch(() => ({}));
+      if (resp.ok && data?.success) {
+        serverClaimed = true;
+        serverPinRequired = Boolean(data?.pinRequired);
+        serverHasCustomPortal = Boolean(data?.hasCustomPortalPasscode || cleanPortal);
+        serverRecovery = Boolean(data?.hasRecoveryCodes || payload.recoveryCodes?.length);
+      } else if (resp.status === 409 || data?.alreadyInitialized) {
+        invalidateCachedGet('admin:bootstrap-status');
+        return {
+          success: false,
+          alreadyInitialized: true,
+          error: data?.error || 'تم تعيين كلمة مرور السوبر أدمن مسبقاً. يرجى تسجيل الدخول.'
+        };
+      } else if (resp.status === 400) {
+        return {
+          success: false,
+          error: data?.error || 'كلمة المرور غير صالحة.'
+        };
+      } else if (resp.status === 403 && !isAdminGoogleUser(auth.currentUser)) {
+        return {
+          success: false,
+          requiresGoogleAdmin: true,
+          error: data?.error || 'يرجى تأكيد حساب جوجل المعتمد للإدارة لإكمال التفعيل في بيئة الإنتاج.'
+        };
+      }
+    } catch {
+      // Fall through to cloud-backed bootstrap check if backend is unreachable
+    }
+  }
+
+  if (serverClaimed) {
+    runtimePinRequiredFlag = serverPinRequired;
+    setOfflineAdminPinRequired(serverPinRequired);
+    await persistLocalBootstrapCaches();
+    let cloudSynced = false;
+    if (!isDeviceOffline() && isAdminGoogleUser(auth.currentUser)) {
+      cloudSynced = await pushAdminAuthToCloud().catch(() => false);
+    }
+    invalidateCachedGet('admin:bootstrap-status');
+    return {
+      success: true,
+      pinRequired: serverPinRequired,
+      hasCustomPortalPasscode: serverHasCustomPortal,
+      biometricConfigured: false,
+      hasRecoveryCodes: serverRecovery,
+      cloudSynced
+    };
+  }
+
+  // 2. Fallback for static/cloud-only deploys without Express backend: fail-closed via Firestore + Google Admin
+  if (isDeviceOffline()) {
+    return {
+      success: false,
+      error: 'يتطلب تعيين كلمة مرور السوبر أدمن لأول مرة اتصالاً بالإنترنت.'
+    };
+  }
+  const probeBefore = await probeCloudAdminBootstrap();
+  if (probeBefore.status === 'initialized') {
+    return {
+      success: false,
+      alreadyInitialized: true,
+      error: 'تم تفعيل كلمة مرور الإدارة مسبقاً على جهاز آخر. يرجى تسجيل الدخول.'
+    };
+  }
+  if (!isAdminGoogleUser(auth.currentUser)) {
+    return {
+      success: false,
+      requiresGoogleAdmin: true,
+      error: 'يرجى تأكيد حساب جوجل المعتمد للإدارة (xxgssar123@gmail.com) لتثبيت كلمة المرور.'
+    };
+  }
+
   const pinRequired = Boolean(cleanPin);
   runtimePinRequiredFlag = pinRequired;
   setOfflineAdminPinRequired(pinRequired);
   await persistLocalBootstrapCaches();
-
-  // 4. Atomically commit global bootstrap lock + salted verifier vault to Firestore.
-  // If cloud commit fails, ROLL BACK local cache immediately so no device ever gets a false local-only setup!
-  let cloudSynced = false;
-  try {
-    cloudSynced = await pushAdminAuthToCloud();
-  } catch {
-    cloudSynced = false;
-  }
-
+  const cloudSynced = await pushAdminAuthToCloud().catch(() => false);
   if (!cloudSynced) {
     clearOfflineAdminVault();
     runtimePinRequiredFlag = null;
     invalidateCachedGet('admin:bootstrap-status');
     return {
       success: false,
-      error: 'تعذر تثبيت كلمة المرور سحابياً في قاعدة البيانات. لم يتم الحفظ محلياً لمنع تكرار التعيين من أجهزة أخرى — تحقق من الاتصال وصلاحية حساب الإدارة ثم أعد المحاولة.'
+      error: 'تعذر تثبيت كلمة المرور سحابياً. تحقق من الاتصال ثم أعد المحاولة.'
     };
   }
-
-  // 5. Best-effort mirror to Express server if available (non-fatal on static deploys or production 403)
-  let serverPinRequired = pinRequired;
-  let serverHasCustomPortal = Boolean(cleanPortal);
-  let serverBiometric = Boolean(payload.passkey);
-  let serverRecovery = Boolean(payload.recoveryCodes?.length);
-  try {
-    const firebaseIdToken = await auth.currentUser?.getIdToken().catch(() => '');
-    const resp = await fetchWithTimeout('/api/admin/bootstrap-claim', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(firebaseIdToken ? { 'X-Firebase-Admin-Token': firebaseIdToken } : {})
-      },
-      body: JSON.stringify({
-        ...payload,
-        ...(cleanPin ? { securityPin: cleanPin } : {})
-      })
-    }, 3500);
-    const data = await resp.json().catch(() => ({}));
-    if (resp.ok && data?.success) {
-      serverPinRequired = Boolean(data?.pinRequired);
-      serverHasCustomPortal = Boolean(data?.hasCustomPortalPasscode || cleanPortal);
-      serverBiometric = Boolean(data?.biometricConfigured || payload.passkey);
-      serverRecovery = Boolean(data?.hasRecoveryCodes || payload.recoveryCodes?.length);
-    }
-  } catch {
-    // Firestore cloud lock is already committed and authoritative across all devices
-  }
-
   invalidateCachedGet('admin:bootstrap-status');
   return {
     success: true,
-    pinRequired: serverPinRequired,
-    hasCustomPortalPasscode: serverHasCustomPortal,
-    biometricConfigured: serverBiometric,
-    hasRecoveryCodes: serverRecovery,
+    pinRequired,
+    hasCustomPortalPasscode: Boolean(cleanPortal),
+    biometricConfigured: false,
+    hasRecoveryCodes: Boolean(payload.recoveryCodes?.length),
     cloudSynced: true
   };
 }
 
 function normalizeAdminLoginUsername(raw: string): string {
-  const clean = raw.trim();
-  const lower = clean.toLowerCase();
-  if (
-    lower === 'root' ||
-    clean === 'مدير' ||
-    clean === 'ادارة' ||
-    clean === 'الإدارة' ||
-    clean === 'ادمن' ||
-    clean === 'الأدمن'
-  ) {
-    return 'superadmin';
-  }
-  return lower;
+  return normalizeNumericDigits(raw.trim()).toLowerCase();
 }
 
 export async function loginAdminUnifiedOnServer(payload: {
@@ -732,7 +732,7 @@ export async function loginAdminUnifiedOnServer(payload: {
   remainingAttempts?: number;
   error?: string;
 }> {
-  const cleanPass = payload.password.trim();
+  const cleanPass = normalizeNumericDigits(payload.password.trim());
   const cleanPin = payload.pin ? normalizeNumericDigits(payload.pin).trim() : '';
   const cleanUsername = payload.username ? payload.username.trim() : '';
   const normalizedUsername = cleanUsername ? normalizeAdminLoginUsername(cleanUsername) : '';

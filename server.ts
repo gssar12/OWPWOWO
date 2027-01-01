@@ -382,8 +382,8 @@ const DEFAULT_ADMIN_SECURITY_POLICY: AdminSecurityPolicy = {
   adminSessionHours: 24,
   workshopSessionHours: 12,
   inactivityTimeoutMinutes: 15,
-  minPasswordLength: 8,
-  requireStrongPasswords: true,
+  minPasswordLength: 6,
+  requireStrongPasswords: false,
   enforcePreGateLock: false
 };
 
@@ -822,39 +822,19 @@ function sanitizeServerAdminPermissions(raw: unknown, role: AdminRoleKey): strin
   return Array.from(new Set(valid));
 }
 
+const SUPER_ADMIN_PRIMARY_EMAIL = 'xxgssar123@gmail.com';
+
 const DEFAULT_SERVER_ADMIN_ACCOUNTS: ServerAdminAccount[] = [
   {
     id: 'admin-super-primary',
     name: 'المدير العام الأعلى',
-    username: 'superadmin',
+    username: SUPER_ADMIN_PRIMARY_EMAIL,
     role: 'SUPER_ADMIN',
-    email: 'superadmin@tailor.sa',
-    phone: '0555000001',
+    email: SUPER_ADMIN_PRIMARY_EMAIL,
+    phone: '',
     permissions: [...ROLE_PERMISSIONS.SUPER_ADMIN],
     isActive: true,
     createdAt: '2026-01-01'
-  },
-  {
-    id: 'admin-ops-general',
-    name: 'مدير العمليات',
-    username: 'admin',
-    role: 'ADMIN',
-    email: 'ops@tailor.sa',
-    phone: '0555000002',
-    permissions: [...ROLE_PERMISSIONS.ADMIN],
-    isActive: true,
-    createdAt: '2026-01-05'
-  },
-  {
-    id: 'admin-support-agent',
-    name: 'مشرف الدعم والمتابعة',
-    username: 'staff',
-    role: 'STAFF',
-    email: 'support@tailor.sa',
-    phone: '0555000003',
-    permissions: [...ROLE_PERMISSIONS.STAFF],
-    isActive: true,
-    createdAt: '2026-01-10'
   }
 ];
 
@@ -871,11 +851,18 @@ function readServerAdminAccounts(): ServerAdminAccount[] {
   return source.map((a) => {
     const role: AdminRoleKey =
       a.role === 'SUPER_ADMIN' || a.role === 'ADMIN' || a.role === 'STAFF' ? a.role : 'STAFF';
+    const isLegacyPrimarySeed =
+      a.id === 'admin-super-primary' &&
+      (a.email?.toLowerCase() === 'superadmin@tailor.sa' || a.username?.toLowerCase() === 'superadmin');
+    const resolvedEmail = isLegacyPrimarySeed ? SUPER_ADMIN_PRIMARY_EMAIL : (a.email || '').toLowerCase();
     const resolvedUsername =
-      a.id === 'admin-super-primary' && envMasterUsername ? envMasterUsername : a.username;
+      a.id === 'admin-super-primary'
+        ? envMasterUsername || (isLegacyPrimarySeed ? SUPER_ADMIN_PRIMARY_EMAIL : a.username)
+        : a.username;
     return {
       ...a,
       username: resolvedUsername,
+      email: resolvedEmail,
       role,
       isActive: a.isActive !== false,
       permissions: sanitizeServerAdminPermissions(a.permissions, role)
@@ -2035,8 +2022,8 @@ app.post('/api/admin/bootstrap-claim', apiRateLimiter(10), async (req: Request, 
   }
 
   const { masterPassword, portalPasscode, securityPin, mfaKey, passkey, recoveryCodes } = req.body || {};
-  const cleanPass = typeof masterPassword === 'string' ? masterPassword.trim() : '';
-  const cleanPortalPass = typeof portalPasscode === 'string' ? portalPasscode.trim() : '';
+  const cleanPass = typeof masterPassword === 'string' ? normalizeDigitsServer(masterPassword.trim()) : '';
+  const cleanPortalPass = typeof portalPasscode === 'string' ? normalizeDigitsServer(portalPasscode.trim()) : '';
   const cleanPin = typeof securityPin === 'string' ? normalizeDigitsServer(securityPin.trim()) : '';
   const cleanMfa = typeof mfaKey === 'string' ? mfaKey.trim().toUpperCase() : '';
 
@@ -2144,18 +2131,7 @@ app.post('/api/admin/login', apiRateLimiter(30), async (req: Request, res: Respo
   const clientIp = getClientIp(req);
   const { role, adminId, username, password, pin, mfaKey } = req.body || {};
   const rawUsername = typeof username === 'string' ? normalizeDigitsServer(username.trim()) : '';
-  const lowerUsername = rawUsername.toLowerCase();
-  const envSecretsForLogin = getEnvAdminSecrets();
-  const normalizedUsername =
-    !envSecretsForLogin.masterUsername &&
-    (lowerUsername === 'root' ||
-      rawUsername === 'مدير' ||
-      rawUsername === 'ادارة' ||
-      rawUsername === 'الإدارة' ||
-      rawUsername === 'ادمن' ||
-      rawUsername === 'الأدمن')
-      ? 'superadmin'
-      : lowerUsername;
+  const normalizedUsername = rawUsername.toLowerCase();
   const acctLockKey = normalizedUsername || (typeof adminId === 'string' ? adminId.trim().toLowerCase() : '') || (typeof role === 'string' ? role.toLowerCase() : 'super_admin');
 
   const ipLock = getLockoutState('admin_unified_login', clientIp);
@@ -2206,7 +2182,7 @@ app.post('/api/admin/login', apiRateLimiter(30), async (req: Request, res: Respo
     });
   }
 
-  const cleanPass = typeof password === 'string' ? password.trim() : '';
+  const cleanPass = typeof password === 'string' ? normalizeDigitsServer(password.trim()) : '';
   const cleanPin = typeof pin === 'string' ? normalizeDigitsServer(pin.trim()) : '';
   const cleanMfa = typeof mfaKey === 'string' ? mfaKey.trim().toUpperCase() : '';
   const cleanAdminId = typeof adminId === 'string' ? adminId.trim() : '';
@@ -2267,12 +2243,21 @@ app.post('/api/admin/login', apiRateLimiter(30), async (req: Request, res: Respo
   const targetRole = targetAccount.role;
   const env = getEnvAdminSecrets();
   let passOk = false;
-  if (targetAccount.id === 'admin-super-primary' && env.masterPassword) {
-    passOk = timingSafeComparePlain(cleanPass, env.masterPassword);
+  if (targetAccount.id === 'admin-super-primary') {
+    if (env.masterPassword) {
+      passOk = timingSafeComparePlain(cleanPass, env.masterPassword);
+    } else if (targetAccount.passwordHash) {
+      passOk = await verifyScryptSecretAsync(cleanPass, targetAccount.passwordHash);
+    } else {
+      passOk = await verifyRolePasswordSecretAsync(cleanPass, 'SUPER_ADMIN');
+    }
   } else if (targetAccount.passwordHash) {
     passOk = await verifyScryptSecretAsync(cleanPass, targetAccount.passwordHash);
   } else {
-    passOk = await verifyRolePasswordSecretAsync(cleanPass, targetRole);
+    return res.status(403).json({
+      success: false,
+      error: 'لم يتم تعيين كلمة مرور خاصة لهذا الحساب الإداري بعد. يرجى مراجعة المدير العام الأعلى.'
+    });
   }
 
   if (!passOk) {
@@ -3642,20 +3627,28 @@ app.post('/api/admin/accounts', apiRateLimiter(30), requireAdminRole('ADMIN', 'M
   if (targetRole === 'SUPER_ADMIN' && actor.role !== 'SUPER_ADMIN') {
     return res.status(403).json({ success: false, error: 'إنشاء حساب مدير عام أعلى مخصص للمدير العام فقط.' });
   }
-  if (!cleanName || !cleanUsername || !/^[a-zA-Z0-9_.-]{3,40}$/.test(cleanUsername)) {
-    return res.status(400).json({ success: false, error: 'يرجى إدخال اسم صحيح ومعرف دخول إنجليزي (3 خانات فأكثر).' });
+  const cleanEmail = sanitizeSecurityText(email || `${cleanUsername}@tailor.sa`, 120).toLowerCase();
+  if (!cleanName || !cleanUsername || !/^[a-zA-Z0-9_.@-]{3,80}$/.test(cleanUsername)) {
+    return res.status(400).json({ success: false, error: 'يرجى إدخال اسم صحيح ومعرف دخول أو بريد إلكتروني صالح (3 خانات فأكثر).' });
   }
-  const cleanPass = typeof password === 'string' ? password.trim() : '';
-  if (cleanPass) {
-    const passCheck = validatePasswordAgainstPolicy(cleanPass);
-    if (!passCheck.ok) {
-      return res.status(400).json({ success: false, error: passCheck.error });
-    }
+  const cleanPass = typeof password === 'string' ? normalizeDigitsServer(password.trim()) : '';
+  if (!cleanPass) {
+    return res.status(400).json({ success: false, error: 'يرجى تعيين كلمة مرور مستقلة لهذا الحساب الإداري.' });
+  }
+  const passCheck = validatePasswordAgainstPolicy(cleanPass);
+  if (!passCheck.ok) {
+    return res.status(400).json({ success: false, error: passCheck.error });
   }
 
   const accounts = readServerAdminAccounts();
-  if (accounts.some((a) => a.username.toLowerCase() === cleanUsername)) {
-    return res.status(409).json({ success: false, error: 'اسم المستخدم الإداري مستخدم مسبقاً.' });
+  if (
+    accounts.some(
+      (a) =>
+        a.username.toLowerCase() === cleanUsername ||
+        (cleanEmail && a.email.toLowerCase() === cleanEmail)
+    )
+  ) {
+    return res.status(409).json({ success: false, error: 'اسم المستخدم أو البريد الإلكتروني الإداري مستخدم مسبقاً.' });
   }
 
   const resolvedPermissions = sanitizeServerAdminPermissions(permissions, targetRole);
@@ -3668,15 +3661,15 @@ app.post('/api/admin/accounts', apiRateLimiter(30), requireAdminRole('ADMIN', 'M
       });
     }
   }
-  const passwordHash = cleanPass ? await hashScryptSecretAsync(cleanPass) : undefined;
+  const passwordHash = await hashScryptSecretAsync(cleanPass);
   const created: ServerAdminAccount = {
     id: `admin-${Date.now()}-${crypto.randomBytes(2).toString('hex')}`,
     name: cleanName,
     username: cleanUsername,
     role: targetRole,
-    email: sanitizeSecurityText(email || `${cleanUsername}@tailor.sa`, 120).toLowerCase(),
+    email: cleanEmail,
     phone: sanitizeSecurityText(phone || '', 30),
-    ...(passwordHash ? { passwordHash } : {}),
+    passwordHash,
     permissions: resolvedPermissions,
     isActive: isActive !== false,
     createdAt: new Date().toISOString().slice(0, 10)
@@ -3766,20 +3759,21 @@ app.patch('/api/admin/accounts/:accountId', apiRateLimiter(40), requireAdminRole
   }
 
   if (typeof password === 'string' && password.trim()) {
+    const cleanUpdatedPass = normalizeDigitsServer(password.trim());
     if (target.id === 'admin-super-primary' && getEnvAdminSecrets().masterPassword) {
       return res.status(409).json({
         success: false,
         error: 'كلمة مرور المدير العام الأساسي مُثبّتة عبر إعدادات الأسرار (ADMIN_MASTER_PASSWORD). عدّلها من Settings -> Secrets.'
       });
     }
-    const passCheck = validatePasswordAgainstPolicy(password.trim());
+    const passCheck = validatePasswordAgainstPolicy(cleanUpdatedPass);
     if (!passCheck.ok) {
       return res.status(400).json({ success: false, error: passCheck.error });
     }
-    target.passwordHash = await hashScryptSecretAsync(password.trim());
+    target.passwordHash = await hashScryptSecretAsync(cleanUpdatedPass);
     target.passwordChangedAt = Date.now();
-  } else if (clearCustomPassword === true) {
-    if (target.id === 'admin-super-primary' && getEnvAdminSecrets().masterPassword) {
+  } else if (clearCustomPassword === true && target.id === 'admin-super-primary') {
+    if (getEnvAdminSecrets().masterPassword) {
       return res.status(409).json({
         success: false,
         error: 'كلمة مرور المدير العام الأساسي مُثبّتة عبر إعدادات الأسرار (ADMIN_MASTER_PASSWORD).'

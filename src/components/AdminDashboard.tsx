@@ -4006,6 +4006,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   return;
                 }
               } else {
+                const cleanSubPass = normalizeNumericDigits(newAdminCustomPassword.trim());
+                if (cleanSubPass.length < 6) {
+                  showToast('يرجى تعيين كلمة مرور مستقلة للحساب الإداري الجديد (6 خانات فأكثر)');
+                  return;
+                }
                 const res = await createAdminAccountOnServer({
                   name: newAdminName.trim(),
                   username: newAdminUsername.trim().toLowerCase(),
@@ -4013,7 +4018,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   phone: newAdminPhone.trim() || undefined,
                   role: newAdminRole,
                   permissions: effectivePerms,
-                  password: newAdminCustomPassword.trim() || undefined,
+                  password: cleanSubPass,
                   isActive: true
                 });
                 if (res.success && res.account) {
@@ -4119,40 +4124,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
           </div>
 
-          {/* Optional Custom Account Password */}
+          {/* Dedicated Account Password */}
           <div className="p-3 bg-[#1E2B33] rounded-xl border border-[#334448] space-y-2">
             <div className="flex items-center justify-between gap-2">
               <label className="font-bold text-[#C5CDD2]">
-                كلمة مرور مخصصة للحساب (اختياري — اتركه فارغاً لاستخدام كلمة المرور الموحدة)
+                {editingAdminAccount
+                  ? 'تغيير كلمة مرور الحساب (اتركه فارغاً للإبقاء على الحالية)'
+                  : 'كلمة مرور الحساب الإداري * (مستقلة — 6 خانات فأكثر)'}
               </label>
               {editingAdminAccount?.hasCustomPassword && (
-                <StatusBadge tone="amber" size="xs">يمتلك كلمة مخصصة</StatusBadge>
+                <StatusBadge tone="amber" size="xs">كلمة مرور مستقلة</StatusBadge>
               )}
             </div>
             <input
               type="password"
               dir="ltr"
-              minLength={4}
-              disabled={clearCustomPassword}
+              required={!editingAdminAccount}
+              minLength={6}
               value={newAdminCustomPassword}
               onChange={(e) => setNewAdminCustomPassword(e.target.value)}
-              placeholder={editingAdminAccount ? 'أدخل كلمة جديدة لتغييرها فقط (4+ خانات)...' : 'اختياري: كلمة مرور مستقلة لهذا الحساب...'}
-              className="kh-input font-mono text-left disabled:opacity-50"
+              placeholder={editingAdminAccount ? 'أدخل كلمة جديدة لتغييرها فقط (6+ خانات)...' : 'أدخل كلمة مرور خاصة لهذا الإداري (6+ خانات)...'}
+              className="kh-input font-mono text-left"
             />
-            {editingAdminAccount?.hasCustomPassword && (
-              <label className="flex items-center gap-2 text-[11px] text-amber-300 cursor-pointer pt-0.5">
-                <input
-                  type="checkbox"
-                  checked={clearCustomPassword}
-                  onChange={(e) => {
-                    setClearCustomPassword(e.target.checked);
-                    if (e.target.checked) setNewAdminCustomPassword('');
-                  }}
-                  className="rounded border-[#3E5358] text-amber-500 focus:ring-amber-500"
-                />
-                <span>إلغاء الكلمة المخصصة والعودة لكلمة المرور الرئيسية الموحدة</span>
-              </label>
-            )}
           </div>
 
           {/* Enterprise Customizable RBAC Role Presets */}
