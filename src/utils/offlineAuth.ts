@@ -671,6 +671,32 @@ export function clearAdminAccountPasswordOfflineVerifier(accountId: string): voi
   }
 }
 
+export function removeAdminAccountFromOfflineVault(accountId: string): void {
+  if (!accountId) return;
+  try {
+    const vault = readAdminOfflineVault();
+    let changed = false;
+    if (vault.accountPasswords?.[accountId]) {
+      delete vault.accountPasswords[accountId];
+      changed = true;
+    }
+    if (vault.usernameMap && typeof vault.usernameMap === 'object') {
+      for (const [key, entry] of Object.entries(vault.usernameMap)) {
+        if (entry?.accountId === accountId) {
+          delete vault.usernameMap[key];
+          changed = true;
+        }
+      }
+    }
+    if (changed) {
+      vault.updatedAt = new Date().toISOString();
+      writeAdminOfflineVault(vault);
+    }
+  } catch {
+    // non-fatal
+  }
+}
+
 export function cacheAdminUsernameMap(
   accountId: string | undefined,
   role: AdminRole,
@@ -691,6 +717,13 @@ export function cacheAdminUsernameMap(
   } catch {
     // non-fatal
   }
+}
+
+export function hasOfflineAdminUsername(rawIdentifier: string): boolean {
+  const norm = normalizeAuthIdentifier(rawIdentifier || '');
+  if (!norm) return false;
+  const vault = readAdminOfflineVault();
+  return Boolean(vault.usernameMap && vault.usernameMap[norm]);
 }
 
 export function setOfflineAdminPinRequired(required: boolean): void {
@@ -961,18 +994,27 @@ export async function verifyAdminUnifiedOffline(
   const effectiveAccountId = accountId || mapped?.accountId;
   const effectiveRole = role || mapped?.role;
 
+  const isPrimarySuperAdminTarget =
+    effectiveAccountId === 'admin-super-primary' ||
+    (!effectiveAccountId &&
+      (normUser === 'xxgssar123@gmail.com' || (!normUser && effectiveRole === 'SUPER_ADMIN')));
+
   const candidates: SaltedVerifier[] = [];
-  if (effectiveAccountId && vault.accountPasswords?.[effectiveAccountId]) {
-    candidates.push(vault.accountPasswords[effectiveAccountId]);
-  }
-  if (effectiveRole && effectiveRole !== 'WORKSHOP' && vault.rolePasswords?.[effectiveRole]) {
-    candidates.push(vault.rolePasswords[effectiveRole]!);
-  }
-  if (
-    vault.gate &&
-    (!effectiveRole || effectiveRole === 'SUPER_ADMIN')
-  ) {
-    candidates.push(vault.gate);
+  if (effectiveAccountId && effectiveAccountId !== 'admin-super-primary') {
+    // Sub-admin accounts MUST only authenticate with their own independent salted password
+    if (vault.accountPasswords?.[effectiveAccountId]) {
+      candidates.push(vault.accountPasswords[effectiveAccountId]);
+    }
+  } else if (isPrimarySuperAdminTarget) {
+    if (vault.accountPasswords?.['admin-super-primary']) {
+      candidates.push(vault.accountPasswords['admin-super-primary']);
+    }
+    if (vault.rolePasswords?.SUPER_ADMIN) {
+      candidates.push(vault.rolePasswords.SUPER_ADMIN);
+    }
+    if (vault.gate) {
+      candidates.push(vault.gate);
+    }
   }
 
   if (candidates.length === 0) {

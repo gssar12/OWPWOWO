@@ -3989,18 +3989,21 @@ export default function App() {
   };
 
   const handleOpenAdmin = (preserveAuth: boolean = false) => {
-    if (!getAdminBearerToken() && isOfflineAdminSessionActive() && !hasAnyOfflineAdminConfigured()) {
-      clearAdminSession();
-      setAdminAuthenticated(false);
-    }
-    // If already verified or preserveAuth is requested, enter admin dashboard directly
-    if (preserveAuth || (isAdminAuthenticated() && isPortalGateUnlocked())) {
+    if (preserveAuth) {
       setIsLoginModalOpen(false);
       setActiveTab('admin');
       return;
     }
-    // Otherwise open the unified reference LoginModal on the Admin tab
-    setLoginInitialTab('admin');
+    if (!getAdminBearerToken() && isOfflineAdminSessionActive() && !hasAnyOfflineAdminConfigured()) {
+      clearAdminSession();
+      setAdminAuthenticated(false);
+    }
+    if (isAdminAuthenticated() && isPortalGateUnlocked()) {
+      setIsLoginModalOpen(false);
+      setActiveTab('admin');
+      return;
+    }
+    setLoginInitialTab('credentials');
     setIsLoginModalOpen(true);
   };
 

@@ -1,7 +1,7 @@
 import { AdminRole, AdminPermission, AdminAccount, AdminSession } from '../types';
 import { addSecurityLog } from './authStorage';
 import { getAdminBearerToken, setAdminBearerToken, setOfflineAdminSessionFlag } from './sessionTokens';
-import { fetchWithTimeout } from './offlineAuth';
+import { fetchWithTimeout, isOfflineOrGatewayFailure } from './offlineAuth';
 
 const STORAGE_KEYS = {
   ADMIN_ACCOUNTS: 'tailor_rbac_admin_accounts_v3'
@@ -809,7 +809,7 @@ export async function validateSensitiveActionWithServer(params: {
       4500
     );
     const data = await resp.json().catch(() => ({}));
-    if (data?.offline === true || resp.status === 502 || resp.status === 503 || resp.status === 504) {
+    if (isOfflineOrGatewayFailure(resp, data)) {
       return verifyLocally();
     }
     if (!resp.ok || !data?.authorized) {

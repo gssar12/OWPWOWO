@@ -3,6 +3,7 @@ import {
   getAdminAccounts,
   createAdminAccount,
   updateAdminAccount,
+  deleteAdminAccount,
   assertAdminPermission,
   assertRoleLevel,
   setVerifiedAdminSessionFromServer,
@@ -11,7 +12,8 @@ import {
   isOfflineAdminSessionActive,
   clearAdminSession,
   syncAdminAccountsFromServer,
-  ROLE_DEFAULT_PERMISSIONS
+  ROLE_DEFAULT_PERMISSIONS,
+  SUPER_ADMIN_PRIMARY_EMAIL
 } from './rbacSecurity';
 import {
   generateSalt,
@@ -51,6 +53,7 @@ import {
   cacheAdminRolePasswordOfflineVerifier,
   cacheAdminAccountPasswordOfflineVerifier,
   clearAdminAccountPasswordOfflineVerifier,
+  removeAdminAccountFromOfflineVault,
   cacheAdminUsernameMap,
   verifyAdminUnifiedOffline,
   setOfflineAdminPinRequired,
@@ -817,7 +820,7 @@ export async function loginAdminUnifiedOnServer(payload: {
         success: false,
         error: isDeviceOffline()
           ? 'الجهاز غير متصل بالإنترنت، ولم يتم حفظ بصمة دخول إدارية سابقة على هذا الجهاز. اتصل بالإنترنت أولاً.'
-          : 'لم يتم تعيين كلمة مرور مخصصة لهذا الحساب على هذا المتصفح. استخدم حساب superadmin أو البصمة أو رمز الاسترداد.'
+          : 'بيانات الدخول غير مطابقة أو لم تُفعّل لهذا الحساب على هذا المتصفح بعد. للمدير العام يمكنك الدخول مباشرة بحساب جوجل المعتمد.'
       };
     }
     if (!res.valid) {
@@ -1330,6 +1333,10 @@ export async function loginAdminWithVerifiedGoogle(): Promise<{
   }
 
   await pullAdminAuthFromCloud().catch(() => {});
+  cacheAdminUsernameMap('admin-super-primary', 'SUPER_ADMIN', [
+    SUPER_ADMIN_PRIMARY_EMAIL,
+    fbUser.email || undefined
+  ]);
 
   const bridged = await tryBridgeServerAdminSessionFromFirebase();
   if (bridged.bridged && bridged.session) {
@@ -1344,9 +1351,22 @@ export async function loginAdminWithVerifiedGoogle(): Promise<{
     };
   }
 
+  // Static/Netlify hosting (no Express backend): Firebase Auth has already verified
+  // emailVerified + allowlisted Super Admin Google account, and Firestore rules enforce
+  // token-based admin authorization on every read/write.
+  clearFailedAttempts('offline_admin_unified', 'GOOGLE_ADMIN_BRIDGE', true);
+  setAdminGateToken(null);
+  setOfflineAdminGateUnlocked(false);
+  const firebaseVerifiedSession = setOfflineVerifiedAdminSession({
+    role: 'SUPER_ADMIN',
+    adminId: 'admin-super-primary',
+    permissions: ROLE_DEFAULT_PERMISSIONS.SUPER_ADMIN
+  });
   return {
-    success: false,
-    error: 'تعذر إصدار جلسة الإدارة من الخادم حالياً. يمكنك الدخول مباشرة بكلمة المرور.'
+    success: true,
+    role: firebaseVerifiedSession.role,
+    adminId: firebaseVerifiedSession.admin.id,
+    email: fbUser.email || undefined
   };
 }
 
@@ -2534,6 +2554,10 @@ export async function createAdminAccountOnServer(payload: {
   const token = getAdminBearerToken();
   const applyLocalCreate = async () => {
     try {
+      const cleanSubPass = payload.password ? normalizeNumericDigits(payload.password.trim()) : '';
+      if (cleanSubPass.length < 6) {
+        return { success: false, error: 'يجب تعيين كلمة مرور مستقلة للحساب الإداري الجديد (6 خانات فأكثر).' };
+      }
       const created = createAdminAccount({
         name: payload.name,
         username: payload.username,
@@ -2544,9 +2568,7 @@ export async function createAdminAccountOnServer(payload: {
         isActive: payload.isActive ?? true
       });
       cacheAdminUsernameMap(created.id, created.role, [created.username, created.email]);
-      if (payload.password?.trim()) {
-        await cacheAdminAccountPasswordOfflineVerifier(payload.password.trim(), created.id);
-      }
+      await cacheAdminAccountPasswordOfflineVerifier(cleanSubPass, created.id);
       if (!isDeviceOffline() && isAdminGoogleUser(auth.currentUser)) {
         await pushAdminAuthToCloud().catch(() => false);
       }
@@ -2612,7 +2634,11 @@ export async function updateAdminAccountOnServer(
       if (updates.clearCustomPassword) {
         clearAdminAccountPasswordOfflineVerifier(accountId);
       } else if (updates.password?.trim()) {
-        await cacheAdminAccountPasswordOfflineVerifier(updates.password.trim(), accountId);
+        const cleanPass = normalizeNumericDigits(updates.password.trim());
+        if (cleanPass.length < 6) {
+          return { success: false, error: 'كلمة المرور يجب أن لا تقل عن 6 خانات.' };
+        }
+        await cacheAdminAccountPasswordOfflineVerifier(cleanPass, accountId);
       }
       if (!isDeviceOffline() && isAdminGoogleUser(auth.currentUser)) {
         await pushAdminAuthToCloud().catch(() => false);
@@ -2668,20 +2694,48 @@ export async function updateAdminAccountOnServer(
 
 export async function deleteAdminAccountOnServer(accountId: string): Promise<{ success: boolean; error?: string; isNetworkError?: boolean }> {
   const token = getAdminBearerToken();
-  if (!token) return { success: false, error: 'يتطلب حذف الحساب الإداري جلسة خادم نشطة.', isNetworkError: isOfflineAdminSessionActive() };
+  const applyLocalDelete = async () => {
+    try {
+      deleteAdminAccount(accountId);
+      removeAdminAccountFromOfflineVault(accountId);
+      if (!isDeviceOffline() && isAdminGoogleUser(auth.currentUser)) {
+        await pushAdminAuthToCloud().catch(() => false);
+      }
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: err?.message || 'تعذر حذف الحساب الإداري.' };
+    }
+  };
+
+  if (!token) {
+    if (isOfflineAdminSessionActive()) {
+      return applyLocalDelete();
+    }
+    return { success: false, error: 'يتطلب حذف الحساب الإداري جلسة إدارية نشطة.', isNetworkError: false };
+  }
   try {
     const resp = await fetchWithTimeout(`/api/admin/accounts/${encodeURIComponent(accountId)}`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${token}` }
     });
     const data = await resp.json().catch(() => ({}));
+    if (isOfflineOrGatewayFailure(resp, data)) {
+      return applyLocalDelete();
+    }
     if (!resp.ok || !data?.success) {
       return { success: false, error: data?.error || 'تعذر حذف الحساب الإداري.', isNetworkError: false };
+    }
+    removeAdminAccountFromOfflineVault(accountId);
+    if (!isDeviceOffline() && isAdminGoogleUser(auth.currentUser)) {
+      await pushAdminAuthToCloud().catch(() => false);
     }
     invalidateCachedGet('admin:accounts:');
     await fetchAdminAccountsFromServer();
     return { success: true };
   } catch {
+    if (isOfflineAdminSessionActive()) {
+      return applyLocalDelete();
+    }
     return { success: false, error: 'تعذر الاتصال بالخادم.', isNetworkError: true };
   }
 }

@@ -7,12 +7,8 @@ import {
   ShieldCheck,
   User as UserIcon,
   Lock,
-  ArrowRight,
   ArrowLeft,
-  KeyRound,
-  Scissors,
   HelpCircle,
-  CheckCircle2,
   AlertCircle,
   Copy,
   Check,
@@ -20,9 +16,7 @@ import {
   WifiOff,
   ArrowUpCircle,
   Loader2,
-  Gauge,
-  LifeBuoy,
-  ShieldAlert
+  Gauge
 } from 'lucide-react';
 import { User, AdminRole } from '../types';
 import { AtelierButtonOrnaments } from './ui/AtelierCraftVectors';
@@ -34,8 +28,6 @@ import {
   fetchAdminBootstrapStatus,
   claimAdminBootstrap,
   loginAdminUnifiedOnServer,
-  loginAdminWithVerifiedGoogle,
-  loginAdminRecoveryOnServer,
   loginWorkshopOnServer,
   fetchWorkshopBootstrapStatus,
   loginDemoWorkshopOnServer,
@@ -44,7 +36,7 @@ import {
   WorkshopBootstrapStatus
 } from '../utils/authStorage';
 import { generateSecureId, lockPortalGate } from '../utils/cryptoSecurity';
-import { ROLE_LABELS } from '../utils/rbacSecurity';
+import { getAdminAccounts, SUPER_ADMIN_PRIMARY_EMAIL } from '../utils/rbacSecurity';
 import { setAdminAuthenticated } from '../utils/adminStorage';
 import { applyDisplaySettings, getWorkshopPreferences } from '../utils/themeStorage';
 import { GhorzahEmblem } from './AppLogo';
@@ -52,17 +44,15 @@ import { PWAInstallButton } from './PWAInstallControl';
 import { LoginVisualPanel } from './LoginVisualPanel';
 import { LoginIntroCurtain } from './LoginIntroCurtain';
 import luxuryAtelierEditorialImg from '../assets/images/ghurza_editorial_login_4k_1798299659856.jpg';
-import { normalizeNumericDigits, setOfflineAdminGateUnlocked } from '../utils/offlineAuth';
+import {
+  hasOfflineAdminUsername,
+  normalizeNumericDigits,
+  setOfflineAdminGateUnlocked
+} from '../utils/offlineAuth';
 import { generateRecoveryCodes } from '../utils/biometricAuth';
 import { useOnlineStatus } from '../utils/usePWAInstall';
 import { copyTextToClipboard } from '../utils/clipboard';
-import {
-  auth,
-  isAdminGoogleUser,
-  signInWithGooglePopup,
-  subscribeToFirebaseAuth,
-  type FirebaseUser
-} from '../lib/firebase';
+import { auth, isAdminGoogleUser, signInWithGooglePopup } from '../lib/firebase';
 import { pullAdminAuthFromCloud } from '../services/adminCloudAuthService';
 
 interface LoginModalProps {
@@ -78,10 +68,6 @@ interface LoginModalProps {
 type IntroPhase = 'entering' | 'parting' | 'done';
 
 const REMEMBER_PREF_STORAGE_KEY = 'ghorzah_login_remember_v1';
-
-const SUPER_ADMIN_PRIMARY_EMAIL = 'xxgssar123@gmail.com';
-
-const ADMIN_ALIASES = new Set([SUPER_ADMIN_PRIMARY_EMAIL]);
 
 function loadRememberPreference(): boolean {
   if (typeof window === 'undefined') return true;
@@ -102,8 +88,17 @@ function saveRememberPreference(enabled: boolean): void {
   }
 }
 
-function mapAdminAliasToUsername(raw: string): string {
-  return raw.trim().toLowerCase();
+function isKnownAdminIdentifier(rawId: string): boolean {
+  const lower = rawId.trim().toLowerCase();
+  if (!lower) return false;
+  if (lower === SUPER_ADMIN_PRIMARY_EMAIL) return true;
+  if (hasOfflineAdminUsername(lower)) return true;
+  const accounts = getAdminAccounts();
+  return accounts.some(
+    (a) =>
+      a.username?.trim().toLowerCase() === lower ||
+      a.email?.trim().toLowerCase() === lower
+  );
 }
 
 export const LoginModal: React.FC<LoginModalProps> = ({
@@ -111,14 +106,12 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   onClose,
   onLoginSuccess,
   onOpenAdmin,
-  initialTab = 'credentials',
   isForcedLock = false
 }) => {
   const { isOnline } = useOnlineStatus();
-  const [isAdminMode, setIsAdminMode] = useState<boolean>(initialTab === 'admin');
   const [introPhase, setIntroPhase] = useState<IntroPhase>('entering');
 
-  // Workshop login state — strictly empty initial inputs
+  // Single unified login form state (workshops, employees, and silent admin routing)
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -130,40 +123,12 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const [isSubmittingAuth, setIsSubmittingAuth] = useState(false);
   const [capsLockOn, setCapsLockOn] = useState(false);
 
-  // Admin login & first-run bootstrap state — never pre-filled
-  const [adminUsername, setAdminUsername] = useState('');
-  const [adminPassword, setAdminPassword] = useState('');
-  const [showAdminPassword, setShowAdminPassword] = useState(false);
-  const [adminPinInput, setAdminPinInput] = useState('');
-  const [showAdminPin, setShowAdminPin] = useState(false);
-  const [adminPinRequired, setAdminPinRequired] = useState(false);
-  const [adminErrorMsg, setAdminErrorMsg] = useState('');
-  const [adminSuccessMsg, setAdminSuccessMsg] = useState('');
-  const [adminLockoutSec, setAdminLockoutSec] = useState<number>(0);
-  const [adminLockoutTotalSec, setAdminLockoutTotalSec] = useState<number>(60);
-  const [needsAdminSetup, setNeedsAdminSetup] = useState(false);
-  const [showAdminSetupForm, setShowAdminSetupForm] = useState(false);
-  const [backendAvailable, setBackendAvailable] = useState(true);
-  const [bootMasterPass, setBootMasterPass] = useState('');
-  const [showBootMasterPass, setShowBootMasterPass] = useState(true);
-  const [bootSecurityPin, setBootSecurityPin] = useState('');
-  const [showBootPin, setShowBootPin] = useState(true);
-  const [adminAuthMethod, setAdminAuthMethod] = useState<'password' | 'recovery'>('password');
-  const [recoveryCodeInput, setRecoveryCodeInput] = useState('');
-  const [setupRecoveryCodes, setSetupRecoveryCodes] = useState<string[] | null>(null);
-  const [copiedRecoveryCodes, setCopiedRecoveryCodes] = useState(false);
-  const [pendingSetupRole, setPendingSetupRole] = useState<AdminRole>('SUPER_ADMIN');
-  const [copiedGeneratedPass, setCopiedGeneratedPass] = useState(false);
-  const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(() => auth.currentUser);
-  const [hasLocalAdminVault, setHasLocalAdminVault] = useState(false);
-  const [cloudBootstrapInitialized, setCloudBootstrapInitialized] = useState(false);
-  const [cloudCheckFailed, setCloudCheckFailed] = useState(false);
-  const [localOnlyUnsynced, setLocalOnlyUnsynced] = useState(false);
+  // Silent secondary verification state (only revealed if required after admin credential check)
+  const [requiresInlinePin, setRequiresInlinePin] = useState(false);
+  const [inlinePin, setInlinePin] = useState('');
+  const [showInlinePin, setShowInlinePin] = useState(false);
   const [unauthorizedDomainHost, setUnauthorizedDomainHost] = useState<string | null>(null);
   const [copiedDomainHost, setCopiedDomainHost] = useState(false);
-  const [isSyncingCloudVault, setIsSyncingCloudVault] = useState(false);
-  const [isCheckingAdminBootstrap, setIsCheckingAdminBootstrap] = useState(true);
-  const [isGoogleQuickSigningIn, setIsGoogleQuickSigningIn] = useState(false);
 
   // Server-backed demo & stress-test workshop state
   const [demoWorkshopInfo, setDemoWorkshopInfo] = useState<
@@ -188,14 +153,10 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   // Input refs for keyboard Enter progression & validation focus
   const identifierInputRef = useRef<HTMLInputElement | null>(null);
   const passwordInputRef = useRef<HTMLInputElement | null>(null);
-  const adminUsernameInputRef = useRef<HTMLInputElement | null>(null);
-  const adminPasswordInputRef = useRef<HTMLInputElement | null>(null);
-  const adminPinInputRef = useRef<HTMLInputElement | null>(null);
+  const inlinePinInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    const unsub = subscribeToFirebaseAuth(setFirebaseUser);
     return () => {
-      unsub();
       if (pointerRafRef.current !== null) {
         window.cancelAnimationFrame(pointerRafRef.current);
       }
@@ -251,25 +212,17 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
   useEffect(() => {
     if (!isOpen) return;
-    setIsAdminMode(initialTab === 'admin');
     setErrorMsg('');
-    setAdminErrorMsg('');
-    setAdminSuccessMsg('');
     setIdentifier('');
     setPassword('');
-    setAdminUsername('');
-    setAdminPassword('');
-    setAdminPinInput('');
-    setBootMasterPass('');
-    setBootSecurityPin('');
-    setRecoveryCodeInput('');
-    setSetupRecoveryCodes(null);
-    setCopiedRecoveryCodes(false);
     setShowPassword(false);
-    setShowAdminPassword(false);
     setShowForgotHelp(false);
     setCapsLockOn(false);
-    setCopiedGeneratedPass(false);
+    setRequiresInlinePin(false);
+    setInlinePin('');
+    setShowInlinePin(false);
+    setUnauthorizedDomainHost(null);
+    setCopiedDomainHost(false);
     setShowDemoClaimForm(false);
     setDemoClaimPass('');
     setCopiedDemoPass(false);
@@ -279,29 +232,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
     const adminLock = getLockoutStatus('offline_admin_unified');
     if (adminLock.isLocked) {
-      setAdminLockoutSec(adminLock.remainingSeconds);
-      setAdminLockoutTotalSec(Math.max(60, adminLock.remainingSeconds));
+      setLockoutSec(adminLock.remainingSeconds);
+      setLockoutTotalSec(Math.max(60, adminLock.remainingSeconds));
     }
-
-    setIsCheckingAdminBootstrap(true);
-    setUnauthorizedDomainHost(null);
-    setCopiedDomainHost(false);
-
-    fetchAdminBootstrapStatus()
-      .then((st) => {
-        setBackendAvailable(st.backendAvailable);
-        setNeedsAdminSetup(st.needsSetup);
-        setShowAdminSetupForm(st.needsSetup);
-        setCloudCheckFailed(Boolean(st.cloudCheckFailed));
-        setLocalOnlyUnsynced(Boolean(st.localOnlyUnsynced));
-        setHasLocalAdminVault(Boolean(st.hasLocalAdminVault));
-        setCloudBootstrapInitialized(Boolean(st.cloudBootstrapInitialized));
-        setAdminPinRequired(st.pinRequired);
-        setAdminAuthMethod('password');
-      })
-      .finally(() => {
-        setIsCheckingAdminBootstrap(false);
-      });
 
     fetchWorkshopBootstrapStatus().then((wksSt) => {
       if (wksSt.demoWorkshop) {
@@ -311,7 +244,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         setStressWorkshopInfo(wksSt.stressWorkshop);
       }
     });
-  }, [isOpen, initialTab]);
+  }, [isOpen]);
 
   const handleSkipIntro = () => {
     if (introPhase === 'done') return;
@@ -336,6 +269,10 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         return;
       }
       if (e.key !== 'Escape') return;
+      if (legalDocModal) {
+        setLegalDocModal(null);
+        return;
+      }
       if (showForgotHelp) {
         setShowForgotHelp(false);
         return;
@@ -346,7 +283,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, introPhase, showForgotHelp, isForcedLock, onClose]);
+  }, [isOpen, introPhase, showForgotHelp, legalDocModal, isForcedLock, onClose]);
 
   useEffect(() => {
     if (lockoutSec <= 0) return;
@@ -361,20 +298,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     }, 1000);
     return () => clearInterval(timer);
   }, [lockoutSec]);
-
-  useEffect(() => {
-    if (adminLockoutSec <= 0) return;
-    const timer = setInterval(() => {
-      setAdminLockoutSec((prev) => {
-        if (prev <= 1) {
-          setAdminErrorMsg('');
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [adminLockoutSec]);
 
   if (!isOpen) return null;
 
@@ -409,25 +332,12 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     saveRememberPreference(checked);
   };
 
-  const generateEasyAdminCode = () => {
-    const letters = 'abcdefghkmnpqrstuvwxyz';
-    const digits = '23456789';
-    const bytes = new Uint8Array(6);
-    crypto.getRandomValues(bytes);
-    const prefix = letters[bytes[0] % letters.length] + letters[bytes[1] % letters.length];
-    const numbers = Array.from(bytes.slice(2), (b) => digits[b % digits.length]).join('');
-    setBootMasterPass(`${prefix}${numbers}`);
-    setShowBootMasterPass(true);
-    setCopiedGeneratedPass(false);
-    setAdminErrorMsg('');
-  };
-
-  const handleCopyBootPassword = async () => {
-    if (!bootMasterPass.trim()) return;
-    const ok = await copyTextToClipboard(bootMasterPass.trim());
+  const handleCopyUnauthorizedDomain = async () => {
+    if (!unauthorizedDomainHost) return;
+    const ok = await copyTextToClipboard(unauthorizedDomainHost);
     if (ok) {
-      setCopiedGeneratedPass(true);
-      setTimeout(() => setCopiedGeneratedPass(false), 2500);
+      setCopiedDomainHost(true);
+      window.setTimeout(() => setCopiedDomainHost(false), 2500);
     }
   };
 
@@ -516,10 +426,184 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     }
   };
 
-  // Unified workshop authentication (owner password or employee username + PIN in one screen)
-  const handleWorkshopLogin = async (e: React.FormEvent) => {
+  const syncSuperAdminCloudVaultSilently = async (): Promise<{
+    ok: boolean;
+    error?: string;
+  }> => {
+    if (!isOnline) {
+      return {
+        ok: false,
+        error: 'يرجى الاتصال بالإنترنت لإتمام التحقق والمزامنة.'
+      };
+    }
+    if (!isAdminGoogleUser(auth.currentUser)) {
+      const gRes = await signInWithGooglePopup();
+      if (!gRes.success || !gRes.user) {
+        if (
+          gRes.code === 'auth/unauthorized-domain' &&
+          typeof window !== 'undefined' &&
+          window.location.hostname
+        ) {
+          setUnauthorizedDomainHost(window.location.hostname);
+        }
+        return {
+          ok: false,
+          error: gRes.error || 'يرجى تأكيد ملكية الحساب عبر نافذة التحقق للمتابعة.'
+        };
+      }
+      if (!isAdminGoogleUser(gRes.user)) {
+        return {
+          ok: false,
+          error: 'هذا الحساب غير مصرح له بهذه الصلاحية.'
+        };
+      }
+    }
+    setUnauthorizedDomainHost(null);
+    try {
+      await pullAdminAuthFromCloud();
+      return { ok: true };
+    } catch {
+      return {
+        ok: false,
+        error: 'تعذر مزامنة بيانات التحقق السحابية حالياً. تحقق من الاتصال وأعد المحاولة.'
+      };
+    }
+  };
+
+  const completeAdminLogin = (role: AdminRole, username: string) => {
+    setAdminAuthenticated(true, role);
+    setRequiresInlinePin(false);
+    setInlinePin('');
+    setUnauthorizedDomainHost(null);
+    addSecurityLog({
+      id: generateSecureId('sec', 4),
+      timestamp:
+        new Date().toLocaleTimeString('ar-SA', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        }) +
+        ' - ' +
+        new Date().toISOString().slice(0, 10),
+      type: 'admin_success',
+      identifier: username,
+      ipOrDevice: 'بوابة الدخول الموحدة',
+      details: `تم تسجيل الدخول بنجاح للحساب (${username}).`
+    });
+    if (onOpenAdmin) {
+      onOpenAdmin();
+    } else {
+      onClose();
+    }
+  };
+
+  // Silent admin authentication path (supports Super Admin primary account + created sub-admins,
+  // first-run automatic password claim for Super Admin, and cross-device Netlify Firestore sync)
+  const attemptSilentAdminLogin = async (
+    cleanId: string,
+    cleanPass: string,
+    pinValue?: string
+  ): Promise<{ handled: boolean }> => {
+    const lowerId = cleanId.toLowerCase();
+    const isPrimarySuperAdmin = lowerId === SUPER_ADMIN_PRIMARY_EMAIL;
+    const normalizedPass = normalizeNumericDigits(cleanPass);
+
+    let adminRes = await loginAdminUnifiedOnServer({
+      username: lowerId,
+      password: normalizedPass,
+      pin: pinValue?.trim() || undefined
+    });
+
+    // 1. First-run automatic setup for primary Super Admin (no separate setup screen needed)
+    if (!adminRes.success && adminRes.needsSetup && isPrimarySuperAdmin) {
+      if (normalizedPass.length < 6) {
+        setErrorMsg('كلمة المرور يجب أن لا تقل عن 6 خانات.');
+        return { handled: true };
+      }
+      const generatedCodes = generateRecoveryCodes(4);
+      let claimRes = await claimAdminBootstrap({
+        masterPassword: normalizedPass,
+        recoveryCodes: generatedCodes
+      });
+
+      if (!claimRes.success && claimRes.requiresGoogleAdmin && isOnline) {
+        const synced = await syncSuperAdminCloudVaultSilently();
+        if (!synced.ok) {
+          setErrorMsg(synced.error || 'تعذر تأكيد ملكية الحساب.');
+          return { handled: true };
+        }
+        const stAfterSync = await fetchAdminBootstrapStatus();
+        if (stAfterSync.needsSetup) {
+          claimRes = await claimAdminBootstrap({
+            masterPassword: normalizedPass,
+            recoveryCodes: generatedCodes
+          });
+        } else {
+          claimRes = { success: true };
+        }
+      }
+
+      if (!claimRes.success && !claimRes.alreadyInitialized) {
+        setErrorMsg(claimRes.error || 'تعذر حفظ كلمة المرور. حاول مرة أخرى.');
+        return { handled: true };
+      }
+
+      adminRes = await loginAdminUnifiedOnServer({
+        username: lowerId,
+        password: normalizedPass,
+        pin: pinValue?.trim() || undefined
+      });
+    }
+
+    // 2. Cross-device Netlify cloud sync for primary Super Admin on a new browser
+    if (!adminRes.success && adminRes.needsCloudSync && isOnline && isPrimarySuperAdmin) {
+      const synced = await syncSuperAdminCloudVaultSilently();
+      if (!synced.ok) {
+        setErrorMsg(synced.error || 'تعذر مزامنة بيانات التحقق على هذا الجهاز.');
+        return { handled: true };
+      }
+      adminRes = await loginAdminUnifiedOnServer({
+        username: lowerId,
+        password: normalizedPass,
+        pin: pinValue?.trim() || undefined
+      });
+    }
+
+    if (adminRes.success) {
+      completeAdminLogin((adminRes.role || 'SUPER_ADMIN') as AdminRole, lowerId);
+      return { handled: true };
+    }
+
+    if (adminRes.requiresPin) {
+      setRequiresInlinePin(true);
+      setErrorMsg(adminRes.error || 'يرجى إدخال رمز التحقق الإضافي (PIN) للمتابعة.');
+      window.requestAnimationFrame(() => inlinePinInputRef.current?.focus());
+      return { handled: true };
+    }
+
+    if (adminRes.isLocked) {
+      const rem = adminRes.remainingSeconds || 60;
+      setLockoutSec(rem);
+      setLockoutTotalSec(Math.max(60, rem));
+      setErrorMsg(adminRes.error || 'تم تعليق المحاولات مؤقتاً للأمان.');
+      return { handled: true };
+    }
+
+    // Return a generic message without revealing internal admin structure
+    setErrorMsg(
+      isPrimarySuperAdmin && adminRes.error
+        ? adminRes.error
+        : 'بيانات الدخول غير صحيحة، يرجى التحقق وإعادة المحاولة.'
+    );
+    return { handled: true };
+  };
+
+  // Unified single-screen authentication (Workshop owners, workshop employees w/ PIN, & silent Admin/Sub-Admins)
+  const handleUnifiedLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
+    setUnauthorizedDomainHost(null);
+
     const cleanId = normalizeNumericDigits(identifier).trim().replace(/^@+/, '');
     const cleanPass = password.trim();
     const normalizedPinCandidate = normalizeNumericDigits(cleanPass);
@@ -535,79 +619,23 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       passwordInputRef.current?.focus();
       return;
     }
-
-    const lowerId = cleanId.toLowerCase();
-    if (ADMIN_ALIASES.has(lowerId) || ADMIN_ALIASES.has(cleanId)) {
-      const targetUser = mapAdminAliasToUsername(cleanId);
-      if (needsAdminSetup) {
-        setIsAdminMode(true);
-        setShowAdminSetupForm(true);
-        if (cleanPass.length >= 4) setBootMasterPass(cleanPass);
-        return;
-      }
-      try {
-        setIsSubmittingAuth(true);
-        const adminRes = await loginAdminUnifiedOnServer({
-          username: targetUser,
-          password: cleanPass
-        });
-        if (adminRes.success) {
-          const resolvedRole = (adminRes.role || 'SUPER_ADMIN') as AdminRole;
-          setAdminAuthenticated(true, resolvedRole);
-          if (onOpenAdmin) {
-            onOpenAdmin();
-          } else {
-            onClose();
-          }
-          return;
-        }
-        if (adminRes.needsCloudSync) {
-          setIsAdminMode(true);
-          setNeedsAdminSetup(false);
-          setShowAdminSetupForm(false);
-          setCloudBootstrapInitialized(true);
-          setHasLocalAdminVault(false);
-          setAdminAuthMethod('password');
-          setAdminUsername(targetUser);
-          setAdminPassword(cleanPass);
-          setAdminErrorMsg(
-            adminRes.error ||
-              'تم تفعيل الإدارة مسبقاً على جهاز آخر. اضغط على «دخول لوحة الإدارة» لمزامنة حساب جوجل على هذا الجهاز.'
-          );
-          return;
-        }
-        if (adminRes.needsSetup && !cloudBootstrapInitialized) {
-          setIsAdminMode(true);
-          setNeedsAdminSetup(true);
-          setShowAdminSetupForm(true);
-          if (cleanPass.length >= 4) setBootMasterPass(cleanPass);
-          return;
-        }
-        if (adminRes.requiresPin) {
-          setIsAdminMode(true);
-          setShowAdminSetupForm(false);
-          setAdminPinRequired(true);
-          setAdminAuthMethod('password');
-          setAdminUsername(targetUser);
-          setAdminPassword(cleanPass);
-          setAdminErrorMsg(adminRes.error || 'يرجى إدخال رمز PIN للمتابعة.');
-          return;
-        }
-        if (adminRes.isLocked) {
-          const rem = adminRes.remainingSeconds || 60;
-          setLockoutSec(rem);
-          setLockoutTotalSec(Math.max(60, rem));
-        }
-        setErrorMsg(adminRes.error || 'بيانات الدخول غير صحيحة.');
-        return;
-      } finally {
-        setIsSubmittingAuth(false);
-      }
+    if (requiresInlinePin && !inlinePin.trim()) {
+      setErrorMsg('يرجى إدخال رمز التحقق الإضافي (PIN).');
+      inlinePinInputRef.current?.focus();
+      return;
     }
 
     try {
       setIsSubmittingAuth(true);
       saveRememberPreference(rememberMe);
+
+      // 1. If identifier matches primary Super Admin or any locally known Admin/Sub-Admin, authenticate silently
+      if (isKnownAdminIdentifier(cleanId)) {
+        await attemptSilentAdminLogin(cleanId, cleanPass, requiresInlinePin ? inlinePin : undefined);
+        return;
+      }
+
+      // 2. Normal workshop & employee login (username/phone/email + password or PIN)
       const authRes = await loginWorkshopOnServer(
         cleanId,
         cleanPass,
@@ -626,501 +654,53 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         setCurrentUser(authRes.user);
         onLoginSuccess(authRes.user);
         onClose();
-      } else {
-        if (authRes.needsDemoSetup) {
-          setShowDemoClaimForm(true);
-          if (cleanPass.length >= 4) {
-            setDemoClaimPass(cleanPass);
-          }
-        }
-        setErrorMsg(authRes.error || 'بيانات الدخول غير صحيحة، يرجى التحقق وإعادة المحاولة.');
+        return;
       }
-    } finally {
-      setIsSubmittingAuth(false);
-    }
-  };
 
-  const refreshAdminBootstrapStatus = async () => {
-    setAdminErrorMsg('');
-    setAdminSuccessMsg('');
-    setIsCheckingAdminBootstrap(true);
-    try {
-      const st = await fetchAdminBootstrapStatus();
-      setBackendAvailable(st.backendAvailable);
-      setNeedsAdminSetup(st.needsSetup);
-      setShowAdminSetupForm(st.needsSetup);
-      setCloudCheckFailed(Boolean(st.cloudCheckFailed));
-      setLocalOnlyUnsynced(Boolean(st.localOnlyUnsynced));
-      setHasLocalAdminVault(Boolean(st.hasLocalAdminVault));
-      setCloudBootstrapInitialized(Boolean(st.cloudBootstrapInitialized));
-      setAdminPinRequired(st.pinRequired);
-      setAdminAuthMethod('password');
-    } finally {
-      setIsCheckingAdminBootstrap(false);
-    }
-  };
-
-  const handleCopyUnauthorizedDomain = async () => {
-    if (!unauthorizedDomainHost) return;
-    const ok = await copyTextToClipboard(unauthorizedDomainHost);
-    if (ok) {
-      setCopiedDomainHost(true);
-      window.setTimeout(() => setCopiedDomainHost(false), 2500);
-    }
-  };
-
-  const ensureCloudVaultSyncedOnThisDevice = async (): Promise<{
-    ok: boolean;
-    alreadyInitializedRemotely?: boolean;
-    seededCloud?: boolean;
-    error?: string;
-  }> => {
-    if (!isOnline) {
-      return {
-        ok: false,
-        error: 'يتطلب التحقق السحابي وتأمين كلمة المرور عبر الأجهزة اتصالاً نشطاً بالإنترنت.'
-      };
-    }
-    if (!isAdminGoogleUser(auth.currentUser)) {
-      const gRes = await signInWithGooglePopup();
-      if (!gRes.success || !gRes.user) {
-        if (gRes.code === 'auth/unauthorized-domain' && typeof window !== 'undefined' && window.location.hostname) {
-          setUnauthorizedDomainHost(window.location.hostname);
-        }
-        return {
-          ok: false,
-          error: gRes.error || 'يرجى ربط حساب جوجل الخاص بالإدارة للمزامنة وحماية جميع الأجهزة.'
-        };
-      }
-      setFirebaseUser(gRes.user);
-      if (!isAdminGoogleUser(gRes.user)) {
-        return {
-          ok: false,
-          error: `الحساب (${gRes.user.email || ''}) غير مصرح لإدارة المنصة. استخدم بريد الإدارة المعتمد.`
-        };
-      }
-    }
-    setUnauthorizedDomainHost(null);
-    try {
-      setIsSyncingCloudVault(true);
-      const pullRes = await pullAdminAuthFromCloud();
-      const st = await fetchAdminBootstrapStatus();
-      setNeedsAdminSetup(st.needsSetup);
-      setCloudCheckFailed(Boolean(st.cloudCheckFailed));
-      setLocalOnlyUnsynced(Boolean(st.localOnlyUnsynced));
-      setHasLocalAdminVault(Boolean(st.hasLocalAdminVault || pullRes.hasVault));
-      setCloudBootstrapInitialized(Boolean(st.cloudBootstrapInitialized || pullRes.seededCloud));
-      setAdminPinRequired(st.pinRequired);
-      if (!st.needsSetup) {
-        setShowAdminSetupForm(false);
-        setAdminAuthMethod('password');
-        return { ok: true, alreadyInitializedRemotely: true, seededCloud: pullRes.seededCloud };
-      }
-      return { ok: true, alreadyInitializedRemotely: false, seededCloud: pullRes.seededCloud };
-    } catch {
-      return {
-        ok: false,
-        error: 'تعذر مزامنة بيانات الإدارة من السحابة. تحقق من الاتصال وصلاحيات الحساب.'
-      };
-    } finally {
-      setIsSyncingCloudVault(false);
-    }
-  };
-
-  const handleLinkGoogleForAdminSync = async () => {
-    setAdminErrorMsg('');
-    setAdminSuccessMsg('');
-    const syncRes = await ensureCloudVaultSyncedOnThisDevice();
-    if (!syncRes.ok) {
-      setAdminErrorMsg(syncRes.error || 'تعذر ربط حساب جوجل.');
-      return;
-    }
-    if (syncRes.seededCloud) {
-      setAdminSuccessMsg('تم تثبيت كلمة المرور سحابياً بنجاح! لن تظهر شاشة التعيين الأولي على أي جهاز آخر.');
-    } else if (syncRes.alreadyInitializedRemotely) {
-      setAdminSuccessMsg('تم تفعيل الإدارة مسبقاً وتمت مزامنة هذا الجهاز بنجاح! يمكنك الدخول الآن.');
-    } else {
-      setAdminSuccessMsg('تم ربط حساب جوجل بنجاح — سيُحفظ التفعيل ويُقفل تلقائياً على جميع أجهزتك.');
-    }
-  };
-
-  // First-Run Super Admin Setup (Simple one-time server-hashed password claim)
-  const handleClaimAdminSetup = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setAdminErrorMsg('');
-    setAdminSuccessMsg('');
-    const cleanPass = normalizeNumericDigits(bootMasterPass.trim());
-
-    if (cleanPass.length < 6) {
-      setAdminErrorMsg('كلمة مرور السوبر أدمن يجب أن لا تقل عن 6 خانات.');
-      return;
-    }
-
-    try {
-      setIsSubmittingAuth(true);
-
-      const generatedCodes = generateRecoveryCodes(4);
-      let res = await claimAdminBootstrap({
-        masterPassword: cleanPass,
-        recoveryCodes: generatedCodes
-      });
-
-      if (!res.success && res.requiresGoogleAdmin && isOnline) {
-        const cloudSync = await ensureCloudVaultSyncedOnThisDevice();
-        if (!cloudSync.ok) {
-          setAdminErrorMsg(cloudSync.error || 'يرجى تأكيد حساب جوجل المعتمد للإدارة لإكمال التفعيل.');
-          return;
-        }
-        if (cloudSync.alreadyInitializedRemotely) {
-          setAdminSuccessMsg('الإدارة مفعّلة مسبقاً وتمت مزامنة هذا الجهاز الآن. يمكنك تسجيل الدخول مباشرة.');
-          return;
-        }
-        res = await claimAdminBootstrap({
-          masterPassword: cleanPass,
-          recoveryCodes: generatedCodes
+      // 3. Silent fallback for remote/server-stored sub-admin accounts not yet cached locally
+      if (!authRes.needsDemoSetup && isOnline) {
+        const remoteAdminAttempt = await loginAdminUnifiedOnServer({
+          username: cleanId.toLowerCase(),
+          password: normalizeNumericDigits(cleanPass),
+          pin: requiresInlinePin ? inlinePin.trim() : undefined
         });
-      }
-
-      if (!res.success) {
-        if (res.alreadyInitialized) {
-          const st = await fetchAdminBootstrapStatus();
-          setNeedsAdminSetup(st.needsSetup);
-          setShowAdminSetupForm(st.needsSetup);
-          setCloudCheckFailed(Boolean(st.cloudCheckFailed));
-          setLocalOnlyUnsynced(Boolean(st.localOnlyUnsynced));
-          setHasLocalAdminVault(Boolean(st.hasLocalAdminVault));
-          setCloudBootstrapInitialized(Boolean(st.cloudBootstrapInitialized));
-          setAdminPinRequired(st.pinRequired);
-          setAdminAuthMethod('password');
+        if (remoteAdminAttempt.success) {
+          completeAdminLogin((remoteAdminAttempt.role || 'ADMIN') as AdminRole, cleanId.toLowerCase());
+          return;
         }
-        setAdminErrorMsg(res.error || 'تعذر حفظ كلمة مرور السوبر أدمن.');
-        return;
-      }
-
-      setNeedsAdminSetup(false);
-      setCloudCheckFailed(false);
-      setLocalOnlyUnsynced(false);
-      setHasLocalAdminVault(true);
-      setCloudBootstrapInitialized(Boolean(res.cloudSynced));
-      setAdminPinRequired(Boolean(res.pinRequired));
-      setAdminAuthMethod('password');
-
-      const loginRes = await loginAdminUnifiedOnServer({
-        username: SUPER_ADMIN_PRIMARY_EMAIL,
-        password: cleanPass
-      });
-      setBootMasterPass('');
-      setBootSecurityPin('');
-
-      if (loginRes.success) {
-        const resolvedRole = (loginRes.role || 'SUPER_ADMIN') as AdminRole;
-        setShowAdminSetupForm(false);
-        setSetupRecoveryCodes(null);
-        setAdminAuthenticated(true, resolvedRole);
-        setAdminSuccessMsg('تم تثبيت كلمة مرور السوبر أدمن بنجاح! جاري فتح لوحة الإدارة...');
-        setTimeout(() => {
-          if (onOpenAdmin) {
-            onOpenAdmin();
-          } else {
-            onClose();
-          }
-        }, 140);
-      } else {
-        setShowAdminSetupForm(false);
-        setAdminUsername(SUPER_ADMIN_PRIMARY_EMAIL);
-        setAdminSuccessMsg('تم تثبيت كلمة مرور السوبر أدمن بنجاح. يمكنك تسجيل الدخول الآن.');
-      }
-    } finally {
-      setIsSubmittingAuth(false);
-    }
-  };
-
-  const handleCompleteSetupAndEnter = () => {
-    setSetupRecoveryCodes(null);
-    setShowAdminSetupForm(false);
-    setAdminAuthenticated(true, pendingSetupRole);
-    if (onOpenAdmin) {
-      onOpenAdmin();
-    } else {
-      onClose();
-    }
-  };
-
-  const handleCopySetupRecoveryCodes = async () => {
-    if (!setupRecoveryCodes || setupRecoveryCodes.length === 0) return;
-    const text = setupRecoveryCodes.join('\n');
-    const ok = await copyTextToClipboard(text);
-    if (ok) {
-      setCopiedRecoveryCodes(true);
-      window.setTimeout(() => setCopiedRecoveryCodes(false), 3000);
-    }
-  };
-
-  // Cross-Device Verified Google Admin Quick Sign-In (server-verified Firebase ID Token)
-  const handleAdminGoogleQuickLogin = async () => {
-    setAdminErrorMsg('');
-    setAdminSuccessMsg('');
-    setUnauthorizedDomainHost(null);
-    if (!isOnline) {
-      setAdminErrorMsg('يتطلب الدخول السريع بحساب جوجل اتصالاً بالإنترنت. يمكنك استخدام كلمة المرور محلياً.');
-      return;
-    }
-    try {
-      setIsGoogleQuickSigningIn(true);
-      setIsSubmittingAuth(true);
-      const res = await loginAdminWithVerifiedGoogle();
-      if (res.unauthorizedDomainHost) {
-        setUnauthorizedDomainHost(res.unauthorizedDomainHost);
-      }
-      if (res.isLocked) {
-        const rem = res.remainingSeconds || 60;
-        setAdminLockoutSec(rem);
-        setAdminLockoutTotalSec(Math.max(60, rem));
-        setAdminErrorMsg(res.error || 'تم تعليق المحاولات مؤقتاً للأمان.');
-        return;
-      }
-      if (!res.success) {
-        setAdminErrorMsg(res.error || 'تعذر الدخول بحساب جوجل المعتمد.');
-        return;
-      }
-      if (auth.currentUser) {
-        setFirebaseUser(auth.currentUser);
-      }
-      const resolvedRole = (res.role || 'SUPER_ADMIN') as AdminRole;
-      setAdminAuthenticated(true, resolvedRole);
-      setAdminSuccessMsg('تم التحقق بحساب جوجل المعتمد بنجاح! جاري فتح لوحة الإدارة...');
-      addSecurityLog({
-        id: generateSecureId('sec-gadmin', 4),
-        timestamp:
-          new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) +
-          ' - ' +
-          new Date().toISOString().slice(0, 10),
-        type: 'admin_success',
-        identifier: res.email || 'verified-google-admin',
-        ipOrDevice: 'بوابة الإدارة (حساب جوجل المعتمد)',
-        details: 'تم تسجيل الدخول بنجاح عبر التحقق السحابي بحساب جوجل الإداري.'
-      });
-      setTimeout(() => {
-        if (onOpenAdmin) {
-          onOpenAdmin();
-        } else {
-          onClose();
+        if (remoteAdminAttempt.requiresPin) {
+          setRequiresInlinePin(true);
+          setErrorMsg(remoteAdminAttempt.error || 'يرجى إدخال رمز التحقق الإضافي (PIN) للمتابعة.');
+          window.requestAnimationFrame(() => inlinePinInputRef.current?.focus());
+          return;
         }
-      }, 140);
-    } finally {
-      setIsGoogleQuickSigningIn(false);
-      setIsSubmittingAuth(false);
-    }
-  };
-
-  // Recovery Code Sign-In
-  const handleAdminRecoveryLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setAdminErrorMsg('');
-    setAdminSuccessMsg('');
-    const cleanCode = recoveryCodeInput.trim();
-    if (!cleanCode) {
-      setAdminErrorMsg('يرجى إدخال رمز الاسترداد الاحتياطي.');
-      return;
-    }
-    try {
-      setIsSubmittingAuth(true);
-      if (isOnline && !hasLocalAdminVault && (cloudBootstrapInitialized || !backendAvailable)) {
-        const cloudSync = await ensureCloudVaultSyncedOnThisDevice();
-        if (!cloudSync.ok) {
-          setAdminErrorMsg(cloudSync.error || 'تعذر مزامنة بيانات الإدارة على هذا الجهاز.');
+        if (remoteAdminAttempt.isLocked) {
+          const rem = remoteAdminAttempt.remainingSeconds || 60;
+          setLockoutSec(rem);
+          setLockoutTotalSec(Math.max(60, rem));
+          setErrorMsg(remoteAdminAttempt.error || 'تم تعليق المحاولات مؤقتاً للأمان.');
           return;
         }
       }
 
-      let res = await loginAdminRecoveryOnServer(cleanCode);
-      if (res.needsCloudSync && isOnline) {
-        const cloudSync = await ensureCloudVaultSyncedOnThisDevice();
-        if (!cloudSync.ok) {
-          setAdminErrorMsg(cloudSync.error || res.error || 'يرجى مزامنة هذا الجهاز بحساب جوجل أولاً.');
-          return;
-        }
-        res = await loginAdminRecoveryOnServer(cleanCode);
-      }
-      if (res.isLocked) {
-        const rem = res.remainingSeconds || 60;
-        setAdminLockoutSec(rem);
-        setAdminLockoutTotalSec(Math.max(60, rem));
-        setAdminErrorMsg(res.error || 'تم تعليق المحاولات مؤقتاً للأمان.');
-        return;
-      }
-      if (!res.success) {
-        setAdminErrorMsg(res.error || 'رمز الاسترداد غير صحيح.');
-        return;
-      }
-      const resolvedRole = (res.role || 'SUPER_ADMIN') as AdminRole;
-      setAdminAuthenticated(true, resolvedRole);
-      setRecoveryCodeInput('');
-      setAdminSuccessMsg(
-        `تم التحقق برمز الاسترداد! (متبقي ${res.remainingRecoveryCodes ?? 0} أكواد). يمكنك تحديث كلمة المرور أو تجديد الأكواد من إعدادات الأمان.`
-      );
-      setTimeout(() => {
-        if (onOpenAdmin) {
-          onOpenAdmin();
-        } else {
-          onClose();
-        }
-      }, 240);
-    } finally {
-      setIsSubmittingAuth(false);
-    }
-  };
-
-  // Direct Admin Sign-In
-  const handleAdminLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setAdminErrorMsg('');
-    setAdminSuccessMsg('');
-
-    const cleanUser = adminUsername.trim();
-    const cleanPass = adminPassword.trim();
-
-    if (!cleanUser) {
-      setAdminErrorMsg('يرجى إدخال اسم المستخدم الإداري.');
-      adminUsernameInputRef.current?.focus();
-      return;
-    }
-    if (!cleanPass) {
-      setAdminErrorMsg('يرجى إدخال كلمة المرور.');
-      adminPasswordInputRef.current?.focus();
-      return;
-    }
-    if (adminPinRequired && !adminPinInput.trim()) {
-      setAdminErrorMsg('يرجى إدخال رمز PIN المطلوب.');
-      adminPinInputRef.current?.focus();
-      return;
-    }
-
-    try {
-      setIsSubmittingAuth(true);
-      if (isOnline && !hasLocalAdminVault && (cloudBootstrapInitialized || !backendAvailable)) {
-        const cloudSync = await ensureCloudVaultSyncedOnThisDevice();
-        if (!cloudSync.ok) {
-          setAdminErrorMsg(cloudSync.error || 'تعذر مزامنة بيانات الإدارة على هذا الجهاز.');
-          return;
+      if (authRes.needsDemoSetup) {
+        setShowDemoClaimForm(true);
+        if (cleanPass.length >= 4) {
+          setDemoClaimPass(cleanPass);
         }
       }
-
-      let res = await loginAdminUnifiedOnServer({
-        username: cleanUser,
-        password: cleanPass,
-        pin: adminPinRequired ? adminPinInput.trim() : undefined
-      });
-      if (res.needsCloudSync && isOnline) {
-        const cloudSync = await ensureCloudVaultSyncedOnThisDevice();
-        if (!cloudSync.ok) {
-          setAdminErrorMsg(cloudSync.error || res.error || 'يرجى ربط حساب جوجل للمزامنة على هذا الجهاز.');
-          return;
-        }
-        res = await loginAdminUnifiedOnServer({
-          username: cleanUser,
-          password: cleanPass,
-          pin: adminPinRequired ? adminPinInput.trim() : undefined
-        });
-      }
-
-      if (res.needsCloudSync) {
-        setCloudBootstrapInitialized(true);
-        setHasLocalAdminVault(false);
-        setNeedsAdminSetup(false);
-        setShowAdminSetupForm(false);
-        setAdminErrorMsg(res.error || 'يرجى ربط حساب جوجل للمزامنة على هذا الجهاز.');
-        return;
-      }
-      if (res.needsSetup && !cloudBootstrapInitialized) {
-        setNeedsAdminSetup(true);
-        setShowAdminSetupForm(true);
-        if (cleanPass.length >= 4) setBootMasterPass(cleanPass);
-        setAdminErrorMsg('لم تُعيّن كلمة مرور الإدارة بعد — يرجى تعيينها أولاً.');
-        return;
-      }
-      if (res.requiresPin && !adminPinRequired) {
-        setAdminPinRequired(true);
-        setAdminErrorMsg(res.error || 'يرجى إدخال رمز PIN للمتابعة.');
-        window.requestAnimationFrame(() => adminPinInputRef.current?.focus());
-        return;
-      }
-      if (res.isLocked) {
-        const rem = res.remainingSeconds || 60;
-        setAdminLockoutSec(rem);
-        setAdminLockoutTotalSec(Math.max(60, rem));
-        setAdminErrorMsg(res.error || 'تم تعليق المحاولات مؤقتاً للأمان.');
-        return;
-      }
-      if (!res.success) {
-        setAdminErrorMsg(res.error || 'اسم المستخدم أو كلمة المرور غير صحيحة.');
-        addSecurityLog({
-          id: generateSecureId('sec', 4),
-          timestamp:
-            new Date().toLocaleTimeString('ar-SA', {
-              hour: '2-digit',
-              minute: '2-digit',
-              second: '2-digit'
-            }) +
-            ' - ' +
-            new Date().toISOString().slice(0, 10),
-          type: 'admin_failed',
-          identifier: cleanUser,
-          ipOrDevice: 'بوابة الإدارة',
-          details: `محاولة دخول غير صحيحة للحساب (${cleanUser}).`
-        });
-        return;
-      }
-
-      const resolvedRole = (res.role || 'SUPER_ADMIN') as AdminRole;
-      setAdminAuthenticated(true, resolvedRole);
-      setAdminSuccessMsg(
-        `مرحباً! جاري فتح لوحة الإدارة (${ROLE_LABELS[resolvedRole]?.title || resolvedRole})...`
-      );
-
-      addSecurityLog({
-        id: generateSecureId('sec', 4),
-        timestamp:
-          new Date().toLocaleTimeString('ar-SA', {
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit'
-          }) +
-          ' - ' +
-          new Date().toISOString().slice(0, 10),
-        type: 'admin_success',
-        identifier: cleanUser,
-        ipOrDevice: 'بوابة الإدارة',
-        details: `تم تسجيل الدخول بنجاح للحساب (${cleanUser}).`
-      });
-
-      setTimeout(() => {
-        if (onOpenAdmin) {
-          onOpenAdmin();
-        } else {
-          onClose();
-        }
-      }, 160);
+      setErrorMsg(authRes.error || 'بيانات الدخول غير صحيحة، يرجى التحقق وإعادة المحاولة.');
     } finally {
       setIsSubmittingAuth(false);
     }
   };
 
   const isRevealed = introPhase !== 'entering';
-  const isAdminSetupVisible =
-    isAdminMode &&
-    !isCheckingAdminBootstrap &&
-    ((showAdminSetupForm && needsAdminSetup && !cloudBootstrapInitialized) || Boolean(setupRecoveryCodes));
-  const bootPassLen = bootMasterPass.trim().length;
-  const bootStrengthRatio = Math.min(100, Math.round((bootPassLen / 8) * 100));
   const lockoutPct = Math.max(0, Math.min(100, Math.round((lockoutSec / lockoutTotalSec) * 100)));
-  const adminLockoutPct = Math.max(
-    0,
-    Math.min(100, Math.round((adminLockoutSec / adminLockoutTotalSec) * 100))
-  );
-
   const hasDemoShortcut = Boolean(demoWorkshopInfo && demoWorkshopInfo.isActive);
-  const hasStressShortcut = Boolean(import.meta.env.DEV && stressWorkshopInfo && stressWorkshopInfo.isActive);
+  const hasStressShortcut = Boolean(
+    import.meta.env.DEV && stressWorkshopInfo && stressWorkshopInfo.isActive
+  );
 
   return (
     <div
@@ -1165,7 +745,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         />
       </div>
 
-      {/* المنصة المركزية المعمارية الموحدة (ملء الشاشة على الجوال وجناحان متكاملان على الايباد واللابتوب) */}
+      {/* المنصة المركزية المعمارية الموحدة */}
       <div className="relative z-10 min-h-[100dvh] w-full flex items-stretch sm:items-center justify-center p-0 sm:p-5 md:p-6 lg:p-8 xl:p-10">
         <div
           className={`relative w-full min-h-[100dvh] sm:min-h-0 sm:max-w-[560px] md:max-w-[940px] lg:max-w-[1180px] rounded-none sm:rounded-[30px] overflow-hidden border-0 sm:border sm:border-[#DFC2A0]/32 bg-[#07171C] md:bg-[#FAF7F2] md:dark:bg-[#141E26] shadow-none sm:shadow-[0_38px_96px_-24px_rgba(2,10,13,0.92),0_0_0_1px_rgba(223,194,160,0.1)] flex flex-col md:grid md:grid-cols-12 md:items-stretch transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
@@ -1173,7 +753,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
           }`}
         >
           {/* ================================================================= */}
-          {/* الجناح الأيمن: تجربة الجوال الأصلية + ملاذ الدخول العاجي المنحوت   */}
+          {/* الجناح الأيمن: ملاذ الدخول العاجي المنحوت                          */}
           {/* ================================================================= */}
           <div className="md:col-span-6 lg:col-span-5 relative flex-1 flex flex-col justify-between bg-[#07171C] md:bg-[#FAF7F2] md:dark:bg-[#141E26] md:login-linen-texture overflow-hidden">
             {/* خط تاج ذهبي نحاسي أعلى جناح الدخول على الايباد والكمبيوتر */}
@@ -1182,11 +762,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               aria-hidden="true"
             />
 
-            {/* =============================================================== */}
-            {/* المشهد السينمائي الكامل لدار «غُرزة» على الجوال                 */}
-            {/* =============================================================== */}
+            {/* المشهد السينمائي الكامل لدار «غُرزة» على الجوال */}
             <div className="ghorzah-login-mobile-hero md:hidden relative min-h-[188px] sm:min-h-[278px] pt-[max(0.65rem,env(safe-area-inset-top))] sm:pt-[max(1rem,env(safe-area-inset-top))] pb-10 sm:pb-14 px-5 flex flex-col justify-between overflow-hidden bg-[#07171C] shrink-0">
-              {/* صورة دار التفصيل بحركة عمق هادئة ووضوح فائق */}
               <img
                 src={luxuryAtelierEditorialImg}
                 alt="دار غرزة للتفصيل"
@@ -1194,7 +771,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 className="atelier-photo-crisp absolute inset-0 w-full h-full object-cover object-[50%_18%] opacity-82 contrast-[1.05] login-ken-burns"
               />
 
-              {/* تدرج سينمائي بترولي متوازن يحافظ على وضوح الصورة وتباين الشعار */}
               <div
                 className="absolute inset-0"
                 aria-hidden="true"
@@ -1204,7 +780,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 }}
               />
 
-              {/* هالة ذهبية دافئة خلف شعار الدار */}
               <div
                 className="absolute inset-0 pointer-events-none"
                 aria-hidden="true"
@@ -1214,7 +789,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 }}
               />
 
-              {/* الإطار النحاسي المعماري وزوايا التفصيل الأربع */}
               <div
                 className="absolute inset-x-3.5 top-3.5 bottom-11 rounded-[20px] border border-[#DFC2A0]/22 pointer-events-none"
                 aria-hidden="true"
@@ -1225,7 +799,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 <span className="absolute -bottom-px -left-px w-3.5 h-3.5 border-b-[1.5px] border-l-[1.5px] border-[#DFC2A0]/55 rounded-bl-[6px]" />
               </div>
 
-              {/* تدريجات مسطرة الخياط العمودية الهادئة على الطرف الأيسر */}
               <svg
                 className="absolute left-5 top-1/2 -translate-y-1/2 h-24 w-2.5 text-[#DFC2A0]/45 pointer-events-none"
                 viewBox="0 0 10 96"
@@ -1249,13 +822,10 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 })}
               </svg>
 
-              {/* الشريط العلوي الهادئ داخل المشهد */}
               <div className="relative z-10 flex items-center justify-between gap-3 pt-1 px-1.5">
                 <div className="flex items-center gap-2 text-[11px] font-medium text-[#E6CFAF]/90 min-w-0">
                   <span className="w-4 h-px bg-[#DFC2A0]/75 shrink-0" aria-hidden="true" />
-                  <span className="truncate">
-                    {isAdminMode ? 'بوابة إدارة المنصة' : 'دار التفصيل الرقمية'}
-                  </span>
+                  <span className="truncate">دار التفصيل الرقمية</span>
                 </div>
 
                 {!isForcedLock && (
@@ -1271,7 +841,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 )}
               </div>
 
-              {/* قلب المشهد: الشعار داخل حلقة الغرزة الدائرية والاسم العريض */}
               <div className="relative z-10 flex flex-col items-center text-center my-auto py-1 sm:py-2">
                 <div className="relative flex items-center justify-center mb-1.5 sm:mb-2.5">
                   <svg
@@ -1311,12 +880,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 </div>
 
                 <p className="text-[12px] sm:text-[12.5px] font-medium text-[#E8D2B4] mt-1.5 sm:mt-2 px-4 sm:px-0 leading-relaxed max-w-[280px] sm:max-w-[290px]">
-                  {isAdminMode
-                    ? 'المركز الموحد لإدارة المشاغل والصلاحيات'
-                    : 'فخامة الإدارة ودقة القياس لكل ثوب وقطعة تفصيل'}
+                  فخامة الإدارة ودقة القياس لكل ثوب وقطعة تفصيل
                 </p>
 
-                {/* شريط الركائز الهادئ أسفل الشعار بدون كبسولات */}
                 <div className="ghorzah-login-mobile-hero-pillars mt-2 sm:mt-3 flex items-center justify-center gap-2 text-[11px] font-medium text-[#DFC2A0]/85">
                   <span>المقاسات</span>
                   <span className="text-[#C6A276]" aria-hidden="true">·</span>
@@ -1327,15 +893,13 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               </div>
             </div>
 
-            {/* =============================================================== */}
-            {/* الورقة العاجية الصاعدة المنحوتة (Bottom Sheet أصيل على الجوال)  */}
-            {/* =============================================================== */}
+            {/* الورقة العاجية الصاعدة المنحوتة */}
             <div
               className={`relative z-10 flex-1 flex flex-col justify-between -mt-7 sm:-mt-8 md:mt-0 rounded-t-[28px] sm:rounded-t-[32px] md:rounded-none bg-[#FAF7F2] dark:bg-[#141E26] login-linen-texture border-t border-[#DFC2A0]/65 dark:border-[#345E67] md:border-t-0 shadow-[0_-22px_48px_-14px_rgba(2,10,13,0.78)] md:shadow-none px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8 sm:pt-5 sm:pb-7 md:px-7 md:py-7 lg:px-9 lg:py-8 ${
                 isRevealed ? 'login-mobile-sheet-rise md:animate-none' : 'opacity-0'
               }`}
             >
-              {/* زخرفة مقبض الورقة الذهبية الأنيقة للجوال */}
+              {/* زخرفة مقبض الورقة الذهبية للجوال */}
               <div
                 className="md:hidden flex items-center justify-center gap-2 mb-2.5 sm:mb-4"
                 aria-hidden="true"
@@ -1381,11 +945,10 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 )}
               </header>
 
-              {/* محور النموذج */}
+              {/* محور النموذج الموحد الوحيد */}
               <main className="w-full my-auto py-1 sm:py-3 md:py-5 lg:py-6">
-                {/* العنوان الترحيبي */}
                 <div
-                  className={`mb-4 sm:mb-5 text-right ${
+                  className={`mb-5 sm:mb-6 text-right ${
                     isRevealed ? 'login-stagger-2' : 'opacity-0'
                   }`}
                 >
@@ -1397,85 +960,11 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     id="ghorzah-login-title"
                     className="text-[22px] sm:text-[26px] font-extrabold text-[#0E2C33] dark:text-[#F2F4F5] tracking-tight leading-tight text-balance"
                   >
-                    {!isAdminMode
-                      ? 'مرحباً بعودتك'
-                      : isAdminSetupVisible
-                        ? 'إعداد كلمة مرور الإدارة'
-                        : 'بوابة إدارة المنصة'}
+                    مرحباً بعودتك
                   </h1>
                   <p className="text-[12.5px] sm:text-[13px] text-[#5B6569] dark:text-[#A9B7C0] font-normal mt-1 leading-relaxed">
-                    {!isAdminMode
-                      ? 'أدخل بيانات حسابك للوصول إلى لوحة المشغل والطلبات'
-                      : isAdminSetupVisible
-                        ? 'خطوة أولى لتأمين الحساب الإداري الرئيسي للمنصة'
-                        : 'أدخل بيانات الإدارة المعتمدة للوصول إلى لوحة التحكم'}
+                    أدخل بيانات حسابك للوصول إلى لوحة المشغل والطلبات
                   </p>
-                </div>
-
-                {/* مبدّل بوابة الدخول بنمط منزلق معماري متقن ومريح للمس */}
-                <div
-                  role="tablist"
-                  aria-label="نوع بوابة الدخول"
-                  className={`relative mb-5 p-1.5 lg:p-1 rounded-2xl bg-[#EFE7D8] dark:bg-[#141E26] border border-[#E0D4BE] dark:border-[#345E67] grid grid-cols-2 gap-0 text-[13px] lg:text-xs ${
-                    isRevealed ? 'login-stagger-3' : 'opacity-0'
-                  }`}
-                >
-                  <div
-                    aria-hidden="true"
-                    className="absolute top-1.5 bottom-1.5 right-1.5 w-[calc(50%-6px)] lg:top-1 lg:bottom-1 lg:right-1 lg:w-[calc(50%-4px)] rounded-xl bg-[#0E2C33] dark:bg-[#264B53] shadow-[0_8px_18px_-6px_rgba(14,44,51,0.55)] border border-[#C6A276]/40 dark:border-[#F0A85E]/50 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none"
-                    style={{
-                      transform: isAdminMode ? 'translate3d(-100%, 0, 0)' : 'translate3d(0, 0, 0)',
-                    }}
-                  />
-
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={!isAdminMode}
-                    onClick={() => {
-                      setIsAdminMode(false);
-                      setErrorMsg('');
-                      setAdminErrorMsg('');
-                      setCapsLockOn(false);
-                    }}
-                    className={`relative z-10 min-h-[46px] lg:min-h-[40px] px-3 font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap rounded-xl active:scale-[0.99] ${
-                      !isAdminMode ? 'text-[#FBF3E2]' : 'text-[#596366] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5]'
-                    }`}
-                  >
-                    <Scissors
-                      className={`w-4 h-4 lg:w-3.5 lg:h-3.5 shrink-0 transition-colors ${
-                        !isAdminMode ? 'text-[#DFC2A0]' : 'text-[#878074] dark:text-[#A9B7C0]'
-                      }`}
-                    />
-                    <span>دخول المشغل</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={isAdminMode}
-                    onClick={() => {
-                      setIsAdminMode(true);
-                      setShowAdminSetupForm(needsAdminSetup && !cloudBootstrapInitialized);
-                      setErrorMsg('');
-                      setAdminErrorMsg('');
-                      setAdminSuccessMsg('');
-                      setCapsLockOn(false);
-                      if (!isCheckingAdminBootstrap && !setupRecoveryCodes) {
-                        void refreshAdminBootstrapStatus();
-                      }
-                    }}
-                    className={`relative z-10 min-h-[46px] lg:min-h-[40px] px-3 font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap rounded-xl active:scale-[0.99] ${
-                      isAdminMode ? 'text-[#FBF3E2]' : 'text-[#596366] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5]'
-                    }`}
-                  >
-                    <ShieldCheck
-                      className={`w-4 h-4 lg:w-3.5 lg:h-3.5 shrink-0 transition-colors ${
-                        isAdminMode ? 'text-[#DFC2A0]' : 'text-[#878074] dark:text-[#A9B7C0]'
-                      }`}
-                    />
-                    <span>إدارة المنصة</span>
-                  </button>
                 </div>
 
                 {!isOnline && (
@@ -1485,449 +974,25 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   </div>
                 )}
 
-                {/* ================================================================= */}
-                {/* 1) دخول المشغل                                                    */}
-                {/* ================================================================= */}
-                {!isAdminMode && (
-                  <div
-                    key="tab-workshop"
-                    className={`space-y-4 atelier-fade-slide ${
-                      isRevealed ? 'login-stagger-4' : 'opacity-0'
-                    }`}
-                  >
-                    <form onSubmit={handleWorkshopLogin} noValidate className="space-y-4 lg:space-y-3.5">
-                      {errorMsg && (
-                        <div
-                          role="alert"
-                          className="p-3.5 lg:p-3 bg-[#FDF3F4] dark:bg-[#3A1B1A]/80 border border-[#F1CDD1] dark:border-[#8C453E] text-[#8E2A37] dark:text-[#F7E7E1] text-xs font-medium rounded-2xl lg:rounded-xl flex items-center gap-2.5 atelier-fade-slide"
-                        >
-                          <AlertCircle className="w-4 h-4 text-[#C24554] dark:text-[#E87E8B] shrink-0" />
-                          <span>{errorMsg}</span>
-                        </div>
-                      )}
-
-                      {lockoutSec > 0 && (
-                        <div
-                          role="status"
-                          className="p-3.5 lg:p-3 bg-[#FDF3F4] dark:bg-[#3A1B1A]/80 border border-[#F1CDD1] dark:border-[#8C453E] text-[#8E2A37] dark:text-[#F7E7E1] text-xs font-medium rounded-2xl lg:rounded-xl space-y-2 atelier-fade-slide"
-                        >
-                          <div className="flex items-center justify-center gap-2">
-                            <Clock className="w-4 h-4 text-[#C24554] dark:text-[#E87E8B] shrink-0" />
-                            <span className="tabular-nums">
-                              تم تعليق المحاولات مؤقتاً: متبقي {lockoutSec} ثانية
-                            </span>
-                          </div>
-                          <div className="h-1 w-full rounded-full bg-[#F7D7DC] dark:bg-[#622B29] overflow-hidden">
-                            <div
-                              className="h-full bg-[#C24554] dark:bg-[#E87E8B] transition-[width] duration-1000 linear"
-                              style={{ width: `${lockoutPct}%` }}
-                            />
-                          </div>
-                        </div>
-                      )}
-
-                      <div className="space-y-1.5 text-right">
-                        <label
-                          htmlFor="workshop-identifier-input"
-                          className="block text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5]"
-                        >
-                          اسم المستخدم أو رقم الجوال
-                        </label>
-                        <div className="relative group">
-                          <input
-                            id="workshop-identifier-input"
-                            ref={identifierInputRef}
-                            type="text"
-                            required
-                            autoComplete="username"
-                            enterKeyHint="next"
-                            disabled={lockoutSec > 0 || isSubmittingAuth}
-                            value={identifier}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' && identifier.trim() && !password.trim()) {
-                                e.preventDefault();
-                                passwordInputRef.current?.focus();
-                              }
-                            }}
-                            onChange={(e) => {
-                              setIdentifier(e.target.value);
-                              setErrorMsg('');
-                            }}
-                            placeholder="اسم المستخدم أو رقم الجوال المسجل"
-                            className="w-full min-h-[54px] lg:min-h-[52px] pr-14 lg:pr-13 pl-12 lg:pl-10 py-3 text-[16px] sm:text-sm bg-white dark:bg-[#141E26] border border-[#DFD4C0] dark:border-[#345E67] rounded-2xl text-[#0E2C33] dark:text-[#F2F4F5] placeholder:text-[#8E9699] dark:placeholder:text-[#7E968F] hover:border-[#C6B69C] dark:hover:border-[#246A57] focus:outline-none focus:border-[#B68B59] dark:focus:border-[#E08A3C] focus:ring-4 focus:ring-[#C6A276]/18 font-medium transition-all duration-150 text-right shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
-                          />
-                          <span className="w-9 h-9 lg:w-8 lg:h-8 rounded-xl bg-[#F4EEE3] dark:bg-[#264B53] text-[#7D7466] dark:text-[#A9B7C0] group-focus-within:bg-[#0E2C33] group-focus-within:text-[#DFC2A0] dark:group-focus-within:bg-[#E08A3C] dark:group-focus-within:text-[#141E26] transition-colors duration-150 flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
-                            <UserIcon className="w-4 h-4" />
-                          </span>
-                          {identifier && !isSubmittingAuth && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setIdentifier('');
-                                setErrorMsg('');
-                                identifierInputRef.current?.focus();
-                              }}
-                              className="absolute left-1.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] lg:min-w-[34px] lg:min-h-[34px] flex items-center justify-center text-[#81888A] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] rounded-xl transition-colors cursor-pointer"
-                              aria-label="مسح المدخل"
-                            >
-                              <X className="w-4 h-4 lg:w-3.5 lg:h-3.5" />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="space-y-1.5 text-right">
-                        <label
-                          htmlFor="workshop-password-input"
-                          className="block text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5]"
-                        >
-                          كلمة المرور أو رمز PIN
-                        </label>
-                        <div className="relative group">
-                          <input
-                            id="workshop-password-input"
-                            ref={passwordInputRef}
-                            type={showPassword ? 'text' : 'password'}
-                            required
-                            autoComplete="current-password"
-                            enterKeyHint="go"
-                            disabled={lockoutSec > 0 || isSubmittingAuth}
-                            value={password}
-                            onKeyDown={handlePasswordKeyCheck}
-                            onKeyUp={handlePasswordKeyCheck}
-                            onChange={(e) => {
-                              setPassword(e.target.value);
-                              setErrorMsg('');
-                            }}
-                            placeholder="أدخل كلمة المرور أو رمز PIN (4-6 أرقام)"
-                            className="w-full min-h-[54px] lg:min-h-[52px] pr-14 lg:pr-13 pl-13 lg:pl-12 py-3 text-[16px] sm:text-sm bg-white dark:bg-[#141E26] border border-[#DFD4C0] dark:border-[#345E67] rounded-2xl text-[#0E2C33] dark:text-[#F2F4F5] placeholder:text-[#8E9699] dark:placeholder:text-[#7E968F] hover:border-[#C6B69C] dark:hover:border-[#246A57] focus:outline-none focus:border-[#B68B59] dark:focus:border-[#E08A3C] focus:ring-4 focus:ring-[#C6A276]/18 font-medium transition-all duration-150 text-right shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
-                          />
-                          <span className="w-9 h-9 lg:w-8 lg:h-8 rounded-xl bg-[#F4EEE3] dark:bg-[#264B53] text-[#7D7466] dark:text-[#A9B7C0] group-focus-within:bg-[#0E2C33] group-focus-within:text-[#DFC2A0] dark:group-focus-within:bg-[#E08A3C] dark:group-focus-within:text-[#141E26] transition-colors duration-150 flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
-                            <Lock className="w-4 h-4" />
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => setShowPassword(!showPassword)}
-                            className="absolute left-1.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] lg:min-w-[36px] lg:min-h-[36px] flex items-center justify-center text-[#777E80] hover:text-[#0E2C33] hover:bg-[#F3EFE7] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] dark:hover:bg-[#264B53] rounded-xl transition-colors cursor-pointer"
-                            title={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
-                            aria-label={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
-                          >
-                            {showPassword ? (
-                              <EyeOff className="w-4 h-4" />
-                            ) : (
-                              <Eye className="w-4 h-4" />
-                            )}
-                          </button>
-                        </div>
-
-                        {capsLockOn && (
-                          <p className="text-[11px] font-medium text-[#8C6134] dark:text-[#F0A85E] flex items-center gap-1.5 pt-0.5 atelier-fade-slide">
-                            <ArrowUpCircle className="w-3.5 h-3.5 text-[#B68B59] dark:text-[#F0A85E] shrink-0" />
-                            <span>تنبيه: مفتاح الأحرف الكبيرة (Caps Lock) مفعّل</span>
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <label className="min-h-[44px] lg:min-h-[36px] flex items-center gap-2.5 cursor-pointer select-none text-[#5B6569] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] font-medium">
-                          <input
-                            type="checkbox"
-                            checked={rememberMe}
-                            onChange={(e) => handleToggleRememberMe(e.target.checked)}
-                            className="w-[18px] h-[18px] lg:w-4 lg:h-4 rounded border-[#CFC6B6] dark:border-[#345E67] text-[#0E2C33] accent-[#E08A3C] focus:ring-[#B68B59] cursor-pointer"
-                          />
-                          <span>الإبقاء على الجلسة نشطة</span>
-                        </label>
-                        <button
-                          type="button"
-                          onClick={() => setShowForgotHelp(true)}
-                          className="min-h-[44px] lg:min-h-[36px] px-1.5 text-[#634D30] hover:text-[#0E2C33] dark:text-[#F0A85E] dark:hover:text-[#F2F4F5] transition-colors cursor-pointer font-semibold"
-                        >
-                          نسيت كلمة المرور؟
-                        </button>
-                      </div>
-
-                      <button
-                        type="submit"
-                        disabled={lockoutSec > 0 || isSubmittingAuth}
-                        className="group/btn group relative overflow-hidden w-full min-h-[56px] lg:min-h-[54px] px-6 py-3.5 rounded-2xl bg-gradient-to-l from-[#123840] via-[#174853] to-[#0E2D35] hover:from-[#16444E] hover:via-[#1C5562] hover:to-[#123740] hover:-translate-y-px text-[#FBF3E2] border border-[#E5C484]/74 text-[15px] lg:text-sm font-extrabold shadow-[0_16px_30px_-12px_rgba(14,44,51,0.55),inset_0_1px_0_rgba(255,248,226,0.28)] transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed active:scale-[0.985] atelier-gold-sheen"
-                      >
-                        <AtelierButtonOrnaments variant="primary" size="lg" rounded2xl />
-                        {isSubmittingAuth ? (
-                          <>
-                            <Loader2 className="relative z-[1] w-4 h-4 animate-spin text-[#DEC5A4] shrink-0" />
-                            <span className="relative z-[1]">جاري التحقق...</span>
-                          </>
-                        ) : (
-                          <>
-                            <span className="relative z-[1]">تسجيل الدخول</span>
-                            <ArrowLeft className="relative z-[1] w-4 h-4 text-[#E8C88B] transition-transform duration-150 group-hover:-translate-x-1" />
-                          </>
-                        )}
-                      </button>
-                    </form>
-
-                    {/* شريط الدخول السريع الموحد (المشغل التجريبي + اختبار الضغط) */}
-                    {(hasDemoShortcut || hasStressShortcut) && (
-                      <div className="pt-4 border-t border-[#E8DFCE] dark:border-[#345E67] space-y-2.5">
-                        <div className="text-[11px] font-semibold text-[#6A7377] dark:text-[#A9B7C0] text-right">
-                          معاينة فورية بدون تسجيل
-                        </div>
-                        <div
-                          className={`grid gap-2.5 lg:gap-2 ${
-                            hasDemoShortcut && hasStressShortcut ? 'grid-cols-2' : 'grid-cols-1'
-                          }`}
-                        >
-                          {hasDemoShortcut && demoWorkshopInfo && (
-                            <button
-                              type="button"
-                              onClick={handleInstantDemoLogin}
-                              disabled={isSubmittingAuth}
-                              className="group min-h-[54px] lg:min-h-[46px] px-3.5 py-2.5 rounded-2xl lg:rounded-xl bg-white hover:bg-[#F5EFE5] dark:bg-[#244951] dark:hover:bg-[#264B53] border border-[#DFD4C0] hover:border-[#C6A276] dark:border-[#345E67] dark:hover:border-[#E08A3C] text-right transition-all duration-150 flex items-center justify-between gap-2 cursor-pointer disabled:opacity-60 active:scale-[0.98]"
-                            >
-                              <div className="min-w-0">
-                                <div className="text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5] truncate">
-                                  دخول تجريبي
-                                </div>
-                                <div className="text-[10.5px] text-[#6A7377] dark:text-[#A9B7C0] truncate mt-0.5">
-                                  {demoWorkshopInfo.name}
-                                </div>
-                              </div>
-                              <ArrowLeft className="w-3.5 h-3.5 text-[#9A7142] dark:text-[#F0A85E] shrink-0 transition-transform duration-150 group-hover:-translate-x-0.5" />
-                            </button>
-                          )}
-
-                          {hasStressShortcut && (
-                            <button
-                              type="button"
-                              onClick={handleInstantStressLogin}
-                              disabled={isSubmittingAuth}
-                              className="group min-h-[54px] lg:min-h-[46px] px-3.5 py-2.5 rounded-2xl lg:rounded-xl bg-white hover:bg-[#F5EFE5] dark:bg-[#244951] dark:hover:bg-[#264B53] border border-[#DFD4C0] hover:border-[#C6A276] dark:border-[#345E67] dark:hover:border-[#E08A3C] text-right transition-all duration-150 flex items-center justify-between gap-2 cursor-pointer disabled:opacity-60 active:scale-[0.98]"
-                            >
-                              <div className="min-w-0">
-                                <div className="text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5] truncate">
-                                  اختبار الضغط
-                                </div>
-                                <div className="text-[10.5px] text-[#6A7377] dark:text-[#A9B7C0] truncate tabular-nums mt-0.5">
-                                  350+ طلب تجريبي
-                                </div>
-                              </div>
-                              <Gauge className="w-4 h-4 lg:w-3.5 lg:h-3.5 text-[#9A7142] dark:text-[#F0A85E] shrink-0" />
-                            </button>
-                          )}
-                        </div>
-
-                        {hasDemoShortcut &&
-                          demoWorkshopInfo &&
-                          !demoWorkshopInfo.hasPasswordConfigured && (
-                            <div className="text-right">
-                              {!showDemoClaimForm ? (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setShowDemoClaimForm(true);
-                                    setErrorMsg('');
-                                  }}
-                                  className="min-h-[36px] text-[11px] font-semibold text-[#8C6134] hover:text-[#0E2C33] dark:text-[#F0A85E] dark:hover:text-[#F2F4F5] transition-colors cursor-pointer"
-                                >
-                                  تعيين كلمة مرور خاصة للتجربة (اختياري)
-                                </button>
-                              ) : (
-                                <form
-                                  onSubmit={handleClaimDemoPassword}
-                                  className="pt-2.5 border-t border-[#E8DFCE] dark:border-[#345E67] space-y-2.5 atelier-fade-slide"
-                                >
-                                  <div className="flex items-center justify-between gap-2">
-                                    <label
-                                      htmlFor="demo-claim-password"
-                                      className="text-[11px] font-semibold text-[#0E2C33] dark:text-[#F2F4F5]"
-                                    >
-                                      كلمة مرور المشغل التجريبي (4 خانات فأكثر)
-                                    </label>
-                                    <button
-                                      type="button"
-                                      onClick={generateEasyDemoCode}
-                                      className="inline-flex items-center gap-1 min-h-[32px] text-[11px] font-semibold text-[#8C6134] hover:text-[#0E2C33] dark:text-[#F0A85E] dark:hover:text-[#F2F4F5] cursor-pointer whitespace-nowrap"
-                                    >
-                                      <Wand2 className="w-3 h-3" />
-                                      <span>توليد رمز سهل</span>
-                                    </button>
-                                  </div>
-                                  <div className="relative">
-                                    <input
-                                      id="demo-claim-password"
-                                      type={showDemoClaimPass ? 'text' : 'password'}
-                                      required
-                                      minLength={4}
-                                      enterKeyHint="done"
-                                      value={demoClaimPass}
-                                      onKeyDown={handlePasswordKeyCheck}
-                                      onKeyUp={handlePasswordKeyCheck}
-                                      onChange={(e) => {
-                                        setDemoClaimPass(e.target.value);
-                                        setCopiedDemoPass(false);
-                                        setErrorMsg('');
-                                      }}
-                                      placeholder="أدخل كلمة مرور (4 خانات فأكثر)"
-                                      className="w-full min-h-[46px] pr-3.5 pl-20 py-2 text-[16px] sm:text-xs bg-white dark:bg-[#141E26] border border-[#DFD4C0] dark:border-[#345E67] rounded-xl text-[#0E2C33] dark:text-[#F2F4F5] focus:outline-none focus:border-[#B68B59] dark:focus:border-[#E08A3C] focus:ring-4 focus:ring-[#C6A276]/18 font-mono text-right"
-                                    />
-                                    <div className="absolute left-1.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5">
-                                      {demoClaimPass && (
-                                        <button
-                                          type="button"
-                                          onClick={handleCopyDemoPassword}
-                                          className="min-w-[36px] min-h-[36px] flex items-center justify-center text-[#5B6569] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] rounded-lg cursor-pointer"
-                                          aria-label="نسخ كلمة المرور"
-                                        >
-                                          {copiedDemoPass ? (
-                                            <Check className="w-3.5 h-3.5 text-[#264B53] dark:text-[#A9B7C0]" />
-                                          ) : (
-                                            <Copy className="w-3.5 h-3.5" />
-                                          )}
-                                        </button>
-                                      )}
-                                      <button
-                                        type="button"
-                                        onClick={() => setShowDemoClaimPass(!showDemoClaimPass)}
-                                        className="min-w-[36px] min-h-[36px] flex items-center justify-center text-[#5B6569] hover:text-[#8C6134] dark:text-[#A9B7C0] dark:hover:text-[#F0A85E] rounded-lg cursor-pointer"
-                                        aria-label={showDemoClaimPass ? 'إخفاء' : 'إظهار'}
-                                      >
-                                        {showDemoClaimPass ? (
-                                          <EyeOff className="w-3.5 h-3.5" />
-                                        ) : (
-                                          <Eye className="w-3.5 h-3.5" />
-                                        )}
-                                      </button>
-                                    </div>
-                                  </div>
-                                  <div className="flex items-center gap-2">
-                                    <button
-                                      type="submit"
-                                      disabled={isSubmittingAuth}
-                                      className="flex-1 min-h-[44px] px-4 py-2 rounded-xl bg-[#0E2C33] hover:bg-[#133A43] dark:bg-[#264B53] dark:hover:bg-[#1E6E5B] text-[#FBF3E2] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60 active:scale-[0.985]"
-                                    >
-                                      حفظ الكلمة والدخول
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setShowDemoClaimForm(false);
-                                        setDemoClaimPass('');
-                                      }}
-                                      className="min-h-[44px] px-4 py-2 rounded-xl bg-white dark:bg-[#244951] border border-[#DFD4C0] dark:border-[#345E67] text-xs font-medium text-[#5B6569] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] cursor-pointer"
-                                    >
-                                      إلغاء
-                                    </button>
-                                  </div>
-                                </form>
-                              )}
-                            </div>
-                          )}
-                      </div>
-                    )}
-
-                    {/* زر تثبيت التطبيق */}
-                    <PWAInstallButton variant="login" />
-                  </div>
-                )}
-
-                {isAdminMode && isCheckingAdminBootstrap && (
-                  <div className="py-10 flex flex-col items-center justify-center gap-3 text-center">
-                    <Loader2 className="w-6 h-6 animate-spin text-[#8C6134] dark:text-[#F0A85E]" />
-                    <p className="text-xs font-semibold text-[#5B6569] dark:text-[#A9B7C0]">جاري التحقق من حالة الأمان السحابية...</p>
-                  </div>
-                )}
-
-                {/* ================================================================= */}
-                {/* 2) إعداد دخول الإدارة لأول مرة (البصمة + كلمة مرور + PIN + استرداد) */}
-                {/* ================================================================= */}
-                {isAdminSetupVisible && setupRecoveryCodes && (
-                  <div
-                    key="tab-admin-recovery-codes"
-                    className={`space-y-4 text-right atelier-fade-slide ${
-                      isRevealed ? 'login-stagger-4' : 'opacity-0'
-                    }`}
-                  >
-                    <div className="p-4 rounded-2xl bg-[#F1FAF5] dark:bg-[#264B53] border border-[#BDE5CF] dark:border-[#1F6A57] space-y-2">
-                      <div className="flex items-center gap-2 text-[#1D5C3F] dark:text-[#A9B7C0] font-extrabold text-sm">
-                        <CheckCircle2 className="w-5 h-5 text-[#264B53] dark:text-[#A9B7C0] shrink-0" />
-                        <span>{adminSuccessMsg || 'تم تفعيل أمان الإدارة بنجاح!'}</span>
-                      </div>
-                      <p className="text-xs text-[#2B6B4D] dark:text-[#E6ECEF] leading-relaxed">
-                        احتفظ بأكواد الاسترداد التالية في مكان آمن. يُستخدم كل رمز لمرة واحدة فقط في حال نسيان كلمة المرور أو تعذر الوصول لحساب جوجل المعتمد:
-                      </p>
-                    </div>
-
-                    <div className="p-4 rounded-2xl bg-white dark:bg-[#244951] border border-[#DFD4C0] dark:border-[#345E67] space-y-3 shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-extrabold text-[#0E2C33] dark:text-[#F2F4F5]">أكواد الاسترداد الاحتياطية (4 أكواد)</span>
-                        <button
-                          type="button"
-                          onClick={handleCopySetupRecoveryCodes}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F4EEE3] hover:bg-[#EAE0CE] dark:bg-[#264B53] dark:hover:bg-[#264B53] text-[#0E2C33] dark:text-[#F2F4F5] text-xs font-bold cursor-pointer transition-colors"
-                        >
-                          {copiedRecoveryCodes ? <Check className="w-3.5 h-3.5 text-[#264B53] dark:text-[#A9B7C0]" /> : <Copy className="w-3.5 h-3.5 text-[#8C6134] dark:text-[#F0A85E]" />}
-                          <span>{copiedRecoveryCodes ? 'تم النسخ' : 'نسخ الأكواد'}</span>
-                        </button>
-                      </div>
-                      <div className="grid grid-cols-2 gap-2" dir="ltr">
-                        {setupRecoveryCodes.map((code) => (
-                          <div
-                            key={code}
-                            className="px-3 py-2 rounded-xl bg-[#FAF7F2] dark:bg-[#141E26] border border-[#DFD4C0] dark:border-[#345E67] text-center font-mono text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5] tracking-wider select-all"
-                          >
-                            {code}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={handleCompleteSetupAndEnter}
-                      className="group w-full min-h-[56px] lg:min-h-[54px] px-6 py-3.5 rounded-2xl bg-gradient-to-l from-[#0E2C33] via-[#123942] to-[#0B2329] hover:from-[#123740] hover:via-[#1E2B33] hover:to-[#0E2D35] text-[#FBF3E2] border border-[#C6A276]/55 text-[15px] lg:text-sm font-extrabold shadow-[0_16px_30px_-12px_rgba(14,44,51,0.6)] transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer atelier-gold-sheen"
-                    >
-                      <span>حفظت الأكواد — دخول للوحة الإدارة</span>
-                      <ArrowLeft className="w-4 h-4 text-[#DFC2A0] transition-transform duration-150 group-hover:-translate-x-1" />
-                    </button>
-                  </div>
-                )}
-
-                {isAdminSetupVisible && !setupRecoveryCodes && (
-                  <form
-                    key="tab-admin-setup"
-                    onSubmit={handleClaimAdminSetup}
-                    className={`space-y-4 text-right atelier-fade-slide ${
-                      isRevealed ? 'login-stagger-4' : 'opacity-0'
-                    }`}
-                  >
-                    <div className="p-3.5 rounded-2xl bg-[#F4EEE3] dark:bg-[#244951] border border-[#DFD4C0] dark:border-[#345E67] flex items-center justify-between gap-2 text-xs">
-                      <div className="min-w-0">
-                        <div className="text-[11px] font-bold text-[#6E6659] dark:text-[#A9B7C0]">
-                          حساب السوبر أدمن الأساسي
-                        </div>
-                        <div dir="ltr" className="font-mono text-xs font-extrabold text-[#0E2C33] dark:text-[#F2F4F5] truncate mt-0.5 text-right">
-                          {SUPER_ADMIN_PRIMARY_EMAIL}
-                        </div>
-                      </div>
-                      <span className="px-2.5 py-1 rounded-xl bg-[#0E2C33] text-[#DFC2A0] text-[10px] font-bold shrink-0">
-                        Super Admin
-                      </span>
-                    </div>
-
-                    {adminErrorMsg && (
+                <div
+                  className={`space-y-4 atelier-fade-slide ${
+                    isRevealed ? 'login-stagger-3' : 'opacity-0'
+                  }`}
+                >
+                  <form onSubmit={handleUnifiedLogin} noValidate className="space-y-4 lg:space-y-3.5">
+                    {errorMsg && (
                       <div
                         role="alert"
                         className="p-3.5 lg:p-3 bg-[#FDF3F4] dark:bg-[#3A1B1A]/80 border border-[#F1CDD1] dark:border-[#8C453E] text-[#8E2A37] dark:text-[#F7E7E1] text-xs font-medium rounded-2xl lg:rounded-xl space-y-2 atelier-fade-slide"
                       >
                         <div className="flex items-center gap-2.5">
                           <AlertCircle className="w-4 h-4 text-[#C24554] dark:text-[#E87E8B] shrink-0" />
-                          <span>{adminErrorMsg}</span>
+                          <span>{errorMsg}</span>
                         </div>
                         {unauthorizedDomainHost && (
                           <div className="pt-2 border-t border-[#F1CDD1]/80 dark:border-[#8C453E]/60 space-y-2 text-[11px] text-[#6E1F2A] dark:text-[#F7E7E1]">
                             <p className="leading-relaxed">
-                              لتفعيل التحقق السحابي، أضف هذا النطاق في{' '}
+                              أضف النطاق التالي في{' '}
                               <span className="font-bold">Firebase Console &gt; Authentication &gt; Settings &gt; Authorized domains</span>:
                             </p>
                             <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#141E26] border border-[#EBC0C6] dark:border-[#8C453E]">
@@ -1937,9 +1002,13 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                               <button
                                 type="button"
                                 onClick={handleCopyUnauthorizedDomain}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F4EEE3] hover:bg-[#E7DCC9] dark:bg-[#264B53] dark:hover:bg-[#264B53] text-[#0E2C33] dark:text-[#F2F4F5] font-bold text-[11px] shrink-0 cursor-pointer transition-colors"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F4EEE3] hover:bg-[#E7DCC9] dark:bg-[#264B53] text-[#0E2C33] dark:text-[#F2F4F5] font-bold text-[11px] shrink-0 cursor-pointer transition-colors"
                               >
-                                {copiedDomainHost ? <Check className="w-3.5 h-3.5 text-[#264B53] dark:text-[#A9B7C0]" /> : <Copy className="w-3.5 h-3.5 text-[#8C6134] dark:text-[#F0A85E]" />}
+                                {copiedDomainHost ? (
+                                  <Check className="w-3.5 h-3.5 text-[#264B53] dark:text-[#A9B7C0]" />
+                                ) : (
+                                  <Copy className="w-3.5 h-3.5 text-[#8C6134] dark:text-[#F0A85E]" />
+                                )}
                                 <span>{copiedDomainHost ? 'تم النسخ' : 'نسخ النطاق'}</span>
                               </button>
                             </div>
@@ -1948,158 +1017,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       </div>
                     )}
 
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <label
-                          htmlFor="boot-master-pass-input"
-                          className="block text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5]"
-                        >
-                          كلمة مرور السوبر أدمن (6 خانات فأكثر)
-                        </label>
-                        <button
-                          type="button"
-                          onClick={generateEasyAdminCode}
-                          className="inline-flex items-center gap-1 min-h-[36px] text-xs font-semibold text-[#8C6134] hover:text-[#0E2C33] dark:text-[#F0A85E] dark:hover:text-[#F2F4F5] transition-colors cursor-pointer whitespace-nowrap"
-                        >
-                          <Wand2 className="w-3.5 h-3.5" />
-                          <span>توليد رمز</span>
-                        </button>
-                      </div>
-                      <div className="relative group">
-                        <input
-                          id="boot-master-pass-input"
-                          type={showBootMasterPass ? 'text' : 'password'}
-                          required
-                          autoFocus
-                          minLength={6}
-                          enterKeyHint="go"
-                          value={bootMasterPass}
-                          onKeyDown={handlePasswordKeyCheck}
-                          onKeyUp={handlePasswordKeyCheck}
-                          onChange={(e) => {
-                            setBootMasterPass(e.target.value);
-                            setCopiedGeneratedPass(false);
-                            setAdminErrorMsg('');
-                          }}
-                          placeholder="أدخل كلمة المرور الخاصة بالسوبر أدمن"
-                          className="w-full min-h-[54px] lg:min-h-[52px] pr-14 lg:pr-13 pl-24 py-3 text-[16px] sm:text-sm bg-white dark:bg-[#141E26] border border-[#DFD4C0] dark:border-[#345E67] rounded-2xl text-[#0E2C33] dark:text-[#F2F4F5] placeholder:text-[#8E9699] dark:placeholder:text-[#7E968F] focus:outline-none focus:border-[#B68B59] dark:focus:border-[#E08A3C] focus:ring-4 focus:ring-[#C6A276]/18 font-mono transition-all duration-150 text-right shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
-                        />
-                        <span className="w-9 h-9 lg:w-8 lg:h-8 rounded-xl bg-[#F4EEE3] dark:bg-[#264B53] text-[#7D7466] dark:text-[#A9B7C0] group-focus-within:bg-[#0E2C33] group-focus-within:text-[#DFC2A0] dark:group-focus-within:bg-[#E08A3C] dark:group-focus-within:text-[#141E26] transition-colors duration-150 flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
-                          <KeyRound className="w-4 h-4" />
-                        </span>
-                        <div className="absolute left-1.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5">
-                          {bootMasterPass && (
-                            <button
-                              type="button"
-                              onClick={handleCopyBootPassword}
-                              className="min-w-[40px] min-h-[40px] lg:min-w-[32px] lg:min-h-[32px] flex items-center justify-center text-[#5B6569] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] rounded-xl cursor-pointer"
-                              title="نسخ كلمة المرور"
-                              aria-label="نسخ كلمة المرور"
-                            >
-                              {copiedGeneratedPass ? (
-                                <Check className="w-4 h-4 text-[#264B53] dark:text-[#A9B7C0]" />
-                              ) : (
-                                <Copy className="w-4 h-4" />
-                              )}
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => setShowBootMasterPass(!showBootMasterPass)}
-                            className="min-w-[40px] min-h-[40px] lg:min-w-[32px] lg:min-h-[32px] flex items-center justify-center text-[#5B6569] hover:text-[#8C6134] dark:text-[#A9B7C0] dark:hover:text-[#F0A85E] rounded-xl cursor-pointer"
-                            aria-label={showBootMasterPass ? 'إخفاء' : 'إظهار'}
-                          >
-                            {showBootMasterPass ? (
-                              <EyeOff className="w-4 h-4" />
-                            ) : (
-                              <Eye className="w-4 h-4" />
-                            )}
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="space-y-1 pt-0.5">
-                        <div className="h-1.5 w-full rounded-full bg-[#E8DFCE] dark:bg-[#264B53] overflow-hidden">
-                          <div
-                            className={`h-full transition-all duration-200 ${
-                              bootPassLen >= 8
-                                ? 'bg-[#264B53] dark:bg-[#264B53]'
-                                : bootPassLen >= 6
-                                  ? 'bg-[#B68B59] dark:bg-[#E08A3C]'
-                                  : 'bg-[#B94A58]'
-                            }`}
-                            style={{ width: `${bootStrengthRatio}%` }}
-                          />
-                        </div>
-                        <div className="flex items-center justify-between text-[11px] text-[#5B6569] dark:text-[#A9B7C0] tabular-nums">
-                          <span>
-                            {bootPassLen === 0
-                              ? 'أدخل 6 خانات على الأقل'
-                              : bootPassLen < 6
-                                ? 'قصيرة — أكمل 6 خانات'
-                                : 'جاهزة للحفظ'}
-                          </span>
-                          <span>{bootPassLen} خانة</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={isSubmittingAuth}
-                      className="group w-full min-h-[56px] lg:min-h-[54px] px-6 py-3.5 rounded-2xl bg-gradient-to-l from-[#0E2C33] via-[#123942] to-[#0B2329] hover:from-[#123740] hover:via-[#1E2B33] hover:to-[#0E2D35] hover:-translate-y-px text-[#FBF3E2] border border-[#C6A276]/55 text-[15px] lg:text-sm font-extrabold shadow-[0_16px_30px_-12px_rgba(14,44,51,0.6)] transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-55 active:scale-[0.985] atelier-gold-sheen"
-                    >
-                      {isSubmittingAuth ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin text-[#DEC5A4] shrink-0" />
-                          <span>جاري التثبيت والدخول...</span>
-                        </>
-                      ) : (
-                        <>
-                          <span>تثبيت كلمة مرور السوبر أدمن والدخول</span>
-                          <ArrowLeft className="w-4 h-4 text-[#DFC2A0] transition-transform duration-150 group-hover:-translate-x-1" />
-                        </>
-                      )}
-                    </button>
-
-                    <div className="pt-2.5 border-t border-[#E8DFCE] dark:border-[#345E67] flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowAdminSetupForm(false);
-                          setAdminErrorMsg('');
-                        }}
-                        className="min-h-[44px] lg:min-h-[36px] text-[#8C6134] hover:text-[#0E2C33] dark:text-[#F0A85E] dark:hover:text-[#F2F4F5] font-semibold transition-colors cursor-pointer"
-                      >
-                        لدي بيانات دخول بالفعل
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsAdminMode(false);
-                          setShowAdminSetupForm(false);
-                          setErrorMsg('');
-                        }}
-                        className="min-h-[44px] lg:min-h-[36px] text-[#5B6569] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] font-medium transition-colors cursor-pointer inline-flex items-center gap-1"
-                      >
-                        <ArrowRight className="w-3.5 h-3.5" />
-                        <span>العودة لدخول المشغل</span>
-                      </button>
-                    </div>
-                  </form>
-                )}
-
-                {/* ================================================================= */}
-                {/* 3) دخول إدارة المنصة (كلمة المرور/PIN + حساب جوجل المعتمد + استرداد) */}
-                {/* ================================================================= */}
-                {isAdminMode && !isCheckingAdminBootstrap && !isAdminSetupVisible && (
-                  <div
-                    key="tab-admin-login"
-                    className={`space-y-4 lg:space-y-3.5 text-right atelier-fade-slide ${
-                      isRevealed ? 'login-stagger-4' : 'opacity-0'
-                    }`}
-                  >
-                    {adminLockoutSec > 0 && (
+                    {lockoutSec > 0 && (
                       <div
                         role="status"
                         className="p-3.5 lg:p-3 bg-[#FDF3F4] dark:bg-[#3A1B1A]/80 border border-[#F1CDD1] dark:border-[#8C453E] text-[#8E2A37] dark:text-[#F7E7E1] text-xs font-medium rounded-2xl lg:rounded-xl space-y-2 atelier-fade-slide"
@@ -2107,455 +1025,368 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                         <div className="flex items-center justify-center gap-2">
                           <Clock className="w-4 h-4 text-[#C24554] dark:text-[#E87E8B] shrink-0" />
                           <span className="tabular-nums">
-                            تم تعليق الدخول مؤقتاً: متبقي {adminLockoutSec} ثانية
+                            تم تعليق المحاولات مؤقتاً: متبقي {lockoutSec} ثانية
                           </span>
                         </div>
                         <div className="h-1 w-full rounded-full bg-[#F7D7DC] dark:bg-[#622B29] overflow-hidden">
                           <div
                             className="h-full bg-[#C24554] dark:bg-[#E87E8B] transition-[width] duration-1000 linear"
-                            style={{ width: `${adminLockoutPct}%` }}
+                            style={{ width: `${lockoutPct}%` }}
                           />
                         </div>
                       </div>
                     )}
 
-                    {adminSuccessMsg && (
-                      <div
-                        role="status"
-                        className="p-3.5 lg:p-3 bg-[#F1FAF5] dark:bg-[#264B53] border border-[#BDE5CF] dark:border-[#1F6A57] text-[#1D5C3F] dark:text-[#E6ECEF] text-xs font-medium rounded-2xl lg:rounded-xl flex items-center gap-2.5 atelier-fade-slide"
+                    <div className="space-y-1.5 text-right">
+                      <label
+                        htmlFor="workshop-identifier-input"
+                        className="block text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5]"
                       >
-                        <CheckCircle2 className="w-4 h-4 text-[#264B53] dark:text-[#A9B7C0] shrink-0" />
-                        <span>{adminSuccessMsg}</span>
-                      </div>
-                    )}
-
-                    {adminErrorMsg && (
-                      <div
-                        role="alert"
-                        className="p-3.5 lg:p-3 bg-[#FDF3F4] dark:bg-[#3A1B1A]/80 border border-[#F1CDD1] dark:border-[#8C453E] text-[#8E2A37] dark:text-[#F7E7E1] text-xs font-medium rounded-2xl lg:rounded-xl space-y-2 atelier-fade-slide"
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <AlertCircle className="w-4 h-4 text-[#C24554] dark:text-[#E87E8B] shrink-0" />
-                          <span>{adminErrorMsg}</span>
-                        </div>
-                      </div>
-                    )}
-
-                    {cloudCheckFailed && !hasLocalAdminVault && (
-                      <div className="p-4 rounded-2xl bg-[#FDF7EC] dark:bg-[#2F2614]/80 border border-[#E7CFA1] dark:border-[#A65C1B] text-[#5C431C] dark:text-[#F2F4F5] text-xs leading-relaxed space-y-3 atelier-fade-slide">
-                        <div className="flex items-start gap-2.5">
-                          <ShieldAlert className="w-4 h-4 text-[#9E7438] dark:text-[#F0A85E] shrink-0 mt-0.5" />
-                          <div className="space-y-1">
-                            <div className="font-extrabold text-[#0E2C33] dark:text-[#F2F4F5]">
-                              تعذر التحقق من حالة الأمان السحابية
-                            </div>
-                            <p className="text-[11px] leading-relaxed">
-                              لأمان المنصة ومنع أي جهاز غير مصرح له من إعادة تعيين كلمة المرور، تم إيقاف التعيين الأولي تلقائياً حتى يتم الاتصال بالسحابة والتحقق.
-                            </p>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={refreshAdminBootstrapStatus}
-                          disabled={isCheckingAdminBootstrap}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0E2C33] hover:bg-[#133A43] dark:bg-[#264B53] dark:hover:bg-[#1E6E5B] text-[#FBF3E2] font-bold text-[11px] cursor-pointer transition-colors"
-                        >
-                          <ShieldCheck className="w-3.5 h-3.5 text-[#DFC2A0]" />
-                          <span>إعادة التحقق من السحابة الآن</span>
-                        </button>
-                      </div>
-                    )}
-
-                    {localOnlyUnsynced && hasLocalAdminVault && (
-                      <div className="p-3.5 rounded-2xl bg-[#FDF7EC] dark:bg-[#2F2614]/80 border border-[#E7CFA1] dark:border-[#A65C1B] text-[#5C431C] dark:text-[#F2F4F5] text-[11px] leading-relaxed flex flex-col gap-2 atelier-fade-slide">
-                        <div className="flex items-start gap-2">
-                          <ShieldAlert className="w-4 h-4 text-[#9E7438] dark:text-[#F0A85E] shrink-0 mt-0.5" />
-                          <span>
-                            <span className="font-extrabold text-[#0E2C33] dark:text-[#F2F4F5]">تنبيه أمان مهم: </span>
-                            كلمة مرور الإدارة محفوظة على هذا الجهاز فقط ولم تُثبّت في السحابة بعد. اضغط للتثبيت السحابي الآن لقفل التعيين الأولي على باقي الأجهزة نهائياً.
-                          </span>
-                        </div>
-                        {isOnline && (
-                          <div>
-                            <button
-                              type="button"
-                              disabled={isSyncingCloudVault || isSubmittingAuth}
-                              onClick={handleLinkGoogleForAdminSync}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0E2C33] hover:bg-[#133A43] dark:bg-[#264B53] dark:hover:bg-[#1E6E5B] text-[#FBF3E2] font-bold text-[11px] cursor-pointer transition-colors"
-                            >
-                              {isSyncingCloudVault ? (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#DFC2A0]" />
-                              ) : (
-                                <ShieldCheck className="w-3.5 h-3.5 text-[#DFC2A0]" />
-                              )}
-                              <span>تثبيت كلمة المرور سحابياً الآن لقفل باقي الأجهزة</span>
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {!hasLocalAdminVault && !cloudCheckFailed && (cloudBootstrapInitialized || !backendAvailable) && (
-                      <div className="p-3 rounded-2xl bg-[#F4EEE3] dark:bg-[#244951] border border-[#DFD4C0] dark:border-[#345E67] text-[#4B4439] dark:text-[#A9B7C0] text-[11px] leading-relaxed flex flex-col gap-2">
-                        <div>
-                          <span className="font-bold text-[#0E2C33] dark:text-[#F2F4F5]">
-                            {cloudBootstrapInitialized ? 'الإدارة مفعّلة ومحمية سحابياً: ' : 'مزامنة جهاز جديد: '}
-                          </span>
-                          التعيين الأولي مغلق نهائياً عبر جميع الأجهزة. سجّل الدخول بحساب جوجل المعتمد للإدارة لمزامنة هذا الجهاز ثم أدخل كلمة المرور.
-                        </div>
-                        {isOnline && (
-                          <div>
-                            <button
-                              type="button"
-                              disabled={isSyncingCloudVault || isSubmittingAuth}
-                              onClick={handleLinkGoogleForAdminSync}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#FAF7F2] dark:bg-[#141E26] dark:hover:bg-[#264B53] border border-[#C6A276]/55 dark:border-[#E08A3C]/55 text-[#0E2C33] dark:text-[#F2F4F5] font-bold text-[11px] cursor-pointer transition-colors"
-                            >
-                              {isSyncingCloudVault ? (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#8C6134] dark:text-[#F0A85E]" />
-                              ) : (
-                                <ShieldCheck className="w-3.5 h-3.5 text-[#264B53] dark:text-[#A9B7C0]" />
-                              )}
-                              <span>تأكيد حساب الإدارة ومزامنة هذا الجهاز الآن</span>
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {unauthorizedDomainHost && !isAdminSetupVisible && (
-                      <div className="p-3.5 rounded-2xl bg-[#FDF3F4] dark:bg-[#3A1B1A]/80 border border-[#F1CDD1] dark:border-[#8C453E] text-[#6E1F2A] dark:text-[#F7E7E1] text-[11px] space-y-2 atelier-fade-slide">
-                        <p className="leading-relaxed">
-                          لتفعيل التحقق السحابي على هذا الرابط، أضف النطاق التالي في{' '}
-                          <span className="font-bold">Firebase Console &gt; Authentication &gt; Settings &gt; Authorized domains</span>:
-                        </p>
-                        <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#141E26] border border-[#EBC0C6] dark:border-[#8C453E]">
-                          <span dir="ltr" className="font-mono text-[11px] font-bold text-[#0E2C33] dark:text-[#F2F4F5] truncate">
-                            {unauthorizedDomainHost}
-                          </span>
+                        اسم المستخدم أو رقم الجوال
+                      </label>
+                      <div className="relative group">
+                        <input
+                          id="workshop-identifier-input"
+                          ref={identifierInputRef}
+                          type="text"
+                          required
+                          autoComplete="username"
+                          enterKeyHint="next"
+                          disabled={lockoutSec > 0 || isSubmittingAuth}
+                          value={identifier}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' && identifier.trim() && !password.trim()) {
+                              e.preventDefault();
+                              passwordInputRef.current?.focus();
+                            }
+                          }}
+                          onChange={(e) => {
+                            setIdentifier(e.target.value);
+                            setErrorMsg('');
+                            if (requiresInlinePin) {
+                              setRequiresInlinePin(false);
+                              setInlinePin('');
+                            }
+                          }}
+                          placeholder="اسم المستخدم أو رقم الجوال المسجل"
+                          className="w-full min-h-[54px] lg:min-h-[52px] pr-14 lg:pr-13 pl-12 lg:pl-10 py-3 text-[16px] sm:text-sm bg-white dark:bg-[#141E26] border border-[#DFD4C0] dark:border-[#345E67] rounded-2xl text-[#0E2C33] dark:text-[#F2F4F5] placeholder:text-[#8E9699] dark:placeholder:text-[#7E968F] hover:border-[#C6B69C] dark:hover:border-[#246A57] focus:outline-none focus:border-[#B68B59] dark:focus:border-[#E08A3C] focus:ring-4 focus:ring-[#C6A276]/18 font-medium transition-all duration-150 text-right shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
+                        />
+                        <span className="w-9 h-9 lg:w-8 lg:h-8 rounded-xl bg-[#F4EEE3] dark:bg-[#264B53] text-[#7D7466] dark:text-[#A9B7C0] group-focus-within:bg-[#0E2C33] group-focus-within:text-[#DFC2A0] dark:group-focus-within:bg-[#E08A3C] dark:group-focus-within:text-[#141E26] transition-colors duration-150 flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                          <UserIcon className="w-4 h-4" />
+                        </span>
+                        {identifier && !isSubmittingAuth && (
                           <button
                             type="button"
-                            onClick={handleCopyUnauthorizedDomain}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F4EEE3] hover:bg-[#E7DCC9] dark:bg-[#264B53] dark:hover:bg-[#264B53] text-[#0E2C33] dark:text-[#F2F4F5] font-bold text-[11px] shrink-0 cursor-pointer transition-colors"
+                            onClick={() => {
+                              setIdentifier('');
+                              setErrorMsg('');
+                              setRequiresInlinePin(false);
+                              setInlinePin('');
+                              identifierInputRef.current?.focus();
+                            }}
+                            className="absolute left-1.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] lg:min-w-[34px] lg:min-h-[34px] flex items-center justify-center text-[#81888A] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] rounded-xl transition-colors cursor-pointer"
+                            aria-label="مسح المدخل"
                           >
-                            {copiedDomainHost ? <Check className="w-3.5 h-3.5 text-[#264B53] dark:text-[#A9B7C0]" /> : <Copy className="w-3.5 h-3.5 text-[#8C6134] dark:text-[#F0A85E]" />}
-                            <span>{copiedDomainHost ? 'تم النسخ' : 'نسخ النطاق'}</span>
+                            <X className="w-4 h-4 lg:w-3.5 lg:h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5 text-right">
+                      <label
+                        htmlFor="workshop-password-input"
+                        className="block text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5]"
+                      >
+                        كلمة المرور أو رمز PIN
+                      </label>
+                      <div className="relative group">
+                        <input
+                          id="workshop-password-input"
+                          ref={passwordInputRef}
+                          type={showPassword ? 'text' : 'password'}
+                          required
+                          autoComplete="current-password"
+                          enterKeyHint={requiresInlinePin ? 'next' : 'go'}
+                          disabled={lockoutSec > 0 || isSubmittingAuth}
+                          value={password}
+                          onKeyDown={handlePasswordKeyCheck}
+                          onKeyUp={handlePasswordKeyCheck}
+                          onChange={(e) => {
+                            setPassword(e.target.value);
+                            setErrorMsg('');
+                          }}
+                          placeholder="أدخل كلمة المرور أو رمز PIN"
+                          className="w-full min-h-[54px] lg:min-h-[52px] pr-14 lg:pr-13 pl-13 lg:pl-12 py-3 text-[16px] sm:text-sm bg-white dark:bg-[#141E26] border border-[#DFD4C0] dark:border-[#345E67] rounded-2xl text-[#0E2C33] dark:text-[#F2F4F5] placeholder:text-[#8E9699] dark:placeholder:text-[#7E968F] hover:border-[#C6B69C] dark:hover:border-[#246A57] focus:outline-none focus:border-[#B68B59] dark:focus:border-[#E08A3C] focus:ring-4 focus:ring-[#C6A276]/18 font-medium transition-all duration-150 text-right shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
+                        />
+                        <span className="w-9 h-9 lg:w-8 lg:h-8 rounded-xl bg-[#F4EEE3] dark:bg-[#264B53] text-[#7D7466] dark:text-[#A9B7C0] group-focus-within:bg-[#0E2C33] group-focus-within:text-[#DFC2A0] dark:group-focus-within:bg-[#E08A3C] dark:group-focus-within:text-[#141E26] transition-colors duration-150 flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                          <Lock className="w-4 h-4" />
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword(!showPassword)}
+                          className="absolute left-1.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] lg:min-w-[36px] lg:min-h-[36px] flex items-center justify-center text-[#777E80] hover:text-[#0E2C33] hover:bg-[#F3EFE7] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] dark:hover:bg-[#264B53] rounded-xl transition-colors cursor-pointer"
+                          title={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
+                          aria-label={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
+                        >
+                          {showPassword ? (
+                            <EyeOff className="w-4 h-4" />
+                          ) : (
+                            <Eye className="w-4 h-4" />
+                          )}
+                        </button>
+                      </div>
+
+                      {capsLockOn && (
+                        <p className="text-[11px] font-medium text-[#8C6134] dark:text-[#F0A85E] flex items-center gap-1.5 pt-0.5 atelier-fade-slide">
+                          <ArrowUpCircle className="w-3.5 h-3.5 text-[#B68B59] dark:text-[#F0A85E] shrink-0" />
+                          <span>تنبيه: مفتاح الأحرف الكبيرة (Caps Lock) مفعّل</span>
+                        </p>
+                      )}
+                    </div>
+
+                    {/* حقل التحقق الإضافي (يظهر فقط عند تفعيل رمز PIN إضافي على الحساب) */}
+                    {requiresInlinePin && (
+                      <div className="space-y-1.5 text-right atelier-fade-slide">
+                        <div className="flex items-center justify-between">
+                          <label
+                            htmlFor="unified-inline-pin-input"
+                            className="block text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5]"
+                          >
+                            رمز التحقق الإضافي (PIN)
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => setShowInlinePin(!showInlinePin)}
+                            className="min-h-[32px] text-xs text-[#8C6134] hover:text-[#0E2C33] font-semibold flex items-center gap-1 cursor-pointer"
+                          >
+                            {showInlinePin ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                            <span>{showInlinePin ? 'إخفاء' : 'إظهار'}</span>
                           </button>
                         </div>
+                        <input
+                          id="unified-inline-pin-input"
+                          ref={inlinePinInputRef}
+                          type={showInlinePin ? 'text' : 'password'}
+                          inputMode="numeric"
+                          enterKeyHint="go"
+                          pattern="[0-9]*"
+                          maxLength={8}
+                          value={inlinePin}
+                          onChange={(e) => {
+                            const val = normalizeNumericDigits(e.target.value)
+                              .replace(/\D/g, '')
+                              .slice(0, 8);
+                            setInlinePin(val);
+                            if (errorMsg) setErrorMsg('');
+                          }}
+                          placeholder="4–8 أرقام"
+                          className="w-full min-h-[52px] px-4 py-3 text-[16px] sm:text-sm bg-white dark:bg-[#141E26] border border-[#DFD4C0] dark:border-[#345E67] rounded-2xl text-[#0E2C33] dark:text-[#F2F4F5] text-center font-mono tracking-[0.35em] focus:outline-none focus:border-[#B68B59] dark:focus:border-[#E08A3C] focus:ring-4 focus:ring-[#C6A276]/18 tabular-nums shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
+                        />
                       </div>
                     )}
 
-                    {/* أ) الدخول بكلمة المرور (+ PIN إن كان مفعلاً) + الدخول السريع بحساب جوجل المعتمد */}
-                    {adminAuthMethod === 'password' && (
-                      <form onSubmit={handleAdminLogin} className="space-y-4 lg:space-y-3.5">
-                        <div className="space-y-1.5">
-                          <label
-                            htmlFor="admin-username-input"
-                            className="block text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5]"
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <label className="min-h-[44px] lg:min-h-[36px] flex items-center gap-2.5 cursor-pointer select-none text-[#5B6569] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] font-medium">
+                        <input
+                          type="checkbox"
+                          checked={rememberMe}
+                          onChange={(e) => handleToggleRememberMe(e.target.checked)}
+                          className="w-[18px] h-[18px] lg:w-4 lg:h-4 rounded border-[#CFC6B6] dark:border-[#345E67] text-[#0E2C33] accent-[#E08A3C] focus:ring-[#B68B59] cursor-pointer"
+                        />
+                        <span>الإبقاء على الجلسة نشطة</span>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setShowForgotHelp(true)}
+                        className="min-h-[44px] lg:min-h-[36px] px-1.5 text-[#634D30] hover:text-[#0E2C33] dark:text-[#F0A85E] dark:hover:text-[#F2F4F5] transition-colors cursor-pointer font-semibold"
+                      >
+                        نسيت كلمة المرور؟
+                      </button>
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={lockoutSec > 0 || isSubmittingAuth}
+                      className="group/btn group relative overflow-hidden w-full min-h-[56px] lg:min-h-[54px] px-6 py-3.5 rounded-2xl bg-gradient-to-l from-[#123840] via-[#174853] to-[#0E2D35] hover:from-[#16444E] hover:via-[#1C5562] hover:to-[#123740] hover:-translate-y-px text-[#FBF3E2] border border-[#E5C484]/74 text-[15px] lg:text-sm font-extrabold shadow-[0_16px_30px_-12px_rgba(14,44,51,0.55),inset_0_1px_0_rgba(255,248,226,0.28)] transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed active:scale-[0.985] atelier-gold-sheen"
+                    >
+                      <AtelierButtonOrnaments variant="primary" size="lg" rounded2xl />
+                      {isSubmittingAuth ? (
+                        <>
+                          <Loader2 className="relative z-[1] w-4 h-4 animate-spin text-[#DEC5A4] shrink-0" />
+                          <span className="relative z-[1]">جاري التحقق...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="relative z-[1]">تسجيل الدخول</span>
+                          <ArrowLeft className="relative z-[1] w-4 h-4 text-[#E8C88B] transition-transform duration-150 group-hover:-translate-x-1" />
+                        </>
+                      )}
+                    </button>
+                  </form>
+
+                  {/* شريط الدخول السريع الموحد (المشغل التجريبي + اختبار الضغط) */}
+                  {(hasDemoShortcut || hasStressShortcut) && (
+                    <div className="pt-4 border-t border-[#E8DFCE] dark:border-[#345E67] space-y-2.5">
+                      <div className="text-[11px] font-semibold text-[#6A7377] dark:text-[#A9B7C0] text-right">
+                        معاينة فورية بدون تسجيل
+                      </div>
+                      <div
+                        className={`grid gap-2.5 lg:gap-2 ${
+                          hasDemoShortcut && hasStressShortcut ? 'grid-cols-2' : 'grid-cols-1'
+                        }`}
+                      >
+                        {hasDemoShortcut && demoWorkshopInfo && (
+                          <button
+                            type="button"
+                            onClick={handleInstantDemoLogin}
+                            disabled={isSubmittingAuth}
+                            className="group min-h-[54px] lg:min-h-[46px] px-3.5 py-2.5 rounded-2xl lg:rounded-xl bg-white hover:bg-[#F5EFE5] dark:bg-[#244951] dark:hover:bg-[#264B53] border border-[#DFD4C0] hover:border-[#C6A276] dark:border-[#345E67] dark:hover:border-[#E08A3C] text-right transition-all duration-150 flex items-center justify-between gap-2 cursor-pointer disabled:opacity-60 active:scale-[0.98]"
                           >
-                            البريد الإلكتروني أو اسم المستخدم
-                          </label>
-                          <div className="relative group">
-                            <input
-                              id="admin-username-input"
-                              ref={adminUsernameInputRef}
-                              type="text"
-                              required
-                              autoComplete="username"
-                              enterKeyHint="next"
-                              disabled={adminLockoutSec > 0 || isSubmittingAuth}
-                              value={adminUsername}
-                              onKeyDown={(e) => {
-                                if (e.key === 'Enter' && adminUsername.trim() && !adminPassword.trim()) {
-                                  e.preventDefault();
-                                  adminPasswordInputRef.current?.focus();
-                                }
-                              }}
-                              onChange={(e) => {
-                                setAdminUsername(e.target.value);
-                                setAdminErrorMsg('');
-                              }}
-                              placeholder={SUPER_ADMIN_PRIMARY_EMAIL}
-                              className="w-full min-h-[54px] lg:min-h-[52px] pr-14 lg:pr-13 pl-4 py-3 text-[16px] sm:text-sm bg-white dark:bg-[#141E26] border border-[#DFD4C0] dark:border-[#345E67] rounded-2xl text-[#0E2C33] dark:text-[#F2F4F5] placeholder:text-[#8E9699] dark:placeholder:text-[#7E968F] hover:border-[#C6B69C] dark:hover:border-[#246A57] focus:outline-none focus:border-[#B68B59] dark:focus:border-[#E08A3C] focus:ring-4 focus:ring-[#C6A276]/18 font-medium transition-all duration-150 text-right shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
-                            />
-                            <span className="w-9 h-9 lg:w-8 lg:h-8 rounded-xl bg-[#F4EEE3] dark:bg-[#264B53] text-[#7D7466] dark:text-[#A9B7C0] group-focus-within:bg-[#0E2C33] group-focus-within:text-[#DFC2A0] dark:group-focus-within:bg-[#E08A3C] dark:group-focus-within:text-[#141E26] transition-colors duration-150 flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
-                              <UserIcon className="w-4 h-4" />
-                            </span>
-                          </div>
-                        </div>
+                            <div className="min-w-0">
+                              <div className="text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5] truncate">
+                                دخول تجريبي
+                              </div>
+                              <div className="text-[10.5px] text-[#6A7377] dark:text-[#A9B7C0] truncate mt-0.5">
+                                {demoWorkshopInfo.name}
+                              </div>
+                            </div>
+                            <ArrowLeft className="w-3.5 h-3.5 text-[#9A7142] dark:text-[#F0A85E] shrink-0 transition-transform duration-150 group-hover:-translate-x-0.5" />
+                          </button>
+                        )}
 
-                        <div className="space-y-1.5">
-                          <label
-                            htmlFor="admin-password-input"
-                            className="block text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5]"
+                        {hasStressShortcut && (
+                          <button
+                            type="button"
+                            onClick={handleInstantStressLogin}
+                            disabled={isSubmittingAuth}
+                            className="group min-h-[54px] lg:min-h-[46px] px-3.5 py-2.5 rounded-2xl lg:rounded-xl bg-white hover:bg-[#F5EFE5] dark:bg-[#244951] dark:hover:bg-[#264B53] border border-[#DFD4C0] hover:border-[#C6A276] dark:border-[#345E67] dark:hover:border-[#E08A3C] text-right transition-all duration-150 flex items-center justify-between gap-2 cursor-pointer disabled:opacity-60 active:scale-[0.98]"
                           >
-                            كلمة المرور
-                          </label>
-                          <div className="relative group">
-                            <input
-                              id="admin-password-input"
-                              ref={adminPasswordInputRef}
-                              type={showAdminPassword ? 'text' : 'password'}
-                              required
-                              autoComplete="current-password"
-                              enterKeyHint={adminPinRequired ? 'next' : 'go'}
-                              disabled={adminLockoutSec > 0 || isSubmittingAuth}
-                              value={adminPassword}
-                              onKeyDown={(e) => {
-                                handlePasswordKeyCheck(e);
-                                if (
-                                  e.key === 'Enter' &&
-                                  adminPinRequired &&
-                                  adminPassword.trim() &&
-                                  !adminPinInput.trim()
-                                ) {
-                                  e.preventDefault();
-                                  adminPinInputRef.current?.focus();
-                                }
-                              }}
-                              onKeyUp={handlePasswordKeyCheck}
-                              onChange={(e) => {
-                                setAdminPassword(e.target.value);
-                                setAdminErrorMsg('');
-                              }}
-                              placeholder="أدخل كلمة مرور الإدارة"
-                              className="w-full min-h-[54px] lg:min-h-[52px] pr-14 lg:pr-13 pl-13 lg:pl-12 py-3 text-[16px] sm:text-sm bg-white dark:bg-[#141E26] border border-[#DFD4C0] dark:border-[#345E67] rounded-2xl text-[#0E2C33] dark:text-[#F2F4F5] placeholder:text-[#8E9699] dark:placeholder:text-[#7E968F] hover:border-[#C6B69C] dark:hover:border-[#246A57] focus:outline-none focus:border-[#B68B59] dark:focus:border-[#E08A3C] focus:ring-4 focus:ring-[#C6A276]/18 font-medium transition-all duration-150 text-right shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
-                            />
-                            <span className="w-9 h-9 lg:w-8 lg:h-8 rounded-xl bg-[#F4EEE3] dark:bg-[#264B53] text-[#7D7466] dark:text-[#A9B7C0] group-focus-within:bg-[#0E2C33] group-focus-within:text-[#DFC2A0] dark:group-focus-within:bg-[#E08A3C] dark:group-focus-within:text-[#141E26] transition-colors duration-150 flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
-                              <KeyRound className="w-4 h-4" />
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => setShowAdminPassword(!showAdminPassword)}
-                              className="absolute left-1.5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] lg:min-w-[36px] lg:min-h-[36px] flex items-center justify-center text-[#777E80] hover:text-[#0E2C33] hover:bg-[#F3EFE7] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] dark:hover:bg-[#264B53] rounded-xl transition-colors cursor-pointer"
-                              title={showAdminPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
-                              aria-label={showAdminPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
-                            >
-                              {showAdminPassword ? (
-                                <EyeOff className="w-4 h-4" />
-                              ) : (
-                                <Eye className="w-4 h-4" />
-                              )}
-                            </button>
-                          </div>
+                            <div className="min-w-0">
+                              <div className="text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5] truncate">
+                                اختبار الضغط
+                              </div>
+                              <div className="text-[10.5px] text-[#6A7377] dark:text-[#A9B7C0] truncate tabular-nums mt-0.5">
+                                350+ طلب تجريبي
+                              </div>
+                            </div>
+                            <Gauge className="w-4 h-4 lg:w-3.5 lg:h-3.5 text-[#9A7142] dark:text-[#F0A85E] shrink-0" />
+                          </button>
+                        )}
+                      </div>
 
-                          {capsLockOn && (
-                            <p className="text-[11px] font-medium text-[#8C6134] dark:text-[#F0A85E] flex items-center gap-1.5 pt-0.5 atelier-fade-slide">
-                              <ArrowUpCircle className="w-3.5 h-3.5 text-[#B68B59] dark:text-[#F0A85E] shrink-0" />
-                              <span>تنبيه: مفتاح الأحرف الكبيرة (Caps Lock) مفعّل</span>
-                            </p>
-                          )}
-                        </div>
-
-                        {/* يظهر حقل PIN عندما يكون مفعلاً في نظام المصادقة */}
-                        {adminPinRequired && (
-                          <div className="space-y-1.5 atelier-fade-slide">
-                            <div className="flex items-center justify-between">
-                              <label
-                                htmlFor="admin-pin-input"
-                                className="block text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5]"
-                              >
-                                رمز PIN الإضافي
-                              </label>
+                      {hasDemoShortcut &&
+                        demoWorkshopInfo &&
+                        !demoWorkshopInfo.hasPasswordConfigured && (
+                          <div className="text-right">
+                            {!showDemoClaimForm ? (
                               <button
                                 type="button"
-                                onClick={() => setShowAdminPin(!showAdminPin)}
-                                className="min-h-[36px] text-xs text-[#8C6134] hover:text-[#0E2C33] dark:text-[#F0A85E] dark:hover:text-[#F2F4F5] font-semibold flex items-center gap-1 cursor-pointer"
+                                onClick={() => {
+                                  setShowDemoClaimForm(true);
+                                  setErrorMsg('');
+                                }}
+                                className="min-h-[36px] text-[11px] font-semibold text-[#8C6134] hover:text-[#0E2C33] dark:text-[#F0A85E] dark:hover:text-[#F2F4F5] transition-colors cursor-pointer"
                               >
-                                {showAdminPin ? (
-                                  <EyeOff className="w-3.5 h-3.5" />
-                                ) : (
-                                  <Eye className="w-3.5 h-3.5" />
-                                )}
-                                <span>{showAdminPin ? 'إخفاء' : 'إظهار'}</span>
+                                تعيين كلمة مرور خاصة للتجربة (اختياري)
                               </button>
-                            </div>
-                            <input
-                              id="admin-pin-input"
-                              ref={adminPinInputRef}
-                              type={showAdminPin ? 'text' : 'password'}
-                              inputMode="numeric"
-                              enterKeyHint="go"
-                              pattern="[0-9]*"
-                              maxLength={8}
-                              value={adminPinInput}
-                              onChange={(e) => {
-                                const val = normalizeNumericDigits(e.target.value)
-                                  .replace(/\D/g, '')
-                                  .slice(0, 8);
-                                setAdminPinInput(val);
-                                if (adminErrorMsg) setAdminErrorMsg('');
-                              }}
-                              placeholder="4–8 أرقام"
-                              className="w-full min-h-[54px] lg:min-h-[50px] px-4 py-3 text-[16px] sm:text-sm bg-white dark:bg-[#141E26] border border-[#DFD4C0] dark:border-[#345E67] rounded-2xl text-[#0E2C33] dark:text-[#F2F4F5] text-center font-mono tracking-[0.35em] focus:outline-none focus:border-[#B68B59] dark:focus:border-[#E08A3C] focus:ring-4 focus:ring-[#C6A276]/18 tabular-nums shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
-                            />
+                            ) : (
+                              <form
+                                onSubmit={handleClaimDemoPassword}
+                                className="pt-2.5 border-t border-[#E8DFCE] dark:border-[#345E67] space-y-2.5 atelier-fade-slide"
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <label
+                                    htmlFor="demo-claim-password"
+                                    className="text-[11px] font-semibold text-[#0E2C33] dark:text-[#F2F4F5]"
+                                  >
+                                    كلمة مرور المشغل التجريبي (4 خانات فأكثر)
+                                  </label>
+                                  <button
+                                    type="button"
+                                    onClick={generateEasyDemoCode}
+                                    className="inline-flex items-center gap-1 min-h-[32px] text-[11px] font-semibold text-[#8C6134] hover:text-[#0E2C33] dark:text-[#F0A85E] dark:hover:text-[#F2F4F5] cursor-pointer whitespace-nowrap"
+                                  >
+                                    <Wand2 className="w-3 h-3" />
+                                    <span>توليد رمز سهل</span>
+                                  </button>
+                                </div>
+                                <div className="relative">
+                                  <input
+                                    id="demo-claim-password"
+                                    type={showDemoClaimPass ? 'text' : 'password'}
+                                    required
+                                    minLength={4}
+                                    enterKeyHint="done"
+                                    value={demoClaimPass}
+                                    onKeyDown={handlePasswordKeyCheck}
+                                    onKeyUp={handlePasswordKeyCheck}
+                                    onChange={(e) => {
+                                      setDemoClaimPass(e.target.value);
+                                      setCopiedDemoPass(false);
+                                      setErrorMsg('');
+                                    }}
+                                    placeholder="أدخل كلمة مرور (4 خانات فأكثر)"
+                                    className="w-full min-h-[46px] pr-3.5 pl-20 py-2 text-[16px] sm:text-xs bg-white dark:bg-[#141E26] border border-[#DFD4C0] dark:border-[#345E67] rounded-xl text-[#0E2C33] dark:text-[#F2F4F5] focus:outline-none focus:border-[#B68B59] dark:focus:border-[#E08A3C] focus:ring-4 focus:ring-[#C6A276]/18 font-mono text-right"
+                                  />
+                                  <div className="absolute left-1.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5">
+                                    {demoClaimPass && (
+                                      <button
+                                        type="button"
+                                        onClick={handleCopyDemoPassword}
+                                        className="min-w-[36px] min-h-[36px] flex items-center justify-center text-[#5B6569] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] rounded-lg cursor-pointer"
+                                        aria-label="نسخ كلمة المرور"
+                                      >
+                                        {copiedDemoPass ? (
+                                          <Check className="w-3.5 h-3.5 text-[#264B53] dark:text-[#A9B7C0]" />
+                                        ) : (
+                                          <Copy className="w-3.5 h-3.5" />
+                                        )}
+                                      </button>
+                                    )}
+                                    <button
+                                      type="button"
+                                      onClick={() => setShowDemoClaimPass(!showDemoClaimPass)}
+                                      className="min-w-[36px] min-h-[36px] flex items-center justify-center text-[#5B6569] hover:text-[#8C6134] dark:text-[#A9B7C0] dark:hover:text-[#F0A85E] rounded-lg cursor-pointer"
+                                      aria-label={showDemoClaimPass ? 'إخفاء' : 'إظهار'}
+                                    >
+                                      {showDemoClaimPass ? (
+                                        <EyeOff className="w-3.5 h-3.5" />
+                                      ) : (
+                                        <Eye className="w-3.5 h-3.5" />
+                                      )}
+                                    </button>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <button
+                                    type="submit"
+                                    disabled={isSubmittingAuth}
+                                    className="flex-1 min-h-[44px] px-4 py-2 rounded-xl bg-[#0E2C33] hover:bg-[#133A43] dark:bg-[#264B53] dark:hover:bg-[#1E6E5B] text-[#FBF3E2] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60 active:scale-[0.985]"
+                                  >
+                                    حفظ الكلمة والدخول
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setShowDemoClaimForm(false);
+                                      setDemoClaimPass('');
+                                    }}
+                                    className="min-h-[44px] px-4 py-2 rounded-xl bg-white dark:bg-[#244951] border border-[#DFD4C0] dark:border-[#345E67] text-xs font-medium text-[#5B6569] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] cursor-pointer"
+                                  >
+                                    إلغاء
+                                  </button>
+                                </div>
+                              </form>
+                            )}
                           </div>
                         )}
+                    </div>
+                  )}
 
-                        <button
-                          type="submit"
-                          disabled={adminLockoutSec > 0 || isSubmittingAuth}
-                          className="group w-full min-h-[56px] lg:min-h-[54px] px-6 py-3.5 rounded-2xl bg-gradient-to-l from-[#0E2C33] via-[#123942] to-[#0B2329] hover:from-[#123740] hover:via-[#1E2B33] hover:to-[#0E2D35] hover:-translate-y-px text-[#FBF3E2] border border-[#C6A276]/55 text-[15px] lg:text-sm font-extrabold shadow-[0_16px_30px_-12px_rgba(14,44,51,0.6)] transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed active:scale-[0.985] atelier-gold-sheen"
-                        >
-                          {isSubmittingAuth ? (
-                            <>
-                              <Loader2 className="w-4 h-4 animate-spin text-[#DEC5A4] shrink-0" />
-                              <span>جاري التحقق...</span>
-                            </>
-                          ) : (
-                            <>
-                              <span>دخول لوحة الإدارة</span>
-                              <ArrowLeft className="w-4 h-4 text-[#DFC2A0] transition-transform duration-150 group-hover:-translate-x-1" />
-                            </>
-                          )}
-                        </button>
-
-                        {isOnline && (
-                          <div className="space-y-2.5 pt-0.5">
-                            <div className="flex items-center gap-2.5 text-[11px] text-[#7D7466] dark:text-[#8FA0A8]">
-                              <span className="h-px flex-1 bg-[#E5DAC6] dark:bg-[#345E67]" />
-                              <span className="font-semibold">أو الدخول السريع عبر جميع الأجهزة</span>
-                              <span className="h-px flex-1 bg-[#E5DAC6] dark:bg-[#345E67]" />
-                            </div>
-                            <button
-                              type="button"
-                              disabled={adminLockoutSec > 0 || isSubmittingAuth || isGoogleQuickSigningIn}
-                              onClick={() => void handleAdminGoogleQuickLogin()}
-                              className="w-full min-h-[48px] px-4 py-2.5 rounded-2xl bg-[#FAF7F2] hover:bg-[#F3ECE0] dark:bg-[#1E3A42] dark:hover:bg-[#254750] border border-[#C6A276]/60 dark:border-[#C6A276]/40 text-[#0E2C33] dark:text-[#F2F4F5] text-xs font-extrabold transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed shadow-[0_2px_10px_-4px_rgba(14,44,51,0.12)]"
-                            >
-                              {isGoogleQuickSigningIn ? (
-                                <>
-                                  <Loader2 className="w-4 h-4 animate-spin text-[#8C6134] dark:text-[#F0A85E] shrink-0" />
-                                  <span>جاري التحقق من حساب جوجل المعتمد...</span>
-                                </>
-                              ) : (
-                                <>
-                                  <ShieldCheck className="w-4 h-4 text-[#8C6134] dark:text-[#F0A85E] shrink-0" />
-                                  <span>الدخول السريع بحساب جوجل المعتمد</span>
-                                </>
-                              )}
-                            </button>
-                          </div>
-                        )}
-
-                        <div className="flex flex-wrap items-center justify-end gap-2 pt-0.5 text-xs">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setAdminAuthMethod('recovery');
-                              setAdminErrorMsg('');
-                            }}
-                            className="min-h-[38px] text-[#5B6569] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5"
-                          >
-                            <LifeBuoy className="w-3.5 h-3.5 text-[#8C6134] dark:text-[#F0A85E]" />
-                            <span>استخدام رمز استرداد</span>
-                          </button>
-                        </div>
-                      </form>
-                    )}
-
-                    {/* ب) الدخول برمز الاسترداد الاحتياطي */}
-                    {adminAuthMethod === 'recovery' && (
-                      <form onSubmit={handleAdminRecoveryLogin} className="space-y-4">
-                        <div className="p-3.5 rounded-2xl bg-[#F4EEE3] dark:bg-[#244951] border border-[#DFD4C0] dark:border-[#345E67] text-xs text-[#4B4439] dark:text-[#A9B7C0] leading-relaxed flex items-start gap-2.5">
-                          <ShieldAlert className="w-4 h-4 text-[#8C6134] dark:text-[#F0A85E] shrink-0 mt-0.5" />
-                          <span>
-                            أدخل أحد أكواد الاسترداد المحفوظة (مثل <span className="font-mono font-bold text-[#0E2C33] dark:text-[#F2F4F5]">GHRZ-XXXX-XXXX</span>). بعد الدخول يمكنك تحديث كلمة المرور وتجديد الأكواد من إعدادات الأمان.
-                          </span>
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <label
-                            htmlFor="admin-recovery-code-input"
-                            className="block text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5]"
-                          >
-                            رمز الاسترداد الاحتياطي (لمرة واحدة)
-                          </label>
-                          <input
-                            id="admin-recovery-code-input"
-                            type="text"
-                            required
-                            autoFocus
-                            disabled={adminLockoutSec > 0 || isSubmittingAuth}
-                            value={recoveryCodeInput}
-                            onChange={(e) => {
-                              setRecoveryCodeInput(e.target.value.toUpperCase());
-                              if (adminErrorMsg) setAdminErrorMsg('');
-                            }}
-                            placeholder="GHRZ-XXXX-XXXX"
-                            dir="ltr"
-                            className="w-full min-h-[54px] px-4 py-3 text-[16px] sm:text-sm bg-white dark:bg-[#141E26] border border-[#DFD4C0] dark:border-[#345E67] rounded-2xl text-[#0E2C33] dark:text-[#F2F4F5] text-center font-mono tracking-widest focus:outline-none focus:border-[#B68B59] dark:focus:border-[#E08A3C] focus:ring-4 focus:ring-[#C6A276]/18 shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
-                          />
-                        </div>
-
-                        <button
-                          type="submit"
-                          disabled={adminLockoutSec > 0 || isSubmittingAuth}
-                          className="group w-full min-h-[56px] lg:min-h-[54px] px-6 py-3.5 rounded-2xl bg-gradient-to-l from-[#0E2C33] via-[#123942] to-[#0B2329] hover:from-[#123740] hover:via-[#1E2B33] hover:to-[#0E2D35] text-[#FBF3E2] border border-[#C6A276]/55 text-[15px] lg:text-sm font-extrabold shadow-[0_16px_30px_-12px_rgba(14,44,51,0.6)] transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-55 active:scale-[0.985] atelier-gold-sheen"
-                        >
-                          {isSubmittingAuth ? (
-                            <>
-                              <Loader2 className="w-4 h-4 animate-spin text-[#DEC5A4] shrink-0" />
-                              <span>جاري التحقق...</span>
-                            </>
-                          ) : (
-                            <>
-                              <LifeBuoy className="w-4 h-4 text-[#DFC2A0] shrink-0" />
-                              <span>دخول برمز الاسترداد</span>
-                              <ArrowLeft className="w-4 h-4 text-[#DFC2A0] transition-transform duration-150 group-hover:-translate-x-1" />
-                            </>
-                          )}
-                        </button>
-
-                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setAdminAuthMethod('password');
-                              setAdminErrorMsg('');
-                            }}
-                            className="min-h-[38px] text-[#0E2C33] hover:text-[#8C6134] dark:text-[#F2F4F5] dark:hover:text-[#F0A85E] font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5"
-                          >
-                            <KeyRound className="w-3.5 h-3.5 text-[#8C6134] dark:text-[#F0A85E]" />
-                            <span>الدخول بكلمة المرور</span>
-                          </button>
-                          {isOnline && (
-                            <button
-                              type="button"
-                              disabled={adminLockoutSec > 0 || isSubmittingAuth || isGoogleQuickSigningIn}
-                              onClick={() => void handleAdminGoogleQuickLogin()}
-                              className="min-h-[38px] text-[#5B6569] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5"
-                            >
-                              <ShieldCheck className="w-3.5 h-3.5 text-[#8C6134] dark:text-[#F0A85E]" />
-                              <span>الدخول بحساب جوجل المعتمد</span>
-                            </button>
-                          )}
-                        </div>
-                      </form>
-                    )}
-
-                    {needsAdminSetup && (
-                      <div className="pt-2 border-t border-[#E8DFCE] dark:border-[#345E67] text-center">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setShowAdminSetupForm(true);
-                            setAdminErrorMsg('');
-                          }}
-                          className="min-h-[44px] lg:min-h-[36px] text-xs text-[#8C6134] hover:text-[#0E2C33] dark:text-[#F0A85E] dark:hover:text-[#F2F4F5] font-semibold transition-colors cursor-pointer"
-                        >
-                          تعيين بيانات دخول الإدارة لأول مرة
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {isAdminMode && (
-                  <div className={`mt-4 ${isRevealed ? 'login-stagger-4' : 'opacity-0'}`}>
-                    <PWAInstallButton variant="login" />
-                  </div>
-                )}
+                  {/* زر تثبيت التطبيق */}
+                  <PWAInstallButton variant="login" />
+                </div>
               </main>
 
               {/* تذييل الثقة الهادئ وروابط الخصوصية والشروط */}
@@ -2583,7 +1414,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 </div>
               </footer>
 
-              {/* نافذة مساعدة نسيان كلمة المرور (ورقة أصلية ناعمة على الجوال) */}
+              {/* نافذة مساعدة نسيان كلمة المرور */}
               {showForgotHelp && (
                 <div className="absolute inset-0 rounded-t-[32px] md:rounded-none bg-[#FAF7F2] dark:bg-[#141E26] z-30 px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-9 flex flex-col justify-between text-right atelier-fade-slide">
                   <div className="md:hidden flex items-center justify-center gap-2 mb-3" aria-hidden="true">
@@ -2622,23 +1453,15 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           الموظفون والخياطون
                         </div>
                         <p className="text-xs text-[#5B6569] dark:text-[#A9B7C0] mt-1 leading-relaxed">
-                          يمكن لمالك المشغل تحديث كلمة مرور أي موظف فوراً من قائمة «الحسابات والصلاحيات».
-                        </p>
-                      </div>
-                      <div className="pb-3.5 border-b border-[#EAE3D5] dark:border-[#345E67]">
-                        <div className="text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5]">
-                          مالك المشغل
-                        </div>
-                        <p className="text-xs text-[#5B6569] dark:text-[#A9B7C0] mt-1 leading-relaxed">
-                          يرجى مراجعة إدارة المنصة لإعادة تعيين كلمة المرور الرئيسية الخاصة بالمشغل.
+                          يمكن لمالك المشغل تحديث كلمة مرور أو رمز PIN لأي موظف فوراً من قائمة «الحسابات والصلاحيات».
                         </p>
                       </div>
                       <div>
                         <div className="text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5]">
-                          إدارة المنصة
+                          مالك المشغل
                         </div>
                         <p className="text-xs text-[#5B6569] dark:text-[#A9B7C0] mt-1 leading-relaxed">
-                          تُدار صلاحيات وكلمات مرور المشرفين عبر صلاحيات المشرف الأعلى أو إعدادات الأمان.
+                          يرجى التواصل مع الدعم الفني لإعادة تعيين كلمة المرور الرئيسية الخاصة بالمشغل.
                         </p>
                       </div>
                     </div>
@@ -2767,10 +1590,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
             </div>
           </div>
 
-          {/* ================================================================= */}
-          {/* الجناح الأيسر: المشهد التحريري لدار التفصيل على الكمبيوتر          */}
-          {/* ================================================================= */}
-          <LoginVisualPanel isAdminMode={isAdminMode} pointerOffset={pointerOffset} />
+          {/* الجناح الأيسر: المشهد التحريري لدار التفصيل على الكمبيوتر */}
+          <LoginVisualPanel isAdminMode={false} pointerOffset={pointerOffset} />
         </div>
       </div>
     </div>
