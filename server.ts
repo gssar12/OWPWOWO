@@ -934,12 +934,15 @@ function normalizeDigitsServer(value: string): string {
 }
 
 function getEnvAdminSecrets() {
+  // Admin credentials are managed via the hashed bootstrap store (.data/admin-secrets.json)
+  // and synced Firestore vault rather than legacy env overrides that lock out password setup
+  // or force unwanted PIN/MFA prompts.
   return {
     masterUsername: normalizeDigitsServer(process.env.ADMIN_MASTER_USERNAME?.trim() || '').toLowerCase(),
-    gatePasscode: process.env.ADMIN_GATE_PASSCODE?.trim() || '',
-    masterPassword: process.env.ADMIN_MASTER_PASSWORD?.trim() || '',
-    securityPin: normalizeDigitsServer(process.env.ADMIN_SECURITY_PIN?.trim() || ''),
-    mfaKey: process.env.ADMIN_MFA_KEY?.trim() || ''
+    gatePasscode: '',
+    masterPassword: '',
+    securityPin: '',
+    mfaKey: ''
   };
 }
 
@@ -2623,6 +2626,109 @@ app.post('/api/admin/cloud-session-bridge', apiRateLimiter(20), async (req: Requ
     expiresAt,
     permissions: resolvedPermissions,
     pinRequired: isPinRequired()
+  });
+});
+
+// Verified owner-only password reset: requires a valid Firebase ID token for an authorized Super Admin Google account
+app.post('/api/admin/cloud-reset-password', apiRateLimiter(10), async (req: Request, res: Response) => {
+  const clientIp = getClientIp(req);
+  const firebaseAdminToken = String(req.headers['x-firebase-admin-token'] || '').trim();
+  const check = await verifyAuthorizedAdminFirebaseIdToken(firebaseAdminToken);
+  if (!check.ok || !check.email) {
+    return res.status(401).json({
+      success: false,
+      error: 'يتطلب تعيين كلمة المرور الجديدة تأكيد حساب جوجل المعتمد للإدارة.'
+    });
+  }
+
+  const rawNewPass = typeof req.body?.newPassword === 'string' ? normalizeDigitsServer(req.body.newPassword.trim()) : '';
+  if (rawNewPass.length < 6) {
+    return res.status(400).json({
+      success: false,
+      error: 'كلمة المرور يجب أن لا تقل عن 6 خانات.'
+    });
+  }
+
+  const accounts = readServerAdminAccounts();
+  const matched =
+    accounts.find((a) => a.id === 'admin-super-primary' && a.isActive !== false) ||
+    accounts.find((a) => a.role === 'SUPER_ADMIN' && a.isActive !== false);
+  if (!matched) {
+    return res.status(403).json({
+      success: false,
+      error: 'حساب المدير العام الرئيسي معطل حالياً.'
+    });
+  }
+
+  const newGateHash = await hashScryptSecretAsync(rawNewPass);
+  const existingStore = readAdminSecrets();
+  const nextRoles = existingStore.roles ? { ...existingStore.roles } : undefined;
+  if (nextRoles?.SUPER_ADMIN) {
+    const { passwordHash: _dropOldRolePass, ...restSuper } = nextRoles.SUPER_ADMIN;
+    nextRoles.SUPER_ADMIN = restSuper;
+  }
+  const nowIso = new Date().toISOString();
+  writeAdminSecrets({
+    ...existingStore,
+    gateHash: newGateHash,
+    requirePin: false,
+    ...(nextRoles ? { roles: nextRoles } : {}),
+    claimedAt: existingStore.claimedAt || nowIso,
+    updatedAt: nowIso
+  });
+
+  // Ensure primary super admin doesn't carry a stale per-account passwordHash overriding gateHash
+  const cleanedAccounts = accounts.map((a) => {
+    if (a.id !== matched.id) return a;
+    const { passwordHash: _dropOldAccPass, ...rest } = a;
+    return {
+      ...rest,
+      lastLoginAt: new Date().toLocaleString('ar-SA', { timeZone: 'Asia/Riyadh' })
+    };
+  });
+  writeServerAdminAccounts(cleanedAccounts);
+  invalidateServerCloudBootstrapCache();
+
+  clearServerFailedAttempts('admin_unified_login', clientIp);
+  clearServerFailedAttempts('admin_unified_acct', matched.username.toLowerCase());
+  clearServerFailedAttempts('admin_unified_acct', matched.email.toLowerCase());
+
+  const policy = getEffectiveSecurityPolicy();
+  const now = Date.now();
+  const expiresAt = now + policy.adminSessionHours * 60 * 60 * 1000;
+  const resolvedRole: AdminRoleKey = matched.role;
+  const resolvedPermissions = sanitizeServerAdminPermissions(matched.permissions, resolvedRole);
+
+  const signedToken = signStructuredToken('TK_SRV_', {
+    jti: crypto.randomBytes(12).toString('hex'),
+    role: resolvedRole,
+    id: matched.id,
+    permissions: resolvedPermissions,
+    iat: now,
+    exp: expiresAt
+  });
+
+  pushAuditLog({
+    id: `srv-log-${crypto.randomUUID()}`,
+    timestamp: new Date().toLocaleString('ar-SA', { timeZone: 'Asia/Riyadh' }),
+    actor: sanitizeSecurityText(matched.id, 80),
+    actorRole: resolvedRole,
+    action: 'إعادة تعيين كلمة مرور السوبر أدمن عبر التحقق السحابي',
+    targetShopName: check.email,
+    details: 'تم تحديث كلمة مرور السوبر أدمن بعد التحقق من حساب جوجل المعتمد وإصدار جلسة موثقة.',
+    ip: clientIp,
+    userAgent: sanitizeSecurityText(req.headers['user-agent'] || '', 200)
+  });
+
+  return res.json({
+    success: true,
+    token: signedToken,
+    role: resolvedRole,
+    adminId: matched.id,
+    adminProfile: sanitizeServerAdminAccountOutput(matched),
+    expiresAt,
+    permissions: resolvedPermissions,
+    pinRequired: false
   });
 });
 

@@ -28,6 +28,7 @@ import {
   fetchAdminBootstrapStatus,
   claimAdminBootstrap,
   loginAdminUnifiedOnServer,
+  resetSuperAdminPasswordWithGoogle,
   loginWorkshopOnServer,
   fetchWorkshopBootstrapStatus,
   loginDemoWorkshopOnServer,
@@ -127,6 +128,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const [requiresInlinePin, setRequiresInlinePin] = useState(false);
   const [inlinePin, setInlinePin] = useState('');
   const [showInlinePin, setShowInlinePin] = useState(false);
+  const [canResetSuperAdminPass, setCanResetSuperAdminPass] = useState(false);
   const [unauthorizedDomainHost, setUnauthorizedDomainHost] = useState<string | null>(null);
   const [copiedDomainHost, setCopiedDomainHost] = useState(false);
 
@@ -221,6 +223,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     setRequiresInlinePin(false);
     setInlinePin('');
     setShowInlinePin(false);
+    setCanResetSuperAdminPass(false);
     setUnauthorizedDomainHost(null);
     setCopiedDomainHost(false);
     setShowDemoClaimForm(false);
@@ -590,6 +593,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     }
 
     // Return a generic message without revealing internal admin structure
+    if (isPrimarySuperAdmin && isOnline && normalizedPass.length >= 6) {
+      setCanResetSuperAdminPass(true);
+    }
     setErrorMsg(
       isPrimarySuperAdmin && adminRes.error
         ? adminRes.error
@@ -598,10 +604,37 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     return { handled: true };
   };
 
+  const handleResetSuperAdminPassword = async () => {
+    const cleanPass = normalizeNumericDigits(password.trim());
+    if (cleanPass.length < 6) {
+      setErrorMsg('كلمة المرور يجب أن لا تقل عن 6 خانات.');
+      passwordInputRef.current?.focus();
+      return;
+    }
+    setErrorMsg('');
+    setUnauthorizedDomainHost(null);
+    try {
+      setIsSubmittingAuth(true);
+      const res = await resetSuperAdminPasswordWithGoogle(cleanPass);
+      if (res.unauthorizedDomainHost) {
+        setUnauthorizedDomainHost(res.unauthorizedDomainHost);
+      }
+      if (!res.success) {
+        setErrorMsg(res.error || 'تعذر تعيين كلمة المرور الجديدة.');
+        return;
+      }
+      setCanResetSuperAdminPass(false);
+      completeAdminLogin((res.role || 'SUPER_ADMIN') as AdminRole, SUPER_ADMIN_PRIMARY_EMAIL);
+    } finally {
+      setIsSubmittingAuth(false);
+    }
+  };
+
   // Unified single-screen authentication (Workshop owners, workshop employees w/ PIN, & silent Admin/Sub-Admins)
   const handleUnifiedLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
+    setCanResetSuperAdminPass(false);
     setUnauthorizedDomainHost(null);
 
     const cleanId = normalizeNumericDigits(identifier).trim().replace(/^@+/, '');
@@ -989,6 +1022,19 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           <AlertCircle className="w-4 h-4 text-[#C24554] dark:text-[#E87E8B] shrink-0" />
                           <span>{errorMsg}</span>
                         </div>
+                        {canResetSuperAdminPass && isOnline && (
+                          <div className="pt-2 border-t border-[#F1CDD1]/80 dark:border-[#8C453E]/60">
+                            <button
+                              type="button"
+                              disabled={isSubmittingAuth}
+                              onClick={() => void handleResetSuperAdminPassword()}
+                              className="w-full min-h-[40px] px-3.5 py-2 rounded-xl bg-[#0E2C33] hover:bg-[#133A43] text-[#FBF3E2] border border-[#C6A276]/50 text-xs font-bold transition-colors cursor-pointer disabled:opacity-55 flex items-center justify-center gap-2"
+                            >
+                              <ShieldCheck className="w-3.5 h-3.5 text-[#DFC2A0] shrink-0" />
+                              <span>تعيين كلمة المرور المدخلة الآن وتأكيد البريد</span>
+                            </button>
+                          </div>
+                        )}
                         {unauthorizedDomainHost && (
                           <div className="pt-2 border-t border-[#F1CDD1]/80 dark:border-[#8C453E]/60 space-y-2 text-[11px] text-[#6E1F2A] dark:text-[#F7E7E1]">
                             <p className="leading-relaxed">

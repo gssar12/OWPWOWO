@@ -824,6 +824,19 @@ export async function loginAdminUnifiedOnServer(payload: {
       };
     }
     if (!res.valid) {
+      if (
+        !isDeviceOffline() &&
+        (resolvedAccountId === 'admin-super-primary' || normalizedUsername === SUPER_ADMIN_PRIMARY_EMAIL)
+      ) {
+        const probe = await probeCloudAdminBootstrap();
+        if (probe.status === 'not_initialized') {
+          return {
+            success: false,
+            needsSetup: true,
+            error: 'لم يتم تثبيت كلمة مرور السوبر أدمن سحابياً بعد.'
+          };
+        }
+      }
       const attempt = recordFailedAttempt('offline_admin_unified', normalizedUsername || matchedAdmin?.username || resolvedRole, true);
       return {
         success: false,
@@ -902,14 +915,15 @@ export async function loginAdminUnifiedOnServer(payload: {
       return tryOfflineUnified();
     }
     if (!resp.ok || !data?.success || !data?.token) {
-      // If this Express container doesn't hold local .data/admin-secrets.json (e.g., ephemeral container
-      // or production mirror skipped), verify via the Firestore-synced vault and NEVER reopen setup if cloud is initialized.
+      // If this Express container doesn't hold local .data/admin-secrets.json (e.g., ephemeral container),
+      // check Firestore bootstrap state. Only use cached offline verifier when cloud IS already initialized;
+      // never let a stale localStorage entry block genuine first-time setup.
       if (data?.needsCloudSync || data?.cloudBootstrapInitialized || data?.needsSetup) {
-        if (hasAnyOfflineAdminConfigured()) {
-          return tryOfflineUnified();
-        }
         const probe = await probeCloudAdminBootstrap();
         if (probe.status === 'initialized' || data?.needsCloudSync || data?.cloudBootstrapInitialized) {
+          if (hasAnyOfflineAdminConfigured()) {
+            return tryOfflineUnified();
+          }
           return {
             success: false,
             needsSetup: false,
@@ -918,12 +932,21 @@ export async function loginAdminUnifiedOnServer(payload: {
           };
         }
         if (probe.status === 'unreachable') {
+          if (hasAnyOfflineAdminConfigured()) {
+            return tryOfflineUnified();
+          }
           return {
             success: false,
             needsSetup: false,
             error: 'تعذر التحقق من حالة الأمان السحابية حالياً. تحقق من الاتصال ثم أعد المحاولة.'
           };
         }
+        return {
+          success: false,
+          needsSetup: true,
+          needsCloudSync: false,
+          error: data?.error || 'لم تتم تهيئة كلمة مرور الإدارة بعد.'
+        };
       }
       return {
         success: false,
@@ -1367,6 +1390,121 @@ export async function loginAdminWithVerifiedGoogle(): Promise<{
     role: firebaseVerifiedSession.role,
     adminId: firebaseVerifiedSession.admin.id,
     email: fbUser.email || undefined
+  };
+}
+
+export async function resetSuperAdminPasswordWithGoogle(newPassword: string): Promise<{
+  success: boolean;
+  role?: AdminRole;
+  adminId?: string;
+  unauthorizedDomainHost?: string;
+  error?: string;
+}> {
+  const cleanPass = normalizeNumericDigits(newPassword.trim());
+  if (cleanPass.length < 6) {
+    return { success: false, error: 'كلمة المرور يجب أن لا تقل عن 6 خانات.' };
+  }
+  if (isDeviceOffline()) {
+    return { success: false, error: 'يتطلب تعيين كلمة المرور الجديدة اتصالاً بالإنترنت.' };
+  }
+
+  let fbUser = auth.currentUser;
+  if (!fbUser || !isAdminGoogleUser(fbUser)) {
+    const gRes = await signInWithGooglePopup();
+    if (!gRes.success || !gRes.user) {
+      return {
+        success: false,
+        unauthorizedDomainHost:
+          gRes.code === 'auth/unauthorized-domain' && typeof window !== 'undefined'
+            ? window.location.hostname
+            : undefined,
+        error: gRes.error || 'يرجى تأكيد حساب جوجل المعتمد (xxgssar123@gmail.com) لتعيين كلمة المرور الجديدة.'
+      };
+    }
+    fbUser = gRes.user;
+  }
+
+  if (!isAdminGoogleUser(fbUser)) {
+    return {
+      success: false,
+      error: `الحساب (${fbUser.email || ''}) غير مصرح لتعيين كلمة مرور السوبر أدمن.`
+    };
+  }
+
+  // Persist new salted PBKDF2 hash locally & push to Firestore (overwrites old vault hash)
+  clearAdminAccountPasswordOfflineVerifier('admin-super-primary');
+  await cacheAdminGateOfflineVerifier(cleanPass);
+  await cacheAdminRolePasswordOfflineVerifier(cleanPass, 'SUPER_ADMIN');
+  cacheAdminUsernameMap('admin-super-primary', 'SUPER_ADMIN', [
+    SUPER_ADMIN_PRIMARY_EMAIL,
+    fbUser.email || undefined
+  ]);
+  runtimePinRequiredFlag = false;
+  setOfflineAdminPinRequired(false);
+
+  const cloudSaved = await pushAdminAuthToCloud().catch(() => false);
+
+  // Sync with Express server if running (AI Studio preview / Node deployment)
+  let serverSessionIssued = false;
+  try {
+    const idToken = await fbUser.getIdToken();
+    if (idToken) {
+      const resp = await fetchWithTimeout(
+        '/api/admin/cloud-reset-password',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Firebase-Admin-Token': idToken
+          },
+          body: JSON.stringify({ newPassword: cleanPass })
+        },
+        6000
+      );
+      const data = await resp.json().catch(() => ({}));
+      if (resp.ok && data?.success && data?.token) {
+        setVerifiedAdminSessionFromServer({
+          token: String(data.token),
+          role: (data.role as AdminRole) || 'SUPER_ADMIN',
+          adminId: String(data.adminId || 'admin-super-primary'),
+          expiresAt: Number(data.expiresAt) || Date.now() + 8 * 60 * 60 * 1000,
+          permissions: Array.isArray(data.permissions)
+            ? data.permissions
+            : ROLE_DEFAULT_PERMISSIONS.SUPER_ADMIN,
+          adminProfile: data.adminProfile
+        });
+        serverSessionIssued = true;
+      }
+    }
+  } catch {
+    // Static/Netlify hosting without Express backend — handled cleanly below
+  }
+
+  if (!serverSessionIssued && !cloudSaved) {
+    return {
+      success: false,
+      error: 'تعذر حفظ كلمة المرور الجديدة سحابياً. تحقق من الاتصال وأعد المحاولة.'
+    };
+  }
+
+  clearFailedAttempts('offline_admin_unified', SUPER_ADMIN_PRIMARY_EMAIL, true);
+  clearFailedAttempts('offline_admin_unified', 'SUPER_ADMIN', true);
+  setAdminGateToken(null);
+  setOfflineAdminGateUnlocked(false);
+  invalidateCachedGet('admin:bootstrap-status');
+
+  if (!serverSessionIssued) {
+    setOfflineVerifiedAdminSession({
+      role: 'SUPER_ADMIN',
+      adminId: 'admin-super-primary',
+      permissions: ROLE_DEFAULT_PERMISSIONS.SUPER_ADMIN
+    });
+  }
+
+  return {
+    success: true,
+    role: 'SUPER_ADMIN',
+    adminId: 'admin-super-primary'
   };
 }
 
