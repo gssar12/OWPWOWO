@@ -16,7 +16,10 @@ export type PreloadableModalKey =
   | 'quickPos'
   | 'smartAssistant'
   | 'scrapFabric'
-  | 'inventoryAudit';
+  | 'inventoryAudit'
+  | 'staffPinSwitch'
+  | 'staffManagement'
+  | 'paymentVoucher';
 
 const MODAL_IMPORTERS: Record<PreloadableModalKey, () => Promise<unknown>> = {
   thobe: () => import('../components/ThobeOrderWizardModal'),
@@ -35,9 +38,13 @@ const MODAL_IMPORTERS: Record<PreloadableModalKey, () => Promise<unknown>> = {
   smartAssistant: () => import('../components/KhayatSmartAssistantModal'),
   scrapFabric: () => import('../components/ScrapFabricModal'),
   inventoryAudit: () => import('../components/InventoryAuditModal'),
+  staffPinSwitch: () => import('../components/StaffPinSwitchModal'),
+  staffManagement: () => import('../components/StaffManagementModal'),
+  paymentVoucher: () => import('../components/PaymentVoucherModal'),
 };
 
 const TAB_IMPORTERS: Partial<Record<AppTab, () => Promise<unknown>>> = {
+  dashboard: () => import('../components/Dashboard'),
   orders: () => import('../components/OrdersList'),
   yalak: () => import('../components/YalakSection'),
   graduation: () => import('../components/GraduationOrdersSection'),
@@ -155,6 +162,9 @@ export function scheduleIdleOrderModalPreload(enabledTypes: OrderProductType[]):
     () => preloadTabChunk('yalak'),
     () => preloadTabChunk('graduation'),
     () => preloadModal('smartAssistant'),
+    () => preloadModal('staffPinSwitch'),
+    () => preloadModal('staffManagement'),
+    () => preloadModal('paymentVoucher'),
   ];
 
   let stepTimer: number | null = null;

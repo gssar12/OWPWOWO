@@ -94,6 +94,8 @@
         "fabricDetails": { "type": "string", "maxLength": 300 },
         "fabricMeters": { "type": "number" },
         "fabricLocation": { "type": "string", "maxLength": 100 },
+        "assignedTailorId": { "type": "string", "maxLength": 128 },
+        "assignedTailorName": { "type": "string", "maxLength": 100 },
         "status": { "type": "string", "enum": ["received", "cutting", "sewing", "fitting", "ready", "delivered", "cancelled"] },
         "isUrgent": { "type": "boolean" },
         "totalPrice": { "type": "number" },

@@ -363,7 +363,7 @@ export const GraduationOrdersSection: React.FC<GraduationOrdersSectionProps> = (
                 src={graduationCeremonyHeroImg}
                 alt="طقم تخرج فاخر بروب ووشاح مطرز وقبعة"
                 loading="eager"
-                decoding="sync"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover object-center"
               />

@@ -593,23 +593,45 @@ const SuitJacketPreviewSVGComponent: React.FC<SuitJacketPreviewSVGProps> = ({
           </>
         )}
 
-        {/* Gorged Seam Hint on Notch/Peak */}
+        {/* Gorged Seam Hint + Subtle Melton Shadow on Notch/Peak */}
         {!isShawl && (
           <>
+            <line x1="131" y1="94.8" x2="141" y2="91.8" stroke={palette.foldShadow} strokeWidth="1.4" opacity="0.65" />
+            <line x1="209" y1="94.8" x2="199" y2="91.8" stroke={palette.foldShadow} strokeWidth="1.4" opacity="0.65" />
             <line x1="131" y1="94" x2="141" y2="91" stroke={palette.subtleSeam} strokeWidth="0.95" />
             <line x1="209" y1="94" x2="199" y2="91" stroke={palette.subtleSeam} strokeWidth="0.95" />
           </>
         )}
 
-        {/* Hand Pick-Stitching */}
+        {/* Sculpted Lapel Roll Ridge Catchlight */}
+        <path
+          d={`M 136 60 Q 134 128, ${cx - 3.5} ${lapelJoinY - 8}`}
+          fill="none"
+          stroke={palette.foldHighlight}
+          strokeWidth="1.35"
+          strokeLinecap="round"
+          opacity="0.65"
+        />
+        <path
+          d={`M 204 60 Q 206 128, ${cx + 3.5} ${lapelJoinY - 8}`}
+          fill="none"
+          stroke={palette.foldHighlight}
+          strokeWidth="1.35"
+          strokeLinecap="round"
+          opacity="0.65"
+        />
+
+        {/* Hand AMF Pick-Stitching */}
         <path d={leftStitchPath} fill="none" stroke={palette.stitchStroke} strokeWidth="0.72" strokeDasharray="1.8 1.8" />
         <path d={rightStitchPath} fill="none" stroke={palette.stitchStroke} strokeWidth="0.72" strokeDasharray="1.8 1.8" />
 
-        {/* Worked Milanese Lapel Buttonhole on Wearer's Left Lapel */}
+        {/* Worked Milanese Lapel Boutonniere Keyhole on Wearer's Left Lapel */}
         {!isShawl && (
           <g>
-            <line x1="212" y1="118" x2="221.5" y2="115.5" stroke={palette.deepShadeColor} strokeWidth="1.65" strokeLinecap="round" />
-            <line x1="212" y1="118" x2="221.5" y2="115.5" stroke={palette.stitchStroke} strokeWidth="0.9" strokeDasharray="1.2 0.8" strokeLinecap="round" />
+            <line x1="211.5" y1="118.2" x2="221.5" y2="115.4" stroke={palette.deepShadeColor} strokeWidth="1.9" strokeLinecap="round" />
+            <circle cx="221.4" cy="115.4" r="1.45" fill={palette.deepShadeColor} stroke={palette.stitchStroke} strokeWidth="0.55" />
+            <line x1="211.5" y1="118.2" x2="220.4" y2="115.7" stroke={palette.stitchStroke} strokeWidth="0.95" strokeDasharray="1.1 0.7" strokeLinecap="round" />
+            <line x1="211.4" y1="116.8" x2="212.1" y2="119.5" stroke={palette.stitchStroke} strokeWidth="0.85" strokeLinecap="round" />
           </g>
         )}
       </g>
@@ -647,17 +669,27 @@ const SuitJacketPreviewSVGComponent: React.FC<SuitJacketPreviewSVGProps> = ({
           />
         </g>
       ) : (
-        /* Curved Barchetta Breast Welt + Folded Silk Pocket Square */
+        /* Curved Barchetta Breast Welt + Hand-Rolled Silk Pocket Square */
         <g>
-          {/* Three-Peak Silk Pocket Square */}
+          {/* Three-Peak Silk Pocket Square with Hand-Rolled Edge Trim */}
           <path
-            d="M 200 160 L 207 148.5 L 214 156.5 L 220 146 L 227 154 L 230 151 L 231 155 Z"
-            fill="#F8FAFC"
+            d="M 199.5 160.2 L 207 148 L 214 156.2 L 220.2 145.5 L 227 153.8 L 230.2 150.5 L 231.5 155.2 Z"
+            fill="#FCFBF7"
             stroke={palette.seamStroke}
-            strokeWidth="0.65"
+            strokeWidth="0.6"
             strokeLinejoin="round"
           />
-          <path d="M 214 156.5 L 220 146 L 225 154.5 Z" fill="#E2E8F0" opacity="0.6" />
+          <path d="M 207 148 L 212.5 157.5 L 214 156.2 Z" fill="#E2E8F0" opacity="0.58" />
+          <path d="M 214 156.2 L 220.2 145.5 L 225.2 154.5 Z" fill="#CBD5E1" opacity="0.55" />
+          {/* Delicate Gold/Silk Rolled Hem Catchlight */}
+          <path
+            d="M 201 158.5 L 207 149.2 L 213.8 156.8 L 220.2 146.8 L 226.8 154.2"
+            fill="none"
+            stroke="#D99B26"
+            strokeWidth="0.55"
+            opacity="0.72"
+            strokeLinejoin="round"
+          />
           {/* Welt shadow + curved barchetta lip */}
           <path
             d="M 195 162 Q 215 158 234 154 L 234 162 Q 215 166 195 170 Z"
@@ -672,6 +704,9 @@ const SuitJacketPreviewSVGComponent: React.FC<SuitJacketPreviewSVGProps> = ({
             strokeLinejoin="round"
           />
           <path d="M 197 161.5 Q 215 158 232 154.5" fill="none" stroke={palette.foldHighlight} strokeWidth="0.7" />
+          {/* Hand-sewn barchetta corner bar-tacks */}
+          <line x1="195.8" y1="159.5" x2="195.8" y2="167.2" stroke={palette.seamStroke} strokeWidth="1.25" strokeLinecap="round" />
+          <line x1="233.2" y1="152" x2="233.2" y2="159.8" stroke={palette.seamStroke} strokeWidth="1.25" strokeLinecap="round" />
         </g>
       );
 
@@ -722,10 +757,17 @@ const SuitJacketPreviewSVGComponent: React.FC<SuitJacketPreviewSVGProps> = ({
       );
     }
 
-    // flap_welt
+    // flap_welt (+ Savile Row Right Ticket Pocket Accent)
     return (
       <g>
         {breast}
+        {/* Bespoke Ticket Pocket Welt above Right Hip Pocket */}
+        <g>
+          <path d="M 96 244 L 125 244 L 124 252 Q 110.5 254.5, 97 252 Z" transform="translate(0, 1.8)" fill={palette.foldShadow} opacity="0.46" />
+          <line x1="96.5" y1="242.8" x2="124.5" y2="242.8" stroke={palette.deepShadeColor} strokeWidth="1.7" strokeLinecap="round" />
+          <path d="M 96 244 L 125 244 L 124 251.5 Q 110.5 254, 97 251.5 Z" fill={palette.lapelColor} stroke={palette.seamStroke} strokeWidth="1" strokeLinejoin="round" />
+          <path d="M 98 245.5 L 98.8 250 Q 110.5 252, 122.2 250 L 123 245.5" fill="none" stroke={palette.stitchStroke} strokeWidth="0.6" strokeDasharray="1.6 1.5" />
+        </g>
         {[
           { x1: 95, x2: 142 },
           { x1: 198, x2: 245 },
@@ -734,8 +776,12 @@ const SuitJacketPreviewSVGComponent: React.FC<SuitJacketPreviewSVGProps> = ({
           const flap = `M ${p.x1} 262 L ${p.x2} 262 L ${p.x2 - 1.5} 280 Q ${mx} 285, ${p.x1 + 1.5} 280 Z`;
           return (
             <g key={idx}>
-              {/* Upper welt lip */}
-              <line x1={p.x1 + 1} y1="260.5" x2={p.x2 - 1} y2="260.5" stroke={palette.deepShadeColor} strokeWidth="2.2" strokeLinecap="round" />
+              {/* Upper welt lip + highlight */}
+              <line x1={p.x1 + 1} y1="260.5" x2={p.x2 - 1} y2="260.5" stroke={palette.deepShadeColor} strokeWidth="2.3" strokeLinecap="round" />
+              <line x1={p.x1 + 2} y1="259.6" x2={p.x2 - 2} y2="259.6" stroke={palette.foldHighlight} strokeWidth="0.6" opacity="0.6" />
+              {/* Reinforced corner bar-tacks */}
+              <line x1={p.x1 + 0.8} y1="259" x2={p.x1 + 0.8} y2="264" stroke={palette.seamStroke} strokeWidth="1.2" strokeLinecap="round" />
+              <line x1={p.x2 - 0.8} y1="259" x2={p.x2 - 0.8} y2="264" stroke={palette.seamStroke} strokeWidth="1.2" strokeLinecap="round" />
               {/* Soft shadow beneath flap */}
               <path d={flap} transform="translate(0, 2.8)" fill={palette.foldShadow} opacity="0.55" />
               {/* Tailored pocket flap */}
@@ -798,27 +844,36 @@ const SuitJacketPreviewSVGComponent: React.FC<SuitJacketPreviewSVGProps> = ({
 
         {sleeveButtonYs.map((by, idx) => {
           const bx = baseBtnX + idx * stepX;
+          const isLastWorkingHole = d.sleeveStyle === 'surgeon_cuffs' && idx === sleeveButtonYs.length - 1;
           return (
             <g key={idx}>
               {d.sleeveStyle === 'surgeon_cuffs' && (
                 <>
                   <line
-                    x1={isLeft ? bx - 3.5 : bx + 3.5}
+                    x1={isLeft ? bx - 3.8 : bx + 3.8}
                     y1={by}
-                    x2={isLeft ? bx + 4 : bx - 4}
+                    x2={isLeft ? bx + 4.2 : bx - 4.2}
                     y2={by}
                     stroke={palette.deepShadeColor}
-                    strokeWidth="1.5"
+                    strokeWidth="1.75"
                     strokeLinecap="round"
                   />
+                  <circle
+                    cx={isLeft ? bx + 3.9 : bx - 3.9}
+                    cy={by}
+                    r="1.15"
+                    fill={palette.deepShadeColor}
+                    stroke={isLastWorkingHole ? '#D99B26' : palette.stitchStroke}
+                    strokeWidth="0.45"
+                  />
                   <line
-                    x1={isLeft ? bx - 3.5 : bx + 3.5}
+                    x1={isLeft ? bx - 3.8 : bx + 3.8}
                     y1={by}
-                    x2={isLeft ? bx + 4 : bx - 4}
+                    x2={isLeft ? bx + 3.4 : bx - 3.4}
                     y2={by}
-                    stroke={palette.stitchStroke}
-                    strokeWidth="0.9"
-                    strokeDasharray="1.2 0.8"
+                    stroke={isLastWorkingHole ? '#D99B26' : palette.stitchStroke}
+                    strokeWidth="0.95"
+                    strokeDasharray="1.1 0.7"
                     strokeLinecap="round"
                   />
                 </>
@@ -1074,7 +1129,7 @@ const SuitJacketPreviewSVGComponent: React.FC<SuitJacketPreviewSVGProps> = ({
               stroke={palette.seamStroke}
               strokeWidth="1.05"
             />
-            {/* Woven Bespoke Atelier Label inside neck */}
+            {/* Woven Bespoke Atelier Label inside neck with corner gold tack stitches */}
             <rect
               x="156.5"
               y="56"
@@ -1085,6 +1140,21 @@ const SuitJacketPreviewSVGComponent: React.FC<SuitJacketPreviewSVGProps> = ({
               stroke="#C5A059"
               strokeWidth="0.65"
             />
+            <rect
+              x="158"
+              y="57.4"
+              width="24"
+              height="7.7"
+              rx="0.6"
+              fill="none"
+              stroke="#C5A059"
+              strokeWidth="0.35"
+              opacity="0.55"
+            />
+            <circle cx="157.8" cy="57.3" r="0.5" fill="#FDE68A" />
+            <circle cx="182.2" cy="57.3" r="0.5" fill="#FDE68A" />
+            <circle cx="157.8" cy="65.2" r="0.5" fill="#FDE68A" />
+            <circle cx="182.2" cy="65.2" r="0.5" fill="#FDE68A" />
             <line x1="160.5" y1="59.8" x2="179.5" y2="59.8" stroke="#E2D3B0" strokeWidth="0.8" strokeLinecap="round" opacity="0.85" />
             <line x1="164" y1="62.8" x2="176" y2="62.8" stroke="#C5A059" strokeWidth="0.7" strokeLinecap="round" opacity="0.75" />
 
@@ -1217,28 +1287,45 @@ const SuitJacketPreviewSVGComponent: React.FC<SuitJacketPreviewSVGProps> = ({
             {/* Breast Barchetta / Patch + Lower Hip Pockets */}
             {renderPockets()}
 
-            {/* Front Horn Buttons + Worked Keyholes */}
+            {/* Front Horn Buttons + Worked Savile Row Keyholes */}
             {buttonPositions.map((pos, idx) => (
               <g key={idx}>
                 {!isDouble && (
                   <>
                     <line
-                      x1={pos.x - 11.5}
+                      x1={pos.x - 12.2}
                       y1={pos.y}
-                      x2={pos.x - 4.5}
+                      x2={pos.x - 4.2}
                       y2={pos.y}
                       stroke={palette.deepShadeColor}
-                      strokeWidth="1.7"
+                      strokeWidth="2.05"
                       strokeLinecap="round"
                     />
+                    <circle
+                      cx={pos.x - 4.3}
+                      cy={pos.y}
+                      r="1.45"
+                      fill={palette.deepShadeColor}
+                      stroke={palette.stitchStroke}
+                      strokeWidth="0.55"
+                    />
                     <line
-                      x1={pos.x - 11.5}
+                      x1={pos.x - 12.2}
                       y1={pos.y}
-                      x2={pos.x - 4.5}
+                      x2={pos.x - 4.9}
                       y2={pos.y}
                       stroke={palette.stitchStroke}
                       strokeWidth="0.95"
-                      strokeDasharray="1.2 0.8"
+                      strokeDasharray="1.15 0.75"
+                      strokeLinecap="round"
+                    />
+                    <line
+                      x1={pos.x - 12.3}
+                      y1={pos.y - 1.5}
+                      x2={pos.x - 12.3}
+                      y2={pos.y + 1.5}
+                      stroke={palette.stitchStroke}
+                      strokeWidth="0.85"
                       strokeLinecap="round"
                     />
                   </>

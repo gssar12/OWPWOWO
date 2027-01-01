@@ -34,6 +34,7 @@ import { ConfirmDialogModal } from './ui/ConfirmDialogModal';
 import { isShopFeatureEnabled } from '../utils/featureFlags';
 import { isProductTypeEnabled, resolveOrderProductType } from '../utils/productTypes';
 import { copyTextToClipboard } from '../utils/clipboard';
+import { hasStaffPermission } from '../utils/staffPermissions';
 import {
   PageHeader,
   FilterToolbar,
@@ -424,7 +425,7 @@ const ClientCardItem = React.memo<ClientItemRenderProps>(({
           <button
             type="button"
             onClick={() => onViewMeasurements(client)}
-            className="atelier-btn-parchment flex-1 min-h-[44px] px-3 rounded-xl bg-gradient-to-b from-[#FFFEFB] to-[#F2E3C6] dark:from-[#264B53] dark:to-[#1B3740] hover:from-[#FFFFFF] hover:to-[#F7ECDA] dark:hover:from-[#2D5761] dark:hover:to-[#22444D] border border-[#D1BC8E] dark:border-[#345E67] hover:border-[#E08A3C]/70 text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all duration-180 active:scale-[0.98]"
+            className="atelier-btn-parchment flex-1 min-h-[44px] px-3 rounded-xl bg-gradient-to-b from-[#FFFEFB] to-[#F2E3C6] dark:from-[#264B53] dark:to-[#1B3740] hover:from-[#FFFFFF] hover:to-[#F7ECDA] dark:hover:from-[#2D5761] dark:hover:to-[#22444D] border border-[#D1BC8E] dark:border-[#345E67] hover:border-[#E08A3C]/70 text-xs font-bold text-[#1E2B33] dark:text-[#F2F4F5] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-[transform,background-color,border-color,color,box-shadow] duration-180 active:scale-[0.98]"
             title="عرض ملف ومقاسات العميل"
           >
             <Ruler className="w-3.5 h-3.5 text-[#A65C1B] dark:text-[#F4BC78]" />
@@ -435,7 +436,7 @@ const ClientCardItem = React.memo<ClientItemRenderProps>(({
             <button
               type="button"
               onClick={() => onCreateOrderForClient(client)}
-              className="atelier-primary-interactive flex-1 min-h-[44px] px-3 rounded-xl bg-gradient-to-b from-[#2A535C] to-[#193038] hover:from-[#33636D] hover:to-[#203D47] border border-[#E08A3C]/50 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all duration-180 active:scale-[0.98]"
+              className="atelier-primary-interactive flex-1 min-h-[44px] px-3 rounded-xl bg-gradient-to-b from-[#2A535C] to-[#193038] hover:from-[#33636D] hover:to-[#203D47] border border-[#E08A3C]/50 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-[transform,background-color,border-color,color,box-shadow] duration-180 active:scale-[0.98]"
               title="طلب جديد للعميل"
             >
               <Scissors className="w-3.5 h-3.5 text-[#F4BC78]" />
@@ -565,8 +566,7 @@ const ClientsListComponent: React.FC<ClientsListProps> = ({
   onOpenQuickPos,
 }) => {
   const canDeleteClients = !currentUser || currentUser.role === 'owner';
-  const canEditClients =
-    !currentUser || currentUser.role === 'owner' || currentUser.role === 'receptionist';
+  const canEditClients = hasStaffPermission(currentUser, 'clients.manage');
   const whatsappEnabled = isShopFeatureEnabled(shop, 'whatsappAlerts');
 
   const workshopScopeId = shop?.id;
@@ -1002,17 +1002,19 @@ const ClientsListComponent: React.FC<ClientsListProps> = ({
                 تصدير الجدول
               </Button>
             )}
-            <Button
-              id="btn-add-client"
-              type="button"
-              variant="luxury"
-              size="md"
-              onClick={onOpenNewClient}
-              leftIcon={<Plus className="w-4 h-4 stroke-[2.5]" />}
-              className="flex-1 lg:flex-none atelier-gold-sheen border border-amber-300/40 shadow-lg shadow-black/25"
-            >
-              عميل جديد
-            </Button>
+            {canEditClients && (
+              <Button
+                id="btn-add-client"
+                type="button"
+                variant="luxury"
+                size="md"
+                onClick={onOpenNewClient}
+                leftIcon={<Plus className="w-4 h-4 stroke-[2.5]" />}
+                className="flex-1 lg:flex-none atelier-gold-sheen border border-amber-300/40 shadow-lg shadow-black/25"
+              >
+                عميل جديد
+              </Button>
+            )}
           </div>
         }
       />
@@ -1274,14 +1276,16 @@ const ClientsListComponent: React.FC<ClientsListProps> = ({
           }
           action={
             clients.length === 0 ? (
-              <Button
-                variant="primary"
-                size="md"
-                onClick={onOpenNewClient}
-                leftIcon={<Plus className="w-4 h-4" />}
-              >
-                تسجيل عميل جديد
-              </Button>
+              canEditClients ? (
+                <Button
+                  variant="primary"
+                  size="md"
+                  onClick={onOpenNewClient}
+                  leftIcon={<Plus className="w-4 h-4" />}
+                >
+                  تسجيل عميل جديد
+                </Button>
+              ) : undefined
             ) : (
               <Button variant="outline" size="md" onClick={resetAllFilters}>
                 عرض جميع العملاء ({clients.length})

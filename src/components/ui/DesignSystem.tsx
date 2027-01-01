@@ -310,7 +310,6 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
           className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] z-20 atelier-gold-hairline opacity-95"
         />
         <AtelierSilkThreadArc className="pointer-events-none absolute inset-x-0 bottom-0 h-16 opacity-35 z-10" />
-        <AtelierCornerCrests tone="gold" className="inset-3 opacity-80 z-20 hidden sm:block" />
 
         <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 sm:gap-4 min-w-0 max-w-full">
           <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0 flex-1">
@@ -427,15 +426,6 @@ const STAT_ACTIVE_TONES: Record<StatTone, string> = {
   burgundy: 'border-[#B87355] dark:border-[#E09F84] ring-1 ring-[#B87355]/24 dark:ring-[#E09F84]/30',
 };
 
-const STAT_STITCH_TONES: Record<StatTone, string> = {
-  default: 'border-[#D1BC8E]/70 dark:border-[#345E67]/85 group-hover:border-[#1E2B33]/40 dark:group-hover:border-[#E08A3C]/45',
-  amber: 'border-[#E08A3C]/42 dark:border-[#E08A3C]/32 group-hover:border-[#E08A3C]/72',
-  emerald: 'border-[#CFD6DA]/90 dark:border-[#345E67]/85 group-hover:border-[#1E2B33]/42 dark:group-hover:border-[#E08A3C]/45',
-  rose: 'border-[#EBD6D1]/90 dark:border-[#E87E8B]/25 group-hover:border-[#B94A58]/52',
-  sky: 'border-[#CFD6DA]/90 dark:border-[#345E67]/85 group-hover:border-[#1E2B33]/42 dark:group-hover:border-[#E08A3C]/45',
-  burgundy: 'border-[#EBDAC7]/90 dark:border-[#B87355]/28 group-hover:border-[#B87355]/55',
-};
-
 export interface StatCardProps {
   label: string;
   value: React.ReactNode;
@@ -489,7 +479,7 @@ export const StatCard: React.FC<StatCardProps> = React.memo(({
   return (
     <Tag
       {...(handleStatClick ? { type: 'button' as const, onClick: handleStatClick } : {})}
-      className={`ghorzah-stat-card group relative overflow-hidden text-right w-full bg-gradient-to-b from-[#FFFEFB] via-[#FCF6E8] to-[#F4E6CA] dark:from-[#254A53] dark:via-[#1E3D45] dark:to-[#162D34] rounded-2xl border p-3.5 sm:p-5 transition-[transform,border-color,background-color,box-shadow] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] shadow-[inset_0_1px_0_rgba(255,255,255,0.98),inset_0_-1px_0_rgba(209,188,142,0.26),0_1px_2px_rgba(30,43,51,0.05),0_10px_24px_-10px_rgba(20,30,38,0.12)] dark:shadow-[inset_0_1px_0_rgba(244,188,120,0.2),inset_0_-1px_0_rgba(0,0,0,0.4),0_2px_5px_rgba(0,0,0,0.34),0_14px_30px_-10px_rgba(0,0,0,0.62)] ${
+      className={`ghorzah-stat-card group relative overflow-hidden text-right w-full bg-gradient-to-b from-[#FFFEFB] via-[#FCF6E8] to-[#F4E6CA] dark:from-[#254A53] dark:via-[#1E3D45] dark:to-[#162D34] rounded-2xl border p-3.5 sm:p-5 transition-[transform,border-color,background-color,box-shadow] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] shadow-[inset_0_1px_0_rgba(255,255,255,0.98),inset_0_-1px_0_rgba(209,188,142,0.26),0_1px_2px_rgba(30,43,51,0.05),0_10px_24px_-10px_rgba(20,30,38,0.12)] dark:shadow-[inset_0_1px_0_rgba(244,188,120,0.2),inset_0_-1px_0_rgba(0,0,0,0.4),0_2px_5px_rgba(0,0,0,0.34),0_14px_30px_-10px_rgba(0,0,0,0.62)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C] ${
         active
           ? STAT_ACTIVE_TONES[tone] + ' shadow-[inset_0_1px_0_rgba(255,255,255,0.98),0_14px_28px_-8px_rgba(20,30,38,0.18)] atelier-hover-sheen'
           : 'border-[#DECDA6] dark:border-[#345E67] ' +
@@ -498,11 +488,7 @@ export const StatCard: React.FC<StatCardProps> = React.memo(({
               : 'hover:border-[#D1BC8E] dark:hover:border-[#264B53]')
       } ${className}`}
     >
-      {/* Silky architectural inner bevel & soft warm corner glow (zero-blur GPU-free) */}
-      <span
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-[5px] rounded-[12px] border transition-colors duration-250 opacity-58 ${STAT_STITCH_TONES[tone]}`}
-      />
+      {/* Soft warm corner glow (zero-blur GPU-free) */}
       <span
         aria-hidden="true"
         className="pointer-events-none absolute -top-8 -left-8 w-36 h-36 rounded-full bg-[radial-gradient(circle,rgba(224,138,60,0.22)_0%,rgba(224,138,60,0.05)_52%,transparent_72%)] dark:bg-[radial-gradient(circle,rgba(244,188,120,0.24)_0%,rgba(244,188,120,0.05)_52%,transparent_72%)] opacity-0 group-hover:opacity-100 transition-opacity duration-300"
@@ -650,7 +636,7 @@ export function SegmentedTabs<T extends string = string>({
               onChange(item.id);
               e.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
             }}
-            className={`relative z-[1] ${btnHeight} rounded-lg font-bold transition-[background-color,color,border-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 ${
+            className={`relative z-[1] ${btnHeight} rounded-lg font-bold transition-[background-color,color,border-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C] ${
               fullWidth ? 'flex-1' : ''
             } ${
               isActive
@@ -947,7 +933,7 @@ export const DataTableContainer: React.FC<{
       aria-hidden="true"
       className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] z-10 atelier-gold-hairline opacity-75"
     />
-    <div className="overflow-x-auto">{children}</div>
+    <div className="overflow-x-auto overscroll-x-contain">{children}</div>
   </div>
 );
 
@@ -1195,8 +1181,8 @@ export const ModalShell: React.FC<ModalShellProps> = ({
               type="button"
               onClick={onClose}
               aria-label="إغلاق"
-              title="إغلاق"
-              className={`group/close ${headerActions ? 'sm:hidden ' : ''}shrink-0 min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
+              title="إغلاق (Esc)"
+              className={`group/close ${headerActions ? 'sm:hidden ' : ''}shrink-0 min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center transition-colors active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C] cursor-pointer ${
                 isLightHeader
                   ? 'text-[#6F6046] hover:text-[#1E2B33] hover:bg-[#F0E2C6] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] dark:hover:bg-[#264B53]'
                   : 'text-[#A9B7C0] hover:text-white hover:bg-white/10'
@@ -1221,8 +1207,8 @@ export const ModalShell: React.FC<ModalShellProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="إغلاق"
-                title="إغلاق"
-                className={`group/close hidden sm:flex shrink-0 min-h-[44px] min-w-[44px] rounded-xl items-center justify-center transition-colors cursor-pointer ${
+                title="إغلاق (Esc)"
+                className={`group/close hidden sm:flex shrink-0 min-h-[44px] min-w-[44px] rounded-xl items-center justify-center transition-colors active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C] cursor-pointer ${
                   isLightHeader
                     ? 'text-[#6F6046] hover:text-[#1E2B33] hover:bg-[#F0E2C6] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] dark:hover:bg-[#264B53]'
                     : 'text-[#A9B7C0] hover:text-white hover:bg-white/10'

@@ -345,10 +345,15 @@ const OrderActionsBottomSheet: React.FC<OrderActionsBottomSheetProps> = ({
     if (!isOpen || typeof document === 'undefined') return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseMenu();
+    };
+    window.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
     };
-  }, [isOpen]);
+  }, [isOpen, onCloseMenu]);
 
   if (!isOpen || typeof document === 'undefined') return null;
 
@@ -789,7 +794,7 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
           onOpenOrder(order);
         }
       }}
-      className={`atelier-row-card atelier-luxe-frame group relative rounded-[20px] border flex flex-col cursor-pointer transition-[border-color,transform,box-shadow] duration-220 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 bg-gradient-to-b from-[#FFFEFB] via-[#FDF7E9] to-[#F7ECDA] dark:from-[#23454E] dark:via-[#1C3841] dark:to-[#14262E] hover:-translate-y-0.5 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_16px_32px_-16px_rgba(20,30,38,0.24),0_4px_14px_-4px_rgba(224,138,60,0.16)] dark:hover:shadow-[inset_0_1px_0_rgba(244,188,120,0.22),0_20px_38px_-16px_rgba(0,0,0,0.7),0_4px_16px_-4px_rgba(240,168,94,0.16)] ${
+      className={`atelier-row-card atelier-luxe-frame group relative rounded-[20px] border flex flex-col cursor-pointer transition-[border-color,transform,box-shadow] duration-240 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 bg-gradient-to-b from-[#FFFEFB] via-[#FDF7E9] to-[#F7ECDA] dark:from-[#23454E] dark:via-[#1C3841] dark:to-[#14262E] hover:-translate-y-0.5 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_16px_32px_-16px_rgba(20,30,38,0.22),0_4px_14px_-4px_rgba(224,138,60,0.14)] dark:hover:shadow-[inset_0_1px_0_rgba(244,188,120,0.22),0_20px_38px_-16px_rgba(0,0,0,0.68),0_4px_16px_-4px_rgba(240,168,94,0.14)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C] ${
         isMenuOpen ? 'z-30' : 'content-visibility-auto'
       } ${
         isSelected
@@ -853,7 +858,7 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
                 className="-m-2 min-w-[44px] min-h-[44px] flex items-center justify-center shrink-0 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-[#264B53] dark:focus-visible:outline-[#F0A85E]"
               >
                 <span
-                  className={`w-5 h-5 rounded-md flex items-center justify-center transition-all ${
+                  className={`w-5 h-5 rounded-md flex items-center justify-center transition-[transform,background-color,border-color] ${
                     isSelected
                       ? 'scale-105'
                       : 'border bg-[#FFFCF5] dark:bg-[#141E26] border-[#D1BC8E] dark:border-[#345E67] hover:border-[#264B53] dark:hover:border-[#F0A85E]'
@@ -1112,7 +1117,7 @@ export const OrderCardItem: React.FC<OrderCardItemProps> = React.memo(({
                     className="group/step relative flex flex-col items-center justify-start pt-1 gap-1.5 text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#264B53] dark:focus-visible:outline-[#F0A85E] rounded-lg min-h-[44px]"
                   >
                     <span
-                      className={`relative z-10 w-[18px] h-[18px] rounded-full flex items-center justify-center transition-all duration-200 ease-out motion-reduce:transition-none sm:group-hover/step:scale-110 ${
+                      className={`relative z-10 w-[18px] h-[18px] rounded-full flex items-center justify-center transition-[transform,background-color,border-color,box-shadow] duration-200 ease-out motion-reduce:transition-none sm:group-hover/step:scale-110 ${
                         isCurrent
                           ? 'bg-[#B87355] dark:bg-[#B87355] text-white ring-[3px] ring-[#B87355]/20 dark:ring-[#B87355]/28 border-[1.5px] border-[#FFFCF5] dark:border-[#244951] shadow-xs'
                           : isDone

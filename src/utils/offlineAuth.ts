@@ -24,7 +24,8 @@ export interface WorkshopOfflineVerifierRecord {
   shopId: string;
   identifiers: string[];
   isActive: boolean;
-  verifier: SaltedVerifier;
+  verifier?: SaltedVerifier;
+  pinVerifier?: SaltedVerifier;
   userSnapshot: User;
   updatedAt: string;
 }
@@ -76,7 +77,7 @@ export function normalizeNumericDigits(raw: string): string {
 
 export function normalizeAuthIdentifier(raw: string): string {
   if (!raw || typeof raw !== 'string') return '';
-  return normalizeNumericDigits(raw).trim().toLowerCase();
+  return normalizeNumericDigits(raw).trim().replace(/^@+/, '').toLowerCase();
 }
 
 function timingSafeHexEqual(a: string, b: string): boolean {
@@ -215,8 +216,12 @@ export async function cacheWorkshopOfflineVerifier(
     const snapshot: User = {
       id: account.id,
       name: account.name,
+      username: (account as RegisteredAccount).username || account.username,
       email: account.email || '',
       role: account.role,
+      jobTitle: account.jobTitle,
+      permissions: account.permissions,
+      hasPin: account.hasPin,
       phone: account.phone || '',
       avatar: account.avatar || '',
       shopId: account.shopId,
@@ -224,6 +229,7 @@ export async function cacheWorkshopOfflineVerifier(
     };
 
     const existing = readWorkshopOfflineRecords();
+    const prevRecord = existing.find((r) => r.userId === account.id);
     const filtered = existing.filter((r) => r.userId !== account.id);
     const nextRecord: WorkshopOfflineVerifierRecord = {
       userId: account.id,
@@ -231,7 +237,8 @@ export async function cacheWorkshopOfflineVerifier(
       identifiers: Array.from(idSet),
       isActive: (account as RegisteredAccount).isActive !== false,
       verifier,
-      userSnapshot: snapshot,
+      ...(prevRecord?.pinVerifier ? { pinVerifier: prevRecord.pinVerifier } : {}),
+      userSnapshot: { ...snapshot, hasPin: Boolean(snapshot.hasPin || prevRecord?.pinVerifier) },
       updatedAt: new Date().toISOString()
     };
 
@@ -239,6 +246,93 @@ export async function cacheWorkshopOfflineVerifier(
   } catch {
     // non-fatal if WebCrypto or storage unavailable
   }
+}
+
+export async function cacheWorkshopOfflinePinVerifier(
+  account: User | RegisteredAccount,
+  plainPin: string,
+  extraIdentifier?: string
+): Promise<void> {
+  const cleanPin = normalizeNumericDigits(plainPin).trim();
+  if (!/^\d{4,6}$/.test(cleanPin) || !account?.id) return;
+
+  try {
+    const pinVerifier = await createSaltedVerifier(cleanPin);
+    const idSet = new Set<string>();
+    const maybeAdd = (v?: string) => {
+      const norm = normalizeAuthIdentifier(v || '');
+      if (norm) idSet.add(norm);
+    };
+
+    maybeAdd((account as RegisteredAccount).username || account.username);
+    maybeAdd(account.email);
+    maybeAdd(account.phone);
+    maybeAdd(extraIdentifier);
+
+    const existing = readWorkshopOfflineRecords();
+    const prevRecord = existing.find((r) => r.userId === account.id);
+    if (prevRecord?.identifiers) {
+      prevRecord.identifiers.forEach((id) => idSet.add(id));
+    }
+    const filtered = existing.filter((r) => r.userId !== account.id);
+
+    const snapshot: User = {
+      id: account.id,
+      name: account.name,
+      username: (account as RegisteredAccount).username || account.username,
+      email: account.email || '',
+      role: account.role,
+      jobTitle: account.jobTitle,
+      permissions: account.permissions,
+      hasPin: true,
+      phone: account.phone || '',
+      avatar: account.avatar || '',
+      shopId: account.shopId,
+      shopName: account.shopName
+    };
+
+    const nextRecord: WorkshopOfflineVerifierRecord = {
+      userId: account.id,
+      shopId: account.shopId || 'shop-main',
+      identifiers: Array.from(idSet),
+      isActive: (account as RegisteredAccount).isActive !== false,
+      ...(prevRecord?.verifier ? { verifier: prevRecord.verifier } : {}),
+      pinVerifier,
+      userSnapshot: snapshot,
+      updatedAt: new Date().toISOString()
+    };
+
+    writeWorkshopOfflineRecords([nextRecord, ...filtered.slice(0, 199)]);
+  } catch {
+    // non-fatal
+  }
+}
+
+export async function verifyWorkshopOfflinePinByUserId(
+  shopId: string,
+  targetUserId: string,
+  secret: string
+): Promise<{ found: boolean; valid: boolean; isInactive?: boolean; user?: User }> {
+  const cleanSecret = secret.trim();
+  const normalizedPin = normalizeNumericDigits(cleanSecret);
+  if (!shopId || !targetUserId || !cleanSecret) return { found: false, valid: false };
+
+  const records = readWorkshopOfflineRecords();
+  const matched = records.find((r) => r.userId === targetUserId && r.shopId === shopId);
+  if (!matched) return { found: false, valid: false };
+  if (matched.isActive === false) return { found: true, valid: false, isInactive: true };
+
+  let ok = false;
+  if (matched.pinVerifier && /^\d{4,6}$/.test(normalizedPin)) {
+    ok = await verifySaltedSecret(normalizedPin, matched.pinVerifier);
+  }
+  if (!ok && matched.verifier) {
+    ok = await verifySaltedSecret(cleanSecret, matched.verifier);
+  }
+
+  return ok
+    ? { found: true, valid: true, user: matched.userSnapshot }
+    : { found: true, valid: false };
 }
 
 export function setWorkshopOfflineAccountActive(userId: string, isActive: boolean): void {
@@ -280,11 +374,15 @@ export function syncWorkshopOfflineSnapshot(account: RegisteredAccount): void {
       userSnapshot: {
         ...r.userSnapshot,
         name: account.name || r.userSnapshot.name,
+        username: account.username || r.userSnapshot.username,
         email: account.email ?? r.userSnapshot.email,
         phone: account.phone ?? r.userSnapshot.phone,
         shopName: account.shopName || r.userSnapshot.shopName,
         shopId: account.shopId || r.userSnapshot.shopId,
-        role: account.role || r.userSnapshot.role
+        role: account.role || r.userSnapshot.role,
+        jobTitle: account.jobTitle ?? r.userSnapshot.jobTitle,
+        permissions: account.permissions ?? r.userSnapshot.permissions,
+        hasPin: account.hasPin ?? r.userSnapshot.hasPin
       },
       updatedAt: new Date().toISOString()
     };
@@ -385,7 +483,14 @@ export async function verifyWorkshopOfflineCredentials(
       continue;
     }
 
-    const ok = await verifySaltedSecret(cleanPass, matched.verifier);
+    const normalizedPin = normalizeNumericDigits(cleanPass);
+    let ok = false;
+    if (matched.verifier) {
+      ok = await verifySaltedSecret(cleanPass, matched.verifier);
+    }
+    if (!ok && matched.pinVerifier && /^\d{4,6}$/.test(normalizedPin)) {
+      ok = await verifySaltedSecret(normalizedPin, matched.pinVerifier);
+    }
     if (ok) {
       const cachedShop = matched.shopId ? getCachedWorkshopShopSnapshot(matched.shopId) : null;
       return {

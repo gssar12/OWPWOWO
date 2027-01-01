@@ -1,7 +1,7 @@
 import { Type, type FunctionDeclaration, type Part } from '@google/genai';
 
 export type AssistantFocusMode = 'general' | 'financial' | 'tailor' | 'client_care';
-export type WorkshopRoleKey = 'owner' | 'tailor' | 'receptionist';
+export type WorkshopRoleKey = 'owner' | 'tailor' | 'receptionist' | 'accountant';
 
 export interface AssistantAttachmentPayload {
   mimeType: 'image/jpeg' | 'image/png' | 'image/webp';
@@ -31,7 +31,7 @@ export interface ScopedAnalyticsPayload {
   };
   user?: {
     name?: string;
-    role?: 'owner' | 'tailor' | 'receptionist';
+    role?: WorkshopRoleKey;
     permissions?: {
       canViewFinancials?: boolean;
       canViewProfitAndCost?: boolean;
@@ -290,7 +290,7 @@ export interface AssistantUiContextPayload {
 
 export interface ShopContextPayload {
   name?: string;
-  role?: 'owner' | 'tailor' | 'receptionist';
+  role?: WorkshopRoleKey;
   city?: string;
   liveStats?: {
     totalOrdersCount?: number;
@@ -348,9 +348,9 @@ function getEffectiveAnalytics(
     user: {
       role,
       permissions: {
-        canViewFinancials: role === 'owner' || role === 'receptionist',
+        canViewFinancials: role === 'owner' || role === 'receptionist' || role === 'accountant',
         canViewProfitAndCost: role === 'owner',
-        canRecordPayments: role === 'owner' || role === 'receptionist',
+        canRecordPayments: role === 'owner' || role === 'receptionist' || role === 'accountant',
         canDeleteRecords: role === 'owner',
       },
     },
@@ -893,7 +893,7 @@ export function sanitizeShopRecordsIndex(
     return { orders: [], clients: [], fabrics: [] };
   }
   const src = raw as ShopRecordsIndexPayload;
-  const canViewFinancials = role === 'owner' || role === 'receptionist';
+  const canViewFinancials = role === 'owner' || role === 'receptionist' || role === 'accountant';
   const canViewCost = role === 'owner';
 
   const orders = Array.isArray(src.orders)
@@ -1072,7 +1072,7 @@ export function buildKhayatTools(
   role: WorkshopRoleKey,
   allowedToolNames?: string[] | null
 ): FunctionDeclaration[] {
-  const canViewFinancials = role === 'owner' || role === 'receptionist';
+  const canViewFinancials = role === 'owner' || role === 'receptionist' || role === 'accountant';
   const isOwner = role === 'owner';
 
   const allowedActionTypes = isOwner
@@ -1261,7 +1261,7 @@ export function executeKhayatToolCall(params: {
   executableAction?: ValidatedExecutableAction;
 } {
   const { name, args, role, recordsIndex } = params;
-  const canViewFinancials = role === 'owner' || role === 'receptionist';
+  const canViewFinancials = role === 'owner' || role === 'receptionist' || role === 'accountant';
   const isOwner = role === 'owner';
 
   const orders = recordsIndex.orders || [];

@@ -282,7 +282,82 @@ interface ServerSecurityLog {
 }
 
 type AdminRoleKey = 'SUPER_ADMIN' | 'ADMIN' | 'STAFF';
-type WorkshopRoleKey = 'owner' | 'tailor' | 'receptionist';
+type WorkshopRoleKey = 'owner' | 'tailor' | 'receptionist' | 'accountant';
+
+const SERVER_STAFF_PERMISSIONS_LIST = [
+  'dashboard.view',
+  'clients.view',
+  'clients.manage',
+  'orders.view_all',
+  'orders.view_assigned',
+  'orders.create',
+  'orders.edit_status',
+  'orders.assign_tailor',
+  'orders.delete',
+  'customizer.use',
+  'inventory.view',
+  'inventory.manage',
+  'finance.payments',
+  'finance.expenses',
+  'finance.reports',
+  'settings.view',
+  'staff.manage',
+] as const;
+
+const SERVER_STAFF_PERMISSIONS_SET = new Set<string>(SERVER_STAFF_PERMISSIONS_LIST);
+
+const SERVER_ROLE_DEFAULT_PERMISSIONS: Record<WorkshopRoleKey, string[]> = {
+  owner: [...SERVER_STAFF_PERMISSIONS_LIST],
+  receptionist: [
+    'dashboard.view',
+    'clients.view',
+    'clients.manage',
+    'orders.view_all',
+    'orders.create',
+    'orders.edit_status',
+    'orders.assign_tailor',
+    'customizer.use',
+    'inventory.view',
+    'finance.payments',
+  ],
+  tailor: [
+    'orders.view_assigned',
+    'orders.edit_status',
+    'customizer.use',
+    'inventory.view',
+  ],
+  accountant: [
+    'dashboard.view',
+    'clients.view',
+    'orders.view_all',
+    'finance.payments',
+    'finance.expenses',
+    'finance.reports',
+  ],
+};
+
+function sanitizeServerStaffPermissions(raw: unknown, role: WorkshopRoleKey): string[] {
+  if (role === 'owner') return [...SERVER_STAFF_PERMISSIONS_LIST];
+  if (!Array.isArray(raw)) {
+    return [...(SERVER_ROLE_DEFAULT_PERMISSIONS[role] || SERVER_ROLE_DEFAULT_PERMISSIONS.tailor)];
+  }
+  const unique = new Set<string>();
+  for (const item of raw) {
+    if (typeof item === 'string' && SERVER_STAFF_PERMISSIONS_SET.has(item)) {
+      if (item === 'staff.manage') continue;
+      unique.add(item);
+    }
+  }
+  return Array.from(unique);
+}
+
+function normalizeServerPin(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  return raw
+    .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+    .trim();
+}
 
 interface RoleSecretOverrides {
   passwordHash?: string;
@@ -361,11 +436,14 @@ interface ServerWorkshopUser {
   email: string;
   phone: string;
   role: WorkshopRoleKey;
+  jobTitle?: string;
+  permissions?: string[];
   shopId: string;
   shopName: string;
   avatar?: string;
   isActive: boolean;
   passwordHash?: string;
+  pinHash?: string;
   passwordChangedAt?: number;
   googleUid?: string;
   createdAt: string;
@@ -1111,6 +1189,7 @@ interface VerifiedWorkshopPayload {
   userId: string;
   shopId: string;
   role: WorkshopRoleKey;
+  permissions?: string[];
   email?: string;
   name?: string;
   isSimulation?: boolean;
@@ -1208,7 +1287,7 @@ function verifyWorkshopToken(token: string | undefined): { valid: boolean; user?
     return { valid: false, error: 'بيانات المشغل مفقودة في الرمز' };
   }
   const role = res.payload.role;
-  if (role !== 'owner' && role !== 'tailor' && role !== 'receptionist') {
+  if (role !== 'owner' && role !== 'tailor' && role !== 'receptionist' && role !== 'accountant') {
     return { valid: false, error: 'دور المشغل غير صالح' };
   }
 
@@ -1227,7 +1306,7 @@ function verifyWorkshopToken(token: string | undefined): { valid: boolean; user?
       return { valid: false, error: 'تم تغيير ارتباط الحساب بالمشغل' };
     }
     if (typeof liveUser.passwordChangedAt === 'number' && res.payload.iat < liveUser.passwordChangedAt) {
-      return { valid: false, error: 'تم تغيير كلمة المرور. يرجى إعادة تسجيل الدخول.' };
+      return { valid: false, error: 'تم تغيير كلمة المرور أو رمز الدخول. يرجى إعادة تسجيل الدخول.' };
     }
     if (liveShop && liveShop.archivedAt) {
       return { valid: false, error: 'تم أرشفة هذا المشغل من إدارة المنصة. يرجى التواصل مع الإدارة للاستعادة.' };
@@ -1243,6 +1322,7 @@ function verifyWorkshopToken(token: string | undefined): { valid: boolean; user?
       user: {
         ...res.payload,
         role: liveUser.role,
+        permissions: sanitizeServerStaffPermissions(liveUser.permissions, liveUser.role),
         name: liveUser.name,
         email: liveUser.email
       }
@@ -1517,6 +1597,9 @@ function sanitizeWorkshopUserOutput(u: ServerWorkshopUser) {
     email: u.email,
     phone: u.phone,
     role: u.role,
+    jobTitle: u.jobTitle || '',
+    permissions: sanitizeServerStaffPermissions(u.permissions, u.role),
+    hasPin: Boolean(u.pinHash),
     shopId: u.shopId,
     shopName: u.shopName,
     avatar: u.avatar || '',
@@ -4478,7 +4561,13 @@ app.post('/api/workshops/register-owner', apiRateLimiter(20), (req: Request, res
 
 app.post('/api/workshops/login', apiRateLimiter(30), async (req: Request, res: Response) => {
   const clientIp = getClientIp(req);
-  const cleanId = typeof req.body?.identifier === 'string' ? req.body.identifier.trim().toLowerCase() : '';
+  const rawId = typeof req.body?.identifier === 'string' ? req.body.identifier : '';
+  const cleanId = rawId
+    .replace(/[٠-٩]/g, (d: string) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/[۰-۹]/g, (d: string) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+    .trim()
+    .replace(/^@+/, '')
+    .toLowerCase();
   const cleanPass = typeof req.body?.password === 'string' ? req.body.password.trim() : '';
 
   const scope = `workshop_login:${cleanId || 'anon'}`;
@@ -4492,8 +4581,12 @@ app.post('/api/workshops/login', apiRateLimiter(30), async (req: Request, res: R
     });
   }
 
-  if (!cleanId || !cleanPass) {
-    return res.status(400).json({ success: false, error: 'يرجى إدخال اسم المستخدم وكلمة المرور.' });
+  const cleanPin = normalizeServerPin(req.body?.pin);
+  const credentialCandidate = cleanPass || cleanPin;
+  const normalizedPinCandidate = normalizeServerPin(credentialCandidate);
+
+  if (!cleanId || !credentialCandidate) {
+    return res.status(400).json({ success: false, error: 'يرجى إدخال اسم المستخدم ورمز PIN أو كلمة المرور.' });
   }
 
   const users = readWorkshopUsers();
@@ -4508,7 +4601,7 @@ app.post('/api/workshops/login', apiRateLimiter(30), async (req: Request, res: R
   const isStressUser = matched && (matched.id === STRESS_WORKSHOP_USER_ID || matched.username.toLowerCase() === STRESS_WORKSHOP_USERNAME);
   const envDemoPass = isDemoUser ? getEnvDemoWorkshopPassword() : '';
 
-  if (isDemoUser && !envDemoPass && !matched.passwordHash) {
+  if (isDemoUser && !envDemoPass && !matched.passwordHash && !matched.pinHash) {
     return res.status(412).json({
       success: false,
       needsDemoSetup: true,
@@ -4516,21 +4609,29 @@ app.post('/api/workshops/login', apiRateLimiter(30), async (req: Request, res: R
     });
   }
 
-  if (isStressUser && !matched.passwordHash) {
+  if (isStressUser && !matched.passwordHash && !matched.pinHash) {
     return res.status(412).json({
       success: false,
       error: 'مشغل اختبار الضغط متاح بالدخول المباشر عبر زر "دخول اختبار الضغط" في أسفل شاشة الدخول أو عبر محاكاة الإدارة.'
     });
   }
 
-  const passwordValid = Boolean(
-    matched &&
-      (envDemoPass
-        ? timingSafeComparePlain(cleanPass, envDemoPass)
-        : matched.passwordHash && (await verifyScryptSecretAsync(cleanPass, matched.passwordHash)))
-  );
+  let credentialValid = false;
+  if (matched) {
+    if (envDemoPass && timingSafeComparePlain(credentialCandidate, envDemoPass)) {
+      credentialValid = true;
+    } else if (matched.passwordHash && (await verifyScryptSecretAsync(credentialCandidate, matched.passwordHash))) {
+      credentialValid = true;
+    } else if (
+      matched.pinHash &&
+      /^\d{4,6}$/.test(normalizedPinCandidate) &&
+      (await verifyScryptSecretAsync(normalizedPinCandidate, matched.pinHash))
+    ) {
+      credentialValid = true;
+    }
+  }
 
-  if (!matched || !passwordValid) {
+  if (!matched || !credentialValid) {
     const attempt = recordServerFailedAttempt(scope, clientIp);
     pushSecurityLog({
       id: `sec-wks-fail-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
@@ -4584,6 +4685,7 @@ app.post('/api/workshops/login', apiRateLimiter(30), async (req: Request, res: R
     userId: matched.id,
     shopId: matched.shopId,
     role: matched.role,
+    permissions: sanitizeServerStaffPermissions(matched.permissions, matched.role),
     email: matched.email,
     name: matched.name,
     iat: now,
@@ -4655,6 +4757,121 @@ function authorizeWorkshopManager(req: Request, targetShopId: string): { ok: boo
   return { ok: false, actor: '', isAdmin: false };
 }
 
+app.get('/api/workshops/:workshopId/staff-roster', apiRateLimiter(60), (req: Request, res: Response) => {
+  const workshopId = sanitizeSecurityText(req.params.workshopId, 64);
+  const adminVer = verifyAdminToken(req.headers.authorization);
+  const wksVer = !adminVer.valid ? verifyWorkshopToken(req.headers.authorization) : { valid: false as const };
+  const allowed =
+    (adminVer.valid && Boolean(adminVer.role)) ||
+    (wksVer.valid && wksVer.user?.shopId === workshopId);
+  if (!allowed) {
+    return res.status(403).json({ success: false, error: 'غير مصرح بعرض طاقم هذا المشغل' });
+  }
+  const roster = readWorkshopUsers()
+    .filter((u) => u.shopId === workshopId && u.isActive !== false)
+    .map(sanitizeWorkshopUserOutput);
+  return res.json({ success: true, staff: roster });
+});
+
+app.post('/api/workshops/switch-staff', apiRateLimiter(30), async (req: Request, res: Response) => {
+  const clientIp = getClientIp(req);
+  const wksVer = verifyWorkshopToken(req.headers.authorization);
+  if (!wksVer.valid || !wksVer.user) {
+    return res.status(401).json({ success: false, error: 'جلسة المشغل غير صالحة للتبديل السريع.' });
+  }
+
+  const targetUserId = sanitizeSecurityText(req.body?.targetUserId, 128);
+  const cleanPin = normalizeServerPin(req.body?.pin);
+  const cleanPass = typeof req.body?.password === 'string' ? req.body.password.trim() : '';
+
+  if (!targetUserId) {
+    return res.status(400).json({ success: false, error: 'يرجى اختيار الموظف المطلوب.' });
+  }
+
+  const scope = `workshop_pin_switch:${wksVer.user.shopId}:${targetUserId}`;
+  const lock = getLockoutState(scope, clientIp);
+  if (lock.isLocked) {
+    return res.status(429).json({
+      success: false,
+      isLocked: true,
+      remainingSeconds: lock.remainingSeconds,
+      error: `تم تعليق محاولات التبديل مؤقتاً للأمان. يرجى الانتظار ${lock.remainingSeconds} ثانية.`
+    });
+  }
+
+  const users = readWorkshopUsers();
+  const target = users.find((u) => u.id === targetUserId && u.shopId === wksVer.user!.shopId);
+  if (!target) {
+    return res.status(404).json({ success: false, error: 'حساب الموظف غير موجود ضمن هذا المشغل.' });
+  }
+  if (target.isActive === false) {
+    return res.status(403).json({ success: false, error: 'هذا الحساب موقوف حالياً من قِبل صاحب المشغل.' });
+  }
+
+  const isDemoOwnerNoSecret =
+    target.id === DEMO_WORKSHOP_USER_ID &&
+    !target.pinHash &&
+    !target.passwordHash &&
+    !getEnvDemoWorkshopPassword();
+
+  let verified = false;
+  if (isDemoOwnerNoSecret && wksVer.user.shopId === DEMO_WORKSHOP_ID) {
+    verified = true;
+  } else if (cleanPin && target.pinHash && /^\d{4,6}$/.test(cleanPin)) {
+    verified = await verifyScryptSecretAsync(cleanPin, target.pinHash);
+  } else if (cleanPass && target.passwordHash) {
+    verified = await verifyScryptSecretAsync(cleanPass, target.passwordHash);
+  } else if (cleanPin && target.passwordHash && (await verifyScryptSecretAsync(cleanPin, target.passwordHash))) {
+    verified = true;
+  } else if (
+    target.id === DEMO_WORKSHOP_USER_ID &&
+    getEnvDemoWorkshopPassword() &&
+    cleanPass &&
+    timingSafeComparePlain(cleanPass, getEnvDemoWorkshopPassword())
+  ) {
+    verified = true;
+  }
+
+  if (!verified) {
+    const attempt = recordServerFailedAttempt(scope, clientIp);
+    return res.status(attempt.isLocked ? 429 : 401).json({
+      success: false,
+      isLocked: attempt.isLocked,
+      remainingSeconds: attempt.remainingSeconds,
+      remainingAttempts: attempt.remainingAttempts,
+      error: attempt.isLocked
+        ? 'تم تعليق التبديل مؤقتاً لتجاوز المحاولات المسموحة.'
+        : target.pinHash
+        ? `رمز PIN غير صحيح. متبقي (${attempt.remainingAttempts}) محاولات.`
+        : `كلمة المرور غير صحيحة. متبقي (${attempt.remainingAttempts}) محاولات.`
+    });
+  }
+
+  clearServerFailedAttempts(scope, clientIp);
+  const wksPolicy = getEffectiveSecurityPolicy();
+  const now = Date.now();
+  const expiresAt = now + wksPolicy.workshopSessionHours * 60 * 60 * 1000;
+  const token = signStructuredToken('TK_WKS_', {
+    jti: crypto.randomBytes(12).toString('hex'),
+    userId: target.id,
+    shopId: target.shopId,
+    role: target.role,
+    permissions: sanitizeServerStaffPermissions(target.permissions, target.role),
+    email: target.email,
+    name: target.name,
+    isDemo: target.shopId === DEMO_WORKSHOP_ID,
+    iat: now,
+    exp: expiresAt
+  });
+
+  return res.json({
+    success: true,
+    user: sanitizeWorkshopUserOutput(target),
+    token,
+    expiresAt
+  });
+});
+
 app.get('/api/workshops/:workshopId/users', apiRateLimiter(60), (req: Request, res: Response) => {
   const workshopId = sanitizeSecurityText(req.params.workshopId, 64);
   if (workshopId === 'all') {
@@ -4674,7 +4891,7 @@ app.get('/api/workshops/:workshopId/users', apiRateLimiter(60), (req: Request, r
 });
 
 app.post('/api/workshops/users', apiRateLimiter(30), async (req: Request, res: Response) => {
-  const { name, username, password, phone, email, role, shopId, shopName } = req.body || {};
+  const { name, username, password, pin, phone, email, role, jobTitle, permissions, shopId, shopName } = req.body || {};
   const targetShopId = sanitizeSecurityText(shopId, 64);
   if (!targetShopId) {
     return res.status(400).json({ success: false, error: 'معرّف المشغل مطلوب.' });
@@ -4687,12 +4904,14 @@ app.post('/api/workshops/users', apiRateLimiter(30), async (req: Request, res: R
     });
   }
   const validRole: WorkshopRoleKey =
-    role === 'owner' || role === 'tailor' || role === 'receptionist' ? role : 'tailor';
+    role === 'owner' || role === 'tailor' || role === 'receptionist' || role === 'accountant'
+      ? role
+      : 'tailor';
 
   if (!authz.isAdmin && validRole === 'owner') {
     return res.status(403).json({
       success: false,
-      error: 'يمكن لصاحب المشغل إضافة حسابات الخياطين والاستقبال فقط.'
+      error: 'يمكن لصاحب المشغل إضافة حسابات الموظفين (الاستقبال، الخياطين، المحاسبين) فقط.'
     });
   }
 
@@ -4726,13 +4945,22 @@ app.post('/api/workshops/users', apiRateLimiter(30), async (req: Request, res: R
 
   const cleanUsername = typeof username === 'string' ? username.trim().toLowerCase() : '';
   const cleanPass = typeof password === 'string' ? password.trim() : '';
+  const cleanPin = normalizeServerPin(pin);
   const cleanName = sanitizeSecurityText(name, 100);
   if (!cleanName || !cleanUsername || !/^[a-zA-Z0-9_.-]{3,40}$/.test(cleanUsername)) {
-    return res.status(400).json({ success: false, error: 'بيانات المستخدم غير صالحة.' });
+    return res.status(400).json({ success: false, error: 'بيانات المستخدم غير صالحة (اسم المستخدم إنجليزي 3 أحرف على الأقل).' });
   }
-  const passCheck = validatePasswordAgainstPolicy(cleanPass);
-  if (!passCheck.ok) {
-    return res.status(400).json({ success: false, error: passCheck.error });
+  if (!cleanPass && !cleanPin) {
+    return res.status(400).json({ success: false, error: 'يرجى تعيين رمز PIN (4 إلى 6 أرقام) أو كلمة مرور لحساب الموظف.' });
+  }
+  if (cleanPin && !/^\d{4,6}$/.test(cleanPin)) {
+    return res.status(400).json({ success: false, error: 'رمز PIN يجب أن يتكون من 4 إلى 6 أرقام فقط.' });
+  }
+  if (cleanPass) {
+    const passCheck = validatePasswordAgainstPolicy(cleanPass);
+    if (!passCheck.ok) {
+      return res.status(400).json({ success: false, error: passCheck.error });
+    }
   }
 
   if (users.some((u) => u.username.toLowerCase() === cleanUsername)) {
@@ -4740,7 +4968,10 @@ app.post('/api/workshops/users', apiRateLimiter(30), async (req: Request, res: R
   }
 
   const nowIso = new Date().toISOString();
-  const passwordHash = await hashScryptSecretAsync(cleanPass);
+  const passwordHash = cleanPass ? await hashScryptSecretAsync(cleanPass) : undefined;
+  const pinHash = cleanPin ? await hashScryptSecretAsync(cleanPin) : undefined;
+  const sanitizedPerms = sanitizeServerStaffPermissions(permissions, validRole);
+
   const created: ServerWorkshopUser = {
     id: `usr-${crypto.randomUUID()}`,
     name: cleanName,
@@ -4748,11 +4979,14 @@ app.post('/api/workshops/users', apiRateLimiter(30), async (req: Request, res: R
     email: sanitizeSecurityText(email || `${cleanUsername}@tailor.sa`, 120).toLowerCase(),
     phone: sanitizeSecurityText(phone || '', 30),
     role: validRole,
+    jobTitle: sanitizeSecurityText(jobTitle || '', 60),
+    permissions: sanitizedPerms,
     shopId: targetShopId,
     shopName: sanitizeSecurityText(shopName || targetShop?.name || 'مشغل خياطة', 100),
     avatar: '',
     isActive: true,
-    passwordHash,
+    ...(passwordHash ? { passwordHash } : {}),
+    ...(pinHash ? { pinHash } : {}),
     createdAt: nowIso,
     updatedAt: nowIso
   };
@@ -4773,7 +5007,15 @@ app.patch('/api/workshops/users/:userId', apiRateLimiter(30), async (req: Reques
   if (!authz.ok) {
     return res.status(403).json({ success: false, error: 'غير مصرح بتعديل هذا المستخدم' });
   }
-  if (!authz.isAdmin) {
+  const isOwnerUpdatingSelfPinOnly =
+    !authz.isAdmin &&
+    target.id === authz.actor &&
+    target.id === DEMO_WORKSHOP_USER_ID &&
+    typeof req.body?.pin === 'string' &&
+    req.body?.password === undefined &&
+    req.body?.isActive === undefined;
+
+  if (!authz.isAdmin && !isOwnerUpdatingSelfPinOnly) {
     if (target.id === DEMO_WORKSHOP_USER_ID) {
       return res.status(403).json({ success: false, error: 'لا يمكن تعديل حساب المشغل التجريبي.' });
     }
@@ -4785,11 +5027,38 @@ app.patch('/api/workshops/users/:userId', apiRateLimiter(30), async (req: Reques
     }
   }
 
-  const { name, phone, password, isActive, shopName } = req.body || {};
+  const { name, phone, password, pin, clearPin, isActive, shopName, role, jobTitle, permissions } = req.body || {};
   if (typeof name === 'string' && name.trim()) target.name = sanitizeSecurityText(name, 100);
   if (typeof phone === 'string') target.phone = sanitizeSecurityText(phone, 30);
   if (typeof shopName === 'string' && shopName.trim()) target.shopName = sanitizeSecurityText(shopName, 100);
+  if (typeof jobTitle === 'string') target.jobTitle = sanitizeSecurityText(jobTitle, 60);
   if (typeof isActive === 'boolean') target.isActive = isActive;
+
+  if (typeof role === 'string' && target.role !== 'owner') {
+    if (role === 'tailor' || role === 'receptionist' || role === 'accountant') {
+      target.role = role;
+    } else if (authz.isAdmin && role === 'owner') {
+      target.role = 'owner';
+    }
+  }
+
+  if (Array.isArray(permissions) && target.role !== 'owner') {
+    target.permissions = sanitizeServerStaffPermissions(permissions, target.role);
+  }
+
+  if (typeof pin === 'string' && pin.trim()) {
+    const cleanPin = normalizeServerPin(pin);
+    if (!/^\d{4,6}$/.test(cleanPin)) {
+      return res.status(400).json({ success: false, error: 'رمز PIN يجب أن يتكون من 4 إلى 6 أرقام فقط.' });
+    }
+    target.pinHash = await hashScryptSecretAsync(cleanPin);
+    if (target.id !== authz.actor) {
+      target.passwordChangedAt = Date.now();
+    }
+  } else if (clearPin === true && target.passwordHash) {
+    delete target.pinHash;
+  }
+
   if (typeof password === 'string' && password.trim()) {
     const passCheck = validatePasswordAgainstPolicy(password.trim());
     if (!passCheck.ok) {
@@ -5650,7 +5919,9 @@ app.post('/api/admin/vault/restore', apiRateLimiter(20), requireAdminRole('ADMIN
     }
 
     const validRole: WorkshopRoleKey =
-      u.role === 'owner' || u.role === 'tailor' || u.role === 'receptionist' ? u.role : 'tailor';
+      u.role === 'owner' || u.role === 'tailor' || u.role === 'receptionist' || u.role === 'accountant'
+        ? u.role
+        : 'tailor';
     const incomingHash =
       typeof u.passwordHash === 'string' && SCRYPT_HASH_REGEX.test(u.passwordHash.trim())
         ? u.passwordHash.trim()

@@ -394,7 +394,13 @@ const NecktiePreviewSVGComponent: React.FC<NecktiePreviewSVGProps> = ({
               <stop offset="100%" stopColor="#000000" stopOpacity="0.16" />
             </linearGradient>
 
-            {/* Pattern overlay: Striped */}
+            {/* Micro Silk Twill Rib Weave (gives even solid silk ties tactile depth) */}
+            <pattern id={`${uid}-twill`} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="5" stroke="rgba(255,255,255,0.085)" strokeWidth="0.7" />
+              <line x1="2.5" y1="0" x2="2.5" y2="5" stroke="rgba(0,0,0,0.075)" strokeWidth="0.6" />
+            </pattern>
+
+            {/* Pattern overlay: Striped (Regimental woven reppe) */}
             <pattern
               id={`${uid}-pat-striped`}
               width="20"
@@ -403,13 +409,17 @@ const NecktiePreviewSVGComponent: React.FC<NecktiePreviewSVGProps> = ({
               patternTransform="rotate(38)"
             >
               <line x1="0" y1="0" x2="0" y2="20" stroke={palette.patternLight} strokeWidth="5.2" />
-              <line x1="9" y1="0" x2="9" y2="20" stroke={palette.patternGold} strokeWidth="1.6" />
+              <line x1="3.4" y1="0" x2="3.4" y2="20" stroke="rgba(255,255,255,0.16)" strokeWidth="0.65" />
+              <line x1="9" y1="0" x2="9" y2="20" stroke={palette.patternGold} strokeWidth="1.7" />
+              <line x1="12.5" y1="0" x2="12.5" y2="20" stroke={palette.patternLight} strokeWidth="0.85" opacity="0.75" />
             </pattern>
 
             {/* Pattern overlay: Dotted */}
             <pattern id={`${uid}-pat-dotted`} width="14" height="14" patternUnits="userSpaceOnUse">
               <circle cx="4" cy="4" r="1.45" fill={palette.patternLight} />
+              <circle cx="3.6" cy="3.6" r="0.45" fill="rgba(255,255,255,0.45)" />
               <circle cx="11" cy="11" r="1.45" fill={palette.patternLight} />
+              <circle cx="10.6" cy="10.6" r="0.45" fill="rgba(255,255,255,0.45)" />
             </pattern>
 
             {/* Pattern overlay: Plaid */}
@@ -422,21 +432,30 @@ const NecktiePreviewSVGComponent: React.FC<NecktiePreviewSVGProps> = ({
             >
               <line x1="0" y1="6" x2="22" y2="6" stroke={palette.patternLight} strokeWidth="2.4" />
               <line x1="6" y1="0" x2="6" y2="22" stroke={palette.patternLight} strokeWidth="2.4" />
-              <line x1="16" y1="0" x2="16" y2="22" stroke={palette.patternGold} strokeWidth="1.2" />
-              <line x1="0" y1="16" x2="22" y2="16" stroke={palette.patternGold} strokeWidth="1.2" />
+              <line x1="16" y1="0" x2="16" y2="22" stroke={palette.patternGold} strokeWidth="1.25" />
+              <line x1="0" y1="16" x2="22" y2="16" stroke={palette.patternGold} strokeWidth="1.25" />
+              <circle cx="16" cy="16" r="0.9" fill="rgba(255,255,255,0.22)" />
             </pattern>
 
-            {/* Pattern overlay: Paisley / Jacquard */}
-            <pattern id={`${uid}-pat-paisley`} width="20" height="20" patternUnits="userSpaceOnUse">
+            {/* Pattern overlay: Paisley / Jacquard Filigree */}
+            <pattern id={`${uid}-pat-paisley`} width="22" height="22" patternUnits="userSpaceOnUse">
               <path
-                d="M10 3 C13 3, 15 6, 13.5 9.5 C12.3 12.2, 8.5 13, 7 10.5 C5.8 8.5, 7 5.5, 9 4.5"
+                d="M11 3 C14.5 3, 16.5 6.2, 14.8 10 C13.3 13, 9 14, 7.2 11.2 C5.8 9, 7.2 5.6, 9.6 4.4 C11 3.7, 12.6 4.4, 12.8 6"
                 fill="none"
                 stroke={palette.patternGold}
                 strokeWidth="1.25"
                 strokeLinecap="round"
               />
-              <circle cx="10" cy="8.5" r="1.3" fill={palette.patternLight} />
-              <circle cx="3" cy="17" r="0.9" fill={palette.patternLight} />
+              <path
+                d="M10.2 6.8 C11.8 6.8, 12.5 8.2, 11.6 9.6 C10.8 10.8, 9.2 10.8, 8.8 9.4"
+                fill="none"
+                stroke={palette.patternLight}
+                strokeWidth="0.85"
+                strokeLinecap="round"
+              />
+              <circle cx="10.4" cy="8.5" r="1.15" fill={palette.patternLight} />
+              <circle cx="3.2" cy="17.5" r="0.95" fill={palette.patternGold} />
+              <circle cx="18.2" cy="18.2" r="0.7" fill={palette.patternLight} />
             </pattern>
 
             {/* Pattern overlay: Knitted weave */}
@@ -444,14 +463,14 @@ const NecktiePreviewSVGComponent: React.FC<NecktiePreviewSVGProps> = ({
               <path
                 d="M0 3 L4 0 L8 3 M0 6 L4 3 L8 6"
                 fill="none"
-                stroke="rgba(255,255,255,0.18)"
-                strokeWidth="0.9"
+                stroke="rgba(255,255,255,0.2)"
+                strokeWidth="0.95"
               />
               <path
                 d="M0 3 L4 6 L8 3"
                 fill="none"
-                stroke="rgba(0,0,0,0.22)"
-                strokeWidth="0.8"
+                stroke="rgba(0,0,0,0.24)"
+                strokeWidth="0.85"
               />
             </pattern>
 
@@ -474,11 +493,19 @@ const NecktiePreviewSVGComponent: React.FC<NecktiePreviewSVGProps> = ({
                 stroke="#DFD8CA"
                 strokeWidth="1.2"
               />
-              {/* Shirt front placket */}
+              {/* Shirt front placket with twin-needle topstitching & 4-hole pearl buttons */}
               <rect x={cx - 8} y={collarCenterY + 18} width="16" height="236" fill="#F2EDE2" stroke="#E2DACB" strokeWidth="0.8" />
-              <circle cx={cx} cy={collarCenterY + 125} r="2.8" fill="#E6DEC9" stroke="#C5BBA5" strokeWidth="0.8" />
-              <circle cx={cx} cy={collarCenterY + 178} r="2.8" fill="#E6DEC9" stroke="#C5BBA5" strokeWidth="0.8" />
-              <circle cx={cx} cy={collarCenterY + 230} r="2.8" fill="#E6DEC9" stroke="#C5BBA5" strokeWidth="0.8" />
+              <line x1={cx - 6} y1={collarCenterY + 20} x2={cx - 6} y2={collarCenterY + 250} stroke="#D8CEBC" strokeWidth="0.55" strokeDasharray="1.8 1.5" />
+              <line x1={cx + 6} y1={collarCenterY + 20} x2={cx + 6} y2={collarCenterY + 250} stroke="#D8CEBC" strokeWidth="0.55" strokeDasharray="1.8 1.5" />
+              {[125, 178, 230].map((offsetY) => (
+                <g key={offsetY}>
+                  <circle cx={cx} cy={collarCenterY + offsetY + 0.5} r="3" fill="rgba(30,43,51,0.12)" />
+                  <circle cx={cx} cy={collarCenterY + offsetY} r="2.9" fill="#FAF6EC" stroke="#C5BBA5" strokeWidth="0.8" />
+                  <circle cx={cx} cy={collarCenterY + offsetY} r="1.9" fill="none" stroke="#E5DEC9" strokeWidth="0.45" />
+                  <line x1={cx - 0.75} y1={collarCenterY + offsetY - 0.75} x2={cx + 0.75} y2={collarCenterY + offsetY + 0.75} stroke="#A89D86" strokeWidth="0.45" />
+                  <line x1={cx + 0.75} y1={collarCenterY + offsetY - 0.75} x2={cx - 0.75} y2={collarCenterY + offsetY + 0.75} stroke="#A89D86" strokeWidth="0.45" />
+                </g>
+              ))}
 
               {/* Shirt collar band under tie */}
               <path
@@ -486,6 +513,16 @@ const NecktiePreviewSVGComponent: React.FC<NecktiePreviewSVGProps> = ({
                 fill="#EAE4D7"
                 stroke="#D4CBB8"
                 strokeWidth="1"
+              />
+
+              {/* Soft cast shadow underneath spread collar leaves */}
+              <path
+                d={`M 90 ${collarCenterY - 11} L ${cx - 12} ${collarCenterY + 7} L 84 ${collarCenterY + 47} L 62 ${collarCenterY + 15} Z`}
+                fill="rgba(30,43,51,0.09)"
+              />
+              <path
+                d={`M 190 ${collarCenterY - 11} L ${cx + 12} ${collarCenterY + 7} L 196 ${collarCenterY + 47} L 218 ${collarCenterY + 15} Z`}
+                fill="rgba(30,43,51,0.09)"
               />
 
               {/* Left & Right Collar Leaves */}
@@ -664,13 +701,32 @@ const NecktiePreviewSVGComponent: React.FC<NecktiePreviewSVGProps> = ({
                 />
               )}
 
+              {/* Fine Silk Twill Micro-Weave on Main Blade */}
+              {!isKnittedMaterial && (
+                <path d={bladePath} fill={`url(#${uid}-twill)`} opacity="0.85" />
+              )}
+
               {/* Satin / Material Specular Overlay */}
               <path d={bladePath} fill={`url(#${uid}-sheen)`} />
 
-              {/* Center subtle fold highlight & tailored tip stitch */}
+              {/* Hand-Rolled Edge Piping Catchlight + Center Fold Highlight */}
               <path
-                d={`M ${cx} ${geometry.knotY1 + 8} L ${cx} ${geometry.bladeBottomY - 8}`}
-                stroke="rgba(255,255,255,0.14)"
+                d={`M ${cx - geometry.bladeTopW / 2 + 1.6} ${geometry.knotY1 + 4} L ${cx - geometry.bladeMaxW / 2 + 1.8} ${geometry.bladeBottomY - 2}`}
+                fill="none"
+                stroke="rgba(255,255,255,0.2)"
+                strokeWidth="0.85"
+                strokeLinecap="round"
+              />
+              <path
+                d={`M ${cx + geometry.bladeTopW / 2 - 1.6} ${geometry.knotY1 + 4} L ${cx + geometry.bladeMaxW / 2 - 1.8} ${geometry.bladeBottomY - 2}`}
+                fill="none"
+                stroke="rgba(0,0,0,0.2)"
+                strokeWidth="0.9"
+                strokeLinecap="round"
+              />
+              <path
+                d={`M ${cx} ${geometry.knotY1 + 14} L ${cx} ${geometry.bladeBottomY - 8}`}
+                stroke="rgba(255,255,255,0.16)"
                 strokeWidth="1.2"
                 strokeLinecap="round"
               />
@@ -679,9 +735,9 @@ const NecktiePreviewSVGComponent: React.FC<NecktiePreviewSVGProps> = ({
               <path
                 d={`M ${cx - geometry.knotBottomW / 2 - 1} ${geometry.knotY1}
                     L ${cx + geometry.knotBottomW / 2 + 1} ${geometry.knotY1}
-                    L ${cx + geometry.knotBottomW / 2 + 3} ${geometry.knotY1 + 10}
-                    Q ${cx} ${geometry.knotY1 + 14} ${cx - geometry.knotBottomW / 2 - 3} ${geometry.knotY1 + 10} Z`}
-                fill="rgba(0,0,0,0.25)"
+                    L ${cx + geometry.knotBottomW / 2 + 3.5} ${geometry.knotY1 + 11}
+                    Q ${cx} ${geometry.knotY1 + 16} ${cx - geometry.knotBottomW / 2 - 3.5} ${geometry.knotY1 + 11} Z`}
+                fill="rgba(0,0,0,0.28)"
               />
 
               {/* Neck Strap passing under collar */}
@@ -711,18 +767,38 @@ const NecktiePreviewSVGComponent: React.FC<NecktiePreviewSVGProps> = ({
                   })`}
                 />
               )}
+              {!isKnittedMaterial && (
+                <path d={knotPath} fill={`url(#${uid}-twill)`} opacity="0.85" />
+              )}
               <path d={knotPath} fill={`url(#${uid}-sheen)`} />
-
-              {/* Signature Dimple directly below the knot */}
+              {/* Subtle Windsor Knot Horizontal Pinch Highlight */}
               <path
-                d={`M ${cx} ${geometry.knotY1 - 2} L ${cx} ${geometry.knotY1 + 16}`}
-                stroke="rgba(0,0,0,0.42)"
-                strokeWidth="2.4"
+                d={`M ${cx - geometry.knotTopW / 2 + 3} ${geometry.knotY0 + 4.5} Q ${cx} ${geometry.knotY0 + 1.5} ${cx + geometry.knotTopW / 2 - 3} ${geometry.knotY0 + 4.5}`}
+                fill="none"
+                stroke="rgba(255,255,255,0.22)"
+                strokeWidth="0.95"
+                strokeLinecap="round"
+              />
+
+              {/* Signature Sculpted 3D Dimple & Flanking Silk Ridges below Knot */}
+              <path
+                d={`M ${cx} ${geometry.knotY1 - 2.5} C ${cx - 0.6} ${geometry.knotY1 + 5}, ${cx} ${geometry.knotY1 + 12}, ${cx} ${geometry.knotY1 + 19}`}
+                fill="none"
+                stroke="rgba(0,0,0,0.48)"
+                strokeWidth="2.8"
                 strokeLinecap="round"
               />
               <path
-                d={`M ${cx - 2.6} ${geometry.knotY1 + 1} L ${cx - 1.4} ${geometry.knotY1 + 15}`}
-                stroke="rgba(255,255,255,0.22)"
+                d={`M ${cx - 3.2} ${geometry.knotY1 + 1.5} Q ${cx - 2.2} ${geometry.knotY1 + 9}, ${cx - 1.6} ${geometry.knotY1 + 18}`}
+                fill="none"
+                stroke="rgba(255,255,255,0.32)"
+                strokeWidth="1.25"
+                strokeLinecap="round"
+              />
+              <path
+                d={`M ${cx + 3.2} ${geometry.knotY1 + 1.5} Q ${cx + 2.2} ${geometry.knotY1 + 9}, ${cx + 1.6} ${geometry.knotY1 + 18}`}
+                fill="none"
+                stroke="rgba(255,255,255,0.2)"
                 strokeWidth="1"
                 strokeLinecap="round"
               />

@@ -33,6 +33,8 @@ import {
   FileText,
   History,
   GraduationCap,
+  KeyRound,
+  ShieldCheck,
 } from 'lucide-react';
 import { AppTab, TailorShop, User } from '../types';
 import { GhorzahEmblem, GhorzahAiMark } from './AppLogo';
@@ -51,6 +53,11 @@ import { playAtelierSound } from '../utils/atelierAudio';
 import { dispatchAtelierBurst } from '../utils/transitionLogic';
 import { GhurzahAlertBadge } from './ui/DesignSystem';
 import { toast } from './ui/ToastNotification';
+import {
+  canUserAccessTab,
+  getRoleArabicLabel,
+  hasStaffPermission,
+} from '../utils/staffPermissions';
 import atelierHeroBgImg from '../assets/images/ghurza_petrol_atelier_hero_1798299651870.jpg';
 
 export interface SidebarDrawerProps {
@@ -85,6 +92,8 @@ export interface SidebarDrawerProps {
   branchesCount?: number;
   activeBranchName?: string;
   onOpenBranchManager?: () => void;
+  onOpenStaffSwitch?: () => void;
+  onOpenStaffManagement?: () => void;
 }
 
 interface DrawerNavItem {
@@ -137,6 +146,8 @@ const SidebarDrawerComponent: React.FC<SidebarDrawerProps> = ({
   branchesCount = 1,
   activeBranchName,
   onOpenBranchManager,
+  onOpenStaffSwitch,
+  onOpenStaffManagement,
 }) => {
   const [shouldRender, setShouldRender] = useState(isOpen);
   const [isVisible, setIsVisible] = useState(false);
@@ -185,7 +196,7 @@ const SidebarDrawerComponent: React.FC<SidebarDrawerProps> = ({
     clearInlineDragStyles();
     const timer = window.setTimeout(() => {
       setShouldRender(false);
-    }, 220);
+    }, 270);
     return () => window.clearTimeout(timer);
   }, [isOpen, clearInlineDragStyles]);
 
@@ -323,14 +334,9 @@ const SidebarDrawerComponent: React.FC<SidebarDrawerProps> = ({
   const whatsappEnabled = isShopFeatureEnabled(shop, 'whatsappAlerts');
   const customizerEnabled = isShopFeatureEnabled(shop, 'thobeCustomizer');
 
-  const roleLabel =
-    currentUser?.role === 'owner'
-      ? 'مدير المشغل'
-      : currentUser?.role === 'receptionist'
-      ? 'موظف استقبال'
-      : currentUser?.role === 'tailor'
-      ? 'خياط'
-      : 'حساب ضيف';
+  const roleLabel = currentUser
+    ? currentUser.jobTitle || getRoleArabicLabel(currentUser.role)
+    : 'حساب ضيف';
 
   const triggerTab = (tab: AppTab) => {
     onSelectTab(tab);
@@ -344,7 +350,11 @@ const SidebarDrawerComponent: React.FC<SidebarDrawerProps> = ({
     }
   };
 
-  const coreItems: DrawerNavItem[] = [
+  const canCreateOrders = hasStaffPermission(currentUser, 'orders.create');
+  const canUsePos = hasStaffPermission(currentUser, 'finance.payments');
+  const canManageSettings = hasStaffPermission(currentUser, 'settings.view');
+
+  const rawCoreItems: DrawerNavItem[] = [
     {
       id: 'dashboard',
       tabId: 'dashboard',
@@ -392,8 +402,9 @@ const SidebarDrawerComponent: React.FC<SidebarDrawerProps> = ({
       icon: Wallet,
     },
   ];
+  const coreItems = rawCoreItems.filter((item) => !item.tabId || canUserAccessTab(currentUser, item.tabId));
 
-  const tailoringItems: DrawerNavItem[] = [
+  const rawTailoringItems: DrawerNavItem[] = [
     {
       id: 'graduation',
       tabId: 'graduation',
@@ -426,7 +437,7 @@ const SidebarDrawerComponent: React.FC<SidebarDrawerProps> = ({
           },
         ]
       : []),
-    ...(onOpenFamilyGroups
+    ...(onOpenFamilyGroups && canCreateOrders
       ? [
           {
             id: 'family-groups',
@@ -439,7 +450,7 @@ const SidebarDrawerComponent: React.FC<SidebarDrawerProps> = ({
           },
         ]
       : []),
-    ...(onOpenCustomerDisplay
+    ...(onOpenCustomerDisplay && (canCreateOrders || hasStaffPermission(currentUser, 'customizer.use'))
       ? [
           {
             id: 'customer-display',
@@ -458,8 +469,21 @@ const SidebarDrawerComponent: React.FC<SidebarDrawerProps> = ({
       icon: RotateCcw,
     },
   ];
+  const tailoringItems = rawTailoringItems.filter((item) => !item.tabId || canUserAccessTab(currentUser, item.tabId));
 
-  const managementItems: DrawerNavItem[] = [
+  const rawManagementItems: DrawerNavItem[] = [
+    ...(currentUser?.role === 'owner' && onOpenStaffManagement
+      ? [
+          {
+            id: 'staff-management',
+            label: 'الموظفون والصلاحيات',
+            description: 'إضافة موظفين وتعيين رمز PIN وصلاحيات كل حساب',
+            icon: ShieldCheck,
+            accent: 'luxury' as const,
+            onClick: () => triggerAction(onOpenStaffManagement),
+          },
+        ]
+      : []),
     {
       id: 'reports',
       tabId: 'reports',
@@ -474,7 +498,7 @@ const SidebarDrawerComponent: React.FC<SidebarDrawerProps> = ({
       description: 'أحدث العمليات والتعديلات',
       icon: History,
     },
-    ...(onOpenDeliveryAlerts
+    ...(onOpenDeliveryAlerts && canUserAccessTab(currentUser, 'orders')
       ? [
           {
             id: 'delivery-alerts',
@@ -487,7 +511,7 @@ const SidebarDrawerComponent: React.FC<SidebarDrawerProps> = ({
           },
         ]
       : []),
-    ...(whatsappEnabled && onOpenPendingWhatsApp
+    ...(whatsappEnabled && onOpenPendingWhatsApp && (canCreateOrders || hasStaffPermission(currentUser, 'clients.manage'))
       ? [
           {
             id: 'whatsapp-outbox',
@@ -507,14 +531,18 @@ const SidebarDrawerComponent: React.FC<SidebarDrawerProps> = ({
       description: 'المظهر والعملة ووحدة القياس والنسخ',
       icon: Settings,
     },
-    {
-      id: 'shop-profile',
-      label: 'بيانات المشغل والشعار',
-      description: 'الاسم والعنوان وترويسة الفاتورة',
-      icon: Building2,
-      onClick: () => triggerAction(onOpenShopProfile),
-    },
-    ...(onOpenBranchManager
+    ...(canManageSettings
+      ? [
+          {
+            id: 'shop-profile',
+            label: 'بيانات المشغل والشعار',
+            description: 'الاسم والعنوان وترويسة الفاتورة',
+            icon: Building2,
+            onClick: () => triggerAction(onOpenShopProfile),
+          },
+        ]
+      : []),
+    ...(onOpenBranchManager && currentUser?.role === 'owner'
       ? [
           {
             id: 'branch-manager',
@@ -554,12 +582,13 @@ const SidebarDrawerComponent: React.FC<SidebarDrawerProps> = ({
         ]
       : []),
   ];
+  const managementItems = rawManagementItems.filter((item) => !item.tabId || canUserAccessTab(currentUser, item.tabId));
 
   const managementAlertTotal = (deliveryAlertCount || 0) + (pendingWhatsAppCount || 0);
   const tailoringAlertTotal = familyGroupsCount > 0 ? familyGroupsCount : 0;
 
   const quickTools = [
-    ...(onOpenQuickPos
+    ...(onOpenQuickPos && canUsePos
       ? [
           {
             id: 'quick-pos',
@@ -617,9 +646,18 @@ const SidebarDrawerComponent: React.FC<SidebarDrawerProps> = ({
         style={staggerStyle}
         onMouseEnter={() => {
           if (item.tabId) preloadTabChunk(item.tabId);
+          else if (item.id === 'staff-management') preloadModal('staffManagement');
+          else if (item.id === 'staff-switch') preloadModal('staffPinSwitch');
+        }}
+        onPointerDown={() => {
+          if (item.tabId) preloadTabChunk(item.tabId);
+          else if (item.id === 'staff-management') preloadModal('staffManagement');
+          else if (item.id === 'staff-switch') preloadModal('staffPinSwitch');
         }}
         onFocus={() => {
           if (item.tabId) preloadTabChunk(item.tabId);
+          else if (item.id === 'staff-management') preloadModal('staffManagement');
+          else if (item.id === 'staff-switch') preloadModal('staffPinSwitch');
         }}
         onClick={(e) => {
           playAtelierSound(item.accent === 'luxury' ? 'threadSnap' : 'softTap');
@@ -639,18 +677,18 @@ const SidebarDrawerComponent: React.FC<SidebarDrawerProps> = ({
           }
         }}
         aria-current={isActive ? 'page' : undefined}
-        className={`group/btn relative overflow-hidden w-full flex items-center justify-between gap-2.5 px-3 rounded-xl text-right transition-[background-color,border-color,color,transform,opacity,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none cursor-pointer active:scale-[0.985] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C] ${
+        className={`group/btn relative overflow-hidden w-full flex items-center justify-between gap-2.5 px-3 rounded-xl text-right transition-[background-color,border-color,color,transform,opacity,box-shadow] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none cursor-pointer active:scale-[0.985] motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C] ${
           staggerIndex !== undefined
             ? isVisible
               ? 'opacity-100 translate-x-0'
-              : 'opacity-0 translate-x-3'
+              : 'opacity-0 translate-x-2'
             : ''
         } ${
           compact ? 'min-h-[44px] py-1.5' : 'min-h-[46px] py-2'
         } ${
           isActive
             ? 'bg-gradient-to-l from-[#2A535C] via-[#1F3E47] to-[#162C34] text-[#FFFCF5] border border-[#F0A85E]/78 shadow-[inset_0_1px_0_rgba(255,248,228,0.28),0_8px_18px_-8px_rgba(12,22,28,0.58)] atelier-btn-highlight'
-            : 'bg-transparent hover:bg-[#FFFEFB] dark:hover:bg-[#244951]/90 text-[#1E2B33] dark:text-[#C5D2D8] border border-transparent hover:border-[#DECDA6] dark:hover:border-[#345E67] hover:-translate-x-0.5 hover:shadow-[0_6px_16px_-10px_rgba(20,30,38,0.18)]'
+            : 'bg-transparent hover:bg-[#FFFEFB] dark:hover:bg-[#244951]/90 text-[#1E2B33] dark:text-[#C5D2D8] border border-transparent hover:border-[#DECDA6] dark:hover:border-[#345E67] hover:shadow-[0_6px_16px_-10px_rgba(20,30,38,0.16)]'
         }`}
       >
         {isActive ? (
@@ -733,7 +771,7 @@ const SidebarDrawerComponent: React.FC<SidebarDrawerProps> = ({
         ref={backdropRef}
         onClick={isOpen ? onClose : undefined}
         aria-hidden="true"
-        className={`fixed inset-0 bg-[#0D1921]/72 dark:bg-[#091218]/84 md:bg-[#0D1921]/64 md:dark:bg-[#091218]/78 md:backdrop-blur-[5px] transition-opacity duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
+        className={`fixed inset-0 bg-[#0D1921]/72 dark:bg-[#091218]/84 md:bg-[#0D1921]/64 md:dark:bg-[#091218]/78 md:backdrop-blur-[5px] transition-opacity duration-[250ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
           isVisible ? 'opacity-100' : 'opacity-0'
         }`}
       />
@@ -747,7 +785,7 @@ const SidebarDrawerComponent: React.FC<SidebarDrawerProps> = ({
         onTouchEnd={handleTouchEnd}
         onTouchCancel={handleTouchEnd}
         onClick={(e) => e.stopPropagation()}
-        className={`relative z-10 h-[100dvh] max-h-[100dvh] w-[86vw] max-w-[336px] sm:w-[356px] sm:max-w-[372px] bg-gradient-to-b from-[#FDF7EA] to-[#F5E9D0] dark:from-[#1B2D35] dark:to-[#132128] text-[#1E2B33] dark:text-[#F2F4F5] border-l border-[#D1BC8E] dark:border-[#345E67] atelier-modal-elevation flex flex-col overflow-hidden transition-transform duration-[260ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none will-change-transform ${
+        className={`relative z-10 h-[100dvh] max-h-[100dvh] w-[86vw] max-w-[336px] sm:w-[356px] sm:max-w-[372px] bg-gradient-to-b from-[#FDF7EA] to-[#F5E9D0] dark:from-[#1B2D35] dark:to-[#132128] text-[#1E2B33] dark:text-[#F2F4F5] border-l border-[#D1BC8E] dark:border-[#345E67] atelier-modal-elevation flex flex-col overflow-hidden transition-transform duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none will-change-transform ${
           isVisible ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
@@ -807,9 +845,9 @@ const SidebarDrawerComponent: React.FC<SidebarDrawerProps> = ({
         </div>
 
         {/* Luxury Action Zone (Primary CTA + Compact 3-Tool Strip) */}
-        {!isSuspended && (onOpenNewOrder || quickTools.length > 0) && (
+        {!isSuspended && ((onOpenNewOrder && canCreateOrders) || quickTools.length > 0) && (
           <div className="shrink-0 px-4 pt-3.5 pb-2.5 space-y-2.5 border-b border-[#DECDA6] dark:border-[#345E67] bg-[#FFFCF5]/90 dark:bg-[#244951]/85">
-            {onOpenNewOrder && (
+            {onOpenNewOrder && canCreateOrders && (
               <button
                 type="button"
                 id="sidebar-btn-new-order"
@@ -851,11 +889,20 @@ const SidebarDrawerComponent: React.FC<SidebarDrawerProps> = ({
                       id={`sidebar-nav-item-${tool.id}`}
                       type="button"
                       title={tool.title}
+                      onMouseEnter={() => {
+                        if (tool.id === 'smart-assistant') preloadModal('smartAssistant');
+                      }}
+                      onPointerDown={() => {
+                        if (tool.id === 'smart-assistant') preloadModal('smartAssistant');
+                      }}
+                      onFocus={() => {
+                        if (tool.id === 'smart-assistant') preloadModal('smartAssistant');
+                      }}
                       onClick={() => {
                         playAtelierSound(tool.accent === 'gold' ? 'threadSnap' : 'softTap');
                         tool.onClick();
                       }}
-                      className={`group/btn atelier-btn-parchment relative overflow-hidden min-w-0 min-h-[44px] px-1.5 sm:px-2 py-1.5 rounded-xl flex items-center justify-center gap-1 text-xs font-extrabold transition-all duration-150 cursor-pointer active:scale-[0.97] ${
+                      className={`group/btn atelier-btn-parchment relative overflow-hidden min-w-0 min-h-[44px] px-1.5 sm:px-2 py-1.5 rounded-xl flex items-center justify-center gap-1 text-xs font-extrabold transition-[transform,background-color,border-color,color,box-shadow] duration-150 cursor-pointer active:scale-[0.97] ${
                         tool.accent === 'gold'
                           ? 'bg-gradient-to-b from-[#FFFCF5] to-[#F5DCBB]/55 hover:from-[#FFFFFF] hover:to-[#F5DCBB]/85 text-[#A65C1B] border border-[#E08A3C]/65 dark:from-[#264B53] dark:to-[#244951] dark:hover:from-[#264B53] dark:hover:to-[#264B53] dark:text-[#F0A85E] dark:border-[#E08A3C]/55'
                           : 'bg-gradient-to-b from-[#FFFCF5] to-[#F0E2C6]/75 hover:from-[#FFFFFF] hover:to-[#F0E2C6] text-[#1E2B33] border border-[#DECDA6] dark:from-[#264B53] dark:to-[#244951] dark:hover:from-[#264B53] dark:hover:to-[#264B53] dark:text-[#F2F4F5] dark:border-[#345E67]'
@@ -889,64 +936,70 @@ const SidebarDrawerComponent: React.FC<SidebarDrawerProps> = ({
           ) : (
             <>
               {/* 1. Core Primary Routes (Always Visible, Crisp 1-Line Luxury Rows) */}
-              <div className="space-y-1">
-                <div className="px-2 pb-1 text-xs font-black text-[#A65C1B] dark:text-[#F0A85E]/90 flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rotate-45 bg-[#E08A3C] dark:bg-[#F0A85E] shrink-0" aria-hidden="true" />
-                  <span>التنقل الأساسي</span>
-                </div>
+              {coreItems.length > 0 && (
                 <div className="space-y-1">
-                  {coreItems.map((item, idx) => renderNavRow(item, false, idx))}
+                  <div className="px-2 pb-1 text-xs font-black text-[#A65C1B] dark:text-[#F0A85E]/90 flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rotate-45 bg-[#E08A3C] dark:bg-[#F0A85E] shrink-0" aria-hidden="true" />
+                    <span>التنقل الأساسي</span>
+                  </div>
+                  <div className="space-y-1">
+                    {coreItems.map((item, idx) => renderNavRow(item, false, idx))}
+                  </div>
                 </div>
-              </div>
+              )}
 
-              <AtelierOrnamentalDivider className="opacity-70" />
+              {coreItems.length > 0 && (tailoringItems.length > 0 || managementItems.length > 0) && (
+                <AtelierOrnamentalDivider className="opacity-70" />
+              )}
 
               {/* 2. Collapsible Secondary Groups */}
               <div className="space-y-2">
                 {/* Group A: Tailoring & Operations */}
-                <div className="border-t border-[#DECDA6]/75 dark:border-[#345E67]/75 pt-1.5">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setExpandedGroup((prev) => (prev === 'tailoring' ? null : 'tailoring'))
-                    }
-                    aria-expanded={expandedGroup === 'tailoring'}
-                    className="w-full min-h-[44px] px-3 py-2 rounded-xl flex items-center justify-between gap-2 text-right cursor-pointer hover:bg-[#FFFCF5] dark:hover:bg-[#264B53] transition-colors"
-                  >
-                    <span className="flex items-center gap-3 min-w-0">
-                      <span className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-[#FFFCF5] dark:bg-[#244951] text-[#1E2B33] dark:text-[#F0A85E] border border-[#DECDA6] dark:border-[#345E67]">
-                        <Scissors className="w-4 h-4 shrink-0" />
+                {tailoringItems.length > 0 && (
+                  <div className="border-t border-[#DECDA6]/75 dark:border-[#345E67]/75 pt-1.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpandedGroup((prev) => (prev === 'tailoring' ? null : 'tailoring'))
+                      }
+                      aria-expanded={expandedGroup === 'tailoring'}
+                      className="w-full min-h-[44px] px-3 py-2 rounded-xl flex items-center justify-between gap-2 text-right cursor-pointer hover:bg-[#FFFCF5] dark:hover:bg-[#264B53] transition-colors"
+                    >
+                      <span className="flex items-center gap-3 min-w-0">
+                        <span className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-[#FFFCF5] dark:bg-[#244951] text-[#1E2B33] dark:text-[#F0A85E] border border-[#DECDA6] dark:border-[#345E67]">
+                          <Scissors className="w-4 h-4 shrink-0" />
+                        </span>
+                        <span className="text-[13px] font-bold text-[#1E2B33] dark:text-[#F2F4F5] truncate">
+                          التفصيل والتشغيل
+                        </span>
                       </span>
-                      <span className="text-[13px] font-bold text-[#1E2B33] dark:text-[#F2F4F5] truncate">
-                        التفصيل والتشغيل
+                      <span className="flex items-center gap-2 shrink-0">
+                        {tailoringAlertTotal > 0 && expandedGroup !== 'tailoring' && (
+                          <GhurzahAlertBadge count={tailoringAlertTotal} tone="amber" />
+                        )}
+                        <ChevronDown
+                          className={`w-4 h-4 text-[#6F6046] dark:text-[#A9B7C0] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                            expandedGroup === 'tailoring' ? 'rotate-180' : ''
+                          }`}
+                        />
                       </span>
-                    </span>
-                    <span className="flex items-center gap-2 shrink-0">
-                      {tailoringAlertTotal > 0 && expandedGroup !== 'tailoring' && (
-                        <GhurzahAlertBadge count={tailoringAlertTotal} tone="amber" />
-                      )}
-                      <ChevronDown
-                        className={`w-4 h-4 text-[#6F6046] dark:text-[#A9B7C0] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                          expandedGroup === 'tailoring' ? 'rotate-180' : ''
-                        }`}
-                      />
-                    </span>
-                  </button>
-                  <div
-                    aria-hidden={expandedGroup !== 'tailoring'}
-                    className={`grid transition-[grid-template-rows,opacity,visibility] duration-[230ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-                      expandedGroup === 'tailoring'
-                        ? 'grid-rows-[1fr] opacity-100 visible'
-                        : 'grid-rows-[0fr] opacity-0 invisible pointer-events-none'
-                    }`}
-                  >
-                    <div className="overflow-hidden">
-                      <div className="pr-3 pb-1.5 pt-1 space-y-0.5 border-r border-[#DECDA6]/70 dark:border-[#345E67]/70 mr-6">
-                        {tailoringItems.map((item) => renderNavRow(item, true))}
+                    </button>
+                    <div
+                      aria-hidden={expandedGroup !== 'tailoring'}
+                      className={`grid transition-[grid-template-rows,opacity,visibility] duration-[230ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                        expandedGroup === 'tailoring'
+                          ? 'grid-rows-[1fr] opacity-100 visible'
+                          : 'grid-rows-[0fr] opacity-0 invisible pointer-events-none'
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <div className="pr-3 pb-1.5 pt-1 space-y-0.5 border-r border-[#DECDA6]/70 dark:border-[#345E67]/70 mr-6">
+                          {tailoringItems.map((item) => renderNavRow(item, true))}
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
+                )}
 
                 {/* Group B: Reports, Alerts & Settings */}
                 <div className="border-t border-[#DECDA6]/75 dark:border-[#345E67]/75 pt-1.5">
@@ -1051,7 +1104,18 @@ const SidebarDrawerComponent: React.FC<SidebarDrawerProps> = ({
           </div>
 
           {currentUser ? (
-            <div className="flex justify-end pt-0.5">
+            <div className="flex items-center justify-between gap-2 pt-0.5">
+              {onOpenStaffSwitch && !isSuspended && (
+                <button
+                  type="button"
+                  id="sidebar-btn-switch-staff"
+                  onClick={() => triggerAction(onOpenStaffSwitch)}
+                  className="flex-1 min-h-[42px] px-3 py-1.5 rounded-xl text-xs font-black text-[#FFFCF5] bg-gradient-to-l from-[#264B53] to-[#1E2B33] hover:from-[#2C5861] hover:to-[#243740] border border-[#E08A3C]/50 inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer active:scale-[0.985]"
+                >
+                  <KeyRound className="w-3.5 h-3.5 text-[#F0A85E] shrink-0" />
+                  <span>تبديل الموظف (PIN)</span>
+                </button>
+              )}
               <button
                 type="button"
                 id="sidebar-btn-logout"
@@ -1059,7 +1123,7 @@ const SidebarDrawerComponent: React.FC<SidebarDrawerProps> = ({
                 className="min-h-[42px] px-3.5 py-1.5 rounded-xl text-xs font-bold text-[#9E3C32] dark:text-[#E09F84] bg-transparent hover:bg-[#F7E7E1] dark:hover:bg-[#B94A58]/15 border border-[#DECDA6] dark:border-[#345E67] hover:border-[#B94A58]/45 inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer active:scale-[0.985]"
               >
                 <LogOut className="w-3.5 h-3.5 shrink-0" />
-                <span>تسجيل الخروج</span>
+                <span>خروج</span>
               </button>
             </div>
           ) : (

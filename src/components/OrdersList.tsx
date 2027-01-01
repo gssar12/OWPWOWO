@@ -47,6 +47,7 @@ import { isNecktieOrder } from '../data/necktieOptions';
 import { isShopFeatureEnabled } from '../utils/featureFlags';
 import { isProductTypeEnabled, resolveOrderProductType } from '../utils/productTypes';
 import { getShopProfile } from '../utils/authStorage';
+import { hasStaffPermission, isTailorScopedToAssignedOrders } from '../utils/staffPermissions';
 import { ensureOrderTrackingToken, buildOrderTrackingUrl } from '../utils/trackingUtils';
 import { copyTextToClipboard } from '../utils/clipboard';
 import { WhatsAppTemplateModal } from './WhatsAppTemplateModal';
@@ -139,7 +140,10 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
   onUnscrapFabric,
   onPreviewCustomerView,
 }) => {
-  const canDeleteOrders = !currentUser || currentUser.role === 'owner';
+  const canDeleteOrders = hasStaffPermission(currentUser, 'orders.delete');
+  const canCreateOrders = hasStaffPermission(currentUser, 'orders.create');
+  const canReceivePayments = hasStaffPermission(currentUser, 'finance.payments');
+  const isTailorAssignedScope = isTailorScopedToAssignedOrders(currentUser);
   const whatsappEnabled = isShopFeatureEnabled(shop, 'whatsappAlerts');
   const resolvedShop = useMemo(() => shop || getShopProfile(), [shop]);
   const workshopScopeId = resolvedShop?.id;
@@ -937,7 +941,7 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
           src={ordersTailoringHeroImg}
           alt="طاولة قص وتفصيل الثياب الرجالية الفاخرة"
           loading="eager"
-          decoding="sync"
+          decoding="async"
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.02] pointer-events-none select-none"
         />
@@ -977,17 +981,19 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
           </div>
 
           <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 w-full xl:w-auto xl:justify-end min-w-0 max-w-full">
-            <Button
-              id="btn-new-order-main"
-              type="button"
-              variant="luxury"
-              size="lg"
-              onClick={onOpenNewOrder}
-              leftIcon={<Plus className="w-4 h-4 stroke-[2.5] shrink-0" />}
-              className="col-span-2 sm:order-3 sm:w-auto min-h-[46px] px-5 atelier-gold-sheen border border-amber-200/50 shadow-[0_8px_18px_-8px_rgba(130,92,42,0.42)] whitespace-nowrap motion-reduce:transition-none"
-            >
-              <span>طلب جديد</span>
-            </Button>
+            {canCreateOrders && (
+              <Button
+                id="btn-new-order-main"
+                type="button"
+                variant="luxury"
+                size="lg"
+                onClick={onOpenNewOrder}
+                leftIcon={<Plus className="w-4 h-4 stroke-[2.5] shrink-0" />}
+                className="col-span-2 sm:order-3 sm:w-auto min-h-[46px] px-5 atelier-gold-sheen border border-amber-200/50 shadow-[0_8px_18px_-8px_rgba(130,92,42,0.42)] whitespace-nowrap motion-reduce:transition-none"
+              >
+                <span>طلب جديد</span>
+              </Button>
+            )}
 
             <Button
               id="btn-orders-scan-barcode"
@@ -1016,6 +1022,27 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
           </div>
         </div>
       </section>
+
+      {isTailorAssignedScope && (
+        <div
+          role="status"
+          className="rounded-2xl px-4 py-3 bg-[#FBF3E2] dark:bg-[#1A333A] border border-[#E08A3C]/45 dark:border-[#F0A85E]/35 flex flex-wrap items-center justify-between gap-2 text-right"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-8 h-8 rounded-xl bg-[#264B53] text-[#F0A85E] flex items-center justify-center shrink-0">
+              <ClipboardList className="w-4 h-4" />
+            </span>
+            <div className="min-w-0">
+              <div className="text-xs sm:text-[13px] font-black text-[#1E2B33] dark:text-[#F2F4F5]">
+                الطلبات المسندة إليك فقط ({formatCount(orders.length)})
+              </div>
+              <p className="text-[11px] sm:text-xs text-[#6F6046] dark:text-[#B9C8CE] leading-relaxed">
+                يمكنك استعراض تفاصيل التصميم والمقاسات وتحديث مراحل القص والخياطة والتجهيز للطلبات المسندة لحسابك.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 2. Calm Sculpted KPI Ribbon (4 Restful Interactive Metric Tiles) */}
       <section
@@ -1552,13 +1579,17 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
             backdropAlt={orders.length === 0 ? 'طاولة تفصيل فاخرة جاهزة لاستقبال الطلبات' : undefined}
             title={
               orders.length === 0
-                ? 'لا توجد طلبات مسجلة حتى الآن'
+                ? isTailorAssignedScope
+                  ? 'لا توجد طلبات مسندة إليك حالياً'
+                  : 'لا توجد طلبات مسجلة حتى الآن'
                 : 'لا توجد طلبيات تطابق خيارات التصفية الحالية'
             }
             description={
               orders.length === 0
-                ? 'ابدأ بتسجيل أول طلب تفصيل لمتابعة المقاسات والقماش ومراحل الإنتاج.'
-                : 'جرّب مسح فلاتر البحث أو أضف طلب تفصيل جديد.'
+                ? isTailorAssignedScope
+                  ? 'ستظهر هنا فور قيام صاحب المشغل أو الاستقبال بإسناد طلبات تفصيل لحسابك.'
+                  : 'ابدأ بتسجيل أول طلب تفصيل لمتابعة المقاسات والقماش ومراحل الإنتاج.'
+                : 'جرّب مسح فلاتر البحث أو تغيير التصفية.'
             }
             action={
               <>
@@ -1567,14 +1598,16 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
                     مسح الفلاتر
                   </Button>
                 )}
-                <Button
-                  variant="primary"
-                  size="md"
-                  onClick={onOpenNewOrder}
-                  leftIcon={<Plus className="w-4 h-4 shrink-0" />}
-                >
-                  تسجيل طلب جديد
-                </Button>
+                {canCreateOrders && (
+                  <Button
+                    variant="primary"
+                    size="md"
+                    onClick={onOpenNewOrder}
+                    leftIcon={<Plus className="w-4 h-4 shrink-0" />}
+                  >
+                    تسجيل طلب جديد
+                  </Button>
+                )}
               </>
             }
           />
@@ -1593,7 +1626,7 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
                   currencySymbol={currencySymbol}
                   whatsappEnabled={whatsappEnabled}
                   canDeleteOrders={canDeleteOrders}
-                  canRepeatOrder={Boolean(orderMetaById.repeatable.get(order.id))}
+                  canRepeatOrder={canCreateOrders && Boolean(orderMetaById.repeatable.get(order.id))}
                   isMenuOpen={openMenuOrderId === order.id}
                   familyGroupName={orderFamilyGroupMap[order.id]?.name || order.familyGroupName}
                   isPhoneCopied={copiedPhoneId === order.id}
@@ -1603,7 +1636,7 @@ const OrdersListComponent: React.FC<OrdersListProps> = ({
                   onOpenOrder={handleOpenOrder}
                   onEditOrder={onEditOrder}
                   onUpdateStatus={onUpdateOrderStatus}
-                  onOpenQuickPos={onOpenQuickPos}
+                  onOpenQuickPos={canReceivePayments ? onOpenQuickPos : undefined}
                   onOpenBarcode={openBarcodeForOrder}
                   onOpenWhatsAppTemplates={openTemplatesForOrder}
                   onQuickWhatsApp={handleQuickWhatsAppSend}

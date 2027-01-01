@@ -180,17 +180,26 @@ const WorkshopReportsCenterComponent: React.FC<WorkshopReportsCenterProps> = ({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setIsMoreOpen(false);
     };
-    window.addEventListener('resize', updateMoreMenuPosition);
-    window.addEventListener('scroll', updateMoreMenuPosition, true);
+    let rafId: number | null = null;
+    const scheduleMoreMenuPos = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        updateMoreMenuPosition();
+      });
+    };
+    window.addEventListener('resize', scheduleMoreMenuPos, { passive: true });
+    window.addEventListener('scroll', scheduleMoreMenuPos, { capture: true, passive: true });
     document.addEventListener('mousedown', handlePointerDown);
-    document.addEventListener('touchstart', handlePointerDown);
+    document.addEventListener('touchstart', handlePointerDown, { passive: true });
     document.addEventListener('keydown', handleKeyDown);
     return () => {
-      window.removeEventListener('resize', updateMoreMenuPosition);
-      window.removeEventListener('scroll', updateMoreMenuPosition, true);
+      window.removeEventListener('resize', scheduleMoreMenuPos);
+      window.removeEventListener('scroll', scheduleMoreMenuPos, true);
       document.removeEventListener('mousedown', handlePointerDown);
       document.removeEventListener('touchstart', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
   }, [isMoreOpen, updateMoreMenuPosition]);
 

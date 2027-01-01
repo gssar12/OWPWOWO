@@ -32,14 +32,13 @@ import { ORDER_STATUS_CONFIG } from '../data/mockData';
 import { getWhatsAppDirectUrl } from '../utils/phoneUtils';
 import { openSafeExternalUrl } from '../utils/navigationUtils';
 import { savePendingWhatsAppMessage } from '../utils/whatsAppStorage';
-import { getCurrencySymbol, formatNumber, formatMoney } from '../utils/currency';
+import { getCurrencySymbol, formatMoney } from '../utils/currency';
 import { calculateOrderFinancials } from '../utils/orderFinancials';
 import { isOrderOverdue } from '../utils/reportCalculations';
 import { AnimatedCounter } from './ui/AnimatedCounter';
 import { Button, EmptyState, MoneyDisplay, StatCard, GhurzahAlertBadge } from './ui/DesignSystem';
 import {
   Atelier3DShears,
-  AtelierCornerCrests,
   AtelierSilkThreadArc,
   AtelierStageCrest,
   BespokeGarmentSilhouette,
@@ -274,7 +273,6 @@ const DashboardComponent: React.FC<DashboardProps> = ({
     totalRemainingBalance,
     totalRevenue,
     totalPaid,
-    collectionRate,
     financialsByOrderId
   } = useMemo(() => {
     const act: Order[] = [];
@@ -325,8 +323,6 @@ const DashboardComponent: React.FC<DashboardProps> = ({
       else if (o.status === 'ready') s4.push(o);
     }
 
-    const rate = rev > 0 ? Math.round((paid / rev) * 100) : 100;
-
     return {
       activeOrders: act,
       todayDeliveries: tod,
@@ -340,7 +336,6 @@ const DashboardComponent: React.FC<DashboardProps> = ({
       totalRemainingBalance: Math.round(remTotal * 100) / 100,
       totalRevenue: Math.round(rev * 100) / 100,
       totalPaid: Math.round(paid * 100) / 100,
-      collectionRate: rate,
       financialsByOrderId: finMap
     };
   }, [orders, todayStr]);
@@ -350,7 +345,8 @@ const DashboardComponent: React.FC<DashboardProps> = ({
   const lowStockCount = useMemo(() => {
     let low = 0;
     for (const f of fabrics) {
-      if (f.quantity <= f.minAlertThreshold) low++;
+      const qty = Number(f.quantity) || 0;
+      if (qty <= f.minAlertThreshold) low++;
     }
     return low;
   }, [fabrics]);
@@ -384,8 +380,14 @@ const DashboardComponent: React.FC<DashboardProps> = ({
   }, [activeOrders]);
 
   const deferredSearchQuery = useDeferredValue(searchQuery);
+  const searchMatcher = useMemo(
+    () => prepareSearchMatcher(deferredSearchQuery),
+    [deferredSearchQuery]
+  );
+  const hasSearchQuery = searchMatcher.hasQuery;
 
   const orderSearchIndex = useMemo(() => {
+    if (!hasSearchQuery) return null;
     const map = new Map<string, { fields: string[]; phoneDigits: string }>();
     for (let i = 0; i < orders.length; i++) {
       const o = orders[i];
@@ -404,40 +406,73 @@ const DashboardComponent: React.FC<DashboardProps> = ({
       });
     }
     return map;
-  }, [orders]);
+  }, [orders, hasSearchQuery]);
+
+  const clientSearchIndex = useMemo(() => {
+    if (!hasSearchQuery) return null;
+    const map = new Map<string, { fields: string[]; phoneDigits: string }>();
+    for (let i = 0; i < clients.length; i++) {
+      const c = clients[i];
+      const rawFields = [c.name, c.city, c.notes];
+      const fields: string[] = [];
+      for (let f = 0; f < rawFields.length; f++) {
+        const val = rawFields[f];
+        if (val) {
+          const norm = normalizeArabicText(val);
+          if (norm) fields.push(norm);
+        }
+      }
+      map.set(c.id, {
+        fields,
+        phoneDigits: c.phone ? normalizePhoneDigits(c.phone).replace(/\D/g, '') : '',
+      });
+    }
+    return map;
+  }, [clients, hasSearchQuery]);
+
+  const fabricSearchIndex = useMemo(() => {
+    if (!hasSearchQuery) return null;
+    const map = new Map<string, string[]>();
+    for (let i = 0; i < fabrics.length; i++) {
+      const f = fabrics[i];
+      const rawFields = [f.name, f.color, f.supplierName, f.location, f.skuCode];
+      const fields: string[] = [];
+      for (let idx = 0; idx < rawFields.length; idx++) {
+        const val = rawFields[idx];
+        if (val) {
+          const norm = normalizeArabicText(val);
+          if (norm) fields.push(norm);
+        }
+      }
+      map.set(f.id, fields);
+    }
+    return map;
+  }, [fabrics, hasSearchQuery]);
 
   // Unified Search Results (orders + clients + fabrics)
   const searchResults = useMemo(() => {
-    const matcher = prepareSearchMatcher(deferredSearchQuery);
-    if (!matcher.hasQuery) return [];
+    if (!searchMatcher.hasQuery || !orderSearchIndex) return [];
     return orders.filter(o => {
       const entry = orderSearchIndex.get(o.id);
-      return Boolean(entry && matcher.matchesNormalizedFields(entry.fields, entry.phoneDigits));
+      return Boolean(entry && searchMatcher.matchesNormalizedFields(entry.fields, entry.phoneDigits));
     });
-  }, [orders, orderSearchIndex, deferredSearchQuery]);
+  }, [orders, orderSearchIndex, searchMatcher]);
 
   const clientSearchResults = useMemo(() => {
-    const matcher = prepareSearchMatcher(deferredSearchQuery);
-    if (!matcher.hasQuery) return [];
+    if (!searchMatcher.hasQuery || !clientSearchIndex) return [];
     return clients.filter(c => {
-      const fields = [c.name, c.city, c.notes]
-        .map(v => (v ? normalizeArabicText(v) : ''))
-        .filter(Boolean);
-      const phoneDigits = c.phone ? normalizePhoneDigits(c.phone).replace(/\D/g, '') : '';
-      return matcher.matchesNormalizedFields(fields, phoneDigits);
+      const entry = clientSearchIndex.get(c.id);
+      return Boolean(entry && searchMatcher.matchesNormalizedFields(entry.fields, entry.phoneDigits));
     });
-  }, [clients, deferredSearchQuery]);
+  }, [clients, clientSearchIndex, searchMatcher]);
 
   const fabricSearchResults = useMemo(() => {
-    const matcher = prepareSearchMatcher(deferredSearchQuery);
-    if (!matcher.hasQuery) return [];
+    if (!searchMatcher.hasQuery || !fabricSearchIndex) return [];
     return fabrics.filter(f => {
-      const fields = [f.name, f.color, f.supplierName, f.location, f.skuCode]
-        .map(v => (v ? normalizeArabicText(v) : ''))
-        .filter(Boolean);
-      return matcher.matchesNormalizedFields(fields, '');
+      const fields = fabricSearchIndex.get(f.id);
+      return Boolean(fields && searchMatcher.matchesNormalizedFields(fields, ''));
     });
-  }, [fabrics, deferredSearchQuery]);
+  }, [fabrics, fabricSearchIndex, searchMatcher]);
 
   const totalSearchMatches =
     searchResults.length + clientSearchResults.length + fabricSearchResults.length;
@@ -568,9 +603,9 @@ const DashboardComponent: React.FC<DashboardProps> = ({
       {/* ======================================================================= */}
       <section
         aria-label="ترحيب المشغل والإجراءات السريعة"
-        className="group atelier-hero-crown relative rounded-[22px] sm:rounded-[28px] overflow-hidden bg-[#141E26] border border-[#E08A3C]/52 text-white atelier-fade-slide motion-reduce:animate-none"
+        className="group atelier-hero-crown relative rounded-[22px] sm:rounded-[28px] overflow-hidden bg-[#141E26] text-white atelier-fade-slide motion-reduce:animate-none"
       >
-        {/* صورة الخلفية الكاملة للشاشة الرئيسية */}
+        {/* صورة الخلفية الكاملة للشاشة الرئيسية — نظيفة بدون إطار */}
         <img
           src={atelierHeroBg}
           alt="مشهد حصري لدار غُرزة للتفصيل الرجالي الفاخر"
@@ -582,22 +617,17 @@ const DashboardComponent: React.FC<DashboardProps> = ({
         {/* تدرج بترولي ناعم من اليمين لوضوح النصوص مع إبقاء الصورة واضحة بالكامل */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#0E1A22]/94 via-[#152731]/76 to-[#141E26]/24"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#0E1A22]/94 via-[#152731]/76 to-[#141E26]/22"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D1820]/74 via-transparent to-[#0D1820]/20"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D1820]/74 via-transparent to-[#0D1820]/16"
         />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-20 -right-12 w-72 h-72 rounded-full bg-[radial-gradient(circle,rgba(240,168,94,0.20)_0%,rgba(240,168,94,0.05)_46%,transparent_72%)]"
         />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 inset-x-10 h-[1.5px] z-20 atelier-gold-hairline opacity-95"
-        />
-        <AtelierSilkThreadArc className="pointer-events-none absolute inset-x-0 bottom-0 h-20 opacity-35 z-10" />
-        <AtelierCornerCrests tone="gold" className="inset-3 opacity-80 z-20 hidden sm:block" />
+        <AtelierSilkThreadArc className="pointer-events-none absolute inset-x-0 bottom-0 h-20 opacity-30 z-10" />
 
         <div className="relative z-10 px-5 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-9 flex flex-col justify-center gap-4 sm:gap-5 max-w-2xl">
           <div className="space-y-2 sm:space-y-2.5 min-w-0">
@@ -617,7 +647,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
               {shop?.name || 'لوحة إدارة المشغل'}
             </h1>
 
-            <p className="text-xs sm:text-[14.5px] font-medium text-[#E2ECEF] leading-relaxed max-w-xl drop-shadow-[0_1px_4px_rgba(7,17,22,0.5)]">
+            <p className="text-xs sm:text-[14px] font-medium text-[#E2ECEF] leading-relaxed max-w-xl drop-shadow-[0_1px_4px_rgba(7,17,22,0.5)]">
               ملخص عمل اليوم وأهم الطلبات التي تحتاج متابعتك الآن
             </p>
           </div>
@@ -818,17 +848,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                 <span className="text-xs font-bold text-[#6F6046] dark:text-[#D5E3E8]">{currencySymbol}</span>
               </span>
             }
-            hint={
-              <span className="flex flex-col gap-1.5 w-full">
-                <span className="block h-[3px] w-full rounded-full bg-[#E8DFCE] dark:bg-[#22373D] overflow-hidden">
-                  <span
-                    className="block h-full rounded-full bg-gradient-to-l from-[#E08A3C] to-[#F0A85E]"
-                    style={{ width: `${Math.min(100, Math.max(8, collectionRate))}%` }}
-                  />
-                </span>
-                <span>التحصيل {collectionRate}% · عرض التقارير</span>
-              </span>
-            }
+            hint="عرض التقارير"
           />
 
           <StatCard
@@ -844,16 +864,15 @@ const DashboardComponent: React.FC<DashboardProps> = ({
       </section>
 
       {/* ======================================================================= */}
-      {/* 2.5 معرض الدار البصري الفاخر (بطاقات Lookbook 4K متناسقة الأبعاد)       */}
+      {/* 2.5 معرض الدار البصري الفاخر (صور 4K صافية بدون إطارات)                */}
       {/* ======================================================================= */}
       <section aria-label="أقسام الدار السريعة">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
           {[
             {
               id: 'atelier-showcase-new-order',
               title: 'تفصيل وطلب جديد',
               kicker: 'استوديو الحياكة',
-              metric: `${activeOrders.length} طلب جارٍ`,
               img: coutureThobeImg,
               alt: 'ثوب سعودي رجالي فاخر',
               pos: 'object-center',
@@ -867,7 +886,6 @@ const DashboardComponent: React.FC<DashboardProps> = ({
               id: 'atelier-showcase-customizer',
               title: 'معاينة الموديلات',
               kicker: 'المخصص البصري',
-              metric: 'ثوب · يلق · بدلة',
               img: coutureSuitImg,
               alt: 'بدلة رجالية مفصلة فاخرة',
               pos: 'object-[50%_20%]',
@@ -881,7 +899,6 @@ const DashboardComponent: React.FC<DashboardProps> = ({
               id: 'atelier-showcase-inventory',
               title: 'خزانة الأقمشة',
               kicker: 'المخزون والخامات',
-              metric: `${totalFabricsCount} صنف مسجل`,
               img: fabricVaultImg,
               alt: 'خزانة أقمشة فاخرة مرتبة',
               pos: 'object-center',
@@ -896,7 +913,6 @@ const DashboardComponent: React.FC<DashboardProps> = ({
               id: 'atelier-showcase-clients',
               title: 'صالون العملاء',
               kicker: 'المقاسات والملفات',
-              metric: `${clients.length} عميل محفوظ`,
               img: clientsSalonImg,
               alt: 'صالون قياس كبار الشخصيات',
               pos: 'object-center',
@@ -914,51 +930,37 @@ const DashboardComponent: React.FC<DashboardProps> = ({
               onMouseEnter={card.onPreload}
               onFocus={card.onPreload}
               onClick={card.onClick}
-              className={`atelier-lookbook-card atelier-hover-sheen atelier-stagger-${cardIdx + 1} motion-reduce:animate-none group rounded-[20px] sm:rounded-[22px] border border-[#DECDA6] dark:border-[#345E67] hover:border-[#E08A3C] dark:hover:border-[#F0A85E]/80 text-right flex flex-col active:scale-[0.985] motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C]`}
+              className={`atelier-lookbook-card atelier-stagger-${cardIdx + 1} motion-reduce:animate-none group rounded-[18px] sm:rounded-[20px] text-right flex flex-col active:scale-[0.985] motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E08A3C]`}
             >
-              {/* مسرح الصورة 4K بنسبة 16:10 المثالية لمنع الطي أو القص على الايباد واللابتوب */}
-              <div className="atelier-gallery-stage relative w-full aspect-[16/10] overflow-hidden shrink-0">
+              {/* صورة 4K صافية بدون أي إطار أو حدود متداخلة */}
+              <div className="atelier-lookbook-photo-frame relative w-full aspect-[16/10] rounded-[18px] sm:rounded-[20px] overflow-hidden shrink-0">
                 <img
                   src={card.img}
                   alt={card.alt}
                   loading="eager"
                   decoding="async"
                   referrerPolicy="no-referrer"
-                  className={`atelier-photo-crisp w-full h-full object-cover ${card.pos} group-hover:scale-[1.06]`}
+                  className={`atelier-photo-crisp w-full h-full object-cover ${card.pos} group-hover:scale-[1.05]`}
                 />
-                {/* تدرج خفيف جداً أسفل الحافة فقط مع الحفاظ على سطوع الصورة بالكامل */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#0D1E25]/66 via-[#0D1E25]/18 to-transparent"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#0D1E25]/68 via-[#0D1E25]/18 to-transparent"
                 />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-0 inset-x-5 h-[1.5px] atelier-gold-hairline opacity-75 group-hover:opacity-100 transition-opacity duration-200"
-                />
-                <span aria-hidden="true" className="atelier-gallery-mat" />
 
                 <div className="absolute bottom-2.5 inset-x-3 z-10 flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-bold text-[#F7DFBA] tracking-wide drop-shadow-[0_1px_4px_rgba(7,17,22,0.9)] truncate">
+                  <span className="inline-flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-bold text-[#F7DFBA] tracking-wide drop-shadow-[0_1px_4px_rgba(7,17,22,0.92)] truncate">
                     <span className="w-1.5 h-1.5 rotate-45 bg-[#F4BC78] shrink-0" aria-hidden="true" />
                     <span className="truncate">{card.kicker}</span>
                   </span>
-                  <span className="w-7 h-7 rounded-lg bg-[#0D1E25]/82 backdrop-blur-sm border border-[#F0A85E]/50 flex items-center justify-center text-[#F4BC78] shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-x-0.5 group-hover:scale-105">
+                  <span className="w-7 h-7 rounded-full bg-[#0D1E25]/76 backdrop-blur-sm flex items-center justify-center text-[#F4BC78] shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-x-0.5 group-hover:scale-105">
                     <ArrowLeft className="w-3.5 h-3.5" />
                   </span>
                 </div>
               </div>
 
-              {/* لوحة البيانات التحريرية النظيفة أسفل الصورة */}
-              <div className="relative px-3.5 py-3 sm:px-4 sm:py-3.5 flex flex-col justify-between gap-0.5 min-w-0 flex-1 border-t border-[#E6D4B2]/60 dark:border-[#2C525C]/70">
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-0 inset-x-4 h-[1px] atelier-gold-hairline opacity-0 group-hover:opacity-90 transition-opacity duration-200"
-                />
+              <div className="pt-2.5 px-1 pb-0.5 min-w-0">
                 <div className="text-[13.5px] sm:text-[15.5px] font-black text-[#1E2B33] dark:text-[#F8F4EC] group-hover:text-[#244951] dark:group-hover:text-[#F4BC78] transition-colors leading-snug truncate">
                   {card.title}
-                </div>
-                <div className="text-[11.5px] sm:text-xs font-semibold text-[#6F6046] dark:text-[#B2C3CC] tabular-nums truncate">
-                  {card.metric}
                 </div>
               </div>
             </button>
@@ -1686,7 +1688,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                       <div className="flex items-start justify-between gap-2.5">
                         <div className="flex items-start gap-2.5 min-w-0">
                           <div
-                            className="relative w-9 h-9 rounded-xl bg-gradient-to-b from-[#FFFCF5] to-[#F0E2C6] dark:from-[#264B53] dark:to-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-none"
+                            className="relative w-10 h-10 rounded-xl bg-gradient-to-b from-[#FFFCF5] to-[#F0E2C6] dark:from-[#264B53] dark:to-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-none"
                             aria-hidden="true"
                           >
                             <GarmentMiniGlyph
@@ -1694,7 +1696,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                               className="w-6 h-6"
                             />
                             <span
-                              className="atelier-swatch-hover absolute -bottom-1.5 -left-1.5 w-3 h-3 rounded-full border border-white dark:border-[#141E26] ring-1 ring-black/15 dark:ring-[#F0A85E]/55 shadow-2xs"
+                              className="atelier-swatch-hover absolute -bottom-1.5 -left-1.5 w-3.5 h-3.5 rounded-full border-[1.5px] border-white dark:border-[#141E26] ring-1 ring-black/15 dark:ring-[#F0A85E]/55 shadow-2xs"
                               style={{
                                 background:
                                   swatch.isReversible && swatch.secondaryColor
@@ -1739,7 +1741,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                           </div>
                         </div>
 
-                        <div className="text-left shrink-0 tabular-nums">
+                        <div className="text-left shrink-0 tabular-nums min-w-[82px]">
                           <div className="text-[16px] sm:text-[17px] font-black ghorzah-kpi-num text-[#1E2B33] dark:text-white leading-tight">
                             <MoneyDisplay
                               amount={fin.totalPrice}
@@ -1761,7 +1763,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                               />
                             ) : (
                               <span className="inline-flex items-center gap-1">
-                                <span>مسدد</span>
+                                <span>مسدد بالكامل</span>
                                 <Check className="w-3.5 h-3.5 stroke-[2.75] shrink-0" aria-hidden="true" />
                               </span>
                             )}
@@ -1770,7 +1772,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                       </div>
 
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-2 border-t border-[#F0E2C6] dark:border-[#345E67]/75">
-                        <div className="inline-flex items-center flex-wrap gap-1.5 font-bold text-[#264B53] dark:text-[#A9B7C0] min-w-0">
+                        <div className="inline-flex items-center flex-wrap gap-1.5 font-bold text-[#264B53] dark:text-[#D5E3E8] min-w-0">
                           {isNecktieOrder(order) ? (
                             <Tag className="w-3.5 h-3.5 shrink-0" />
                           ) : (
@@ -1797,7 +1799,7 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                           )}
                         </div>
 
-                        <div className="text-xs tabular-nums flex items-center gap-2 shrink-0">
+                        <div className="text-xs tabular-nums flex items-center gap-1.5 shrink-0">
                           {order.deliveryDate ? (
                             <span className={`font-bold ${isOverdue ? 'text-[#B94A58] dark:text-[#E87E8B]' : 'text-[#1E2B33] dark:text-[#F2F4F5]'}`}>
                               {schedule.label || order.deliveryDate.slice(0, 10)}
@@ -1813,12 +1815,12 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="inline-flex items-center gap-1.5 text-xs font-black">
+                      <div className="flex items-center justify-between gap-2.5 pt-0.5">
+                        <div className="inline-flex items-center gap-1.5 text-xs font-black shrink-0">
                           <span
                             className={`w-2 h-2 rounded-full ${
                               order.status === 'ready' || order.status === 'delivered'
-                                ? 'bg-[#264B53]'
+                                ? 'bg-[#264B53] dark:bg-[#78D3DC]'
                                 : isOverdue
                                 ? 'bg-[#B94A58]'
                                 : 'bg-[#E08A3C]'
@@ -1828,19 +1830,23 @@ const DashboardComponent: React.FC<DashboardProps> = ({
                             {statusCfg?.label || order.status}
                           </span>
                         </div>
-                        <div className="flex items-center gap-1">
-                          {[1, 2, 3, 4].map((s) => (
-                            <span
-                              key={s}
-                              className={`h-1.5 rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                                s <= pipeline.step
-                                  ? s === pipeline.step
-                                    ? 'w-6 bg-gradient-to-l from-[#264B53] to-[#E08A3C] dark:from-[#264B53] dark:to-[#F0A85E]'
-                                    : 'w-5 bg-[#264B53] dark:bg-[#264B53]'
-                                  : 'w-4 bg-[#D1BC8E] dark:bg-[#345E67]'
-                              }`}
-                            />
-                          ))}
+                        <div className="flex items-center gap-1.5" aria-label={`المرحلة ${pipeline.step} من 4`}>
+                          {[1, 2, 3, 4].map((s) => {
+                            const isCurrent = s === pipeline.step;
+                            const isDone = s < pipeline.step;
+                            return (
+                              <span
+                                key={s}
+                                className={`h-1.5 rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                                  isCurrent
+                                    ? 'w-7 bg-gradient-to-l from-[#264B53] to-[#E08A3C] dark:from-[#5BB8C4] dark:to-[#F0A85E]'
+                                    : isDone
+                                    ? 'w-5 bg-[#264B53] dark:bg-[#498B96]'
+                                    : 'w-4 bg-[#DFCFAF] dark:bg-[#2A4C55]'
+                                }`}
+                              />
+                            );
+                          })}
                         </div>
                       </div>
                     </div>

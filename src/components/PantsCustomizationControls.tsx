@@ -333,7 +333,7 @@ export const PantsCustomizationControls: React.FC<PantsCustomizationControlsProp
                             src={studioPhoto.src}
                             alt={studioPhoto.alt}
                             loading="eager"
-                            decoding="sync"
+                            decoding="async"
                             onError={() =>
                               setFailedImages((prev) => ({ ...prev, [item.id]: true }))
                             }

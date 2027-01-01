@@ -94,6 +94,9 @@ import { NecktiePreviewSVG } from './NecktiePreviewSVG';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { toast } from './ui/ToastNotification';
 import { AtelierBrandLoaderSVG } from './ui/GhurzahAestheticArt';
+import { hasStaffPermission } from '../utils/staffPermissions';
+import { fetchWorkshopStaffRoster, RegisteredAccount } from '../utils/authStorage';
+import { saveTailorDeliveryAssignment } from '../utils/workshopOperationsStorage';
 
 const LazySimple2DPreview = lazyWithRetry(() =>
   import('./Simple2DPreview').then(m => ({ default: m.Simple2DPreview }))
@@ -262,6 +265,21 @@ export const ThobeOrderDetailModal: React.FC<ThobeOrderDetailModalProps> = ({
     return () => window.removeEventListener('currencyChange', handleCurr);
   }, []);
 
+  const [workshopTailors, setWorkshopTailors] = useState<RegisteredAccount[]>([]);
+  useEffect(() => {
+    if (!isOpen || !shop?.id) return;
+    let cancelled = false;
+    fetchWorkshopStaffRoster(shop.id)
+      .then((list) => {
+        if (cancelled) return;
+        setWorkshopTailors(list.filter((u) => u.isActive !== false && u.role !== 'accountant'));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, shop?.id]);
+
   const thobeDesign = useMemo(
     () => normalizeThobeDesign(currentOrder?.thobeDesign),
     [currentOrder?.thobeDesign]
@@ -303,7 +321,38 @@ export const ThobeOrderDetailModal: React.FC<ThobeOrderDetailModalProps> = ({
   const isInventoryFabricOrder = currentOrder.fabricSource === 'inventory' && Boolean(currentOrder.inventoryFabricId);
   const canManagePayments =
     currentOrder.status !== 'cancelled' &&
-    (!currentUser || currentUser.role === 'owner' || currentUser.role === 'receptionist');
+    (!currentUser || hasStaffPermission(currentUser, 'finance.payments'));
+  const canEditOrderDetails =
+    !currentUser || hasStaffPermission(currentUser, 'orders.create');
+  const canAssignTailor =
+    !currentUser || hasStaffPermission(currentUser, 'orders.assign_tailor');
+  const canUpdateStage =
+    !currentUser || hasStaffPermission(currentUser, 'orders.edit_status');
+
+  const handleAssignTailorChange = (selectedId: string) => {
+    if (!canAssignTailor || !currentOrder) return;
+    const matched = workshopTailors.find((u) => u.id === selectedId);
+    const updatedOrder: Order = {
+      ...currentOrder,
+      assignedTailorId: matched ? matched.id : undefined,
+      assignedTailorName: matched ? matched.name : undefined,
+      updatedAt: new Date().toISOString(),
+    };
+    setCurrentOrder(updatedOrder);
+    onOrderUpdated?.(updatedOrder);
+    if (shop?.id && matched) {
+      saveTailorDeliveryAssignment(shop.id, currentOrder.id, {
+        tailorName: matched.name,
+        isDeliveredToTailor: true,
+        isReceivedFromTailor: false,
+        assignedAt: new Date().toISOString().slice(0, 10),
+        notes: 'تم الإسناد من بطاقة الطلب',
+      });
+    }
+    showToast(
+      matched ? `تم إسناد الطلب إلى الخياط: ${matched.name}` : 'تم إلغاء إسناد الخياط عن الطلب'
+    );
+  };
   const m = currentOrder.measurements;
   const ym = currentOrder.yalakMeasurements;
   const sm = currentOrder.shirtMeasurements || client?.shirtMeasurements;
@@ -312,6 +361,10 @@ export const ThobeOrderDetailModal: React.FC<ThobeOrderDetailModalProps> = ({
   const currentStatusIndex = THOBE_STATUS_ORDER.indexOf(currentOrder.status as ThobeOrderStatus);
 
   const handleAdvance = () => {
+    if (!canUpdateStage) {
+      toast.warning('حسابك لا يملك صلاحية تحديث مراحل الخياطة');
+      return;
+    }
     if (currentStatusIndex < THOBE_STATUS_ORDER.length - 1) {
       const nextStatus = THOBE_STATUS_ORDER[currentStatusIndex + 1];
       if (onUpdateStatus) {
@@ -330,6 +383,10 @@ export const ThobeOrderDetailModal: React.FC<ThobeOrderDetailModalProps> = ({
   };
 
   const handleStatusChange = (newStatus: OrderStatus) => {
+    if (!canUpdateStage) {
+      toast.warning('حسابك لا يملك صلاحية تحديث مراحل الخياطة');
+      return;
+    }
     if (onUpdateStatus) {
       onUpdateStatus(currentOrder.id, newStatus);
       setCurrentOrder({
@@ -857,7 +914,7 @@ export const ThobeOrderDetailModal: React.FC<ThobeOrderDetailModalProps> = ({
                 <Printer className="w-4 h-4" />
               </Button>
             )}
-            {!necktieOrder && onEditOrder && (
+            {!necktieOrder && onEditOrder && canEditOrderDetails && (
               <Button
                 variant="ghost"
                 size="sm"
@@ -871,7 +928,7 @@ export const ThobeOrderDetailModal: React.FC<ThobeOrderDetailModalProps> = ({
                 تعديل
               </Button>
             )}
-            {!necktieOrder && onRepeatOrder && isProductTypeEnabled(shop, resolveOrderProductType(currentOrder)) && (
+            {!necktieOrder && onRepeatOrder && canEditOrderDetails && isProductTypeEnabled(shop, resolveOrderProductType(currentOrder)) && (
               <Button
                 variant="ghost"
                 size="sm"
@@ -938,7 +995,7 @@ export const ThobeOrderDetailModal: React.FC<ThobeOrderDetailModalProps> = ({
               <span>سند</span>
             </button>
           )}
-          {!necktieOrder && onEditOrder && (
+          {!necktieOrder && onEditOrder && canEditOrderDetails && (
             <button
               type="button"
               onClick={() => {
@@ -951,7 +1008,7 @@ export const ThobeOrderDetailModal: React.FC<ThobeOrderDetailModalProps> = ({
               <span>تعديل</span>
             </button>
           )}
-          {!necktieOrder && onRepeatOrder && isProductTypeEnabled(shop, resolveOrderProductType(currentOrder)) && (
+          {!necktieOrder && onRepeatOrder && canEditOrderDetails && isProductTypeEnabled(shop, resolveOrderProductType(currentOrder)) && (
             <button
               type="button"
               onClick={() => {
@@ -1284,6 +1341,42 @@ export const ThobeOrderDetailModal: React.FC<ThobeOrderDetailModalProps> = ({
                     ))}
                   </select>
                 </div>
+              )}
+            </div>
+          )}
+
+          {/* Assigned Tailor Bar (Visible to Assigners & showing current tailor to everyone) */}
+          {(canAssignTailor || currentOrder.assignedTailorName) && (
+            <div className="bg-[#FFFCF5] dark:bg-[#244951] rounded-2xl border border-[#DECDA6] dark:border-[#345E67] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-[#264B53]/12 dark:bg-[#141E26] border border-[#264B53]/25 dark:border-[#345E67] text-[#264B53] dark:text-[#F0A85E] flex items-center justify-center shrink-0">
+                  <Scissors className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <span className="block text-xs font-black text-[#1E2B33] dark:text-[#F2F4F5]">
+                    الخياط المسؤول عن التنفيذ
+                  </span>
+                  <span className="block text-[11px] text-[#6F6046] dark:text-[#A9B7C0]">
+                    {currentOrder.assignedTailorName
+                      ? `مُسند حالياً إلى: ${currentOrder.assignedTailorName}`
+                      : 'اختر الخياط ليظهر هذا الطلب مباشرة في حسابه الخاص'}
+                  </span>
+                </div>
+              </div>
+              {canAssignTailor && (
+                <select
+                  aria-label="إسناد الطلب لخياط"
+                  value={currentOrder.assignedTailorId || ''}
+                  onChange={(e) => handleAssignTailorChange(e.target.value)}
+                  className="kh-input min-h-[42px] sm:min-w-[210px] px-3 py-2 text-xs font-bold cursor-pointer"
+                >
+                  <option value="">غير مُسند بعد</option>
+                  {workshopTailors.map((staff) => (
+                    <option key={staff.id} value={staff.id}>
+                      {staff.name} ({staff.role === 'tailor' ? 'خياط' : staff.role === 'owner' ? 'المالك' : 'استقبال'})
+                    </option>
+                  ))}
+                </select>
               )}
             </div>
           )}

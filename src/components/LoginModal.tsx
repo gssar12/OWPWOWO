@@ -554,12 +554,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     }
   };
 
-  // Workshop authentication
+  // Unified workshop authentication (owner password or employee username + PIN in one screen)
   const handleWorkshopLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
-    const cleanId = normalizeNumericDigits(identifier).trim();
+    const cleanId = normalizeNumericDigits(identifier).trim().replace(/^@+/, '');
     const cleanPass = password.trim();
+    const normalizedPinCandidate = normalizeNumericDigits(cleanPass);
+    const looksLikePin = /^\d{4,6}$/.test(normalizedPinCandidate);
 
     if (!cleanId) {
       setErrorMsg('يرجى إدخال اسم المستخدم أو رقم الجوال.');
@@ -567,7 +569,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       return;
     }
     if (!cleanPass) {
-      setErrorMsg('يرجى إدخال كلمة المرور.');
+      setErrorMsg('يرجى إدخال كلمة المرور أو رمز PIN.');
       passwordInputRef.current?.focus();
       return;
     }
@@ -644,7 +646,11 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     try {
       setIsSubmittingAuth(true);
       saveRememberPreference(rememberMe);
-      const authRes = await loginWorkshopOnServer(cleanId, cleanPass);
+      const authRes = await loginWorkshopOnServer(
+        cleanId,
+        cleanPass,
+        looksLikePin ? { pin: normalizedPinCandidate } : undefined
+      );
 
       if (authRes.isLocked) {
         const rem = authRes.remainingSeconds || 60;
@@ -1645,7 +1651,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           htmlFor="workshop-password-input"
                           className="block text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5]"
                         >
-                          كلمة المرور
+                          كلمة المرور أو رمز PIN
                         </label>
                         <div className="relative group">
                           <input
@@ -1663,7 +1669,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                               setPassword(e.target.value);
                               setErrorMsg('');
                             }}
-                            placeholder="أدخل كلمة المرور"
+                            placeholder="أدخل كلمة المرور أو رمز PIN (4-6 أرقام)"
                             className="w-full min-h-[54px] lg:min-h-[52px] pr-14 lg:pr-13 pl-13 lg:pl-12 py-3 text-[16px] sm:text-sm bg-white dark:bg-[#141E26] border border-[#DFD4C0] dark:border-[#345E67] rounded-2xl text-[#0E2C33] dark:text-[#F2F4F5] placeholder:text-[#8E9699] dark:placeholder:text-[#7E968F] hover:border-[#C6B69C] dark:hover:border-[#246A57] focus:outline-none focus:border-[#B68B59] dark:focus:border-[#E08A3C] focus:ring-4 focus:ring-[#C6A276]/18 font-medium transition-all duration-150 text-right shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
                           />
                           <span className="w-9 h-9 lg:w-8 lg:h-8 rounded-xl bg-[#F4EEE3] dark:bg-[#264B53] text-[#7D7466] dark:text-[#A9B7C0] group-focus-within:bg-[#0E2C33] group-focus-within:text-[#DFC2A0] dark:group-focus-within:bg-[#E08A3C] dark:group-focus-within:text-[#141E26] transition-colors duration-150 flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">

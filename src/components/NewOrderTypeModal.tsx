@@ -2,7 +2,6 @@ import React, { useEffect } from 'react';
 import { User, ArrowLeft, Scissors, Layers } from 'lucide-react';
 import { Client, TailorShop } from '../types';
 import { ModalShell } from './ui/DesignSystem';
-import { AtelierCornerCrests } from './ui/AtelierCraftVectors';
 import { hasCombinableProductTypes, isProductTypeEnabled } from '../utils/productTypes';
 import { preloadModal, type PreloadableModalKey } from '../utils/modalPreloader';
 import { playAtelierSound } from '../utils/atelierAudio';
@@ -272,7 +271,7 @@ const NewOrderTypeModalComponent: React.FC<NewOrderTypeModalProps> = ({
               src={coutureThobeImg}
               alt="ثوب سعودي رجالي فاخر بياقة صينية منحوتة وزرار صدفي"
               loading="eager"
-              decoding="sync"
+              decoding="async"
               referrerPolicy="no-referrer"
               className="atelier-photo-crisp w-full h-full object-cover object-center group-hover:scale-[1.05]"
             />
@@ -284,8 +283,6 @@ const NewOrderTypeModalComponent: React.FC<NewOrderTypeModalProps> = ({
               aria-hidden="true"
               className="pointer-events-none sm:hidden absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#10222A] via-[#10222A]/45 to-transparent"
             />
-            <span aria-hidden="true" className="atelier-gallery-mat z-10" />
-            <AtelierCornerCrests tone="gold" className="inset-2 opacity-85 z-20" />
           </div>
         </button>
       )}
@@ -311,10 +308,10 @@ const NewOrderTypeModalComponent: React.FC<NewOrderTypeModalProps> = ({
                   opt.onClick();
                 }}
                 style={{ animationDelay: `${delayMs}ms` }}
-                className="atelier-order-card-fan atelier-lookbook-card atelier-hover-sheen relative overflow-hidden w-full min-w-0 text-right rounded-[20px] border border-[#DECDA6] dark:border-[#345E67] hover:border-[#E08A3C] dark:hover:border-[#F0A85E]/80 cursor-pointer group flex flex-col"
+                className="atelier-order-card-fan atelier-lookbook-card relative w-full min-w-0 text-right cursor-pointer group flex flex-col focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C] rounded-[20px]"
               >
-                {/* 4K Studio Photography Stage (Exact 4:3 Proportion Matching 1200x896 Couture Photos) */}
-                <div className="atelier-gallery-stage relative w-full aspect-[4/3] overflow-hidden shrink-0">
+                {/* 4K Studio Photography Stage — Frameless Edge-to-Edge */}
+                <div className="atelier-lookbook-photo-frame relative w-full aspect-[4/3] rounded-[18px] overflow-hidden shrink-0">
                   {opt.isCombined ? (
                     <div className="absolute inset-0 grid grid-cols-2">
                       <div className="relative overflow-hidden">
@@ -365,11 +362,6 @@ const NewOrderTypeModalComponent: React.FC<NewOrderTypeModalProps> = ({
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0D1E25]/72 via-[#0D1E25]/22 to-transparent"
                   />
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-0 inset-x-6 h-[1.5px] atelier-gold-hairline opacity-65 group-hover:opacity-100 transition-opacity"
-                  />
-                  <span aria-hidden="true" className="atelier-gallery-mat" />
 
                   {/* Floating kicker & gold arrow on lower edge of photography stage */}
                   <div className="absolute bottom-2.5 inset-x-3.5 z-10 flex items-center justify-between gap-2">
@@ -383,7 +375,7 @@ const NewOrderTypeModalComponent: React.FC<NewOrderTypeModalProps> = ({
                 </div>
 
                 {/* Clean Editorial Typography Footer */}
-                <div className="p-3.5 sm:p-4 space-y-1 flex-1 flex flex-col justify-between">
+                <div className="pt-3 px-1 pb-1 space-y-1 flex-1 flex flex-col justify-between">
                   <div className="font-black text-[15px] sm:text-base text-[#1E2B33] dark:text-[#F8F4EC] group-hover:text-[#244951] dark:group-hover:text-[#F4BC78] transition-colors leading-snug break-words">
                     {opt.title}
                   </div>

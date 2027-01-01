@@ -80,7 +80,7 @@ export const ToastContainer: React.FC = () => {
     <aside 
       aria-live="polite" 
       aria-atomic="true"
-      className="fixed bottom-20 md:bottom-5 left-3 right-auto sm:left-6 z-[9999] flex flex-col-reverse gap-2 w-[calc(100vw-24px)] max-w-[280px] sm:max-w-[300px] pointer-events-none no-print max-sm:[&>:nth-child(n+3)]:hidden"
+      className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] md:bottom-5 left-3 right-auto sm:left-6 z-[9999] flex flex-col-reverse gap-2.5 w-[calc(100vw-24px)] max-w-[332px] sm:max-w-[356px] pointer-events-none no-print max-sm:[&>:nth-child(n+3)]:hidden"
     >
       {toasts.map((item) => (
         <ToastCard key={item.id} item={item} onDismiss={() => removeToast(item.id)} />
@@ -180,7 +180,7 @@ const ToastCard: React.FC<ToastCardProps> = ({ item, onDismiss }) => {
       role="alert"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className={`toast-card-root pointer-events-auto relative overflow-hidden atelier-modal-elevation p-2.5 sm:p-3 rounded-xl border md:backdrop-blur-md ${style.border} ${style.bg} flex items-start gap-2.5 ${
+      className={`toast-card-root pointer-events-auto relative overflow-hidden atelier-modal-elevation p-3 sm:p-3.5 rounded-2xl border md:backdrop-blur-md ${style.border} ${style.bg} flex items-start gap-2.5 ${
         isClosing ? 'toast-card-exit' : 'toast-card-enter'
       }`}
     >
@@ -224,7 +224,7 @@ const ToastCard: React.FC<ToastCardProps> = ({ item, onDismiss }) => {
         type="button"
         onClick={handleClose}
         aria-label="إغلاق التنبيه"
-        className="min-h-[34px] min-w-[34px] flex items-center justify-center text-[#7A6B50] hover:text-[#1E2B33] dark:text-[#A9B7C0] dark:hover:text-white rounded-lg hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] transition-colors cursor-pointer shrink-0"
+        className="min-h-[38px] min-w-[38px] flex items-center justify-center text-[#7A6B50] hover:text-[#1E2B33] dark:text-[#A9B7C0] dark:hover:text-white rounded-xl hover:bg-[#F0E2C6] dark:hover:bg-[#264B53] active:scale-95 transition-colors cursor-pointer shrink-0"
       >
         <X className="w-3.5 h-3.5" />
       </button>

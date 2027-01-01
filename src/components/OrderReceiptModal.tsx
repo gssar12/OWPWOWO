@@ -240,17 +240,26 @@ export const OrderReceiptModal: React.FC<OrderReceiptModalProps> = ({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setIsReceiptMoreOpen(false);
     };
-    window.addEventListener('resize', updateReceiptMorePos);
-    window.addEventListener('scroll', updateReceiptMorePos, true);
+    let rafId: number | null = null;
+    const scheduleReceiptMorePos = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        updateReceiptMorePos();
+      });
+    };
+    window.addEventListener('resize', scheduleReceiptMorePos, { passive: true });
+    window.addEventListener('scroll', scheduleReceiptMorePos, { capture: true, passive: true });
     document.addEventListener('mousedown', onPointerDown);
-    document.addEventListener('touchstart', onPointerDown);
+    document.addEventListener('touchstart', onPointerDown, { passive: true });
     document.addEventListener('keydown', onKeyDown);
     return () => {
-      window.removeEventListener('resize', updateReceiptMorePos);
-      window.removeEventListener('scroll', updateReceiptMorePos, true);
+      window.removeEventListener('resize', scheduleReceiptMorePos);
+      window.removeEventListener('scroll', scheduleReceiptMorePos, true);
       document.removeEventListener('mousedown', onPointerDown);
       document.removeEventListener('touchstart', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
   }, [isReceiptMoreOpen, updateReceiptMorePos]);
 

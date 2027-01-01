@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Building2,
   LogOut,
@@ -15,6 +15,8 @@ import {
   Volume2,
   VolumeX,
   Plus,
+  KeyRound,
+  ShieldCheck,
 } from 'lucide-react';
 import { getWorkshopPreferences, saveWorkshopPreferences } from '../utils/themeStorage';
 import {
@@ -31,8 +33,13 @@ import { getPendingWhatsAppMessages } from '../utils/whatsAppStorage';
 import { isShopFeatureEnabled } from '../utils/featureFlags';
 import { SidebarDrawer } from './SidebarDrawer';
 import { dispatchAtelierBurst, dispatchThemeEclipseEvent } from '../utils/transitionLogic';
-import { preloadModal } from '../utils/modalPreloader';
+import { preloadModal, preloadTabChunk } from '../utils/modalPreloader';
 import { GhurzahAlertBadge } from './ui/DesignSystem';
+import {
+  canUserAccessTab,
+  getRoleShortArabicLabel,
+  hasStaffPermission,
+} from '../utils/staffPermissions';
 
 interface NavbarProps {
   activeTab: AppTab;
@@ -62,6 +69,8 @@ interface NavbarProps {
   branchesCount?: number;
   activeBranchName?: string;
   onOpenBranchManager?: () => void;
+  onOpenStaffSwitch?: () => void;
+  onOpenStaffManagement?: () => void;
 }
 
 const NavbarComponent: React.FC<NavbarProps> = ({
@@ -91,6 +100,8 @@ const NavbarComponent: React.FC<NavbarProps> = ({
   branchesCount = 1,
   activeBranchName,
   onOpenBranchManager,
+  onOpenStaffSwitch,
+  onOpenStaffManagement,
 }) => {
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -135,7 +146,15 @@ const NavbarComponent: React.FC<NavbarProps> = ({
     return () => window.removeEventListener('ghorzah:openSidebar', handleOpenSidebarEvent);
   }, []);
 
-  const handleToggleTheme = (evt?: React.MouseEvent<HTMLButtonElement>) => {
+  const handleCloseSidebar = useCallback(() => {
+    setIsSidebarOpen(false);
+  }, []);
+
+  const handleOpenPendingWhatsApp = useCallback(() => {
+    setShowPendingWhatsApp(true);
+  }, []);
+
+  const handleToggleTheme = useCallback((evt?: React.MouseEvent<HTMLButtonElement>) => {
     playAtelierSound('modeSwitch');
     const nextTheme = isDarkMode ? 'light' : 'dark';
     const rect = evt?.currentTarget?.getBoundingClientRect();
@@ -152,7 +171,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
     } else {
       saveWorkshopPreferences({ theme: nextTheme });
     }
-  };
+  }, [isDarkMode]);
 
   const handleToggleSound = (evt?: React.MouseEvent<HTMLButtonElement>) => {
     const next = !soundEnabled;
@@ -275,7 +294,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
               </button>
             )}
 
-            {onOpenNewOrder && !isSuspended && (
+            {onOpenNewOrder && !isSuspended && hasStaffPermission(currentUser, 'orders.create') && (
               <button
                 type="button"
                 id="btn-navbar-quick-new-order"
@@ -440,29 +459,70 @@ const NavbarComponent: React.FC<NavbarProps> = ({
                       </div>
                       <div
                         className="text-xs text-[#A65C1B] dark:text-[#F0A85E] font-bold leading-snug truncate"
-                        title={shopDisplayName}
+                        title={`${currentUser.jobTitle || getRoleShortArabicLabel(currentUser.role)} · ${shopDisplayName}`}
                       >
-                        {shopDisplayName}
+                        {currentUser.jobTitle || getRoleShortArabicLabel(currentUser.role)} · {shopDisplayName}
                       </div>
                     </div>
                   </div>
 
                   <div className="space-y-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowUserMenu(false);
-                        onOpenShopProfile();
-                      }}
-                      className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 text-xs text-[#1E2B33] dark:text-[#A9B7C0] hover:bg-[#F5E9D0] dark:hover:bg-[#264B53] hover:text-[#1E2B33] dark:hover:text-[#F2F4F5] rounded-xl text-right font-bold transition-colors cursor-pointer"
-                    >
-                      <Building2 className="w-4 h-4 text-[#A65C1B] dark:text-[#F0A85E]" />
-                      <span>بيانات المشغل والشعار</span>
-                    </button>
-
-                    {!isSuspended && (
+                    {onOpenStaffSwitch && !isSuspended && (
                       <button
                         type="button"
+                        id="btn-navbar-switch-staff"
+                        onMouseEnter={() => preloadModal('staffPinSwitch')}
+                        onPointerDown={() => preloadModal('staffPinSwitch')}
+                        onFocus={() => preloadModal('staffPinSwitch')}
+                        onClick={() => {
+                          setShowUserMenu(false);
+                          onOpenStaffSwitch();
+                        }}
+                        className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 text-xs text-[#FFFCF5] bg-gradient-to-l from-[#264B53] to-[#1E2B33] hover:from-[#2C5861] hover:to-[#243740] border border-[#E08A3C]/45 rounded-xl text-right font-bold transition-colors cursor-pointer"
+                      >
+                        <KeyRound className="w-4 h-4 text-[#F0A85E] shrink-0" />
+                        <span>تبديل الموظف (رمز PIN)</span>
+                      </button>
+                    )}
+
+                    {currentUser.role === 'owner' && onOpenStaffManagement && !isSuspended && (
+                      <button
+                        type="button"
+                        id="btn-navbar-staff-management"
+                        onMouseEnter={() => preloadModal('staffManagement')}
+                        onPointerDown={() => preloadModal('staffManagement')}
+                        onFocus={() => preloadModal('staffManagement')}
+                        onClick={() => {
+                          setShowUserMenu(false);
+                          onOpenStaffManagement();
+                        }}
+                        className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 text-xs text-[#1E2B33] dark:text-[#A9B7C0] hover:bg-[#F5E9D0] dark:hover:bg-[#264B53] hover:text-[#1E2B33] dark:hover:text-[#F2F4F5] rounded-xl text-right font-bold transition-colors cursor-pointer"
+                      >
+                        <ShieldCheck className="w-4 h-4 text-[#264B53] dark:text-[#F0A85E] shrink-0" />
+                        <span>الموظفون والصلاحيات</span>
+                      </button>
+                    )}
+
+                    {hasStaffPermission(currentUser, 'settings.view') && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowUserMenu(false);
+                          onOpenShopProfile();
+                        }}
+                        className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 text-xs text-[#1E2B33] dark:text-[#A9B7C0] hover:bg-[#F5E9D0] dark:hover:bg-[#264B53] hover:text-[#1E2B33] dark:hover:text-[#F2F4F5] rounded-xl text-right font-bold transition-colors cursor-pointer"
+                      >
+                        <Building2 className="w-4 h-4 text-[#A65C1B] dark:text-[#F0A85E]" />
+                        <span>بيانات المشغل والشعار</span>
+                      </button>
+                    )}
+
+                    {!isSuspended && canUserAccessTab(currentUser, 'settings') && (
+                      <button
+                        type="button"
+                        onMouseEnter={() => preloadTabChunk('settings')}
+                        onPointerDown={() => preloadTabChunk('settings')}
+                        onFocus={() => preloadTabChunk('settings')}
                         onClick={() => {
                           setShowUserMenu(false);
                           setActiveTab('settings');
@@ -588,7 +648,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
       {/* القائمة الجانبية الموحدة للجوال والكمبيوتر */}
       <SidebarDrawer
         isOpen={isSidebarOpen}
-        onClose={() => setIsSidebarOpen(false)}
+        onClose={handleCloseSidebar}
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         shop={shop}
@@ -605,7 +665,7 @@ const NavbarComponent: React.FC<NavbarProps> = ({
         onOpenQuickPos={onOpenQuickPos}
         onOpenCommandPalette={onOpenCommandPalette}
         onOpenDeliveryAlerts={onOpenDeliveryAlerts}
-        onOpenPendingWhatsApp={() => setShowPendingWhatsApp(true)}
+        onOpenPendingWhatsApp={handleOpenPendingWhatsApp}
         onOpenSmartAssistant={onOpenSmartAssistant}
         onOpenWelcome={onOpenWelcome}
         onOpenLogin={onOpenLogin}
@@ -618,10 +678,12 @@ const NavbarComponent: React.FC<NavbarProps> = ({
         branchesCount={branchesCount}
         activeBranchName={activeBranchName}
         onOpenBranchManager={onOpenBranchManager}
+        onOpenStaffSwitch={onOpenStaffSwitch}
+        onOpenStaffManagement={onOpenStaffManagement}
       />
 
       {/* Pending WhatsApp Outbox Modal */}
-      {whatsappEnabled && (
+      {whatsappEnabled && showPendingWhatsApp && (
         <PendingWhatsAppModal
           isOpen={showPendingWhatsApp}
           onClose={() => setShowPendingWhatsApp(false)}

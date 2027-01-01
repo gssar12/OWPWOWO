@@ -1960,7 +1960,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
           src={fabricVaultHeroImg}
           alt="خزانة أقمشة فاخرة مرتبة على أرفف خشبية"
           loading="eager"
-          decoding="sync"
+          decoding="async"
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.02] pointer-events-none select-none"
         />
@@ -2564,7 +2564,7 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                   src={fabricEmptyAtelierImg}
                   alt="طاولة تفصيل فاخرة مع قماش ثوب أبيض ومقص نحاسي"
                   loading="eager"
-                  decoding="sync"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="atelier-photo-crisp w-full h-full object-cover object-center group-hover:scale-[1.03]"
                 />
@@ -2572,7 +2572,6 @@ const InventoryListComponent: React.FC<InventoryListProps> = ({
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D1E25]/22 via-transparent to-transparent"
                 />
-                <span aria-hidden="true" className="atelier-gallery-mat z-10" />
               </div>
               <div className="md:col-span-7 p-6 sm:p-10 text-center md:text-right space-y-4">
                 <div

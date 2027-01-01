@@ -81,15 +81,38 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
   };
 
   if (!snapshot) {
+    if (isLoading) {
+      return (
+        <div className="space-y-5 animate-in fade-in">
+          <div className="h-24 rounded-2xl atelier-skeleton border border-[#345E67]/50" />
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="h-32 rounded-2xl atelier-skeleton border border-[#345E67]/40" />
+            ))}
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="lg:col-span-6 h-60 rounded-2xl atelier-skeleton border border-[#345E67]/40" />
+            <div className="lg:col-span-6 h-60 rounded-2xl atelier-skeleton border border-[#345E67]/40" />
+          </div>
+        </div>
+      );
+    }
+
     return (
       <SectionCard padding="lg" className="space-y-4">
         <EmptyState
-          icon={<Activity className="w-6 h-6 text-amber-400" />}
-          title={isLoading ? 'جاري قراءة قياسات الخادم الحية...' : 'تعذر قراءة بيانات المراقبة من الخادم'}
-          description="تعتمد هذه الشاشة كلياً على قياسات الخادم الحقيقية (HTTP Telemetry، الذاكرة، التخزين، وسجل الأخطاء)."
+          icon={<Activity className="w-6 h-6 text-[#F0A85E]" />}
+          title="تنتظر مزامنة قياسات الخادم الحية"
+          description="تعتمد هذه الشاشة على قياسات الخادم المباشرة (الأداء، الذاكرة، التخزين، وسجل الأخطاء). اضغط أدناه للمزامنة الفورية."
           action={
-            <Button variant="luxury" size="sm" onClick={onRefresh} leftIcon={<RefreshCw className="w-3.5 h-3.5" />}>
-              إعادة الجلب الآن
+            <Button
+              variant="luxury"
+              size="sm"
+              loading={isLoading}
+              onClick={onRefresh}
+              leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
+            >
+              مزامنة وجلب القياسات الحية
             </Button>
           }
         />
@@ -113,6 +136,15 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
       : derivedHealth === 'degraded'
       ? 'أداء متراجع / بطء جزئي'
       : 'تنبيه حرج (أخطاء خادم)';
+
+  const heapUtilizationPct =
+    snapshot.memory.heapTotalMb > 0
+      ? Math.min(100, Math.round((snapshot.memory.heapUsedMb / snapshot.memory.heapTotalMb) * 100))
+      : 0;
+  const successRatePct =
+    snapshot.apiMetrics.totalRequests > 0
+      ? Math.round((snapshot.apiMetrics.success2xx / snapshot.apiMetrics.totalRequests) * 100)
+      : 100;
 
   return (
     <div className="space-y-5 animate-in fade-in">
@@ -140,7 +172,19 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
           value={<span className="tabular-nums">{snapshot.apiMetrics.totalRequests.toLocaleString()}</span>}
           tone="sky"
           icon={<Server className="w-4 h-4" />}
-          hint={`2xx: ${snapshot.apiMetrics.success2xx} · 4xx: ${snapshot.apiMetrics.client4xx} · 5xx: ${snapshot.apiMetrics.server5xx}`}
+          hint={
+            <div className="space-y-1.5">
+              <div className="tabular-nums">
+                نجاح {successRatePct}% · 2xx: {snapshot.apiMetrics.success2xx} · 5xx: {snapshot.apiMetrics.server5xx}
+              </div>
+              <div className="w-full h-1.5 rounded-full bg-[#141E26] overflow-hidden border border-[#345E67]/70">
+                <div
+                  className="h-full rounded-full bg-gradient-to-l from-[#5CD1B0] to-[#217860] transition-[width] duration-500"
+                  style={{ width: `${Math.max(4, successRatePct)}%` }}
+                />
+              </div>
+            </div>
+          }
         />
         <StatCard
           label="متوسط زمن الاستجابة / P95"
@@ -154,7 +198,23 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
           value={<span className="tabular-nums">{snapshot.memory.rssMb} MB</span>}
           tone="default"
           icon={<Cpu className="w-4 h-4" />}
-          hint={`Heap: ${snapshot.memory.heapUsedMb} / ${snapshot.memory.heapTotalMb} MB`}
+          hint={
+            <div className="space-y-1.5">
+              <div className="tabular-nums">
+                Heap: {snapshot.memory.heapUsedMb} / {snapshot.memory.heapTotalMb} MB ({heapUtilizationPct}%)
+              </div>
+              <div className="w-full h-1.5 rounded-full bg-[#141E26] overflow-hidden border border-[#345E67]/70">
+                <div
+                  className={`h-full rounded-full transition-[width] duration-500 ${
+                    heapUtilizationPct > 85
+                      ? 'bg-gradient-to-l from-[#E87E8B] to-[#B94A58]'
+                      : 'bg-gradient-to-l from-[#F0A85E] to-[#E08A3C]'
+                  }`}
+                  style={{ width: `${Math.max(4, heapUtilizationPct)}%` }}
+                />
+              </div>
+            </div>
+          }
         />
         <StatCard
           label="حجم التخزين والأخطاء المفتوحة"

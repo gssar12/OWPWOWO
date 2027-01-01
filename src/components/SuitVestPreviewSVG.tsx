@@ -649,9 +649,26 @@ const SuitVestPreviewSVGComponent: React.FC<SuitVestPreviewSVGProps> = ({
               </>
             )}
 
-            {/* Vertical Front Waist Darts */}
+            {/* AMF Pick-Stitching along V-Neck / U-Neck Opening */}
+            {d.collarStyle !== 'lapel_vest' && (
+              <path
+                d={
+                  d.collarStyle === 'u_neck'
+                    ? `M 111.5 60 C 112.5 122, 120 ${openingY - 10}, 140 ${openingY + 2.5} C 160 ${openingY - 10}, 167.5 122, 168.5 60`
+                    : `M 111.5 60 Q 124 ${Math.round((58 + openingY) * 0.53)}, 140 ${openingY + 2.5} Q 156 ${Math.round((58 + openingY) * 0.53)}, 168.5 60`
+                }
+                fill="none"
+                stroke={palette.stitchStroke}
+                strokeWidth="0.72"
+                strokeDasharray="1.8 1.8"
+              />
+            )}
+
+            {/* Vertical Front Waist Darts with subtle dart press highlight */}
             <path d="M 100 144 C 99 186, 98 229, 96 268" fill="none" stroke={palette.stitchStroke} strokeWidth="0.9" />
+            <path d="M 101.2 148 C 100.2 188, 99.2 228, 97.4 265" fill="none" stroke="#FFFFFF" strokeOpacity={palette.isDark ? '0.07' : '0.18'} strokeWidth="0.75" />
             <path d="M 180 144 C 181 186, 182 229, 184 268" fill="none" stroke={palette.stitchStroke} strokeWidth="0.9" />
+            <path d="M 178.8 148 C 179.8 188, 180.8 228, 182.6 265" fill="none" stroke="#FFFFFF" strokeOpacity={palette.isDark ? '0.07' : '0.18'} strokeWidth="0.75" />
 
             {/* Placket Seam */}
             {isDouble ? (
@@ -698,18 +715,26 @@ const SuitVestPreviewSVGComponent: React.FC<SuitVestPreviewSVGProps> = ({
               </>
             )}
 
-            {/* Watch Pocket + Braided Gold Pocket-Watch Chain */}
+            {/* Watch Pocket + Braided Gold Pocket-Watch Chain & T-Bar Toggle */}
             {d.pocketStyle === 'welt_watch' && (
               <>
                 <g transform="translate(168, 184)">
                   <rect x="0.6" y="-0.8" width="20.8" height="1.8" rx="0.6" fill="#000000" fillOpacity="0.4" />
                   <rect x="0" y="0.4" width="22" height="4.2" rx="1.1" fill={palette.deepShadeColor} stroke={palette.seamStroke} strokeWidth="0.9" />
-                  <line x1="1.2" y1="1.1" x2="20.8" y2="1.1" stroke="#FFFFFF" strokeOpacity="0.22" strokeWidth="0.5" />
+                  <line x1="1.2" y1="1.1" x2="20.8" y2="1.1" stroke="#FFFFFF" strokeOpacity="0.24" strokeWidth="0.5" />
+                  <line x1="0.8" y1="-0.3" x2="0.8" y2="4.6" stroke={palette.stitchStroke} strokeWidth="0.8" />
+                  <line x1="21.2" y1="-0.3" x2="21.2" y2="4.6" stroke={palette.stitchStroke} strokeWidth="0.8" />
                 </g>
-                <path d="M 142 215.5 Q 162 221.5 176 190.5" fill="none" stroke="#000000" strokeOpacity="0.25" strokeWidth="1.4" />
-                <path d="M 142 214 Q 162 220 176 189" fill="none" stroke="#F59E0B" strokeWidth="1.25" strokeDasharray="2.2 1.2" />
-                <path d="M 142 214 Q 162 220 176 189" fill="none" stroke="#FEF3C7" strokeOpacity="0.5" strokeWidth="0.5" strokeDasharray="1.5 2" />
-                <line x1="140.5" y1="211.5" x2="143.5" y2="216.5" stroke="#D97706" strokeWidth="1.2" strokeLinecap="round" />
+                {/* Drop shadow beneath chain */}
+                <path d="M 142 215.8 Q 162 222 176 190.8" fill="none" stroke="#000000" strokeOpacity="0.28" strokeWidth="1.6" />
+                {/* Braided Curb-Link Gold Chain */}
+                <path d="M 142 214 Q 162 220 176 189" fill="none" stroke="#D97706" strokeWidth="1.5" strokeDasharray="2.2 1.1" />
+                <path d="M 142 214 Q 162 220 176 189" fill="none" stroke="#FEF3C7" strokeOpacity="0.68" strokeWidth="0.6" strokeDasharray="1.4 1.9" />
+                {/* Anchored Albert T-Bar Toggle + Miniature Drop Fob */}
+                <line x1="139.8" y1="210.8" x2="144.2" y2="217.2" stroke={`url(#${uid}_brassHook)`} strokeWidth="1.6" strokeLinecap="round" />
+                <circle cx="142" cy="214" r="1.4" fill="#FDE68A" stroke="#92400E" strokeWidth="0.5" />
+                <line x1="142" y1="215.4" x2="142" y2="221" stroke="#D97706" strokeWidth="0.85" />
+                <polygon points="142,220.5 144,223.2 142,225.8 140,223.2" fill={`url(#${uid}_brassHook)`} stroke="#78350F" strokeWidth="0.45" />
               </>
             )}
 
@@ -727,27 +752,29 @@ const SuitVestPreviewSVGComponent: React.FC<SuitVestPreviewSVGProps> = ({
               </g>
             ))}
 
-            {/* 3D Sculpted Buttons */}
+            {/* 3D Sculpted Buttons + Worked Keyhole Buttonholes */}
             {buttons.map((b, i) => (
               <g key={i}>
                 {!isDouble && (
                   <>
-                    <line x1={b.x - 8} y1={b.y} x2={b.x - 2.5} y2={b.y} stroke={palette.stitchStroke} strokeWidth="1.15" strokeLinecap="round" />
-                    <line x1={b.x - 8} y1={b.y - 1.3} x2={b.x - 8} y2={b.y + 1.3} stroke={palette.stitchStroke} strokeWidth="0.8" />
+                    <line x1={b.x - 8.8} y1={b.y} x2={b.x - 2.6} y2={b.y} stroke={palette.deepShadeColor} strokeWidth="1.65" strokeLinecap="round" />
+                    <circle cx={b.x - 2.7} cy={b.y} r="1.1" fill={palette.deepShadeColor} stroke={palette.stitchStroke} strokeWidth="0.45" />
+                    <line x1={b.x - 8.8} y1={b.y} x2={b.x - 3.3} y2={b.y} stroke={palette.stitchStroke} strokeWidth="0.85" strokeDasharray="1.1 0.7" strokeLinecap="round" />
+                    <line x1={b.x - 8.8} y1={b.y - 1.35} x2={b.x - 8.8} y2={b.y + 1.35} stroke={palette.stitchStroke} strokeWidth="0.85" strokeLinecap="round" />
                   </>
                 )}
-                <circle cx={b.x} cy={b.y + 0.7} r="4.1" fill="#000000" fillOpacity="0.25" />
+                <circle cx={b.x} cy={b.y + 0.75} r="4.15" fill="#000000" fillOpacity="0.28" />
                 <circle cx={b.x} cy={b.y} r="3.9" fill={`url(#${uid}_btnGrad)`} stroke={palette.buttonRim} strokeWidth="0.8" />
-                <circle cx={b.x} cy={b.y} r="2.7" fill="none" stroke="#FFFFFF" strokeOpacity="0.22" strokeWidth="0.45" />
-                <line x1={b.x - 1} y1={b.y - 1} x2={b.x + 1} y2={b.y + 1} stroke={palette.buttonRim} strokeWidth="0.5" />
-                <line x1={b.x + 1} y1={b.y - 1} x2={b.x - 1} y2={b.y + 1} stroke={palette.buttonRim} strokeWidth="0.5" />
+                <circle cx={b.x} cy={b.y} r="2.7" fill="none" stroke="#FFFFFF" strokeOpacity="0.26" strokeWidth="0.48" />
+                <line x1={b.x - 1} y1={b.y - 1} x2={b.x + 1} y2={b.y + 1} stroke={palette.buttonRim} strokeWidth="0.55" />
+                <line x1={b.x + 1} y1={b.y - 1} x2={b.x - 1} y2={b.y + 1} stroke={palette.buttonRim} strokeWidth="0.55" />
                 <ellipse
                   cx={b.x - 1.1}
                   cy={b.y - 1.1}
                   rx="1.1"
                   ry="0.55"
                   fill="#FFFFFF"
-                  fillOpacity="0.34"
+                  fillOpacity="0.38"
                   transform={`rotate(-25 ${b.x - 1.1} ${b.y - 1.1})`}
                 />
               </g>
@@ -777,48 +804,84 @@ const SuitVestPreviewSVGComponent: React.FC<SuitVestPreviewSVGProps> = ({
               <path d={backVestSilhouette} fill={`url(#${uid}_satinBackSheen)`} />
             </g>
 
-            {/* Center Back Seam + Princess Darts */}
-            <line x1={cx} y1="60" x2={cx} y2="290" stroke="rgba(255,255,255,0.14)" strokeWidth="1.1" />
-            <path d="M 108 110 C 106 168, 105 224, 104 278" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="0.9" />
-            <path d="M 172 110 C 174 168, 175 224, 176 278" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="0.9" />
+            {/* Curved Rear Neck-Facing Yoke & Center Back Seam */}
+            <path
+              d="M 113 55 Q 140 65, 167 55 L 164 67 Q 140 75, 116 67 Z"
+              fill={palette.deepShadeColor}
+              stroke="rgba(255,255,255,0.18)"
+              strokeWidth="0.85"
+            />
+            <path d="M 117 65 Q 140 72.5, 163 65" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="0.65" strokeDasharray="1.8 1.6" />
+            <line x1={cx} y1="71" x2={cx} y2="290" stroke="rgba(255,255,255,0.16)" strokeWidth="1.1" />
+            <line x1={cx - 1.6} y1="72" x2={cx - 1.6} y2="288" stroke="rgba(255,255,255,0.1)" strokeWidth="0.6" strokeDasharray="2 2" />
+            <path d="M 108 110 C 106 168, 105 224, 104 278" fill="none" stroke="rgba(255,255,255,0.13)" strokeWidth="0.9" />
+            <path d="M 172 110 C 174 168, 175 224, 176 278" fill="none" stroke="rgba(255,255,255,0.13)" strokeWidth="0.9" />
 
-            {/* Adjustable Waist Cinch Strap & Twin-Prong Buckle */}
+            {/* Subtle Satin Cinch Tension Pleats radiating from waist strap */}
+            <g opacity="0.32" fill="none" strokeLinecap="round">
+              <path d="M 86 206 Q 112 214, 132 217" stroke="rgba(0,0,0,0.45)" strokeWidth="1.4" />
+              <path d="M 86 237 Q 112 229, 132 226" stroke="rgba(0,0,0,0.45)" strokeWidth="1.4" />
+              <path d="M 194 206 Q 168 214, 148 217" stroke="rgba(0,0,0,0.45)" strokeWidth="1.4" />
+              <path d="M 194 237 Q 168 229, 148 226" stroke="rgba(0,0,0,0.45)" strokeWidth="1.4" />
+            </g>
+
+            {/* Adjustable Waist Cinch Strap & Beveled Twin-Prong Buckle */}
             <g>
               {/* Strap shadow */}
-              <rect x="83" y="218" width="114" height="11" rx="2" fill="rgba(0,0,0,0.2)" />
-              {/* Left & Right Satin Straps */}
+              <rect x="81" y="218.5" width="118" height="11.5" rx="2" fill="rgba(0,0,0,0.24)" />
+              {/* Left & Right Satin Straps with Edge Topstitching */}
               <path
                 d="M 73 216 L 136 218 L 136 227 L 73 226 Z"
                 fill={palette.deepShadeColor}
-                stroke="rgba(255,255,255,0.22)"
+                stroke="rgba(255,255,255,0.24)"
                 strokeWidth="0.95"
               />
+              <line x1="76" y1="218.2" x2="133" y2="219.6" stroke="rgba(255,255,255,0.16)" strokeWidth="0.55" strokeDasharray="1.8 1.5" />
+              <line x1="76" y1="224.2" x2="133" y2="225.2" stroke="rgba(255,255,255,0.16)" strokeWidth="0.55" strokeDasharray="1.8 1.5" />
+
               <path
                 d="M 207 216 L 143 218 L 143 227 L 207 226 Z"
                 fill={palette.deepShadeColor}
-                stroke="rgba(255,255,255,0.22)"
+                stroke="rgba(255,255,255,0.24)"
                 strokeWidth="0.95"
               />
+              <line x1="204" y1="218.2" x2="146" y2="219.6" stroke="rgba(255,255,255,0.16)" strokeWidth="0.55" strokeDasharray="1.8 1.5" />
+              <line x1="204" y1="224.2" x2="146" y2="225.2" stroke="rgba(255,255,255,0.16)" strokeWidth="0.55" strokeDasharray="1.8 1.5" />
+
+              {/* Pointed Strap Tail tucked through left keeper */}
+              <polygon points="103,218.2 128,218.8 128,226.2 103,225.8 99.5,222" fill={palette.shadeColor} stroke="rgba(255,255,255,0.22)" strokeWidth="0.7" />
+
               {/* Strap keeper loops */}
-              <rect x="94" y="215.5" width="4.5" height="12.5" rx="1" fill={palette.shadeColor} stroke="rgba(255,255,255,0.24)" strokeWidth="0.7" />
-              <rect x="181.5" y="215.5" width="4.5" height="12.5" rx="1" fill={palette.shadeColor} stroke="rgba(255,255,255,0.24)" strokeWidth="0.7" />
-              {/* Brushed Silver Twin-Prong Buckle */}
+              <rect x="94" y="215.2" width="4.8" height="12.8" rx="1" fill={palette.shadeColor} stroke="rgba(255,255,255,0.28)" strokeWidth="0.75" />
+              <rect x="181.2" y="215.2" width="4.8" height="12.8" rx="1" fill={palette.shadeColor} stroke="rgba(255,255,255,0.28)" strokeWidth="0.75" />
+
+              {/* Brushed Silver Twin-Prong Buckle with Specular Rim */}
               <rect
                 x="133.5"
-                y="216.5"
+                y="216.2"
                 width="13"
-                height="12"
-                rx="1.8"
+                height="12.4"
+                rx="2"
                 fill="none"
                 stroke={`url(#${uid}_silverMetal)`}
-                strokeWidth="2.2"
+                strokeWidth="2.3"
               />
-              <line x1="138" y1="219.5" x2="145" y2="219.5" stroke="#E2E8F0" strokeWidth="1.2" strokeLinecap="round" />
-              <line x1="138" y1="225.5" x2="145" y2="225.5" stroke="#E2E8F0" strokeWidth="1.2" strokeLinecap="round" />
+              <rect
+                x="134.5"
+                y="217.2"
+                width="11"
+                height="10.4"
+                rx="1.2"
+                fill="none"
+                stroke="rgba(255,255,255,0.45)"
+                strokeWidth="0.45"
+              />
+              <line x1="138" y1="219.5" x2="145" y2="219.5" stroke="#F8FAFC" strokeWidth="1.25" strokeLinecap="round" />
+              <line x1="138" y1="225.3" x2="145" y2="225.3" stroke="#F8FAFC" strokeWidth="1.25" strokeLinecap="round" />
             </g>
 
             {/* Rear Bottom Satin Hem Stitch */}
-            <path d="M 80 284 Q 140 289, 200 284" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="0.85" strokeDasharray="2.4 2" />
+            <path d="M 80 284 Q 140 289, 200 284" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="0.85" strokeDasharray="2.4 2" />
           </g>
         )}
       </g>

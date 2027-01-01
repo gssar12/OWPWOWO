@@ -1949,15 +1949,25 @@ export const KhayatSmartAssistantModal: React.FC<KhayatSmartAssistantModalProps>
       }
     };
 
+    let rafId: number | null = null;
+    const scheduleSync = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        syncViewport();
+      });
+    };
+
     syncViewport();
     const vv = window.visualViewport;
-    vv?.addEventListener('resize', syncViewport);
-    vv?.addEventListener('scroll', syncViewport);
-    window.addEventListener('resize', syncViewport);
+    vv?.addEventListener('resize', scheduleSync, { passive: true });
+    vv?.addEventListener('scroll', scheduleSync, { passive: true });
+    window.addEventListener('resize', scheduleSync, { passive: true });
     return () => {
-      vv?.removeEventListener('resize', syncViewport);
-      vv?.removeEventListener('scroll', syncViewport);
-      window.removeEventListener('resize', syncViewport);
+      vv?.removeEventListener('resize', scheduleSync);
+      vv?.removeEventListener('scroll', scheduleSync);
+      window.removeEventListener('resize', scheduleSync);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
   }, [isOpen, isDesktopViewport]);
 

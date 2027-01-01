@@ -145,6 +145,12 @@ import {
   roundQty
 } from './utils/fabricColors';
 import { addDaysToIsoDate, validateOrderDates } from './components/ui/OrderDatesFieldGroup';
+import {
+  canUserAccessTab,
+  getDefaultTabForUser,
+  hasStaffPermission,
+  filterOrdersForStaffUser,
+} from './utils/staffPermissions';
 
 // Components
 import { Navbar } from './components/Navbar';
@@ -248,6 +254,12 @@ import { LoginModal } from './components/LoginModal';
 import { ClientModal } from './components/ClientModal';
 import { ClientDetailModal } from './components/ClientDetailModal';
 import { ShopProfileModal } from './components/ShopProfileModal';
+const LazyStaffPinSwitchModal = lazyWithRetry(() =>
+  import('./components/StaffPinSwitchModal').then(m => ({ default: m.StaffPinSwitchModal }))
+);
+const LazyStaffManagementModal = lazyWithRetry(() =>
+  import('./components/StaffManagementModal').then(m => ({ default: m.StaffManagementModal }))
+);
 import { QuickPosModal } from './components/QuickPosModal';
 import { DeliveryAlertsDrawer } from './components/DeliveryAlertsDrawer';
 import { WhatsAppTemplateModal } from './components/WhatsAppTemplateModal';
@@ -346,10 +358,30 @@ const ModalSuspenseFallback: React.FC = () => {
       aria-hidden="true"
       className="fixed top-0 inset-x-0 z-[70] h-[2.5px] pointer-events-none overflow-hidden"
     >
-      <div className="h-full w-full bg-gradient-to-l from-transparent via-[#E08A3C] to-transparent animate-pulse" />
+      <div className="h-full w-full atelier-skeleton" />
     </div>
   );
 };
+
+// Freezes React reconciliation for hidden keep-alive tabs so updates on the active tab
+// never waste main-thread frames re-diffing or recalculating memos for background tabs.
+const KeepAliveTabPanel = React.memo<{
+  isActive: boolean;
+  direction: 'forward' | 'backward' | 'none';
+  children: React.ReactNode;
+}>(
+  ({ isActive, direction, children }) => (
+    <div
+      className={isActive ? 'tab-panel-active page-transition-enter' : 'hidden'}
+      data-direction={direction}
+      role="tabpanel"
+      aria-hidden={!isActive}
+    >
+      {children}
+    </div>
+  ),
+  (prevProps, nextProps) => !prevProps.isActive && !nextProps.isActive
+);
 
 
 function useStableCallback<T extends (...args: any[]) => any>(fn: T): T {
@@ -639,6 +671,8 @@ export default function App() {
 
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [loginInitialTab, setLoginInitialTab] = useState<'credentials' | 'admin'>('credentials');
+  const [isStaffPinSwitchOpen, setIsStaffPinSwitchOpen] = useState(false);
+  const [isStaffManagementOpen, setIsStaffManagementOpen] = useState(false);
 
   // Welcome modal when user enters the workshop (opened manually on demand)
   const [isWelcomeModalOpen, setIsWelcomeModalOpen] = useState<boolean>(false);
@@ -967,9 +1001,15 @@ export default function App() {
     (tab: string, targetShop: TailorShop, wType: WorkshopType): boolean => {
       if (!isTabAllowedForWorkshop(tab, wType)) return false;
       if (tab === 'customizer' && !isShopFeatureEnabled(targetShop, 'thobeCustomizer')) return false;
+      if (currentUser && !canUserAccessTab(currentUser, tab)) return false;
       return true;
     },
-    []
+    [currentUser]
+  );
+
+  const defaultAllowedTab = useMemo(
+    () => getDefaultTabForUser(currentUser, shop, activeWorkshopType),
+    [currentUser, shop, activeWorkshopType]
   );
 
   const resolveTabDirection = useCallback((fromTab: AppTab, toTab: AppTab): 'forward' | 'backward' | 'none' => {
@@ -1001,17 +1041,21 @@ export default function App() {
       const label = getTabDisplayLabel(targetTab, activeWorkshopType);
       const isDisabledByFlag =
         targetTab === 'customizer' && !isShopFeatureEnabled(shop, 'thobeCustomizer');
+      const isBlockedByStaffPerm = currentUser && !canUserAccessTab(currentUser, targetTab);
+      const fallbackTab = getDefaultTabForUser(currentUser, shop, activeWorkshopType);
       setRouteGuardNotice({
         isVisible: true,
         attemptedTab: targetTab,
-        message: isDisabledByFlag
-          ? `تنبيه الصلاحيات: قسم "${label}" غير مفعّل في إعدادات المشغل الحالية.`
-          : `تنبيه: قسم "${label}" (${targetTab}) غير متاح لنوع المشغل الحالي. تم توجيهك إلى الرئيسية.`
+        message: isBlockedByStaffPerm
+          ? `تنبيه الصلاحيات: قسم "${label}" غير مدرج ضمن صلاحيات حسابك الحالي.`
+          : isDisabledByFlag
+            ? `تنبيه الصلاحيات: قسم "${label}" غير مفعّل في إعدادات المشغل الحالية.`
+            : `تنبيه: قسم "${label}" (${targetTab}) غير متاح لنوع المشغل الحالي.`
       });
-      setNavDirection(resolveTabDirection(activeTabRef.current, 'dashboard'));
-      setActiveTab('dashboard');
+      setNavDirection(resolveTabDirection(activeTabRef.current, fallbackTab));
+      setActiveTab(fallbackTab);
       if (typeof window !== 'undefined') {
-        window.history.replaceState(null, '', '#dashboard');
+        window.history.replaceState(null, '', `#${fallbackTab}`);
       }
       return;
     }
@@ -1033,7 +1077,7 @@ export default function App() {
     if (typeof window !== 'undefined') {
       window.history.replaceState(null, '', `#${targetTab}`);
     }
-  }, [activeWorkshopType, isCurrentShopSuspended, isTabAllowedWithFeatures, resolveTabDirection, shop]);
+  }, [activeWorkshopType, currentUser, isCurrentShopSuspended, isTabAllowedWithFeatures, resolveTabDirection, shop]);
 
   // Quick Workspace Shortcuts: Alt+1..8 switches between sections directly
   useEffect(() => {
@@ -1098,44 +1142,49 @@ export default function App() {
       } else {
         // Direct URL / hash tampering intercepted by Route Guard
         const label = getTabDisplayLabel(rawHash as AppTab, activeWorkshopType);
+        const fallbackTab = getDefaultTabForUser(currentUser, shop, activeWorkshopType);
         setRouteGuardNotice({
           isVisible: true,
           attemptedTab: rawHash,
-          message: `تنبيه وصول: قسم "${label}" غير متاح أو غير مفعّل لمشغلك الحالي.`
+          message: `تنبيه وصول: قسم "${label}" غير متاح أو غير مصرح به لحسابك الحالي.`
         });
         if (typeof window !== 'undefined') {
-          window.location.hash = 'dashboard';
+          window.location.hash = fallbackTab;
         }
-        setNavDirection(resolveTabDirection(activeTabRef.current, 'dashboard'));
+        setNavDirection(resolveTabDirection(activeTabRef.current, fallbackTab));
         startTransition(() => {
-          setActiveTab('dashboard');
+          setActiveTab(fallbackTab);
         });
       }
     };
 
     window.addEventListener('hashchange', handleHashSync);
     return () => window.removeEventListener('hashchange', handleHashSync);
-  }, [activeWorkshopType, isCurrentShopSuspended, isTabAllowedWithFeatures, resolveTabDirection, shop]);
+  }, [activeWorkshopType, currentUser, isCurrentShopSuspended, isTabAllowedWithFeatures, resolveTabDirection, shop]);
 
-  // Auto-correct activeTab & open feature modals if workshopType or feature flags change dynamically
+  // Auto-correct activeTab & open feature modals if workshopType, staff permissions, or feature flags change dynamically
   useEffect(() => {
     if (activeTab !== 'admin' && !isTabAllowedWithFeatures(activeTab, shop, activeWorkshopType)) {
       const label = getTabDisplayLabel(activeTab, activeWorkshopType);
-      setActiveTab('dashboard');
-      if (typeof window !== 'undefined') {
-        window.location.hash = 'dashboard';
+      const fallbackTab = getDefaultTabForUser(currentUser, shop, activeWorkshopType);
+      if (fallbackTab !== activeTab) {
+        setActiveTab(fallbackTab);
+        if (typeof window !== 'undefined') {
+          window.history.replaceState(null, '', `#${fallbackTab}`);
+        }
       }
       setRouteGuardNotice({
         isVisible: true,
         attemptedTab: activeTab,
-        message: `تم تحديث صلاحيات الباقة: قسم "${label}" غير مفعّل لمشغلك الحالي.`
+        message: currentUser && !canUserAccessTab(currentUser, activeTab)
+          ? `تم توجيهك تلقائياً وفق صلاحيات حسابك (${currentUser.name}).`
+          : `تم تحديث صلاحيات الباقة: قسم "${label}" غير مفعّل لمشغلك الحالي.`
       });
-      toast.warning(`تم تعطيل الوصول إلى قسم "${label}" وفق إعدادات الصلاحيات الحالية.`);
     }
     if (isSmartAssistantOpen && !isShopFeatureEnabled(shop, 'tailorGuide')) {
       setIsSmartAssistantOpen(false);
     }
-  }, [activeWorkshopType, activeTab, isTabAllowedWithFeatures, shop, isSmartAssistantOpen]);
+  }, [activeWorkshopType, activeTab, currentUser, isTabAllowedWithFeatures, shop, isSmartAssistantOpen]);
 
   // Offline-First Phase 1: safe non-destructive migration to ghorzah_local_db_v1
   // and graceful listener for browser storage quota/error events (zero UI redesign).
@@ -1316,6 +1365,10 @@ export default function App() {
   }, [shop.id, fabrics]);
 
   const activeWorkshopOrders = workshopThobeOrders;
+  const scopedWorkshopOrders = useMemo(
+    () => filterOrdersForStaffUser(activeWorkshopOrders, currentUser, shop.id),
+    [activeWorkshopOrders, currentUser, shop.id]
+  );
   const activeWorkshopClients = workshopThobeClients;
 
   const handleBatchUpdateOrderStatus = useCallback(
@@ -2814,6 +2867,10 @@ export default function App() {
 
   // Order modal handlers
   const handleOpenNewOrder = (client?: Client) => {
+    if (!hasStaffPermission(currentUser, 'orders.create')) {
+      toast.error('صلاحية غير متاحة', 'حسابك الحالي لا يملك صلاحية تسجيل طلبات جديدة.');
+      return;
+    }
     if (enabledProductTypes.length === 0) {
       toast.error('لا توجد أنواع تفصيل مفعّلة لهذا المشغل');
       return;
@@ -2895,11 +2952,11 @@ export default function App() {
         return;
       }
     }
-    if (currentUser?.role && currentUser.role !== 'owner') {
+    if (!hasStaffPermission(currentUser, 'orders.delete')) {
       setRouteGuardNotice({
         isVisible: true,
         attemptedTab: 'orders',
-        message: 'محجوب أمنياً: صلاحية حذف الطلبات مخصصة لصاحب المشغل فقط.'
+        message: 'محجوب أمنياً: حسابك الحالي لا يملك صلاحية حذف الطلبات.'
       });
       return;
     }
@@ -3114,11 +3171,19 @@ export default function App() {
 
   // Client modal handlers
   const handleOpenNewClient = () => {
+    if (!hasStaffPermission(currentUser, 'clients.manage')) {
+      toast.error('صلاحية غير متاحة', 'حسابك الحالي لا يملك صلاحية إضافة عملاء جدد.');
+      return;
+    }
     setClientToEdit(null);
     setIsClientModalOpen(true);
   };
 
   const handleEditClient = (client: Client) => {
+    if (!hasStaffPermission(currentUser, 'clients.manage')) {
+      toast.error('صلاحية غير متاحة', 'حسابك الحالي لا يملك صلاحية تعديل بيانات العملاء.');
+      return;
+    }
     try {
       assertClientAccess(client, shop, 'تعديل العميل');
       setClientToEdit(client);
@@ -3778,6 +3843,7 @@ export default function App() {
     setIsLoginModalOpen(false);
     initTheme();
 
+    let resolvedShop = shop;
     // Sync shop if the user belongs to a known shop
     try {
       const allShops = getAdminShops();
@@ -3785,10 +3851,12 @@ export default function App() {
       if (matchedShop) {
         saveShopProfile(matchedShop);
         setShop(matchedShop);
+        resolvedShop = matchedShop;
       } else {
         const storedProfile = getShopProfile();
         if (storedProfile && user.shopId && storedProfile.id === user.shopId) {
           setShop(storedProfile);
+          resolvedShop = storedProfile;
         } else if (user.shopId || user.shopName) {
           const updatedShop = {
             ...shop,
@@ -3797,10 +3865,34 @@ export default function App() {
           };
           saveShopProfile(updatedShop);
           setShop(updatedShop);
+          resolvedShop = updatedShop;
         }
       }
     } catch {
       // safe fallback
+    }
+
+    if (!canUserAccessTab(user, activeTabRef.current)) {
+      const targetTab = getDefaultTabForUser(user, resolvedShop, activeWorkshopType);
+      setActiveTab(targetTab);
+      if (typeof window !== 'undefined') {
+        window.history.replaceState(null, '', `#${targetTab}`);
+      }
+    }
+    setRouteGuardNotice(null);
+  };
+
+  const handleStaffSwitched = (nextUser: User) => {
+    setCurrentUser(nextUser);
+    setUserState(nextUser);
+    setIsStaffPinSwitchOpen(false);
+    setRouteGuardNotice(null);
+    if (!canUserAccessTab(nextUser, activeTabRef.current)) {
+      const targetTab = getDefaultTabForUser(nextUser, shop, activeWorkshopType);
+      setActiveTab(targetTab);
+      if (typeof window !== 'undefined') {
+        window.history.replaceState(null, '', `#${targetTab}`);
+      }
     }
   };
 
@@ -3958,6 +4050,10 @@ export default function App() {
 
   // Handlers for Quick POS and Delivery Alerts
   const handleOpenQuickPos = (order?: Order | null) => {
+    if (!hasStaffPermission(currentUser, 'finance.payments')) {
+      toast.error('صلاحية غير متاحة', 'حسابك الحالي لا يملك صلاحية تسجيل المدفوعات والقبض السريع.');
+      return;
+    }
     setQuickPosOrder(order || null);
     setIsQuickPosOpen(true);
   };
@@ -4017,7 +4113,21 @@ export default function App() {
   const stableDeleteFabric = useStableCallback(handleDeleteFabric);
   const stableManualInventory = useStableCallback(handleManualInventory);
   const stableOpenShopProfile = useStableCallback(() => {
+    if (!hasStaffPermission(currentUser, 'settings.view')) {
+      toast.error('صلاحية غير متاحة', 'تعديل ملف المشغل مخصص لمن يملك صلاحية الإعدادات.');
+      return;
+    }
     if (!isCurrentShopSuspended) setIsShopProfileOpen(true);
+  });
+  const stableOpenStaffSwitch = useStableCallback(() => {
+    if (!isCurrentShopSuspended) setIsStaffPinSwitchOpen(true);
+  });
+  const stableOpenStaffManagement = useStableCallback(() => {
+    if (!hasStaffPermission(currentUser, 'staff.manage')) {
+      toast.error('صلاحية غير متاحة', 'إدارة الموظفين والصلاحيات مخصصة لصاحب المشغل فقط.');
+      return;
+    }
+    if (!isCurrentShopSuspended) setIsStaffManagementOpen(true);
   });
   const stableOpenLogin = useStableCallback(() => {
     setLoginInitialTab('credentials');
@@ -4316,6 +4426,8 @@ export default function App() {
         branchesCount={workshopBranches.length}
         activeBranchName={activeBranchObj?.name}
         onOpenBranchManager={stableOpenBranchManager}
+        onOpenStaffSwitch={stableOpenStaffSwitch}
+        onOpenStaffManagement={stableOpenStaffManagement}
       />
 
       {/* Multi-Branch Active Scope Strip (#81 — only shown when shop has >1 branch or active branch filter) */}
@@ -4494,9 +4606,9 @@ export default function App() {
               <Button
                 variant="primary"
                 size="md"
-                onClick={() => handleNavigateTab('dashboard')}
+                onClick={() => handleNavigateTab(defaultAllowedTab)}
               >
-                العودة إلى الصفحة الرئيسية
+                الانتقال إلى القسم المتاح
               </Button>
             </div>
           </div>
@@ -4583,19 +4695,13 @@ export default function App() {
             )}
             <PageTransition activeKey={activeTab} direction={navDirection} keepAlive>
               {(visitedHotTabs.dashboard || activeTab === 'dashboard') && (
-                <div
-                  className={
-                    activeTab === 'dashboard'
-                      ? 'tab-panel-active page-transition-enter'
-                      : 'hidden'
-                  }
-                  data-direction={navDirection}
-                  role="tabpanel"
-                  aria-hidden={activeTab !== 'dashboard'}
+                <KeepAliveTabPanel
+                  isActive={activeTab === 'dashboard'}
+                  direction={navDirection}
                 >
                   <React.Suspense fallback={<TabSuspenseFallback />}>
                     <LazyDashboard
-                      orders={activeWorkshopOrders}
+                      orders={scopedWorkshopOrders}
                       clients={activeWorkshopClients}
                       fabrics={workshopThobeFabrics}
                       onOpenNewOrder={stableOpenNewOrder}
@@ -4613,23 +4719,17 @@ export default function App() {
                       workshopType={activeWorkshopType}
                     />
                   </React.Suspense>
-                </div>
+                </KeepAliveTabPanel>
               )}
 
               {(visitedHotTabs.orders || activeTab === 'orders') && (
-                <div
-                  className={
-                    activeTab === 'orders'
-                      ? 'tab-panel-active page-transition-enter'
-                      : 'hidden'
-                  }
-                  data-direction={navDirection}
-                  role="tabpanel"
-                  aria-hidden={activeTab !== 'orders'}
+                <KeepAliveTabPanel
+                  isActive={activeTab === 'orders'}
+                  direction={navDirection}
                 >
                   <React.Suspense fallback={<TabSuspenseFallback />}>
                     <LazyOrdersList
-                      orders={activeWorkshopOrders}
+                      orders={scopedWorkshopOrders}
                       shop={shop}
                       currentUser={currentUser}
                       workshopType={activeWorkshopType}
@@ -4648,7 +4748,7 @@ export default function App() {
                       onPreviewCustomerView={stablePreviewCustomerView}
                     />
                   </React.Suspense>
-                </div>
+                </KeepAliveTabPanel>
               )}
 
               {activeTab === 'yalak' && (
@@ -4678,7 +4778,7 @@ export default function App() {
                 <div className="tab-panel-active page-transition-enter" data-direction={navDirection} role="tabpanel">
                   <React.Suspense fallback={<TabSuspenseFallback />}>
                     <LazyGraduationOrdersSection
-                      orders={activeWorkshopOrders}
+                      orders={scopedWorkshopOrders}
                       shop={shop}
                       currentUser={currentUser}
                       onOpenNewGraduationOrder={() => {
@@ -4702,15 +4802,9 @@ export default function App() {
               )}
 
               {(visitedHotTabs.clients || activeTab === 'clients') && (
-                <div
-                  className={
-                    activeTab === 'clients'
-                      ? 'tab-panel-active page-transition-enter'
-                      : 'hidden'
-                  }
-                  data-direction={navDirection}
-                  role="tabpanel"
-                  aria-hidden={activeTab !== 'clients'}
+                <KeepAliveTabPanel
+                  isActive={activeTab === 'clients'}
+                  direction={navDirection}
                 >
                   <React.Suspense fallback={<TabSuspenseFallback />}>
                     <LazyClientsList
@@ -4729,19 +4823,13 @@ export default function App() {
                       onOpenQuickPos={stableOpenQuickPosOrder}
                     />
                   </React.Suspense>
-                </div>
+                </KeepAliveTabPanel>
               )}
 
               {(visitedHotTabs.inventory || activeTab === 'inventory') && (
-                <div
-                  className={
-                    activeTab === 'inventory'
-                      ? 'tab-panel-active page-transition-enter'
-                      : 'hidden'
-                  }
-                  data-direction={navDirection}
-                  role="tabpanel"
-                  aria-hidden={activeTab !== 'inventory'}
+                <KeepAliveTabPanel
+                  isActive={activeTab === 'inventory'}
+                  direction={navDirection}
                 >
                   <React.Suspense fallback={<TabSuspenseFallback />}>
                     <LazyInventoryList
@@ -4759,7 +4847,7 @@ export default function App() {
                       onNavigateTab={stableNavigateTab}
                     />
                   </React.Suspense>
-                </div>
+                </KeepAliveTabPanel>
               )}
 
               {activeTab === 'suppliers' && (
@@ -4792,7 +4880,7 @@ export default function App() {
                   <React.Suspense fallback={<TabSuspenseFallback />}>
                     <LazyTailorDeliveriesSection
                       workshopId={shop.id}
-                      orders={activeWorkshopOrders}
+                      orders={scopedWorkshopOrders}
                       currentUser={currentUser}
                       onViewOrder={stableViewThobeOrderDetail}
                       onUpdateOrderStatus={stableUpdateOrderStatus}
@@ -4887,6 +4975,11 @@ export default function App() {
                       currentUser={currentUser}
                       onOpenShopProfile={stableOpenShopProfile}
                       onOpenBackup={stableOpenBackup}
+                      onOpenStaffSwitch={stableOpenStaffSwitch}
+                      onOwnerUpdated={(updatedOwner) => {
+                        setCurrentUser(updatedOwner);
+                        setUserState(updatedOwner);
+                      }}
                     />
                   </React.Suspense>
                 </div>
@@ -5501,6 +5594,45 @@ export default function App() {
           currentUser={currentUser}
           initialTab={loginInitialTab}
         />
+      )}
+
+      {isStaffPinSwitchOpen && currentUser && (
+        <React.Suspense fallback={null}>
+          <LazyStaffPinSwitchModal
+            isOpen={isStaffPinSwitchOpen}
+            onClose={() => setIsStaffPinSwitchOpen(false)}
+            shop={shop}
+            currentUser={currentUser}
+            onSwitchedUser={handleStaffSwitched}
+            onOpenStaffManagement={
+              hasStaffPermission(currentUser, 'staff.manage')
+                ? () => {
+                    setIsStaffPinSwitchOpen(false);
+                    setIsStaffManagementOpen(true);
+                  }
+                : undefined
+            }
+          />
+        </React.Suspense>
+      )}
+
+      {isStaffManagementOpen && currentUser && (
+        <React.Suspense fallback={null}>
+          <LazyStaffManagementModal
+            isOpen={isStaffManagementOpen}
+            onClose={() => setIsStaffManagementOpen(false)}
+            shop={shop}
+            currentUser={currentUser}
+            onOpenPinSwitch={() => {
+              setIsStaffManagementOpen(false);
+              setIsStaffPinSwitchOpen(true);
+            }}
+            onOwnerUpdated={(updatedOwner) => {
+              setCurrentUser(updatedOwner);
+              setUserState(updatedOwner);
+            }}
+          />
+        </React.Suspense>
       )}
 
       {isTrashBinOpen && (

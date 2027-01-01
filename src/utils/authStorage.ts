@@ -1,4 +1,4 @@
-import { User, TailorShop, SubscriptionPlan, SubscriptionPlanId, SimulationSession, AdminRole, AdminPermission, AdminAccount, AdminSession } from '../types';
+import { User, UserRole, WorkshopStaffPermission, TailorShop, SubscriptionPlan, SubscriptionPlanId, SimulationSession, AdminRole, AdminPermission, AdminAccount, AdminSession } from '../types';
 import {
   getAdminAccounts,
   createAdminAccount,
@@ -32,7 +32,9 @@ import {
 } from './sessionTokens';
 import {
   cacheWorkshopOfflineVerifier,
+  cacheWorkshopOfflinePinVerifier,
   verifyWorkshopOfflineCredentials,
+  verifyWorkshopOfflinePinByUserId,
   setWorkshopOfflineAccountActive,
   removeWorkshopOfflineAccount,
   syncWorkshopOfflineSnapshot,
@@ -192,7 +194,10 @@ export interface RegisteredAccount {
   password?: string;
   passwordSalt?: string;
   passwordHash?: string;
-  role: 'owner' | 'tailor' | 'receptionist';
+  role: UserRole;
+  jobTitle?: string;
+  permissions?: WorkshopStaffPermission[];
+  hasPin?: boolean;
   shopId: string;
   shopName: string;
   avatar?: string;
@@ -3070,7 +3075,8 @@ export async function claimDemoWorkshopPasswordOnServer(
 
 export async function loginWorkshopOnServer(
   identifier: string,
-  password: string
+  password: string,
+  options?: { pin?: string; isPinLogin?: boolean }
 ): Promise<{
   success: boolean;
   user?: User;
@@ -3082,8 +3088,12 @@ export async function loginWorkshopOnServer(
   remainingSeconds?: number;
   error?: string;
 }> {
-  const cleanId = identifier.trim();
+  const cleanId = identifier.trim().replace(/^@+/, '');
+  const cleanPin = options?.pin ? normalizeNumericDigits(options.pin).trim() : '';
   const cleanPass = password.trim();
+  const effectiveSecret = options?.isPinLogin
+    ? (cleanPin || normalizeNumericDigits(cleanPass))
+    : cleanPass;
   const normId = normalizeAuthIdentifier(cleanId);
   const offlineScope = `offline_wks_${normId || 'anon'}`;
 
@@ -3098,7 +3108,7 @@ export async function loginWorkshopOnServer(
       };
     }
 
-    const res = await verifyWorkshopOfflineCredentials(cleanId, cleanPass, getRegisteredAccounts());
+    const res = await verifyWorkshopOfflineCredentials(cleanId, effectiveSecret, getRegisteredAccounts());
     if (res.isInactive) {
       return {
         success: false,
@@ -3151,7 +3161,11 @@ export async function loginWorkshopOnServer(
     const resp = await fetchWithTimeout('/api/workshops/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ identifier: normId || cleanId, password: cleanPass })
+      body: JSON.stringify(
+        options?.isPinLogin
+          ? { identifier: normId || cleanId, pin: effectiveSecret }
+          : { identifier: normId || cleanId, password: cleanPass, ...(cleanPin ? { pin: cleanPin } : {}) }
+      )
     });
     const data = await resp.json().catch(() => ({}));
     if (isOfflineOrGatewayFailure(resp, data)) {
@@ -3171,7 +3185,12 @@ export async function loginWorkshopOnServer(
     const userObj = data.user as User;
     const shopObj = data.shop as TailorShop | undefined;
     setCurrentUser(userObj);
-    await cacheWorkshopOfflineVerifier(userObj, cleanPass, cleanId);
+    const normalizedSecret = normalizeNumericDigits(effectiveSecret);
+    if (options?.isPinLogin || (userObj.hasPin && /^\d{4,6}$/.test(normalizedSecret))) {
+      await cacheWorkshopOfflinePinVerifier(userObj, normalizedSecret, cleanId);
+    } else if (cleanPass) {
+      await cacheWorkshopOfflineVerifier(userObj, cleanPass, cleanId);
+    }
     if (shopObj) {
       saveShopProfile(shopObj);
       cacheWorkshopShopSnapshot(shopObj);
@@ -3218,13 +3237,134 @@ export async function fetchWorkshopUsersFromServer(workshopId: string): Promise<
   );
 }
 
+export async function fetchWorkshopStaffRoster(workshopId: string): Promise<RegisteredAccount[]> {
+  const localRoster = getRegisteredAccounts().filter((a) => a.shopId === workshopId && a.isActive !== false);
+  const token = getPreferredAuthHeader();
+  if (!token || isDeviceOffline()) {
+    return localRoster;
+  }
+  try {
+    const resp = await fetchWithTimeout(`/api/workshops/${encodeURIComponent(workshopId)}/staff-roster`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (resp.ok && data?.success && Array.isArray(data.staff)) {
+      const serverStaff = data.staff as RegisteredAccount[];
+      // Merge into local registered accounts mirror so offline roster stays fresh (no secrets)
+      const others = getRegisteredAccounts().filter((a) => a.shopId !== workshopId);
+      setRegisteredAccounts([...serverStaff, ...others]);
+      return serverStaff;
+    }
+  } catch {
+    // fallback to local mirror
+  }
+  return localRoster;
+}
+
+export async function switchWorkshopStaffWithPin(payload: {
+  shopId: string;
+  targetUserId: string;
+  pin?: string;
+  password?: string;
+}): Promise<{
+  success: boolean;
+  user?: User;
+  error?: string;
+  isLocked?: boolean;
+  remainingSeconds?: number;
+}> {
+  const token = getWorkshopBearerToken();
+  const cleanPin = normalizeNumericDigits(payload.pin || '').trim();
+  const cleanPass = (payload.password || '').trim();
+  const secret = cleanPin || cleanPass;
+
+  const tryOfflineSwitch = async () => {
+    const targetAcc = getRegisteredAccounts().find(
+      (a) => a.id === payload.targetUserId && a.shopId === payload.shopId
+    );
+    if (targetAcc && targetAcc.id === 'usr-demo-alwessam' && !targetAcc.hasPin && !secret) {
+      const userObj: User = {
+        id: targetAcc.id,
+        name: targetAcc.name,
+        username: targetAcc.username,
+        email: targetAcc.email,
+        role: targetAcc.role,
+        jobTitle: targetAcc.jobTitle,
+        permissions: targetAcc.permissions,
+        hasPin: targetAcc.hasPin,
+        phone: targetAcc.phone,
+        avatar: targetAcc.avatar,
+        shopId: targetAcc.shopId,
+        shopName: targetAcc.shopName
+      };
+      setCurrentUser(userObj);
+      return { success: true, user: userObj };
+    }
+    const ver = await verifyWorkshopOfflinePinByUserId(payload.shopId, payload.targetUserId, secret);
+    if (ver.isInactive) {
+      return { success: false, error: 'هذا الحساب موقوف حالياً من قِبل صاحب المشغل.' };
+    }
+    if (!ver.found || !ver.valid || !ver.user) {
+      return { success: false, error: 'رمز PIN أو كلمة المرور غير صحيحة.' };
+    }
+    setCurrentUser(ver.user);
+    return { success: true, user: ver.user };
+  };
+
+  if (!token || isDeviceOffline()) {
+    return tryOfflineSwitch();
+  }
+
+  try {
+    const resp = await fetchWithTimeout('/api/workshops/switch-staff', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        targetUserId: payload.targetUserId,
+        ...(cleanPin ? { pin: cleanPin } : {}),
+        ...(cleanPass ? { password: cleanPass } : {})
+      })
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (isOfflineOrGatewayFailure(resp, data)) {
+      return tryOfflineSwitch();
+    }
+    if (!resp.ok || !data?.success || !data?.user || !data?.token) {
+      return {
+        success: false,
+        isLocked: Boolean(data?.isLocked),
+        remainingSeconds: Number(data?.remainingSeconds || 0),
+        error: data?.error || 'تعذر التحقق من رمز الدخول.'
+      };
+    }
+    setWorkshopBearerToken(data.token);
+    const userObj = data.user as User;
+    setCurrentUser(userObj);
+    if (cleanPin && /^\d{4,6}$/.test(cleanPin)) {
+      await cacheWorkshopOfflinePinVerifier(userObj, cleanPin, userObj.username);
+    } else if (cleanPass) {
+      await cacheWorkshopOfflineVerifier(userObj, cleanPass, userObj.username);
+    }
+    invalidateCachedGet('workshop:');
+    return { success: true, user: userObj };
+  } catch {
+    return tryOfflineSwitch();
+  }
+}
+
 export async function createWorkshopUserOnServer(payload: {
   name: string;
   username: string;
-  password: string;
+  password?: string;
+  pin?: string;
   phone?: string;
   email?: string;
-  role: 'owner' | 'tailor' | 'receptionist';
+  role: UserRole;
+  jobTitle?: string;
+  permissions?: WorkshopStaffPermission[];
   shopId: string;
   shopName: string;
 }): Promise<{ success: boolean; user?: RegisteredAccount; error?: string }> {
@@ -3246,13 +3386,17 @@ export async function createWorkshopUserOnServer(payload: {
     if (existing) {
       return { success: false, error: 'اسم المستخدم مسجل مسبقاً.' };
     }
+    const cleanPin = normalizeNumericDigits(payload.pin || '').trim();
     const localUser: RegisteredAccount = {
       id: generateSecureId('user', 5),
       name: payload.name.trim(),
       username: cleanUsername || payload.username.trim().toLowerCase(),
-      email: payload.email?.trim() || '',
+      email: payload.email?.trim() || `${cleanUsername}@tailor.sa`,
       phone: payload.phone?.trim() || '',
       role: payload.role,
+      jobTitle: payload.jobTitle?.trim() || '',
+      permissions: payload.permissions,
+      hasPin: Boolean(cleanPin),
       shopId: payload.shopId,
       shopName: payload.shopName,
       createdAt: new Date().toISOString().slice(0, 10),
@@ -3260,6 +3404,9 @@ export async function createWorkshopUserOnServer(payload: {
     };
     if (payload.password?.trim()) {
       await cacheWorkshopOfflineVerifier(localUser, payload.password.trim(), payload.username);
+    }
+    if (cleanPin && /^\d{4,6}$/.test(cleanPin)) {
+      await cacheWorkshopOfflinePinVerifier(localUser, cleanPin, payload.username);
     }
     return { success: true, user: localUser };
   };
@@ -3289,6 +3436,10 @@ export async function createWorkshopUserOnServer(payload: {
     if (createdUser && payload.password?.trim()) {
       await cacheWorkshopOfflineVerifier(createdUser, payload.password.trim(), payload.username);
     }
+    const cleanPin = normalizeNumericDigits(payload.pin || '').trim();
+    if (createdUser && cleanPin && /^\d{4,6}$/.test(cleanPin)) {
+      await cacheWorkshopOfflinePinVerifier(createdUser, cleanPin, payload.username);
+    }
     return { success: true, user: createdUser };
   } catch {
     return tryOfflineCreate();
@@ -3297,7 +3448,18 @@ export async function createWorkshopUserOnServer(payload: {
 
 export async function updateWorkshopUserOnServer(
   userId: string,
-  updates: { name?: string; phone?: string; password?: string; isActive?: boolean; shopName?: string }
+  updates: {
+    name?: string;
+    phone?: string;
+    password?: string;
+    pin?: string;
+    clearPin?: boolean;
+    isActive?: boolean;
+    shopName?: string;
+    role?: UserRole;
+    jobTitle?: string;
+    permissions?: WorkshopStaffPermission[];
+  }
 ): Promise<{ success: boolean; user?: RegisteredAccount; error?: string }> {
   const token = getPreferredAuthHeader();
   const currentActor = getCurrentUser();
@@ -3311,18 +3473,27 @@ export async function updateWorkshopUserOnServer(
       return { success: false, error: 'يتطلب الأمر جلسة دخول معتمدة.' };
     }
     const acc = getRegisteredAccounts().find((a) => a.id === userId);
+    const cleanPin = normalizeNumericDigits(updates.pin || '').trim();
     if (acc) {
       const merged: RegisteredAccount = {
         ...acc,
         ...(updates.name ? { name: updates.name } : {}),
         ...(updates.phone !== undefined ? { phone: updates.phone } : {}),
         ...(updates.shopName ? { shopName: updates.shopName } : {}),
+        ...(updates.role ? { role: updates.role } : {}),
+        ...(updates.jobTitle !== undefined ? { jobTitle: updates.jobTitle } : {}),
+        ...(updates.permissions ? { permissions: updates.permissions } : {}),
+        ...(cleanPin ? { hasPin: true } : {}),
+        ...(updates.clearPin ? { hasPin: false } : {}),
         ...(typeof updates.isActive === 'boolean' ? { isActive: updates.isActive } : {})
       };
       if (updates.password?.trim()) {
         await cacheWorkshopOfflineVerifier(merged, updates.password.trim());
       } else {
         syncWorkshopOfflineSnapshot(merged);
+      }
+      if (cleanPin && /^\d{4,6}$/.test(cleanPin)) {
+        await cacheWorkshopOfflinePinVerifier(merged, cleanPin);
       }
       if (typeof updates.isActive === 'boolean') {
         setWorkshopOfflineAccountActive(userId, updates.isActive);
@@ -3354,11 +3525,15 @@ export async function updateWorkshopUserOnServer(
     }
     invalidateCachedGet('workshop:users:');
     const updatedUser = data.user as RegisteredAccount;
+    const cleanPin = normalizeNumericDigits(updates.pin || '').trim();
     if (updatedUser) {
       if (updates.password?.trim()) {
         await cacheWorkshopOfflineVerifier(updatedUser, updates.password.trim());
       } else {
         syncWorkshopOfflineSnapshot(updatedUser);
+      }
+      if (cleanPin && /^\d{4,6}$/.test(cleanPin)) {
+        await cacheWorkshopOfflinePinVerifier(updatedUser, cleanPin);
       }
       if (typeof updates.isActive === 'boolean') {
         setWorkshopOfflineAccountActive(updatedUser.id, updates.isActive);

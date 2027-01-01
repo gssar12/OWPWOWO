@@ -270,26 +270,32 @@ export const Select: React.FC<SelectProps> = ({
     [isControlled, onValueChange, onChange, name, closeMenu]
   );
 
-  // Reposition on scroll / resize while open
+  // Reposition on scroll / resize while open (passive + rAF coalesced for 60/120fps scroll)
   useEffect(() => {
     if (!isOpen) return;
 
+    let rafId: number | null = null;
     const update = () => {
-      const btn = triggerRef.current;
-      if (!btn) return;
-      const rect = btn.getBoundingClientRect();
-      if (rect.bottom < 0 || rect.top > window.innerHeight) {
-        closeMenu();
-        return;
-      }
-      setMenuPos(computeMenuPosition());
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        const btn = triggerRef.current;
+        if (!btn) return;
+        const rect = btn.getBoundingClientRect();
+        if (rect.bottom < 0 || rect.top > window.innerHeight) {
+          closeMenu();
+          return;
+        }
+        setMenuPos(computeMenuPosition());
+      });
     };
 
-    window.addEventListener('resize', update);
-    window.addEventListener('scroll', update, true);
+    window.addEventListener('resize', update, { passive: true });
+    window.addEventListener('scroll', update, { capture: true, passive: true });
     return () => {
       window.removeEventListener('resize', update);
       window.removeEventListener('scroll', update, true);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
   }, [isOpen, computeMenuPosition, closeMenu]);
 

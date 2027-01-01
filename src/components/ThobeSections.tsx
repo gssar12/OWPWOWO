@@ -81,6 +81,7 @@ import {
   ShopLogoArchFrame,
   StaffTailorShearsSVG,
 } from './ui/GhurzahAestheticArt';
+import { StaffManagementPanel } from './StaffManagementModal';
 import {
   getDateRangeForPreset,
   filterOrdersByDateRange,
@@ -260,17 +261,26 @@ const ThobeAccountsSectionComponent: React.FC<ThobeAccountsSectionProps> = ({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setIsExportMenuOpen(false);
     };
-    window.addEventListener('resize', updateExportMenuPosition);
-    window.addEventListener('scroll', updateExportMenuPosition, true);
+    let rafId: number | null = null;
+    const scheduleExportMenuPos = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        updateExportMenuPosition();
+      });
+    };
+    window.addEventListener('resize', scheduleExportMenuPos, { passive: true });
+    window.addEventListener('scroll', scheduleExportMenuPos, { capture: true, passive: true });
     document.addEventListener('mousedown', handlePointerDown);
-    document.addEventListener('touchstart', handlePointerDown);
+    document.addEventListener('touchstart', handlePointerDown, { passive: true });
     document.addEventListener('keydown', handleKeyDown);
     return () => {
-      window.removeEventListener('resize', updateExportMenuPosition);
-      window.removeEventListener('scroll', updateExportMenuPosition, true);
+      window.removeEventListener('resize', scheduleExportMenuPos);
+      window.removeEventListener('scroll', scheduleExportMenuPos, true);
       document.removeEventListener('mousedown', handlePointerDown);
       document.removeEventListener('touchstart', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
   }, [isExportMenuOpen, updateExportMenuPosition]);
 
@@ -2051,6 +2061,8 @@ interface ThobeSettingsSectionProps {
   currentUser?: User | null;
   onOpenShopProfile: () => void;
   onOpenBackup?: () => void;
+  onOpenStaffSwitch?: () => void;
+  onOwnerUpdated?: (user: User) => void;
 }
 
 const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
@@ -2059,6 +2071,8 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
   currentUser,
   onOpenShopProfile,
   onOpenBackup,
+  onOpenStaffSwitch,
+  onOwnerUpdated,
 }) => {
   // Simple Preferences State
   const [prefs, setPrefs] = useState<WorkshopPreferences>(getWorkshopPreferences());
@@ -2728,327 +2742,16 @@ const ThobeSettingsSectionComponent: React.FC<ThobeSettingsSectionProps> = ({
         </SectionCard>
       </div>
 
-      {/* 4. الطاقم (Owner Only) */}
+      {/* 4. الطاقم والصلاحيات (Owner Only) */}
       {isOwner && (
         <div id="guide-settings-staff-card">
-          <SectionCard padding="lg" className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/35 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
-                  <Users className="w-4.5 h-4.5" />
-                </div>
-                <div>
-                  <h3 className="font-black text-[#1E2B33] dark:text-white text-sm sm:text-base">
-                    الطاقم
-                  </h3>
-                  <p className="text-xs text-[#52585D] dark:text-[#A6B6C0] mt-0.5">
-                    حسابات الخياطين والاستقبال المسجلة في مشغلك
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <StatusBadge tone="amber" size="xs" className="tabular-nums">
-                  {staffAccounts.length} / {planLimits.maxStaff} موظفين
-                </StatusBadge>
-                {staffManagementEnabled && staffSyncStatus === 'synced' && staffAccounts.length < planLimits.maxStaff && (
-                  <Button
-                    type="button"
-                    variant="primary"
-                    size="sm"
-                    onClick={() => {
-                      setStaffCreateError(null);
-                      setShowAddStaffForm((prev) => !prev);
-                    }}
-                    leftIcon={<Plus className="w-3.5 h-3.5" />}
-                    className="min-h-[40px]"
-                  >
-                    {showAddStaffForm ? 'إخفاء النموذج' : 'إضافة موظف'}
-                  </Button>
-                )}
-              </div>
-            </div>
-
-            {currentUser && (
-              <div className="p-3 rounded-2xl bg-[#ECE2CE]/70 dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] text-xs text-[#1E2B33] dark:text-stone-200 flex flex-wrap items-center justify-between gap-2">
-                <span>
-                  المالك الحالي: <strong>{currentUser.name}</strong>{' '}
-                  <span className="text-[#52585D] dark:text-[#A9B7C0]">(خارج عدّاد الموظفين)</span>
-                </span>
-                <StatusBadge
-                  tone={
-                    staffSyncStatus === 'synced'
-                      ? 'emerald'
-                      : staffSyncStatus === 'loading'
-                      ? 'sky'
-                      : 'amber'
-                  }
-                  size="xs"
-                >
-                  {staffSyncStatus === 'synced'
-                    ? 'متصل وموثّق'
-                    : staffSyncStatus === 'loading'
-                    ? 'جاري التحقق...'
-                    : 'جلسة محلية'}
-                </StatusBadge>
-              </div>
-            )}
-
-            {!staffManagementEnabled ? (
-              <div className="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/30 text-xs text-amber-900 dark:text-amber-200 font-bold flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0" />
-                <span>إدارة حسابات الطاقم غير مفعّلة في باقتك الحالية.</span>
-              </div>
-            ) : (
-              <>
-                {staffSyncStatus === 'unavailable' && (
-                  <div className="p-3 rounded-2xl bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/30 text-xs text-amber-950 dark:text-amber-200 leading-relaxed flex items-start gap-2">
-                    <ShieldCheck className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
-                    <span>
-                      تُعرض هنا البيانات المتاحة محلياً فقط. لإضافة موظف جديد أو تحديث القائمة من الخادم، يلزم تسجيل الدخول بحساب المالك أثناء الاتصال بالإنترنت.
-                    </span>
-                  </div>
-                )}
-
-                {showAddStaffForm && staffSyncStatus === 'synced' && (
-                  <form
-                    onSubmit={handleCreateStaffSubmit}
-                    className="p-4 rounded-2xl bg-[#F9F3E6] dark:bg-[#16232B] border border-[#D1BC8E] dark:border-[#345E67] space-y-3 text-xs"
-                  >
-                    <div className="font-black text-[#1E2B33] dark:text-white text-sm">إضافة موظف جديد</div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block font-bold text-[#464D52] dark:text-stone-200 mb-1">اسم الموظف *</label>
-                        <input
-                          type="text"
-                          required
-                          value={newStaffName}
-                          onChange={(e) => setNewStaffName(e.target.value)}
-                          className="kh-input w-full min-h-[42px] text-xs"
-                        />
-                      </div>
-                      <div>
-                        <label className="block font-bold text-[#464D52] dark:text-stone-200 mb-1">اسم المستخدم (إنجليزي) *</label>
-                        <input
-                          type="text"
-                          dir="ltr"
-                          required
-                          value={newStaffUsername}
-                          onChange={(e) => setNewStaffUsername(e.target.value)}
-                          placeholder="tailor_1"
-                          className="kh-input w-full min-h-[42px] text-xs font-mono"
-                        />
-                      </div>
-                      <div>
-                        <label className="block font-bold text-[#464D52] dark:text-stone-200 mb-1">رقم الجوال</label>
-                        <input
-                          type="tel"
-                          dir="ltr"
-                          value={newStaffPhone}
-                          onChange={(e) => setNewStaffPhone(e.target.value)}
-                          className="kh-input w-full min-h-[42px] text-xs font-mono"
-                        />
-                      </div>
-                      <div>
-                        <label className="block font-bold text-[#464D52] dark:text-stone-200 mb-1">الدور</label>
-                        <select
-                          value={newStaffRole}
-                          onChange={(e) => setNewStaffRole(e.target.value as 'tailor' | 'receptionist')}
-                          className="kh-input w-full min-h-[42px] text-xs"
-                        >
-                          <option value="tailor">خياط / قصاص</option>
-                          <option value="receptionist">استقبال / كاشير</option>
-                        </select>
-                      </div>
-                      <div className="sm:col-span-2">
-                        <label className="block font-bold text-[#464D52] dark:text-stone-200 mb-1">كلمة المرور *</label>
-                        <input
-                          type="password"
-                          dir="ltr"
-                          required
-                          minLength={6}
-                          value={newStaffPassword}
-                          onChange={(e) => setNewStaffPassword(e.target.value)}
-                          placeholder="6 خانات على الأقل"
-                          className="kh-input w-full min-h-[42px] text-xs font-mono"
-                        />
-                      </div>
-                    </div>
-                    {staffCreateError && (
-                      <div role="alert" className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-500/35 text-rose-900 dark:text-rose-200 font-bold">
-                        {staffCreateError}
-                      </div>
-                    )}
-                    <div className="flex items-center justify-end gap-2">
-                      <Button type="button" variant="outline" size="sm" onClick={() => setShowAddStaffForm(false)} className="min-h-[40px]">
-                        إلغاء
-                      </Button>
-                      <Button type="submit" variant="primary" size="sm" loading={isCreatingStaff} className="min-h-[40px]">
-                        حفظ الموظف
-                      </Button>
-                    </div>
-                  </form>
-                )}
-
-                {staffAccounts.length === 0 ? (
-                  <div className="p-5 sm:p-6 rounded-2xl bg-[#FBF3E2]/80 dark:bg-[#141E26]/75 border border-dashed border-[#E08A3C]/55 dark:border-[#345E67] space-y-4">
-                    <div className="flex flex-col items-center text-center gap-2.5">
-                      <div className="w-20 h-20 rounded-t-[40px] rounded-b-2xl bg-white dark:bg-[#13252C] border border-[#E08A3C]/35 shadow-sm flex items-center justify-center">
-                        <StaffTailorShearsSVG className="w-[68px] h-[68px]" />
-                      </div>
-                      <p className="text-xs sm:text-sm font-black text-[#1E2B33] dark:text-white">
-                        لا يوجد موظفون إضافيون مسجّلون في هذا المشغل حالياً
-                      </p>
-                      <p className="text-[11px] text-[#52585D] dark:text-[#B0C4CD] max-w-md leading-relaxed">
-                        أضف حسابات للخياطين أو موظفي الاستقبال لمتابعة تنفيذ الطلبات بصلاحيات مستقلة وآمنة.
-                      </p>
-                    </div>
-
-                    {/* معاينة شفافة لمظهر بطاقة الموظف بعد الإضافة */}
-                    <div
-                      aria-hidden="true"
-                      className="max-w-lg mx-auto p-3.5 rounded-2xl bg-white/75 dark:bg-[#13232A]/75 border border-dashed border-[#D1BC8E] dark:border-[#2E4650] opacity-60 pointer-events-none select-none flex items-center justify-between gap-3 text-xs"
-                    >
-                      <div className="space-y-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-black text-[#1E2B33] dark:text-white">مثال: أحمد السعيد</span>
-                          <StatusBadge tone="amber" size="xs">خياط / قصاص</StatusBadge>
-                          <StatusBadge tone="emerald" size="xs">نشط</StatusBadge>
-                        </div>
-                        <div className="text-[11px] text-[#6E6557] dark:text-[#A6BAC4] font-mono" dir="ltr">
-                          @ahmed_tailor · 05x xxx xxxx
-                        </div>
-                      </div>
-                      <span className="text-[10px] font-bold px-2 py-1 rounded-lg bg-[#FBF3E2] dark:bg-[#1B2F37] text-[#8A611C] dark:text-[#F0A85E] border border-[#DECDA6] dark:border-[#345E67] shrink-0">
-                        معاينة توضيحية
-                      </span>
-                    </div>
-                  </div>
-                ) : (
-                  <div id="guide-settings-staff-list" className="space-y-2.5">
-                    {staffAccounts.map((acc) => {
-                      const isActiveAcc = acc.isActive !== false;
-                      return (
-                        <div
-                          key={acc.id}
-                          className="p-3.5 rounded-2xl bg-[#ECE2CE]/70 dark:bg-[#141E26] border border-[#D1BC8E] dark:border-[#345E67] space-y-2.5 text-xs"
-                        >
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                            <div className="min-w-0 space-y-1">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span className="font-black text-[#1E2B33] dark:text-white">{acc.name}</span>
-                                <StatusBadge tone={acc.role === 'receptionist' ? 'sky' : 'amber'} size="xs">
-                                  {acc.role === 'receptionist' ? 'استقبال' : 'خياط'}
-                                </StatusBadge>
-                                <StatusBadge tone={isActiveAcc ? 'emerald' : 'rose'} size="xs">
-                                  {isActiveAcc ? 'نشط' : 'معطّل'}
-                                </StatusBadge>
-                              </div>
-                              <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#52585D] dark:text-[#A9B7C0]">
-                                <span className="font-mono" dir="ltr">@{acc.username}</span>
-                                {acc.phone && <span className="font-mono tabular-nums" dir="ltr">{acc.phone}</span>}
-                              </div>
-                            </div>
-
-                            <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto justify-start sm:justify-end shrink-0">
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                onClick={() => handleToggleStaffStatus(acc.id)}
-                                className="min-h-[44px] sm:min-h-[38px] flex-1 xs:flex-none"
-                                leftIcon={
-                                  isActiveAcc ? (
-                                    <UserX className="w-3.5 h-3.5 text-amber-600" />
-                                  ) : (
-                                    <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
-                                  )
-                                }
-                              >
-                                {isActiveAcc ? 'تعطيل' : 'تفعيل'}
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                onClick={() => {
-                                  setDeletingStaffId(null);
-                                  setResettingPasswordId(resettingPasswordId === acc.id ? null : acc.id);
-                                  setNewPasswordDraft('');
-                                }}
-                                className="min-h-[44px] sm:min-h-[38px] flex-1 xs:flex-none"
-                                leftIcon={<KeyRound className="w-3.5 h-3.5 text-[#52585D]" />}
-                              >
-                                كلمة المرور
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => {
-                                  setResettingPasswordId(null);
-                                  setDeletingStaffId(deletingStaffId === acc.id ? null : acc.id);
-                                }}
-                                className="min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15"
-                                title="حذف الموظف"
-                                aria-label={`حذف ${acc.name}`}
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </Button>
-                            </div>
-                          </div>
-
-                          {resettingPasswordId === acc.id && (
-                            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#D1BC8E]/60 dark:border-[#334448]">
-                              <input
-                                type="password"
-                                dir="ltr"
-                                minLength={4}
-                                value={newPasswordDraft}
-                                onChange={(e) => setNewPasswordDraft(e.target.value)}
-                                placeholder="كلمة المرور الجديدة (4 خانات+)"
-                                className="kh-input flex-1 min-w-[160px] min-h-[42px] text-xs font-mono"
-                              />
-                              <Button type="button" variant="primary" size="sm" onClick={() => handleSaveNewStaffPassword(acc.id)} className="min-h-[42px]">
-                                حفظ
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => {
-                                  setResettingPasswordId(null);
-                                  setNewPasswordDraft('');
-                                }}
-                                className="min-h-[42px]"
-                              >
-                                إلغاء
-                              </Button>
-                            </div>
-                          )}
-
-                          {deletingStaffId === acc.id && (
-                            <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-500/35">
-                              <span className="text-rose-900 dark:text-rose-200 font-bold">
-                                هل تريد حذف حساب ({acc.name}) نهائياً؟
-                              </span>
-                              <div className="flex items-center gap-1.5">
-                                <Button type="button" variant="danger" size="sm" onClick={() => handleDeleteStaff(acc.id)} className="min-h-[40px]">
-                                  تأكيد الحذف
-                                </Button>
-                                <Button type="button" variant="outline" size="sm" onClick={() => setDeletingStaffId(null)} className="min-h-[40px]">
-                                  تراجع
-                                </Button>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </>
-            )}
+          <SectionCard padding="lg">
+            <StaffManagementPanel
+              shop={shop}
+              currentUser={currentUser ?? null}
+              onOpenPinSwitch={onOpenStaffSwitch}
+              onOwnerUpdated={onOwnerUpdated}
+            />
           </SectionCard>
         </div>
       )}

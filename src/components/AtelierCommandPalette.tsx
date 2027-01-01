@@ -16,9 +16,14 @@ import {
   Moon,
   Sun,
   Tag,
+  Wallet,
+  Settings,
+  CheckCircle2,
+  AlertTriangle,
 } from 'lucide-react';
 import { Order, Client, InventoryFabric, AppTab, WorkshopType, TailorShop } from '../types';
 import { isNecktieFabric } from '../data/necktieOptions';
+import { ORDER_STATUS_CONFIG } from '../data/mockData';
 import { formatCount, formatNumber } from '../utils/currency';
 import { normalizeArabicText } from '../utils/searchUtils';
 import { normalizePhoneDigits } from '../utils/phoneUtils';
@@ -26,11 +31,17 @@ import { playAtelierSound } from '../utils/atelierAudio';
 import { getWorkshopPreferences, saveWorkshopPreferences } from '../utils/themeStorage';
 import { isShopFeatureEnabled } from '../utils/featureFlags';
 import { isProductTypeEnabled } from '../utils/productTypes';
+import { calculateOrderFinancials } from '../utils/orderFinancials';
+import { isOrderOverdue } from '../utils/reportCalculations';
 import { EmptyState, MoneyDisplay, StatusBadge } from './ui/DesignSystem';
 import { GhorzahAiMark } from './AppLogo';
 import { OrderFabricSwatch } from './OrderFabricSwatch';
 import { isTextileSearchQuery, searchFabricsForPalette } from '../utils/fabricSearch';
-import { applyInventorySearchFilter } from '../utils/tabViewStateStore';
+import {
+  applyInventoryLowStockFilter,
+  applyInventorySearchFilter,
+  applyOrdersQuickFilter,
+} from '../utils/tabViewStateStore';
 import {
   GarmentMiniGlyph,
   SearchNoResultsSVG,
@@ -236,6 +247,21 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
       }
     }] : []),
     {
+      id: 'act-accounts',
+      type: 'action',
+      title: 'الحسابات والمصاريف والرواتب',
+      subtitle: 'متابعة الدفعات المستلمة، المستحقات، المصاريف التشغيلية والرواتب',
+      icon: Wallet,
+      iconBg: 'bg-[#E7F6F1] border border-[#217860]/30 dark:bg-[#217860]/25 dark:border-[#5CD1B0]/35',
+      iconColor: 'text-[#217860] dark:text-[#5CD1B0]',
+      badge: 'المالية',
+      handler: () => {
+        playAtelierSound('pop');
+        onClose();
+        onNavigateTab('accounts');
+      }
+    },
+    {
       id: 'act-reports',
       type: 'action',
       title: 'كشف الأرباح والتقارير المالية',
@@ -248,6 +274,21 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
         playAtelierSound('pop');
         onClose();
         onNavigateTab('reports');
+      }
+    },
+    {
+      id: 'act-settings',
+      type: 'action',
+      title: 'إعدادات النظام والمشغل',
+      subtitle: 'العملة، الضريبة، النسخ الاحتياطي، قوالب الطباعة وصلاحيات الموظفين',
+      icon: Settings,
+      iconBg: 'bg-[#F0E2C6] border border-[#D1BC8E] dark:bg-[#244951] dark:border-[#345E67]',
+      iconColor: 'text-[#1E2B33] dark:text-[#F0A85E]',
+      badge: 'النظام',
+      handler: () => {
+        playAtelierSound('pop');
+        onClose();
+        onNavigateTab('settings');
       }
     },
     ...(onOpenDeliveryAlerts ? [{
@@ -377,6 +418,24 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
     return searchFabricsForPalette(fabrics, query, 8);
   }, [fabrics, query]);
 
+  // Live operational counts for one-tap filtered jumps when palette opens
+  const liveSignals = useMemo(() => {
+    let readyCount = 0;
+    let overdueCount = 0;
+    let dueBalanceCount = 0;
+    for (const o of orders) {
+      if (o.status === 'cancelled') continue;
+      if (o.status === 'ready') readyCount += 1;
+      if (isOrderOverdue(o)) overdueCount += 1;
+      if (calculateOrderFinancials(o).remainingPrice > 0) dueBalanceCount += 1;
+    }
+    let lowStockCount = 0;
+    for (const f of fabrics) {
+      if ((f.quantity ?? 0) <= (f.minAlertThreshold ?? 5)) lowStockCount += 1;
+    }
+    return { readyCount, overdueCount, dueBalanceCount, lowStockCount };
+  }, [orders, fabrics]);
+
   // Combined flat items list for keyboard navigation
   const flatItems = useMemo(() => {
     const list: Array<{ id: string; run: () => void }> = [];
@@ -488,6 +547,9 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
                 key={fabric.id}
                 type="button"
                 data-palette-selected={isSelected ? 'true' : undefined}
+                onMouseEnter={() => {
+                  if (itemIndex >= 0) setSelectedIndex(itemIndex);
+                }}
                 onClick={() => {
                   playAtelierSound('pop');
                   applyInventorySearchFilter(fabric.name, shop?.id);
@@ -619,6 +681,75 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
           </div>
         </div>
 
+        {/* Live Operational Quick-Jumps Bar (shown when query is empty) */}
+        {!qNorm && !qDigits && (liveSignals.readyCount > 0 || liveSignals.overdueCount > 0 || liveSignals.dueBalanceCount > 0 || liveSignals.lowStockCount > 0) && (
+          <div className="border-b border-[#DECDA6] dark:border-[#345E67] px-3 sm:px-4 py-2 bg-[#F8EED8] dark:bg-[#192D35] flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+            <span className="text-[11px] font-black text-[#6F6046] dark:text-[#A9B7C0] whitespace-nowrap ml-1">
+              وصول فوري:
+            </span>
+            {liveSignals.readyCount > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  playAtelierSound('pop');
+                  applyOrdersQuickFilter({ stageFilter: 'ready' }, shop?.id);
+                  onClose();
+                  onNavigateTab('orders');
+                }}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#E7F6F1] dark:bg-[#217860]/25 border border-[#B2DEC9] dark:border-[#5CD1B0]/35 text-[#217860] dark:text-[#5CD1B0] text-xs font-bold whitespace-nowrap hover:brightness-95 transition cursor-pointer tabular-nums"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                <span>جاهز للتسليم ({formatCount(liveSignals.readyCount)})</span>
+              </button>
+            )}
+            {liveSignals.overdueCount > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  playAtelierSound('pop');
+                  applyOrdersQuickFilter({ overdueOnly: true }, shop?.id);
+                  onClose();
+                  onNavigateTab('orders');
+                }}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#FAECEF] dark:bg-[#B94A58]/22 border border-[#E7B6BE] dark:border-[#E87E8B]/40 text-[#B94A58] dark:text-[#E87E8B] text-xs font-bold whitespace-nowrap hover:brightness-95 transition cursor-pointer tabular-nums"
+              >
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                <span>متأخرة ({formatCount(liveSignals.overdueCount)})</span>
+              </button>
+            )}
+            {liveSignals.dueBalanceCount > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  playAtelierSound('pop');
+                  applyOrdersQuickFilter({ paymentFilter: 'due_balance' }, shop?.id);
+                  onClose();
+                  onNavigateTab('orders');
+                }}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#F5DCBB] dark:bg-[#E08A3C]/20 border border-[#DFBE91] dark:border-[#E08A3C]/42 text-[#6B4A12] dark:text-[#F0A85E] text-xs font-bold whitespace-nowrap hover:brightness-95 transition cursor-pointer tabular-nums"
+              >
+                <Banknote className="w-3.5 h-3.5 shrink-0" />
+                <span>عليها متبقي ({formatCount(liveSignals.dueBalanceCount)})</span>
+              </button>
+            )}
+            {liveSignals.lowStockCount > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  playAtelierSound('pop');
+                  applyInventoryLowStockFilter(shop?.id);
+                  onClose();
+                  onNavigateTab('inventory');
+                }}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#F0E2C6] dark:bg-[#264B53] border border-[#D1BC8E] dark:border-[#345E67] text-[#1E2B33] dark:text-[#F2F4F5] text-xs font-bold whitespace-nowrap hover:brightness-95 transition cursor-pointer tabular-nums"
+              >
+                <Package className="w-3.5 h-3.5 shrink-0 text-[#A65C1B] dark:text-[#F0A85E]" />
+                <span>نواقص المخزون ({formatCount(liveSignals.lowStockCount)})</span>
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Content Viewport */}
         <div
           ref={listViewportRef}
@@ -641,6 +772,9 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
                       key={action.id}
                       type="button"
                       data-palette-selected={isSelected ? 'true' : undefined}
+                      onMouseEnter={() => {
+                        if (itemIndex >= 0) setSelectedIndex(itemIndex);
+                      }}
                       onClick={action.handler}
                       className={`min-h-[56px] flex items-center justify-between p-3 rounded-2xl text-right transition-colors cursor-pointer border ${
                         isSelected
@@ -695,12 +829,15 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
                       key={order.id}
                       type="button"
                       data-palette-selected={isSelected ? 'true' : undefined}
+                      onMouseEnter={() => {
+                        if (itemIndex >= 0) setSelectedIndex(itemIndex);
+                      }}
                       onClick={() => {
                         playAtelierSound('pop');
                         onClose();
                         onSelectOrder(order);
                       }}
-                      className={`w-full min-h-[54px] flex items-center justify-between p-3 rounded-2xl text-right transition-colors cursor-pointer border ${
+                      className={`w-full min-h-[54px] flex items-center justify-between gap-2 p-3 rounded-2xl text-right transition-colors cursor-pointer border ${
                         isSelected
                           ? 'bg-[#E08A3C]/14 dark:bg-[#E08A3C]/18 border-[#E08A3C]/65'
                           : 'bg-[#FFFCF5] dark:bg-[#244951] border-[#DECDA6] dark:border-[#345E67] hover:bg-[#F0E2C6]/65 dark:hover:bg-[#264B53]'
@@ -715,7 +852,7 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
                           <span dir="ltr" lang="en">#{order.orderNumber}</span>
                         </StatusBadge>
                         <div className="min-w-0">
-                          <div className="text-xs sm:text-sm font-black text-[#1E2B33] dark:text-white line-clamp-2 leading-snug">
+                          <div className="text-xs sm:text-sm font-black text-[#1E2B33] dark:text-white line-clamp-1 leading-snug">
                             {order.clientName}
                           </div>
                           <div className="text-xs text-[#6F6046] dark:text-[#A9B7C0] truncate mt-0.5 flex items-center gap-1.5">
@@ -726,8 +863,22 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
                         </div>
                       </div>
 
-                      <div className="text-left shrink-0 font-mono font-black text-xs text-[#A65C1B] dark:text-[#F0A85E] tabular-nums">
-                        <MoneyDisplay amount={order.totalPrice} />
+                      <div className="flex flex-col items-end gap-1 shrink-0">
+                        <div className="font-mono font-black text-xs text-[#A65C1B] dark:text-[#F0A85E] tabular-nums">
+                          <MoneyDisplay amount={order.totalPrice} />
+                        </div>
+                        <StatusBadge
+                          tone={
+                            order.status === 'ready' || order.status === 'delivered'
+                              ? 'emerald'
+                              : order.status === 'cancelled'
+                                ? 'rose'
+                                : 'sky'
+                          }
+                          size="xs"
+                        >
+                          {ORDER_STATUS_CONFIG[order.status]?.label || order.status}
+                        </StatusBadge>
                       </div>
                     </button>
                   );
@@ -752,6 +903,9 @@ export const AtelierCommandPalette: React.FC<AtelierCommandPaletteProps> = ({
                       key={client.id}
                       type="button"
                       data-palette-selected={isSelected ? 'true' : undefined}
+                      onMouseEnter={() => {
+                        if (itemIndex >= 0) setSelectedIndex(itemIndex);
+                      }}
                       onClick={() => {
                         playAtelierSound('pop');
                         onClose();

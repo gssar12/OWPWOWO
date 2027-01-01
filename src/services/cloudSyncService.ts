@@ -140,13 +140,20 @@ function sanitizeRemoteProductTypes(raw: unknown): Partial<Record<'thobe' | 'yal
   const keys = ['thobe', 'yalak', 'shirt', 'pants', 'suit'] as const;
   const out: Partial<Record<'thobe' | 'yalak' | 'shirt' | 'pants' | 'suit', boolean>> = {};
   let hasAny = false;
+  let hasAnyEnabled = false;
   for (const key of keys) {
     if (typeof pt[key] === 'boolean') {
       out[key] = pt[key] as boolean;
       hasAny = true;
+      if (pt[key] === true) hasAnyEnabled = true;
     }
   }
-  return hasAny ? out : undefined;
+  if (!hasAny) return undefined;
+  // Firestore rules require at least one product type to remain enabled
+  if (!hasAnyEnabled) {
+    out.thobe = true;
+  }
+  return out;
 }
 
 let globalSyncState: CloudSyncInfo = { ...DEFAULT_CLOUD_SYNC_INFO };
@@ -557,6 +564,8 @@ function buildOrderPayload(
   if (order.fabricDetails) payload.fabricDetails = trunc(order.fabricDetails, 300);
   if (order.fabricMeters !== undefined) payload.fabricMeters = nonNeg(order.fabricMeters);
   if (order.fabricLocation) payload.fabricLocation = trunc(order.fabricLocation, 100);
+  if (order.assignedTailorId) payload.assignedTailorId = trunc(order.assignedTailorId, 128);
+  if (order.assignedTailorName) payload.assignedTailorName = trunc(order.assignedTailorName, 100);
   if (typeof order.isFabricScrapped === 'boolean') payload.isFabricScrapped = order.isFabricScrapped;
   if (order.scrappedQuantity !== undefined) payload.scrappedQuantity = nonNeg(order.scrappedQuantity);
   if (order.fabricScrappedReason) payload.fabricScrappedReason = trunc(order.fabricScrappedReason, 300);
@@ -1074,6 +1083,7 @@ async function executeSingleSyncPass(
       currentUser.emailVerified && currentUser.email && ADMIN_EMAILS.has(currentUser.email.toLowerCase())
     );
 
+    let workshopWrite: QueuedBatchWrite | null = null;
     const pendingWrites: QueuedBatchWrite[] = [];
     const pendingPublicTrackingWrites: QueuedBatchWrite[] = [];
 
@@ -1120,7 +1130,7 @@ async function executeSingleSyncPass(
         );
         const wSig = computeBusinessSignature(workshopPayload);
         if (!cache.workshopKnownRemote || cache.workshopSig !== wSig) {
-          pendingWrites.push({
+          workshopWrite = {
             ref: workshopDocRef,
             data: workshopPayload,
             path: `workshops/${cloudWorkshopId}`,
@@ -1128,7 +1138,7 @@ async function executeSingleSyncPass(
               cache.workshopKnownRemote = true;
               cache.workshopSig = wSig;
             },
-          });
+          };
         }
       }
 
@@ -1479,7 +1489,9 @@ async function executeSingleSyncPass(
           preferences: localPrefs,
           currency: localCurrency,
           customYalakModels: localYalakModels.slice(0, 50),
-          createdAt: cache.settingsCreatedAt || nowIso,
+          ...(cache.settingsKnownRemote
+            ? (cache.settingsCreatedAt ? { createdAt: cache.settingsCreatedAt } : {})
+            : { createdAt: nowIso }),
           updatedAt: nowIso,
           lastSyncedAt: serverTimestamp(),
         });
@@ -1492,9 +1504,18 @@ async function executeSingleSyncPass(
             onCommitted: () => {
               cache.settingsKnownRemote = true;
               cache.settingsSig = sSig;
+              if (!cache.settingsCreatedAt) {
+                cache.settingsCreatedAt = nowIso;
+              }
             },
           });
         }
+      }
+
+      if (workshopWrite) {
+        await commitBatchWrites([workshopWrite], (p) => {
+          currentPath = p;
+        });
       }
 
       await commitBatchWrites(pendingWrites, (p) => {
@@ -1671,7 +1692,7 @@ async function executeSingleSyncPass(
       cache.workshopSig = remoteWorkshopSig;
     }
     if (!remoteWorkshopData || remoteWorkshopSig !== localWorkshopSig) {
-      pendingWrites.push({
+      workshopWrite = {
         ref: workshopDocRef,
         data: workshopPayload,
         path: `workshops/${cloudWorkshopId}`,
@@ -1679,7 +1700,7 @@ async function executeSingleSyncPass(
           cache.workshopKnownRemote = true;
           cache.workshopSig = localWorkshopSig;
         },
-      });
+      };
     }
 
     // 3. Bidirectional Merge: Clients
@@ -2004,6 +2025,8 @@ async function executeSingleSyncPass(
           fabricDetails: String(remoteData.fabricDetails || localMatch?.fabricDetails || ''),
           fabricMeters: remoteData.fabricMeters ?? localMatch?.fabricMeters,
           fabricLocation: remoteData.fabricLocation ?? localMatch?.fabricLocation,
+          assignedTailorId: remoteData.assignedTailorId ?? localMatch?.assignedTailorId,
+          assignedTailorName: remoteData.assignedTailorName ?? localMatch?.assignedTailorName,
           status: (remoteData.status || 'received') as Order['status'],
           isUrgent: Boolean(remoteData.isUrgent),
           receivedDate: String(remoteData.receivedDate || localMatch?.receivedDate || new Date().toISOString().slice(0, 10)),
@@ -2585,7 +2608,9 @@ async function executeSingleSyncPass(
       preferences: effectivePrefs,
       currency: effectiveCurrency,
       customYalakModels: effectiveYalakModels.slice(0, 50),
-      createdAt: typeof remoteSettingsData?.createdAt === 'string' ? remoteSettingsData.createdAt : nowIso,
+      ...(remoteSettingsData
+        ? (typeof remoteSettingsData.createdAt === 'string' ? { createdAt: remoteSettingsData.createdAt } : {})
+        : { createdAt: nowIso }),
       updatedAt: nowIso,
       lastSyncedAt: serverTimestamp(),
     });
@@ -2606,11 +2631,21 @@ async function executeSingleSyncPass(
         onCommitted: () => {
           cache.settingsKnownRemote = true;
           cache.settingsSig = localSettingsSig;
+          if (!remoteSettingsData) {
+            cache.settingsCreatedAt = nowIso;
+          }
         },
       });
     }
 
-    // 10. Commit all changed documents in chunked writeBatches
+    // 10. Commit parent workshop document FIRST so all subcollection rules can verify parent existence/ownership
+    if (workshopWrite) {
+      await commitBatchWrites([workshopWrite], (p) => {
+        currentPath = p;
+      });
+    }
+
+    // 11. Commit all changed subcollection documents in chunked writeBatches
     await commitBatchWrites(pendingWrites, (p) => {
       currentPath = p;
     });

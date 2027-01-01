@@ -59,15 +59,24 @@ service cloud.firestore {
 
     function isWorkshopOwnerByGet(workshopId) {
       return isSignedIn() &&
+        exists(/databases/$(database)/documents/workshops/$(workshopId)) &&
         get(/databases/$(database)/documents/workshops/$(workshopId)).data.ownerId == request.auth.uid;
     }
 
     function isWorkshopActiveByGet(workshopId) {
-      return get(/databases/$(database)/documents/workshops/$(workshopId)).data.subscriptionStatus in ['active', 'trial'];
+      return exists(/databases/$(database)/documents/workshops/$(workshopId)) &&
+        get(/databases/$(database)/documents/workshops/$(workshopId)).data.subscriptionStatus in ['active', 'trial'];
     }
 
     function isActiveWorkshopOwner(workshopId) {
       return isWorkshopOwnerByGet(workshopId) && isWorkshopActiveByGet(workshopId);
+    }
+
+    function isActiveWorkshopOwnerAfter(workshopId) {
+      return isSignedIn() &&
+        existsAfter(/databases/$(database)/documents/workshops/$(workshopId)) &&
+        getAfter(/databases/$(database)/documents/workshops/$(workshopId)).data.ownerId == request.auth.uid &&
+        getAfter(/databases/$(database)/documents/workshops/$(workshopId)).data.subscriptionStatus in ['active', 'trial'];
     }
 
     function isOptionalString(data, field, maxLen) {
@@ -138,15 +147,17 @@ service cloud.firestore {
     }
 
     function isWorkshopProductTypeEnabled(workshopId, orderData) {
-      return !( 'availableProductTypes' in get(/databases/$(database)/documents/workshops/$(workshopId)).data ) ||
-        !( get(/databases/$(database)/documents/workshops/$(workshopId)).data.availableProductTypes is map ) ||
+      return existsAfter(/databases/$(database)/documents/workshops/$(workshopId)) && (
+        !( 'availableProductTypes' in getAfter(/databases/$(database)/documents/workshops/$(workshopId)).data ) ||
+        !( getAfter(/databases/$(database)/documents/workshops/$(workshopId)).data.availableProductTypes is map ) ||
         (
           (orderData.type == 'yalak' || orderData.get('category', 'thobe') == 'yalak')
-            ? get(/databases/$(database)/documents/workshops/$(workshopId)).data.availableProductTypes.get('yalak', true) == true
+            ? getAfter(/databases/$(database)/documents/workshops/$(workshopId)).data.availableProductTypes.get('yalak', true) == true
             : orderData.get('category', 'thobe') in ['shirt', 'pants', 'suit']
-              ? get(/databases/$(database)/documents/workshops/$(workshopId)).data.availableProductTypes.get(orderData.get('category', 'thobe'), true) == true
-              : get(/databases/$(database)/documents/workshops/$(workshopId)).data.availableProductTypes.get('thobe', true) == true
-        );
+              ? getAfter(/databases/$(database)/documents/workshops/$(workshopId)).data.availableProductTypes.get(orderData.get('category', 'thobe'), true) == true
+              : getAfter(/databases/$(database)/documents/workshops/$(workshopId)).data.availableProductTypes.get('thobe', true) == true
+        )
+      );
     }
 
     function isOptionalFabricColorMode(data) {
@@ -263,7 +274,7 @@ service cloud.firestore {
           'inventoryFabricId', 'inventoryFabricName', 'inventoryFabricColorId',
           'inventoryFabricColorName', 'inventoryFabricColorHex', 'inventoryUsedQuantity',
           'inventoryDeducted',
-          'fabricDetails', 'fabricMeters', 'fabricLocation', 'status', 'isUrgent',
+          'fabricDetails', 'fabricMeters', 'fabricLocation', 'assignedTailorId', 'assignedTailorName', 'status', 'isUrgent',
           'totalPrice', 'deposit', 'paidAmount', 'remainingPrice', 'remainingAmount',
           'isFabricScrapped', 'scrappedQuantity', 'fabricScrappedReason',
           'fabricScrappedAt', 'fabricScrappedBy',
@@ -307,6 +318,8 @@ service cloud.firestore {
         isOptionalString(data, 'fabricDetails', 300) &&
         isOptionalNumber(data, 'fabricMeters') &&
         isOptionalString(data, 'fabricLocation', 100) &&
+        isOptionalString(data, 'assignedTailorId', 128) &&
+        isOptionalString(data, 'assignedTailorName', 100) &&
         isOptionalBool(data, 'isUrgent') &&
         isOptionalNumber(data, 'deposit') &&
         isOptionalNumber(data, 'paidAmount') &&
@@ -766,7 +779,7 @@ service cloud.firestore {
           (resource.data.ownerId == request.auth.uid || isAdminTokenOnly());
         allow create: if isVerifiedUser() && isValidId(workshopId) && isValidId(clientId) &&
           isIncomingOwner() && isValidClient(incoming(), workshopId, clientId) &&
-          (isActiveWorkshopOwner(workshopId) || isAdmin());
+          (isActiveWorkshopOwnerAfter(workshopId) || isAdmin());
         allow update: if isVerifiedUser() && isValidId(workshopId) && isValidId(clientId) &&
           (isDocOwner() || isAdmin()) &&
           incoming().ownerId == existing().ownerId &&
@@ -781,7 +794,7 @@ service cloud.firestore {
             'updatedAt', 'lastSyncedAt'
           ]) &&
           isValidClient(incoming(), workshopId, clientId) &&
-          (isActiveWorkshopOwner(workshopId) || isAdmin());
+          (isActiveWorkshopOwnerAfter(workshopId) || isAdmin());
         allow delete: if isVerifiedUser() && isValidId(workshopId) && isValidId(clientId) &&
           (isActiveWorkshopOwner(workshopId) || isAdmin());
       }
@@ -797,7 +810,7 @@ service cloud.firestore {
         allow create: if isVerifiedUser() && isValidId(workshopId) && isValidId(orderId) &&
           isIncomingOwner() && isValidOrder(incoming(), workshopId, orderId) &&
           isWorkshopProductTypeEnabled(workshopId, incoming()) &&
-          (isActiveWorkshopOwner(workshopId) || isAdmin());
+          (isActiveWorkshopOwnerAfter(workshopId) || isAdmin());
         allow update: if isVerifiedUser() && isValidId(workshopId) && isValidId(orderId) &&
           (isDocOwner() || isAdmin()) &&
           incoming().ownerId == existing().ownerId &&
@@ -813,7 +826,7 @@ service cloud.firestore {
             'fabricSource', 'fabricColor', 'inventoryFabricId',
             'inventoryFabricName', 'inventoryFabricColorId', 'inventoryFabricColorName',
             'inventoryFabricColorHex', 'inventoryUsedQuantity', 'inventoryDeducted',
-            'fabricDetails', 'fabricMeters', 'fabricLocation',
+            'fabricDetails', 'fabricMeters', 'fabricLocation', 'assignedTailorId', 'assignedTailorName',
             'status', 'isUrgent', 'totalPrice',
             'deposit', 'paidAmount', 'remainingPrice', 'remainingAmount',
             'isFabricScrapped', 'scrappedQuantity', 'fabricScrappedReason',
@@ -826,7 +839,7 @@ service cloud.firestore {
             'updatedAt', 'lastSyncedAt'
           ]) &&
           isValidOrder(incoming(), workshopId, orderId) &&
-          (isActiveWorkshopOwner(workshopId) || isAdmin());
+          (isActiveWorkshopOwnerAfter(workshopId) || isAdmin());
         allow delete: if isVerifiedUser() && isValidId(workshopId) && isValidId(orderId) &&
           (isActiveWorkshopOwner(workshopId) || isAdmin());
       }
@@ -841,7 +854,7 @@ service cloud.firestore {
           (resource.data.ownerId == request.auth.uid || isAdminTokenOnly());
         allow create: if isVerifiedUser() && isValidId(workshopId) && isValidId(fabricId) &&
           isIncomingOwner() && isValidFabric(incoming(), workshopId, fabricId) &&
-          (isActiveWorkshopOwner(workshopId) || isAdmin());
+          (isActiveWorkshopOwnerAfter(workshopId) || isAdmin());
         allow update: if isVerifiedUser() && isValidId(workshopId) && isValidId(fabricId) &&
           (isDocOwner() || isAdmin()) &&
           incoming().ownerId == existing().ownerId &&
@@ -856,7 +869,7 @@ service cloud.firestore {
             'lastInventoryDate', 'updatedAt', 'lastSyncedAt'
           ]) &&
           isValidFabric(incoming(), workshopId, fabricId) &&
-          (isActiveWorkshopOwner(workshopId) || isAdmin());
+          (isActiveWorkshopOwnerAfter(workshopId) || isAdmin());
         allow delete: if isVerifiedUser() && isValidId(workshopId) && isValidId(fabricId) &&
           (isActiveWorkshopOwner(workshopId) || isAdmin());
       }
@@ -871,7 +884,7 @@ service cloud.firestore {
           (resource.data.ownerId == request.auth.uid || isAdminTokenOnly());
         allow create: if isVerifiedUser() && isValidId(workshopId) && isValidId(expenseId) &&
           isIncomingOwner() && isValidExpense(incoming(), workshopId, expenseId) &&
-          (isActiveWorkshopOwner(workshopId) || isAdmin());
+          (isActiveWorkshopOwnerAfter(workshopId) || isAdmin());
         allow update: if isVerifiedUser() && isValidId(workshopId) && isValidId(expenseId) &&
           (isDocOwner() || isAdmin()) &&
           incoming().ownerId == existing().ownerId &&
@@ -883,7 +896,7 @@ service cloud.firestore {
             'referenceNumber', 'note', 'recordedBy', 'updatedAt', 'lastSyncedAt'
           ]) &&
           isValidExpense(incoming(), workshopId, expenseId) &&
-          (isActiveWorkshopOwner(workshopId) || isAdmin());
+          (isActiveWorkshopOwnerAfter(workshopId) || isAdmin());
         allow delete: if isVerifiedUser() && isValidId(workshopId) && isValidId(expenseId) &&
           (isActiveWorkshopOwner(workshopId) || isAdmin());
       }
@@ -898,7 +911,7 @@ service cloud.firestore {
           (resource.data.ownerId == request.auth.uid || isAdminTokenOnly());
         allow create: if isVerifiedUser() && isValidId(workshopId) && isValidId(movementId) &&
           isIncomingOwner() && isValidMovement(incoming(), workshopId, movementId) &&
-          (isActiveWorkshopOwner(workshopId) || isAdmin());
+          (isActiveWorkshopOwnerAfter(workshopId) || isAdmin());
         allow update: if isVerifiedUser() && isValidId(workshopId) && isValidId(movementId) &&
           (isDocOwner() || isAdmin()) &&
           incoming().ownerId == existing().ownerId &&
@@ -909,7 +922,7 @@ service cloud.firestore {
             'notes', 'reason', 'updatedAt', 'lastSyncedAt'
           ]) &&
           isValidMovement(incoming(), workshopId, movementId) &&
-          (isActiveWorkshopOwner(workshopId) || isAdmin());
+          (isActiveWorkshopOwnerAfter(workshopId) || isAdmin());
         allow delete: if isVerifiedUser() && isValidId(workshopId) && isValidId(movementId) &&
           (isActiveWorkshopOwner(workshopId) || isAdmin());
       }
@@ -924,7 +937,7 @@ service cloud.firestore {
           (resource.data.ownerId == request.auth.uid || isAdminTokenOnly());
         allow create: if isVerifiedUser() && isValidId(workshopId) && isValidId(auditId) &&
           isIncomingOwner() && isValidAudit(incoming(), workshopId, auditId) &&
-          (isActiveWorkshopOwner(workshopId) || isAdmin());
+          (isActiveWorkshopOwnerAfter(workshopId) || isAdmin());
         allow update: if isVerifiedUser() && isValidId(workshopId) && isValidId(auditId) &&
           (isDocOwner() || isAdmin()) &&
           incoming().ownerId == existing().ownerId &&
@@ -935,7 +948,7 @@ service cloud.firestore {
             'notes', 'approvedBy', 'status', 'updatedAt', 'lastSyncedAt'
           ]) &&
           isValidAudit(incoming(), workshopId, auditId) &&
-          (isActiveWorkshopOwner(workshopId) || isAdmin());
+          (isActiveWorkshopOwnerAfter(workshopId) || isAdmin());
         allow delete: if isVerifiedUser() && isValidId(workshopId) && isValidId(auditId) &&
           (isActiveWorkshopOwner(workshopId) || isAdmin());
       }
@@ -950,7 +963,7 @@ service cloud.firestore {
           (resource.data.ownerId == request.auth.uid || isAdminTokenOnly());
         allow create: if isVerifiedUser() && isValidId(workshopId) && isValidId(settingId) &&
           isIncomingOwner() && isValidSetting(incoming(), workshopId, settingId) &&
-          (isActiveWorkshopOwner(workshopId) || isAdmin());
+          (isActiveWorkshopOwnerAfter(workshopId) || isAdmin());
         allow update: if isVerifiedUser() && isValidId(workshopId) && isValidId(settingId) &&
           (isDocOwner() || isAdmin()) &&
           incoming().ownerId == existing().ownerId &&
@@ -962,7 +975,7 @@ service cloud.firestore {
             'updatedAt', 'lastSyncedAt'
           ]) &&
           isValidSetting(incoming(), workshopId, settingId) &&
-          (isActiveWorkshopOwner(workshopId) || isAdmin());
+          (isActiveWorkshopOwnerAfter(workshopId) || isAdmin());
         allow delete: if isVerifiedUser() && isValidId(workshopId) && isValidId(settingId) &&
           (isActiveWorkshopOwner(workshopId) || isAdmin());
       }

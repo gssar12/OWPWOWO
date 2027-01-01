@@ -494,69 +494,84 @@ export const DesignOptionVisual: React.FC<DesignOptionVisualProps> = React.memo(
     }
   }
 
-  // 4. PLACKET / CHEST (الصدر والجبزور)
+  // 4. PLACKET / CHEST (الصدر والجبزور — بتفاصيل سحاب وأزرار وخياطة دقيقة)
   if (category === 'placket') {
     switch (optionId) {
       case 'hidden_zip': // سحاب مخفي
         return (
           <svg viewBox="0 0 80 56" className={`w-full h-full ${className}`} fill="none">
-            {/* Chest background */}
-            <path d="M 20 8 L 60 8 L 56 50 L 24 50 Z" fill={fillColor} stroke={strokeColor} strokeWidth="1.5" />
-            {/* Center hidden placket fold */}
-            <line x1="40" y1="8" x2="40" y2="48" stroke={strokeColor} strokeWidth="2" />
-            {/* Zipper slider at top */}
-            <rect x="38" y="14" width="4" height="6" rx="1" fill={selected ? '#d97706' : '#78716c'} stroke={strokeColor} strokeWidth="1" />
-            <line x1="40" y1="20" x2="40" y2="24" stroke={selected ? '#d97706' : '#78716c'} strokeWidth="1.5" />
+            <path d="M 18 8 L 62 8 L 57 50 L 23 50 Z" fill={fillColor} stroke={strokeColor} strokeWidth="1.5" strokeLinejoin="round" />
+            {/* Hidden placket twin welt crease */}
+            <rect x="35.5" y="8" width="9" height="40" rx="1" fill={fillColor} stroke={strokeColor} strokeWidth="1.2" opacity="0.8" />
+            <line x1="37" y1="10" x2="37" y2="46" stroke={accentColor} strokeWidth="0.7" strokeDasharray="1.6 1.4" />
+            <line x1="43" y1="10" x2="43" y2="46" stroke={accentColor} strokeWidth="0.7" strokeDasharray="1.6 1.4" />
+            {/* Concealed center slit + fine zipper teeth hint */}
+            <line x1="40" y1="8" x2="40" y2="46" stroke={strokeColor} strokeWidth="1.7" />
+            <line x1="40" y1="22" x2="40" y2="44" stroke={accentColor} strokeWidth="1.4" strokeDasharray="1.1 1.3" opacity="0.75" />
+            {/* Metallic teardrop pull slider */}
+            <rect x="38" y="12.5" width="4" height="5.5" rx="1.2" fill={selected ? '#d97706' : '#78716c'} stroke={strokeColor} strokeWidth="0.9" />
+            <path d="M 38.7 18 L 41.3 18 L 40.7 23.5 Q 40 24.5 39.3 23.5 Z" fill={selected ? '#f59e0b' : '#a8a29e'} stroke={strokeColor} strokeWidth="0.7" />
+            <line x1="36" y1="47.5" x2="44" y2="47.5" stroke={strokeColor} strokeWidth="1.3" strokeLinecap="round" />
           </svg>
         );
 
       case 'exposed_buttons': // أزرار ظاهرة
         return (
           <svg viewBox="0 0 80 56" className={`w-full h-full ${className}`} fill="none">
-            {/* Chest */}
-            <path d="M 20 8 L 60 8 L 56 50 L 24 50 Z" fill={fillColor} stroke={strokeColor} strokeWidth="1.5" />
-            {/* Placket band */}
-            <rect x="35" y="8" width="10" height="42" fill={fillColor} stroke={strokeColor} strokeWidth="1.8" />
-            {/* 4 visible buttons */}
-            <circle cx="40" cy="14" r="2.2" fill={selected ? '#d97706' : '#a8a29e'} stroke={strokeColor} strokeWidth="1" />
-            <circle cx="40" cy="22" r="2.2" fill={selected ? '#d97706' : '#a8a29e'} stroke={strokeColor} strokeWidth="1" />
-            <circle cx="40" cy="30" r="2.2" fill={selected ? '#d97706' : '#a8a29e'} stroke={strokeColor} strokeWidth="1" />
-            <circle cx="40" cy="38" r="2.2" fill={selected ? '#d97706' : '#a8a29e'} stroke={strokeColor} strokeWidth="1" />
+            <path d="M 18 8 L 62 8 L 57 50 L 23 50 Z" fill={fillColor} stroke={strokeColor} strokeWidth="1.5" strokeLinejoin="round" />
+            {/* Tailored box placket strip + twin edge stitches */}
+            <rect x="34.5" y="8" width="11" height="40" rx="1.2" fill={fillColor} stroke={strokeColor} strokeWidth="1.75" />
+            <line x1="36.2" y1="10" x2="36.2" y2="46" stroke={accentColor} strokeWidth="0.7" strokeDasharray="1.6 1.3" />
+            <line x1="43.8" y1="10" x2="43.8" y2="46" stroke={accentColor} strokeWidth="0.7" strokeDasharray="1.6 1.3" />
+            {/* 4 detailed buttons with thread holes & catchlight */}
+            {[14, 22.5, 31, 39.5].map((cy) => (
+              <g key={cy}>
+                <line x1="40" y1={cy - 3} x2="40" y2={cy + 3} stroke={accentColor} strokeWidth="0.8" opacity="0.6" />
+                <circle cx="40" cy={cy} r="2.35" fill={selected ? '#d97706' : '#a8a29e'} stroke={strokeColor} strokeWidth="0.9" />
+                <circle cx="39.3" cy={cy - 0.7} r="0.6" fill="#FFFFFF" opacity="0.8" />
+              </g>
+            ))}
           </svg>
         );
 
       case 'fly_front': // طية مخفية
         return (
           <svg viewBox="0 0 80 56" className={`w-full h-full ${className}`} fill="none">
-            <path d="M 20 8 L 60 8 L 56 50 L 24 50 Z" fill={fillColor} stroke={strokeColor} strokeWidth="1.5" />
-            {/* Continuous minimal flap */}
-            <rect x="34" y="8" width="12" height="42" fill={fillColor} stroke={strokeColor} strokeWidth="2" />
-            {/* Crisp side edge stitch */}
-            <line x1="36" y1="10" x2="36" y2="48" stroke={accentColor} strokeWidth="1" strokeDasharray="2 1.5" />
-            <line x1="44" y1="10" x2="44" y2="48" stroke={accentColor} strokeWidth="1" strokeDasharray="2 1.5" />
+            <path d="M 18 8 L 62 8 L 57 50 L 23 50 Z" fill={fillColor} stroke={strokeColor} strokeWidth="1.5" strokeLinejoin="round" />
+            {/* Layered concealed fly-front cover flap */}
+            <rect x="33.5" y="8" width="13" height="40" rx="1.4" fill={fillColor} stroke={strokeColor} strokeWidth="1.9" />
+            <line x1="35.5" y1="10" x2="35.5" y2="46" stroke={accentColor} strokeWidth="0.85" strokeDasharray="1.8 1.4" />
+            <line x1="44.5" y1="10" x2="44.5" y2="46" stroke={accentColor} strokeWidth="0.85" strokeDasharray="1.8 1.4" />
+            {/* Ghost hidden button circles underneath */}
+            <circle cx="40" cy="18" r="1.6" stroke={accentColor} strokeWidth="0.7" strokeDasharray="1.2 1" opacity="0.65" />
+            <circle cx="40" cy="29" r="1.6" stroke={accentColor} strokeWidth="0.7" strokeDasharray="1.2 1" opacity="0.65" />
+            <circle cx="40" cy="40" r="1.6" stroke={accentColor} strokeWidth="0.7" strokeDasharray="1.2 1" opacity="0.65" />
+            <line x1="34.5" y1="46.5" x2="45.5" y2="46.5" stroke={strokeColor} strokeWidth="1.2" />
           </svg>
         );
 
       case 'plain_minimal': // درزة وسطية
         return (
           <svg viewBox="0 0 80 56" className={`w-full h-full ${className}`} fill="none">
-            <path d="M 20 8 L 60 8 L 56 50 L 24 50 Z" fill={fillColor} stroke={strokeColor} strokeWidth="1.5" />
-            {/* Fine single vertical stitch */}
-            <line x1="40" y1="8" x2="40" y2="50" stroke={strokeColor} strokeWidth="1.8" />
-            <line x1="39" y1="8" x2="39" y2="50" stroke={accentColor} strokeWidth="0.8" strokeDasharray="2 2" />
+            <path d="M 18 8 L 62 8 L 57 50 L 23 50 Z" fill={fillColor} stroke={strokeColor} strokeWidth="1.5" strokeLinejoin="round" />
+            <line x1="40" y1="8" x2="40" y2="49" stroke={strokeColor} strokeWidth="1.8" />
+            <line x1="38.2" y1="10" x2="38.2" y2="47" stroke={accentColor} strokeWidth="0.75" strokeDasharray="1.8 1.6" />
+            <line x1="41.8" y1="10" x2="41.8" y2="47" stroke={accentColor} strokeWidth="0.75" strokeDasharray="1.8 1.6" />
+            <line x1="37" y1="48" x2="43" y2="48" stroke={strokeColor} strokeWidth="1.3" strokeLinecap="round" />
           </svg>
         );
 
       case 'kids_safe_zip': // سحاب أطفال آمن
         return (
           <svg viewBox="0 0 80 56" className={`w-full h-full ${className}`} fill="none">
-            <path d="M 20 8 L 60 8 L 56 50 L 24 50 Z" fill={fillColor} stroke={strokeColor} strokeWidth="1.5" />
-            <line x1="40" y1="8" x2="40" y2="48" stroke={strokeColor} strokeWidth="2.2" />
+            <path d="M 18 8 L 62 8 L 57 50 L 23 50 Z" fill={fillColor} stroke={strokeColor} strokeWidth="1.5" strokeLinejoin="round" />
+            <line x1="40" y1="8" x2="40" y2="48" stroke={strokeColor} strokeWidth="2" />
+            <line x1="40" y1="26" x2="40" y2="46" stroke={accentColor} strokeWidth="1.3" strokeDasharray="1.2 1.4" />
             {/* Smooth rounded kids pull tag */}
-            <rect x="37" y="16" width="6" height="8" rx="2" fill={selected ? '#d97706' : '#78716c'} stroke={strokeColor} strokeWidth="1" />
-            <circle cx="40" cy="20" r="1.2" fill="white" />
-            <circle cx="40" cy="34" r="1.5" fill={accentColor} />
-            <circle cx="40" cy="44" r="1.5" fill={accentColor} />
+            <rect x="36.8" y="15" width="6.4" height="8.5" rx="2.6" fill={selected ? '#d97706' : '#78716c'} stroke={strokeColor} strokeWidth="1" />
+            <circle cx="40" cy="19.2" r="1.4" fill="white" />
+            <circle cx="40" cy="34" r="1.4" fill={accentColor} />
+            <circle cx="40" cy="43" r="1.4" fill={accentColor} />
           </svg>
         );
 
@@ -569,52 +584,60 @@ export const DesignOptionVisual: React.FC<DesignOptionVisualProps> = React.memo(
     }
   }
 
-  // 5. POCKET (الجيوب)
+  // 5. POCKET (الجيوب — بخياطة محيطية وتثبيت زاوي بارتاك)
   if (category === 'pocket') {
     switch (optionId) {
       case 'external_pointed': // سداسي مدبب
         return (
           <svg viewBox="0 0 80 56" className={`w-full h-full ${className}`} fill="none">
-            {/* Pointed Saudi pocket */}
-            <path d="M 26 12 L 54 12 L 54 36 L 40 46 L 26 36 Z" fill={fillColor} stroke={strokeColor} strokeWidth="2" strokeLinejoin="round" />
-            {/* Top hem */}
-            <line x1="26" y1="18" x2="54" y2="18" stroke={strokeColor} strokeWidth="1.5" />
-            {/* Point tip stitch */}
-            <path d="M 30 34 L 40 42 L 50 34" stroke={accentColor} strokeWidth="1" strokeDasharray="2 1.5" />
+            <path d="M 26 13.5 L 54 13.5 L 54 37.5 L 40 47.5 L 26 37.5 Z" fill={strokeColor} opacity="0.1" />
+            <path d="M 26 12 L 54 12 L 54 36 L 40 46 L 26 36 Z" fill={fillColor} stroke={strokeColor} strokeWidth="1.9" strokeLinejoin="round" />
+            <line x1="26" y1="18" x2="54" y2="18" stroke={strokeColor} strokeWidth="1.35" />
+            <line x1="28" y1="15.5" x2="52" y2="15.5" stroke={accentColor} strokeWidth="0.75" strokeDasharray="1.8 1.4" />
+            {/* Full perimeter micro-stitch */}
+            <path d="M 28.5 20 L 28.5 34.8 L 40 43.2 L 51.5 34.8 L 51.5 20" stroke={accentColor} strokeWidth="0.85" strokeDasharray="1.8 1.4" />
+            {/* Reinforced corner bar-tacks */}
+            <line x1="26" y1="13" x2="29.5" y2="13" stroke={strokeColor} strokeWidth="1.6" strokeLinecap="round" />
+            <line x1="50.5" y1="13" x2="54" y2="13" stroke={strokeColor} strokeWidth="1.6" strokeLinecap="round" />
           </svg>
         );
 
       case 'external_square': // مستطيل مربع
         return (
           <svg viewBox="0 0 80 56" className={`w-full h-full ${className}`} fill="none">
-            {/* Square pocket */}
-            <rect x="26" y="12" width="28" height="32" rx="2" fill={fillColor} stroke={strokeColor} strokeWidth="2" />
-            <line x1="26" y1="18" x2="54" y2="18" stroke={strokeColor} strokeWidth="1.5" />
-            <rect x="29" y="21" width="22" height="20" fill="none" stroke={accentColor} strokeWidth="1" strokeDasharray="2 1.5" />
+            <rect x="26" y="13.5" width="28" height="32" rx="2" fill={strokeColor} opacity="0.1" />
+            <rect x="26" y="12" width="28" height="32" rx="2" fill={fillColor} stroke={strokeColor} strokeWidth="1.9" />
+            <line x1="26" y1="18" x2="54" y2="18" stroke={strokeColor} strokeWidth="1.35" />
+            <line x1="28" y1="15.5" x2="52" y2="15.5" stroke={accentColor} strokeWidth="0.75" strokeDasharray="1.8 1.4" />
+            <rect x="28.5" y="20.5" width="23" height="21" rx="1" fill="none" stroke={accentColor} strokeWidth="0.85" strokeDasharray="1.8 1.4" />
+            <line x1="26" y1="13" x2="29.5" y2="13" stroke={strokeColor} strokeWidth="1.6" strokeLinecap="round" />
+            <line x1="50.5" y1="13" x2="54" y2="13" stroke={strokeColor} strokeWidth="1.6" strokeLinecap="round" />
           </svg>
         );
 
       case 'pen_pocket': // فتحة قلم
         return (
           <svg viewBox="0 0 80 56" className={`w-full h-full ${className}`} fill="none">
-            {/* Pocket */}
-            <path d="M 24 14 L 56 14 L 56 38 L 40 48 L 24 38 Z" fill={fillColor} stroke={strokeColor} strokeWidth="2" strokeLinejoin="round" />
-            {/* Pen vertical division stitch */}
-            <line x1="33" y1="14" x2="33" y2="40" stroke={accentColor} strokeWidth="1.5" strokeDasharray="2 1" />
-            {/* Pen clip icon */}
-            <rect x="27" y="8" width="3.5" height="12" rx="1" fill={selected ? '#d97706' : '#78716c'} stroke={strokeColor} strokeWidth="1" />
+            <path d="M 24 14 L 56 14 L 56 38 L 40 48 L 24 38 Z" fill={fillColor} stroke={strokeColor} strokeWidth="1.9" strokeLinejoin="round" />
+            <line x1="24" y1="19.5" x2="56" y2="19.5" stroke={strokeColor} strokeWidth="1.2" />
+            <line x1="33.5" y1="14" x2="33.5" y2="41.5" stroke={accentColor} strokeWidth="1.35" strokeDasharray="1.8 1.2" />
+            <path d="M 26.5 21.5 L 26.5 36.8 L 40 45.2 L 53.5 36.8 L 53.5 21.5" stroke={accentColor} strokeWidth="0.8" strokeDasharray="1.8 1.4" />
+            {/* Sleek fountain pen clip */}
+            <rect x="27" y="7.5" width="3.8" height="13.5" rx="1.4" fill={selected ? '#d97706' : '#78716c'} stroke={strokeColor} strokeWidth="0.9" />
+            <line x1="28.9" y1="9.5" x2="28.9" y2="17.5" stroke="#FFFFFF" strokeWidth="0.7" opacity="0.75" />
           </svg>
         );
 
       case 'hidden': // مخفي داخلي
         return (
           <svg viewBox="0 0 80 56" className={`w-full h-full ${className}`} fill="none">
-            {/* Clean chest outline */}
-            <path d="M 20 8 L 60 8 L 56 50 L 24 50 Z" fill={fillColor} stroke={strokeColor} strokeWidth="1.5" />
+            <path d="M 20 8 L 60 8 L 56 50 L 24 50 Z" fill={fillColor} stroke={strokeColor} strokeWidth="1.5" strokeLinejoin="round" />
             {/* Ghost dotted internal pocket outline */}
-            <rect x="32" y="18" width="20" height="24" rx="2" fill="none" stroke={accentColor} strokeWidth="1.5" strokeDasharray="3 2" />
-            {/* Subtle slit */}
-            <line x1="32" y1="18" x2="52" y2="18" stroke={strokeColor} strokeWidth="1.5" />
+            <rect x="30" y="18" width="22" height="24" rx="2.2" fill="none" stroke={accentColor} strokeWidth="1.2" strokeDasharray="2.8 2" />
+            {/* Crisp hidden welt slit + bar-tacks */}
+            <line x1="30" y1="18" x2="52" y2="18" stroke={strokeColor} strokeWidth="1.8" strokeLinecap="round" />
+            <line x1="30" y1="16.2" x2="30" y2="19.8" stroke={strokeColor} strokeWidth="1.2" strokeLinecap="round" />
+            <line x1="52" y1="16.2" x2="52" y2="19.8" stroke={strokeColor} strokeWidth="1.2" strokeLinecap="round" />
           </svg>
         );
 
@@ -744,38 +767,56 @@ export const DesignOptionVisual: React.FC<DesignOptionVisualProps> = React.memo(
     }
   }
 
-  // 7. BUTTON MATERIALS (الأزرار)
+  // 7. BUTTON MATERIALS (الأزرار — بلمعة ثلاثية الأبعاد وخيوط متقاطعة)
   if (category === 'button') {
     switch (optionId) {
       case 'pearl': // صدف لؤلؤي
         return (
           <svg viewBox="0 0 80 56" className={`w-full h-full ${className}`} fill="none">
             <defs>
-              <radialGradient id={`${uid}_pearlGrad`} cx="35%" cy="35%" r="65%">
+              <radialGradient id={`${uid}_pearlGrad`} cx="32%" cy="30%" r="70%">
                 <stop offset="0%" stopColor="#ffffff" />
-                <stop offset="60%" stopColor="#fef3c7" />
-                <stop offset="100%" stopColor="#e2d9c8" />
+                <stop offset="52%" stopColor="#fef8eb" />
+                <stop offset="85%" stopColor="#e8decb" />
+                <stop offset="100%" stopColor="#cfc1aa" />
               </radialGradient>
             </defs>
-            <circle cx="40" cy="28" r="16" fill={`url(#${uid}_pearlGrad)`} stroke="#d6cbbe" strokeWidth="2" />
-            <circle cx="40" cy="28" r="11" fill="none" stroke="#e8dfd3" strokeWidth="1" strokeDasharray="1.5 1.5" />
-            {/* 4 thread holes */}
-            <circle cx="36" cy="24" r="1.5" fill="#78716c" />
-            <circle cx="44" cy="24" r="1.5" fill="#78716c" />
-            <circle cx="36" cy="32" r="1.5" fill="#78716c" />
-            <circle cx="44" cy="32" r="1.5" fill="#78716c" />
+            <ellipse cx="40.5" cy="30.5" rx="16.2" ry="15.2" fill="#1E2B33" opacity="0.14" />
+            <circle cx="40" cy="28" r="16" fill={`url(#${uid}_pearlGrad)`} stroke="#c8ba9f" strokeWidth="1.8" />
+            <circle cx="40" cy="28" r="11.5" fill="none" stroke="#ffffff" strokeWidth="1.1" opacity="0.7" />
+            <circle cx="40" cy="28" r="10.5" fill="none" stroke="#d4c6ae" strokeWidth="0.9" />
+            <ellipse cx="34.5" cy="21" rx="4.5" ry="2.2" transform="rotate(-24 34.5 21)" fill="#ffffff" opacity="0.82" />
+            {/* 4 thread holes + cross stitch */}
+            <circle cx="36" cy="24" r="1.55" fill="#78716c" />
+            <circle cx="44" cy="24" r="1.55" fill="#78716c" />
+            <circle cx="36" cy="32" r="1.55" fill="#78716c" />
+            <circle cx="44" cy="32" r="1.55" fill="#78716c" />
+            <line x1="36" y1="24" x2="44" y2="32" stroke="#f5f0e4" strokeWidth="1.1" strokeLinecap="round" />
+            <line x1="44" y1="24" x2="36" y2="32" stroke="#e5dcc9" strokeWidth="1.1" strokeLinecap="round" />
           </svg>
         );
 
       case 'bone': // عظم إيطالي
         return (
           <svg viewBox="0 0 80 56" className={`w-full h-full ${className}`} fill="none">
-            <circle cx="40" cy="28" r="16" fill="#f5eedf" stroke="#b3a692" strokeWidth="2" />
-            <circle cx="40" cy="28" r="12" fill="none" stroke="#998972" strokeWidth="1" />
-            <circle cx="36" cy="24" r="1.5" fill="#786c5a" />
-            <circle cx="44" cy="24" r="1.5" fill="#786c5a" />
-            <circle cx="36" cy="32" r="1.5" fill="#786c5a" />
-            <circle cx="44" cy="32" r="1.5" fill="#786c5a" />
+            <defs>
+              <radialGradient id={`${uid}_boneGrad`} cx="34%" cy="30%" r="72%">
+                <stop offset="0%" stopColor="#faf4e8" />
+                <stop offset="55%" stopColor="#e5d7be" />
+                <stop offset="100%" stopColor="#ad997d" />
+              </radialGradient>
+            </defs>
+            <ellipse cx="40.5" cy="30.5" rx="16.2" ry="15.2" fill="#1E2B33" opacity="0.16" />
+            <circle cx="40" cy="28" r="16" fill={`url(#${uid}_boneGrad)`} stroke="#8f7d64" strokeWidth="1.8" />
+            <circle cx="40" cy="28" r="11.5" fill="none" stroke="#99876e" strokeWidth="1" />
+            <path d="M 29 22 Q 40 19, 50 24" stroke="#8f7d64" strokeWidth="0.6" opacity="0.35" />
+            <path d="M 28 31 Q 40 34, 51 29" stroke="#8f7d64" strokeWidth="0.6" opacity="0.35" />
+            <circle cx="36" cy="24" r="1.55" fill="#5e5242" />
+            <circle cx="44" cy="24" r="1.55" fill="#5e5242" />
+            <circle cx="36" cy="32" r="1.55" fill="#5e5242" />
+            <circle cx="44" cy="32" r="1.55" fill="#5e5242" />
+            <line x1="36" y1="24" x2="44" y2="32" stroke="#d5c6ac" strokeWidth="1.1" strokeLinecap="round" />
+            <line x1="44" y1="24" x2="36" y2="32" stroke="#c3b193" strokeWidth="1.1" strokeLinecap="round" />
           </svg>
         );
 
@@ -784,17 +825,22 @@ export const DesignOptionVisual: React.FC<DesignOptionVisualProps> = React.memo(
           <svg viewBox="0 0 80 56" className={`w-full h-full ${className}`} fill="none">
             <defs>
               <linearGradient id={`${uid}_goldGrad`} x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#fef08a" />
-                <stop offset="50%" stopColor="#eab308" />
-                <stop offset="100%" stopColor="#a16207" />
+                <stop offset="0%" stopColor="#fef9c3" />
+                <stop offset="35%" stopColor="#f5c249" />
+                <stop offset="72%" stopColor="#ca8a04" />
+                <stop offset="100%" stopColor="#78350f" />
               </linearGradient>
             </defs>
-            <circle cx="40" cy="28" r="16" fill={`url(#${uid}_goldGrad)`} stroke="#78350f" strokeWidth="1.8" />
-            <circle cx="40" cy="28" r="12" fill="none" stroke="#fef9c3" strokeWidth="1.2" />
-            <circle cx="36" cy="25" r="1.5" fill="#78350f" />
-            <circle cx="44" cy="25" r="1.5" fill="#78350f" />
-            <circle cx="36" cy="31" r="1.5" fill="#78350f" />
-            <circle cx="44" cy="31" r="1.5" fill="#78350f" />
+            <ellipse cx="40.5" cy="30.5" rx="16.2" ry="15.2" fill="#1E2B33" opacity="0.18" />
+            <circle cx="40" cy="28" r="16" fill={`url(#${uid}_goldGrad)`} stroke="#78350f" strokeWidth="1.7" />
+            <circle cx="40" cy="28" r="12" fill="none" stroke="#fef9c3" strokeWidth="1.1" opacity="0.85" />
+            <ellipse cx="34" cy="21" rx="4.5" ry="2" transform="rotate(-25 34 21)" fill="#FFFFFF" opacity="0.58" />
+            <circle cx="36" cy="24.5" r="1.5" fill="#6b2f0c" />
+            <circle cx="44" cy="24.5" r="1.5" fill="#6b2f0c" />
+            <circle cx="36" cy="31.5" r="1.5" fill="#6b2f0c" />
+            <circle cx="44" cy="31.5" r="1.5" fill="#6b2f0c" />
+            <line x1="36" y1="24.5" x2="44" y2="31.5" stroke="#fef08a" strokeWidth="1.05" strokeLinecap="round" />
+            <line x1="44" y1="24.5" x2="36" y2="31.5" stroke="#eab308" strokeWidth="1.05" strokeLinecap="round" />
           </svg>
         );
 
@@ -803,17 +849,22 @@ export const DesignOptionVisual: React.FC<DesignOptionVisualProps> = React.memo(
           <svg viewBox="0 0 80 56" className={`w-full h-full ${className}`} fill="none">
             <defs>
               <linearGradient id={`${uid}_silverGrad`} x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#f8fafc" />
-                <stop offset="50%" stopColor="#cbd5e1" />
-                <stop offset="100%" stopColor="#64748b" />
+                <stop offset="0%" stopColor="#ffffff" />
+                <stop offset="40%" stopColor="#dbe4ee" />
+                <stop offset="75%" stopColor="#94a3b8" />
+                <stop offset="100%" stopColor="#475569" />
               </linearGradient>
             </defs>
-            <circle cx="40" cy="28" r="16" fill={`url(#${uid}_silverGrad)`} stroke="#475569" strokeWidth="1.8" />
-            <circle cx="40" cy="28" r="12" fill="none" stroke="#f1f5f9" strokeWidth="1.2" />
-            <circle cx="36" cy="25" r="1.5" fill="#334155" />
-            <circle cx="44" cy="25" r="1.5" fill="#334155" />
-            <circle cx="36" cy="31" r="1.5" fill="#334155" />
-            <circle cx="44" cy="31" r="1.5" fill="#334155" />
+            <ellipse cx="40.5" cy="30.5" rx="16.2" ry="15.2" fill="#1E2B33" opacity="0.18" />
+            <circle cx="40" cy="28" r="16" fill={`url(#${uid}_silverGrad)`} stroke="#475569" strokeWidth="1.7" />
+            <circle cx="40" cy="28" r="12" fill="none" stroke="#f8fafc" strokeWidth="1.15" opacity="0.85" />
+            <ellipse cx="34" cy="21" rx="4.5" ry="2" transform="rotate(-25 34 21)" fill="#FFFFFF" opacity="0.72" />
+            <circle cx="36" cy="24.5" r="1.5" fill="#334155" />
+            <circle cx="44" cy="24.5" r="1.5" fill="#334155" />
+            <circle cx="36" cy="31.5" r="1.5" fill="#334155" />
+            <circle cx="44" cy="31.5" r="1.5" fill="#334155" />
+            <line x1="36" y1="24.5" x2="44" y2="31.5" stroke="#f1f5f9" strokeWidth="1.05" strokeLinecap="round" />
+            <line x1="44" y1="24.5" x2="36" y2="31.5" stroke="#cbd5e1" strokeWidth="1.05" strokeLinecap="round" />
           </svg>
         );
 

@@ -135,7 +135,7 @@ const BackToTopButtonComponent: React.FC = () => {
       onClick={handleScrollTop}
       aria-label="العودة إلى الأعلى"
       title="العودة إلى الأعلى"
-      className={`fixed bottom-20 md:bottom-6 right-3 md:right-auto md:left-6 z-25 w-11 h-11 rounded-full bg-[#1E2B33]/95 dark:bg-[#1E2B33]/95 text-[#F4DC9F] border-[1.5px] border-[#E08A3C]/85 shadow-[0_8px_22px_-6px_rgba(20,30,38,0.45)] hover:bg-[#264B53] dark:hover:bg-[#264B53] flex items-center justify-center cursor-pointer no-print transition-[opacity,transform,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+      className={`fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] md:bottom-6 right-3.5 md:right-auto md:left-6 z-25 w-11 h-11 rounded-full bg-[#1E2B33]/95 dark:bg-[#1E2B33]/95 text-[#F4DC9F] border-[1.5px] border-[#E08A3C]/85 shadow-[0_8px_22px_-6px_rgba(20,30,38,0.45)] hover:bg-[#264B53] dark:hover:bg-[#264B53] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E08A3C] flex items-center justify-center cursor-pointer no-print transition-[opacity,transform,background-color] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         visible
           ? 'opacity-100 translate-y-0 pointer-events-auto'
           : 'opacity-0 translate-y-3 pointer-events-none'

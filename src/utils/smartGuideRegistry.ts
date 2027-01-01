@@ -15,7 +15,7 @@ export type GuideWorkflowId =
   | 'manage_staff_rbac'
   | 'shop_settings';
 
-export type WorkshopUserRole = 'owner' | 'receptionist' | 'tailor';
+export type WorkshopUserRole = 'owner' | 'receptionist' | 'tailor' | 'accountant';
 
 export interface GuideStepDefinition {
   id: string;

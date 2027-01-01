@@ -70,19 +70,37 @@
     overflow-x: clip;
     overscroll-behavior-y: auto;
     padding-top: env(safe-area-inset-top, 0px);
+    scroll-padding-top: 4.75rem;
   }
 
   @media (max-width: 767px) {
     html {
       scroll-padding-top: 4.5rem;
-      scroll-padding-bottom: 5.5rem;
+      scroll-padding-bottom: 2.5rem;
     }
+  }
+
+  button,
+  a,
+  [role="button"],
+  input,
+  select,
+  textarea,
+  summary,
+  label {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  input,
+  textarea {
+    caret-color: #E08A3C;
   }
 
   body {
     font-family: 'Cairo', 'Tajawal', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     min-height: 100%;
-    line-height: 1.6;
+    line-height: 1.65;
     letter-spacing: 0;
     word-spacing: normal;
     background-color: var(--kh-bg-canvas, #FBF3E2);
@@ -98,7 +116,7 @@
     overflow-y: visible;
     position: relative;
     padding-bottom: env(safe-area-inset-bottom, 0px);
-    transition: background-color 0.18s ease, color 0.18s ease;
+    transition: background-color 0.22s ease, color 0.22s ease;
   }
 
   .dark body,
@@ -121,10 +139,14 @@
     color: #FFFFFF;
   }
 
-  /* Universal Ergonomic Scrollbars: easy to see, easy to grab with mouse, wide hit targets */
+  /* Universal Ergonomic Scrollbars: restful in both Warm Cream & Royal Petrol Dark */
   * {
     scrollbar-width: thin;
-    scrollbar-color: #C2B59B #F5F0E6;
+    scrollbar-color: #C7B79A #F5EFE2;
+  }
+
+  html.dark * {
+    scrollbar-color: #365D67 #132028;
   }
 
   /* Smooth touch momentum scrolling for horizontal containers without vertical wheel traps */
@@ -521,7 +543,7 @@ button:active:not(:disabled), [role="button"]:active:not([aria-disabled="true"])
 @keyframes modalContentEnter {
   from {
     opacity: 0;
-    transform: scale3d(0.976, 0.976, 1) translate3d(0, 9px, 0);
+    transform: scale3d(0.985, 0.985, 1) translate3d(0, 7px, 0);
   }
   to {
     opacity: 1;
@@ -536,14 +558,14 @@ button:active:not(:disabled), [role="button"]:active:not([aria-disabled="true"])
   }
   to {
     opacity: 0;
-    transform: scale3d(0.972, 0.972, 1) translate3d(0, 8px, 0);
+    transform: scale3d(0.985, 0.985, 1) translate3d(0, 6px, 0);
   }
 }
 
 @keyframes dropdownEnterTop {
   from {
     opacity: 0;
-    transform: translate3d(0, -6px, 0) scale3d(0.975, 0.975, 1);
+    transform: translate3d(0, -5px, 0) scale3d(0.985, 0.985, 1);
   }
   to {
     opacity: 1;
@@ -554,7 +576,7 @@ button:active:not(:disabled), [role="button"]:active:not([aria-disabled="true"])
 @keyframes dropdownEnterBottom {
   from {
     opacity: 0;
-    transform: translate3d(0, 6px, 0) scale3d(0.975, 0.975, 1);
+    transform: translate3d(0, 10px, 0) scale3d(0.99, 0.99, 1);
   }
   to {
     opacity: 1;
@@ -596,7 +618,7 @@ button:active:not(:disabled), [role="button"]:active:not([aria-disabled="true"])
 }
 
 .alert-card-stagger {
-  animation: alertCardCascade 190ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: alertCardCascade 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -609,38 +631,40 @@ button:active:not(:disabled), [role="button"]:active:not([aria-disabled="true"])
 }
 
 .modal-backdrop-animate {
-  animation: modalBackdropEnter 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: modalBackdropEnter 190ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .modal-backdrop-closing {
-  animation: modalBackdropExit 150ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: modalBackdropExit 145ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 .modal-content-animate {
-  animation: modalContentEnter 230ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: modalContentEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
   backface-visibility: hidden;
   will-change: transform, opacity;
 }
 
 .modal-panel-closing {
-  animation: modalContentExit 150ms cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
+  animation: modalContentExit 145ms cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
   backface-visibility: hidden;
 }
 
 /* Support animate-in utility classes used on dropdowns, drawers, and modals */
 .animate-in.fade-in {
-  animation: modalBackdropEnter 190ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: modalBackdropEnter 190ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-in.slide-in-from-top-1,
 .animate-in.slide-in-from-top-2 {
-  animation: dropdownEnterTop 210ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: dropdownEnterTop 210ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
   backface-visibility: hidden;
 }
 
 .animate-in.slide-in-from-bottom-1,
-.animate-in.slide-in-from-bottom-2 {
-  animation: dropdownEnterBottom 210ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.animate-in.slide-in-from-bottom-2,
+.animate-in.slide-in-from-bottom-4,
+.animate-in.slide-in-from-bottom-6 {
+  animation: dropdownEnterBottom 230ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
   backface-visibility: hidden;
 }
 
@@ -3159,7 +3183,7 @@ html.atelier-theme-morphing .atelier-luxe-frame {
 @keyframes atelierTabSilkIn {
   from {
     opacity: 0;
-    transform: translate3d(0, 7px, 0);
+    transform: translate3d(0, 5px, 0);
   }
   to {
     opacity: 1;
@@ -3169,7 +3193,7 @@ html.atelier-theme-morphing .atelier-luxe-frame {
 
 .tab-panel-active[data-direction="forward"],
 .tab-panel-active[data-direction="backward"] {
-  animation: atelierTabSilkIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: atelierTabSilkIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3611,7 +3635,6 @@ html.dark .atelier-badge-depth {
               background-color 140ms ease,
               border-color 140ms ease;
   -webkit-tap-highlight-color: transparent;
-  will-change: transform, box-shadow;
   box-shadow:
     inset 0 1px 0 rgba(255, 250, 236, 0.24),
     inset 0 -2px 0 rgba(20, 30, 38, 0.36),
@@ -5280,63 +5303,47 @@ html.dark .atelier-royal-stage {
 }
 
 .atelier-gallery-mat {
-  pointer-events: none;
-  position: absolute;
-  inset: 10px;
-  border-radius: 14px;
-  border: 1px solid rgba(240, 186, 118, 0.34);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 248, 232, 0.08),
-    0 0 0 1px rgba(10, 22, 28, 0.18);
-  transition: border-color 240ms ease;
-}
-
-.group:hover .atelier-gallery-mat,
-.atelier-gallery-stage:hover .atelier-gallery-mat {
-  border-color: rgba(245, 204, 138, 0.56);
+  display: none;
 }
 
 .atelier-lookbook-card {
   position: relative;
-  overflow: hidden;
-  background: linear-gradient(180deg, #FFFEFB 0%, #FAF0DD 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    inset 0 -1px 0 rgba(196, 168, 120, 0.26),
-    0 2px 6px rgba(14, 30, 38, 0.055),
-    0 16px 32px -14px rgba(14, 30, 38, 0.16);
+  overflow: visible;
+  background: transparent;
   transition:
-    transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 220ms ease,
-    box-shadow 260ms ease;
+    transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .atelier-lookbook-card:hover {
-  transform: translateY(-3.5px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    inset 0 -1px 0 rgba(224, 138, 60, 0.32),
-    0 8px 18px -4px rgba(14, 30, 38, 0.13),
-    0 26px 48px -16px rgba(14, 30, 38, 0.28),
-    0 4px 18px -4px rgba(224, 138, 60, 0.22);
+  transform: translateY(-3px);
 }
 
-html.dark .atelier-lookbook-card {
-  background: linear-gradient(180deg, #1F3C45 0%, #14262D 100%);
+.atelier-lookbook-photo-frame {
+  position: relative;
+  overflow: hidden;
+  background-color: #102129;
   box-shadow:
-    inset 0 1px 0 rgba(245, 204, 138, 0.2),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.48),
-    0 4px 10px rgba(0, 0, 0, 0.36),
-    0 18px 38px -14px rgba(0, 0, 0, 0.68);
+    0 2px 6px rgba(14, 30, 38, 0.08),
+    0 14px 28px -14px rgba(14, 30, 38, 0.28);
+  transition: box-shadow 260ms ease, transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-html.dark .atelier-lookbook-card:hover {
+.group:hover .atelier-lookbook-photo-frame {
   box-shadow:
-    inset 0 1px 0 rgba(245, 204, 138, 0.34),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.56),
-    0 8px 22px rgba(0, 0, 0, 0.5),
-    0 28px 52px -16px rgba(0, 0, 0, 0.84),
-    0 4px 20px -4px rgba(240, 168, 94, 0.2);
+    0 8px 18px -4px rgba(14, 30, 38, 0.16),
+    0 22px 40px -14px rgba(14, 30, 38, 0.36);
+}
+
+html.dark .atelier-lookbook-photo-frame {
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.42),
+    0 18px 34px -14px rgba(0, 0, 0, 0.72);
+}
+
+html.dark .group:hover .atelier-lookbook-photo-frame {
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.56),
+    0 24px 46px -14px rgba(0, 0, 0, 0.86);
 }
 
 /* Royal Full-Bleed Header Crown & Gilded Inner Bezel */
@@ -5425,12 +5432,53 @@ html.dark .atelier-table-luxe tbody tr:hover {
   );
 }
 
+/* Luxury Shimmer Skeletons (Warm Parchment Light / Royal Petrol Dark) */
+@keyframes atelier-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.atelier-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(222, 205, 166, 0.38) 25%,
+    rgba(255, 252, 245, 0.85) 50%,
+    rgba(222, 205, 166, 0.38) 75%
+  );
+  background-size: 200% 100%;
+  animation: atelier-shimmer 1.65s ease-in-out infinite;
+}
+
+html.dark .atelier-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(30, 56, 65, 0.72) 25%,
+    rgba(52, 94, 103, 0.58) 50%,
+    rgba(30, 56, 65, 0.72) 75%
+  );
+  background-size: 200% 100%;
+  animation: atelier-shimmer 1.65s ease-in-out infinite;
+}
+
+.atelier-table-luxe thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .atelier-photo-crisp,
   .atelier-lookbook-card,
   .atelier-royal-header-glass-btn {
     transition: none !important;
     transform: none !important;
+  }
+  .atelier-skeleton {
+    animation: none !important;
   }
 }
 

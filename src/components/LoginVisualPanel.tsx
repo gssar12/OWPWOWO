@@ -71,7 +71,7 @@ export const LoginVisualPanel: React.FC<LoginVisualPanelProps> = ({
           src={luxuryAtelierEditorialImg}
           alt="ثوب سعودي عاجي ويلق بترولي فاخر داخل مشغل غرزة للتفصيل"
           loading="eager"
-          decoding="sync"
+          decoding="async"
           referrerPolicy="no-referrer"
           className="atelier-photo-crisp w-full h-full object-cover object-[50%_16%] brightness-[1.03] contrast-[1.05] saturate-[1.06] login-ken-burns"
         />

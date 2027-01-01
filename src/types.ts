@@ -792,6 +792,8 @@ export interface Order {
   fabricScrappedBy?: string;
   fabricScrappedReason?: string;
   scrappedQuantity?: number;
+  assignedTailorId?: string;
+  assignedTailorName?: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -835,17 +837,40 @@ export interface FabricRecommendation {
   tips: string;
 }
 
-export type UserRole = 'owner' | 'tailor' | 'receptionist';
+export type UserRole = 'owner' | 'tailor' | 'receptionist' | 'accountant';
+
+export type WorkshopStaffPermission =
+  | 'dashboard.view'
+  | 'clients.view'
+  | 'clients.manage'
+  | 'orders.view_all'
+  | 'orders.view_assigned'
+  | 'orders.create'
+  | 'orders.edit_status'
+  | 'orders.assign_tailor'
+  | 'orders.delete'
+  | 'customizer.use'
+  | 'inventory.view'
+  | 'inventory.manage'
+  | 'finance.payments'
+  | 'finance.expenses'
+  | 'finance.reports'
+  | 'settings.view'
+  | 'staff.manage';
 
 export interface User {
   id: string;
   name: string;
+  username?: string;
   email: string;
   role: UserRole;
+  jobTitle?: string;
   phone?: string;
   avatar?: string;
   shopId?: string;
   shopName?: string;
+  permissions?: WorkshopStaffPermission[];
+  hasPin?: boolean;
   isSimulation?: boolean;
 }
 

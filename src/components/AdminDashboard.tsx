@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef, Suspense, useDeferredValue } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback, Suspense, useDeferredValue } from 'react';
 import {
   Building2, Users, AlertTriangle, Plus, Search,
   ArrowRight, Lock, Eye, EyeOff, Clock, ShieldCheck, History,
@@ -633,25 +633,93 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     };
   }, [isAuthenticated, isGateUnlocked, adminSession?.token, firebaseUser?.uid]);
 
+  const ensureAdminServerSessionBridged = useCallback(async (): Promise<boolean> => {
+    if (getAdminBearerToken()) return true;
+    if (!isAdminGoogleUser(auth.currentUser)) return false;
+    try {
+      const bridged = await tryBridgeServerAdminSessionFromFirebase();
+      if (bridged.bridged && bridged.session) {
+        setAdminSession(bridged.session);
+        return true;
+      }
+    } catch {
+      // non-fatal bridge failure
+    }
+    return Boolean(getAdminBearerToken());
+  }, []);
+
   useEffect(() => {
-    if (activeTab !== 'global_settings' || !isAuthenticated || !isGateUnlocked) return;
-    if (!getAdminBearerToken() || globalSettingsSource === 'server') return;
+    if (!isAuthenticated || !isGateUnlocked) return;
+    const isEnterpriseTab =
+      activeTab === 'global_settings' ||
+      activeTab === 'monitoring' ||
+      activeTab === 'finance' ||
+      activeTab === 'support';
+    if (!isEnterpriseTab) return;
+
+    const needsHydration =
+      (activeTab === 'global_settings' && globalSettingsSource !== 'server') ||
+      (activeTab === 'monitoring' && !monitoringSnapshot) ||
+      (activeTab === 'finance' && financeLedger.length === 0 && platformPlans.length === 0) ||
+      (activeTab === 'support' && supportTickets.length === 0);
+
+    if (!needsHydration) return;
+
     let active = true;
-    setIsLoadingEnterpriseModule(true);
-    fetchGlobalPlatformSettingsApi()
-      .then((r) => {
-        if (active && r.success && r.data) {
-          setGlobalPlatformSettings(r.data);
-          setGlobalSettingsSource('server');
+    const hydrateTab = async () => {
+      setIsLoadingEnterpriseModule(true);
+      try {
+        const hasToken = await ensureAdminServerSessionBridged();
+        if (!active || !hasToken) return;
+
+        if (activeTab === 'global_settings') {
+          const r = await fetchGlobalPlatformSettingsApi();
+          if (active && r.success && r.data) {
+            setGlobalPlatformSettings(r.data);
+            setGlobalSettingsSource('server');
+          }
+        } else if (activeTab === 'monitoring' && hasAdminPermission('VIEW_MONITORING')) {
+          const r = await fetchMonitoringSnapshotApi();
+          if (active && r.success && r.data) {
+            setMonitoringSnapshot(r.data);
+          }
+        } else if (
+          activeTab === 'finance' &&
+          (hasAdminPermission('MANAGE_FINANCE') || hasAdminPermission('MANAGE_SUBSCRIPTIONS'))
+        ) {
+          const [ledRes, plRes] = await Promise.all([
+            fetchFinanceLedgerApi(),
+            fetchPlatformPlansApi(),
+          ]);
+          if (active && ledRes.success && ledRes.data) setFinanceLedger(ledRes.data);
+          if (active && plRes.success && plRes.data) setPlatformPlans(plRes.data);
+        } else if (
+          activeTab === 'support' &&
+          (hasAdminPermission('MANAGE_SUPPORT') || hasAdminPermission('VIEW_WORKSHOPS'))
+        ) {
+          const r = await fetchSupportTicketsApi();
+          if (active && r.success && r.data) setSupportTickets(r.data);
         }
-      })
-      .finally(() => {
+      } finally {
         if (active) setIsLoadingEnterpriseModule(false);
-      });
+      }
+    };
+
+    void hydrateTab();
     return () => {
       active = false;
     };
-  }, [activeTab, isAuthenticated, isGateUnlocked, globalSettingsSource]);
+  }, [
+    activeTab,
+    isAuthenticated,
+    isGateUnlocked,
+    globalSettingsSource,
+    monitoringSnapshot,
+    financeLedger.length,
+    platformPlans.length,
+    supportTickets.length,
+    ensureAdminServerSessionBridged,
+  ]);
 
   const executeSensitiveAction = (req: SensitiveActionRequest, callback: () => void | Promise<void>) => {
     setSensitiveActionRequest(req);
@@ -3427,9 +3495,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 isLoading={isLoadingEnterpriseModule}
                 onRefresh={async () => {
                   setIsLoadingEnterpriseModule(true);
+                  await ensureAdminServerSessionBridged();
                   const [ledRes, plRes] = await Promise.all([fetchFinanceLedgerApi(), fetchPlatformPlansApi()]);
                   if (ledRes.success && ledRes.data) setFinanceLedger(ledRes.data);
                   if (plRes.success && plRes.data) setPlatformPlans(plRes.data);
+                  if (ledRes.success || plRes.success) {
+                    showToast('تم تحديث البيانات المالية وباقات المنصة.');
+                  } else {
+                    showToast(ledRes.error || plRes.error || 'تعذر تحديث البيانات المالية حالياً.');
+                  }
                   setIsLoadingEnterpriseModule(false);
                 }}
                 onLedgerUpserted={(entry) => {
@@ -3459,8 +3533,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 onSelectTicketId={setSelectedSupportTicketId}
                 onRefresh={async () => {
                   setIsLoadingEnterpriseModule(true);
+                  await ensureAdminServerSessionBridged();
                   const r = await fetchSupportTicketsApi();
-                  if (r.success && r.data) setSupportTickets(r.data);
+                  if (r.success && r.data) {
+                    setSupportTickets(r.data);
+                    showToast('تم تحديث تذاكر الدعم الفني.');
+                  } else {
+                    showToast(r.error || 'تعذر جلب تذاكر الدعم حالياً.');
+                  }
                   setIsLoadingEnterpriseModule(false);
                 }}
                 onTicketUpserted={(ticket) => {
@@ -3481,8 +3561,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 canManageSettings={canManageSettings}
                 onRefresh={async () => {
                   setIsLoadingEnterpriseModule(true);
+                  await ensureAdminServerSessionBridged();
                   const r = await fetchMonitoringSnapshotApi();
-                  if (r.success && r.data) setMonitoringSnapshot(r.data);
+                  if (r.success && r.data) {
+                    setMonitoringSnapshot(r.data);
+                    showToast('تم تحديث قراءات المراقبة الحية بنجاح.');
+                  } else {
+                    showToast(r.error || 'تعذر قراءة بيانات المراقبة من الخادم حالياً.');
+                  }
                   setIsLoadingEnterpriseModule(false);
                 }}
                 onErrorRecordUpdated={(rec) => {
@@ -3515,12 +3601,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 isLoading={isLoadingEnterpriseModule}
                 onRefresh={async () => {
                   setIsLoadingEnterpriseModule(true);
-                  if (!getAdminBearerToken() && isAdminGoogleUser(auth.currentUser)) {
-                    const bridged = await tryBridgeServerAdminSessionFromFirebase();
-                    if (bridged.bridged && bridged.session) {
-                      setAdminSession(bridged.session);
-                    }
-                  }
+                  await ensureAdminServerSessionBridged();
                   const r = await fetchGlobalPlatformSettingsApi();
                   if (r.success && r.data) {
                     setGlobalPlatformSettings(r.data);

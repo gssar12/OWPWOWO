@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
+  Calendar,
   Check,
   CheckCircle2,
   ClipboardCheck,
@@ -13,6 +14,7 @@ import {
   RefreshCw,
   Ruler,
   Scissors,
+  Share2,
   Shirt,
   Star,
   XCircle,
@@ -41,12 +43,12 @@ import {
   StatusBadge,
 } from './ui/DesignSystem';
 import {
-  AtelierCornerCrests,
   AtelierQualitySeal,
   AtelierTapeRulerTrim,
 } from './ui/AtelierCraftVectors';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { toast } from './ui/ToastNotification';
+import { copyTextToClipboard } from '../utils/clipboard';
 import {
   getOrderRating,
   OrderCustomerRating,
@@ -204,6 +206,65 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
     return Math.round(((currentStageIdx + 1) / TIMELINE_STAGES.length) * 100);
   }, [tracking, currentStageIdx]);
 
+  const deliveryCountdown = useMemo(() => {
+    if (!tracking || tracking.status === 'cancelled') return null;
+    if (tracking.status === 'delivered') {
+      return { label: 'حالة التسليم', text: 'تم التسليم بنجاح', tone: 'emerald' as const };
+    }
+    if (tracking.status === 'ready') {
+      return { label: 'حالة الاستلام', text: 'جاهز للاستلام الآن', tone: 'emerald' as const };
+    }
+    if (!tracking.deliveryDate) return null;
+    const raw = tracking.deliveryDate.slice(0, 10);
+    const target = new Date(`${raw}T00:00:00`);
+    if (Number.isNaN(target.getTime())) return null;
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diffDays = Math.round((target.getTime() - today.getTime()) / 86_400_000);
+    if (diffDays === 0) {
+      return { label: 'موعد التسليم', text: 'اليوم بإذن الله', tone: 'gold' as const };
+    }
+    if (diffDays === 1) {
+      return { label: 'موعد التسليم', text: 'غداً بإذن الله', tone: 'gold' as const };
+    }
+    if (diffDays > 1) {
+      return {
+        label: 'المتبقي على التسليم',
+        text: diffDays === 2 ? 'يومان' : diffDays <= 10 ? `${diffDays} أيام` : `${diffDays} يوماً`,
+        tone: 'gold' as const,
+      };
+    }
+    return { label: 'موعد التسليم', text: 'تحت المتابعة الفورية', tone: 'rose' as const };
+  }, [tracking]);
+
+  const [linkCopied, setLinkCopied] = useState(false);
+
+  const handleShareTrackingLink = useCallback(async () => {
+    if (typeof window === 'undefined' || !tracking) return;
+    const url = window.location.href;
+    const shareTitle = `تتبع طلب #${tracking.orderNumber} — ${tracking.shopName}`;
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: shareTitle,
+          text: `متابعة حالة طلب التفصيل رقم #${tracking.orderNumber}`,
+          url,
+        });
+        return;
+      } catch {
+        // User cancelled or share unavailable — fall back to clipboard copy
+      }
+    }
+    const ok = await copyTextToClipboard(url);
+    if (ok) {
+      setLinkCopied(true);
+      toast.success('تم نسخ رابط التتبع', 'يمكنك حفظه أو مشاركته في أي وقت');
+      window.setTimeout(() => setLinkCopied(false), 2000);
+    } else {
+      toast.error('تعذر نسخ الرابط تلقائياً');
+    }
+  }, [tracking]);
+
   const historyByStatus = useMemo(() => {
     const map = new Map<string, { timestamp: string; notes?: string }>();
     if (!tracking?.statusHistory) return map;
@@ -295,16 +356,37 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
     return (
       <div
         dir="rtl"
-        className="min-h-[100dvh] bg-[#E6DBC7] dark:bg-[#192730] flex flex-col items-center justify-center p-6 text-center font-sans"
+        className="min-h-[100dvh] bg-[#FBF3E2] dark:bg-[#141E26] flex flex-col font-sans"
       >
-        <div className="atelier-card p-8 max-w-sm w-full flex flex-col items-center gap-3">
-          <GhorzahEmblem className="w-12 h-12 rounded-2xl" isDark={isDark} />
-          <h1 className="text-base font-black text-[#111820] dark:text-white">
-            جاري تحميل بطاقة تتبع الطلب...
-          </h1>
-          <p className="text-xs text-[#7A6B50] dark:text-[#A9B7C0]">
-            يتم التحقق من الباركود وجلب المرحلة الحالية وشكل التفصيل
-          </p>
+        <div className="h-[2px] w-full atelier-gold-hairline opacity-90" />
+        <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-6 space-y-5">
+          <div className="atelier-card p-6 sm:p-8 space-y-5">
+            <div className="flex items-center gap-3">
+              <GhorzahEmblem className="w-11 h-11 rounded-2xl shrink-0" isDark={isDark} />
+              <div className="space-y-2 flex-1">
+                <div className="h-5 w-48 rounded-lg atelier-skeleton" />
+                <div className="h-3.5 w-72 max-w-full rounded-lg atelier-skeleton" />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="h-20 rounded-2xl atelier-skeleton" />
+              ))}
+            </div>
+            <div className="h-3 w-full rounded-full atelier-skeleton" />
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="lg:col-span-6 atelier-card p-5 space-y-3">
+              <div className="h-5 w-40 rounded-lg atelier-skeleton" />
+              <div className="h-64 rounded-2xl atelier-skeleton" />
+            </div>
+            <div className="lg:col-span-6 atelier-card p-5 space-y-3">
+              <div className="h-5 w-44 rounded-lg atelier-skeleton" />
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="h-16 rounded-xl atelier-skeleton" />
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -394,11 +476,22 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
               type="button"
               variant="outline"
               size="sm"
+              onClick={() => void handleShareTrackingLink()}
+              leftIcon={linkCopied ? <Check className="w-3.5 h-3.5 text-[#217860] dark:text-[#5CD1B0]" /> : <Share2 className="w-3.5 h-3.5" />}
+            >
+              <span className="hidden sm:inline">{linkCopied ? 'تم النسخ' : 'مشاركة الرابط'}</span>
+              <span className="sm:hidden">{linkCopied ? 'نُسخ' : 'مشاركة'}</span>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
               onClick={() => void loadTracking(true)}
               disabled={refreshing}
               leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />}
             >
-              تحديث الحالة
+              <span className="hidden sm:inline">تحديث الحالة</span>
+              <span className="sm:hidden">تحديث</span>
             </Button>
             {onExitTracking && (
               <Button
@@ -455,15 +548,42 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
               </div>
 
               {!isCancelled && (
-                <div className="inline-flex items-center gap-4 self-start rounded-2xl bg-[#0D1C23]/82 border border-[#F0A85E]/45 px-4 py-2.5 shadow-[0_10px_24px_-12px_rgba(0,0,0,0.68)]">
-                  <div>
-                    <span className="block text-[10.5px] font-bold text-[#B3C4CC]">
-                      نسبة الإنجاز
-                    </span>
-                    <strong className="text-xl sm:text-2xl font-black text-[#F4BC78] tabular-nums leading-tight">
-                      {progressPercent}%
-                    </strong>
+                <div className="flex flex-wrap items-stretch gap-2.5 self-start">
+                  <div className="inline-flex items-center gap-3 rounded-2xl bg-[#0D1C23]/84 border border-[#F0A85E]/45 px-4 py-2.5 shadow-[0_10px_24px_-12px_rgba(0,0,0,0.68)]">
+                    <div>
+                      <span className="block text-[10.5px] font-bold text-[#B3C4CC]">
+                        نسبة الإنجاز
+                      </span>
+                      <strong className="text-xl sm:text-2xl font-black text-[#F4BC78] tabular-nums leading-tight">
+                        {progressPercent}%
+                      </strong>
+                    </div>
                   </div>
+                  {deliveryCountdown && (
+                    <div className="inline-flex items-center gap-2.5 rounded-2xl bg-[#0D1C23]/84 border border-[#345E67]/75 px-4 py-2.5 shadow-[0_10px_24px_-12px_rgba(0,0,0,0.68)]">
+                      <Calendar className={`w-4 h-4 shrink-0 ${
+                        deliveryCountdown.tone === 'emerald'
+                          ? 'text-[#5CD1B0]'
+                          : deliveryCountdown.tone === 'rose'
+                            ? 'text-[#E87E8B]'
+                            : 'text-[#F4BC78]'
+                      }`} />
+                      <div>
+                        <span className="block text-[10.5px] font-bold text-[#B3C4CC]">
+                          {deliveryCountdown.label}
+                        </span>
+                        <strong className={`text-sm sm:text-base font-black leading-tight ${
+                          deliveryCountdown.tone === 'emerald'
+                            ? 'text-[#5CD1B0]'
+                            : deliveryCountdown.tone === 'rose'
+                              ? 'text-[#E87E8B]'
+                              : 'text-[#FFFDF8]'
+                        }`}>
+                          {deliveryCountdown.text}
+                        </strong>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -485,8 +605,6 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                 aria-hidden="true"
                 className="pointer-events-none md:hidden absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#10222A] via-[#10222A]/45 to-transparent"
               />
-              <span aria-hidden="true" className="atelier-gallery-mat z-10" />
-              <AtelierCornerCrests tone="gold" className="inset-2.5 opacity-85 z-20" />
             </div>
           </div>
 
@@ -926,7 +1044,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                 icon={<Clock className="w-4 h-4" />}
               />
 
-              <ol className="divide-y divide-[#E4EBEF] dark:divide-[#334448]">
+              <ol className="divide-y divide-[#DECDA6]/70 dark:divide-[#345E67]/75">
                 {TIMELINE_STAGES.map((stage, idx) => {
                   const Icon = stage.icon;
                   const isDone = !isCancelled && idx < currentStageIdx;
@@ -936,17 +1054,19 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                   return (
                     <li
                       key={stage.status}
-                      className={`flex items-start gap-3.5 py-3.5 first:pt-1 last:pb-1 transition-colors ${
-                        isCurrent ? 'bg-[#B87542]/10 dark:bg-[#B87542]/15 -mx-2 px-2 rounded-xl' : ''
-                      } ${!isDone && !isCurrent ? 'opacity-60' : ''}`}
+                      className={`flex items-start gap-3.5 py-3.5 first:pt-1.5 last:pb-1.5 transition-colors ${
+                        isCurrent
+                          ? 'bg-gradient-to-l from-[#E08A3C]/12 via-[#F5DCBB]/25 to-transparent dark:from-[#E08A3C]/16 dark:via-[#264B53]/40 dark:to-transparent -mx-2.5 px-2.5 rounded-xl'
+                          : ''
+                      } ${!isDone && !isCurrent ? 'opacity-65' : ''}`}
                     >
                       <div
-                        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
+                        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border transition-transform ${
                           isCurrent
-                            ? 'bg-[#B87542] text-white border-[#A36334]'
+                            ? 'bg-gradient-to-b from-[#E08A3C] to-[#A65C1B] text-white border-[#F0A85E]/70 shadow-[0_4px_12px_-3px_rgba(166,92,27,0.45)]'
                             : isDone
-                              ? 'bg-[#2F7D59] text-white border-[#2F7D59]'
-                              : 'bg-[#EEF2F5] dark:bg-[#1E2B33] text-[#8E9BA4] dark:text-[#6C7B85] border-[#D4DEE5] dark:border-[#334448]'
+                              ? 'bg-[#217860] text-white border-[#217860] dark:bg-[#217860]/85 dark:border-[#5CD1B0]/40'
+                              : 'bg-[#F5E9D0]/85 dark:bg-[#141E26] text-[#7A6B50] dark:text-[#6C7B85] border-[#DECDA6] dark:border-[#345E67]'
                         }`}
                       >
                         {isDone ? <Check className="w-4 h-4" /> : <Icon className="w-4 h-4" />}
@@ -954,7 +1074,7 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
 
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2 flex-wrap">
-                          <span className="text-xs sm:text-sm font-black text-[#111820] dark:text-white">
+                          <span className="text-xs sm:text-sm font-black text-[#1E2B33] dark:text-[#F2F4F5]">
                             {idx + 1}. {stage.title}
                           </span>
                           {isCurrent && (
@@ -963,13 +1083,13 @@ export const PublicOrderTrackingView: React.FC<PublicOrderTrackingViewProps> = (
                             </StatusBadge>
                           )}
                           {isDone && (
-                            <span className="text-[11px] font-bold text-[#226345] dark:text-[#65B58F]">
+                            <span className="text-[11px] font-bold text-[#217860] dark:text-[#5CD1B0]">
                               مكتملة
                             </span>
                           )}
                         </div>
 
-                        <p className="text-xs text-[#7A6B50] dark:text-[#A9B7C0] mt-0.5 leading-relaxed">
+                        <p className="text-xs text-[#6F6046] dark:text-[#A9B7C0] mt-0.5 leading-relaxed">
                           {stage.desc}
                         </p>
 
