@@ -93,7 +93,7 @@ import {
   STRESS_TEST_SHOP,
 } from './stressWorkshopMeta';
 import { dispatchLocalWorkshopMutation, runWithoutCloudMutationEvent } from './syncEvents';
-import { auth, isAdminGoogleUser } from '../lib/firebase';
+import { auth, isAdminGoogleUser, signInWithGooglePopup } from '../lib/firebase';
 import {
   probeCloudAdminBootstrap,
   pullAdminAuthFromCloud,
@@ -1274,6 +1274,80 @@ export async function tryBridgeServerAdminSessionFromFirebase(): Promise<{
   } catch {
     return { bridged: false };
   }
+}
+
+export async function loginAdminWithVerifiedGoogle(): Promise<{
+  success: boolean;
+  role?: AdminRole;
+  adminId?: string;
+  email?: string;
+  isLocked?: boolean;
+  remainingSeconds?: number;
+  unauthorizedDomainHost?: string;
+  error?: string;
+}> {
+  const lock = getLockoutStatus('offline_admin_unified');
+  if (lock.isLocked) {
+    return {
+      success: false,
+      isLocked: true,
+      remainingSeconds: lock.remainingSeconds,
+      error: `بوابة الإدارة مقفلة مؤقتاً. يرجى الانتظار ${lock.remainingSeconds} ثانية.`
+    };
+  }
+
+  if (isDeviceOffline()) {
+    return {
+      success: false,
+      error: 'يتطلب الدخول السريع بحساب جوجل اتصالاً بالإنترنت. يمكنك الدخول بكلمة المرور أو رمز PIN.'
+    };
+  }
+
+  let fbUser = auth.currentUser;
+  if (!fbUser || !isAdminGoogleUser(fbUser)) {
+    const gRes = await signInWithGooglePopup();
+    if (!gRes.success || !gRes.user) {
+      return {
+        success: false,
+        unauthorizedDomainHost:
+          gRes.code === 'auth/unauthorized-domain' && typeof window !== 'undefined'
+            ? window.location.hostname
+            : undefined,
+        error: gRes.error || 'يرجى تأكيد حساب جوجل المعتمد للإدارة للمتابعة.'
+      };
+    }
+    fbUser = gRes.user;
+  }
+
+  if (!isAdminGoogleUser(fbUser)) {
+    const attempt = recordFailedAttempt('offline_admin_unified', 'GOOGLE_ADMIN_BRIDGE', true);
+    return {
+      success: false,
+      isLocked: attempt.isLocked,
+      remainingSeconds: attempt.remainingSeconds,
+      error: `الحساب (${fbUser.email || ''}) غير مصرح لإدارة المنصة. استخدم بريد الإدارة المعتمد أو كلمة المرور.`
+    };
+  }
+
+  await pullAdminAuthFromCloud().catch(() => {});
+
+  const bridged = await tryBridgeServerAdminSessionFromFirebase();
+  if (bridged.bridged && bridged.session) {
+    clearFailedAttempts('offline_admin_unified', 'GOOGLE_ADMIN_BRIDGE', true);
+    setAdminGateToken(null);
+    setOfflineAdminGateUnlocked(false);
+    return {
+      success: true,
+      role: bridged.session.role,
+      adminId: bridged.session.admin.id,
+      email: fbUser.email || undefined
+    };
+  }
+
+  return {
+    success: false,
+    error: 'تعذر إصدار جلسة الإدارة من الخادم حالياً. يمكنك الدخول مباشرة بكلمة المرور.'
+  };
 }
 
 export async function loginAdminBiometricOnServer(): Promise<{

@@ -13,7 +13,6 @@ import {
   Trash2,
   Sparkles,
   KeyRound,
-  Fingerprint,
   Key,
   ShieldAlert,
   RotateCcw,
@@ -60,7 +59,6 @@ import type {
   ServerSecurityOverview,
   ServerSecurityPolicy
 } from '../../utils/authStorage';
-import { isWebAuthnSupported } from '../../utils/biometricAuth';
 import { RoleInsignia } from '../AdminRoleInsignia';
 import {
   ALL_ADMIN_PERMISSIONS,
@@ -189,14 +187,13 @@ interface GovernanceTabProps {
   onExportSecuritySnapshot?: () => Promise<void> | void;
   alertTriageMap?: Record<string, AlertTriageRecord>;
   onUpdateAlertTriage?: (alertId: string, status: AlertTriageStatus) => void;
-  // Biometric Passkey & Recovery Codes props
+  // Legacy Passkey Cleanup & Recovery Codes props
   passkeysList?: AdminPasskeySummary[];
   recoveryCodesCount?: number;
   hasRecoveryCodes?: boolean;
   latestRecoveryCodes?: string[];
   isBusyPasskey?: boolean;
   isRegeneratingRecovery?: boolean;
-  onRegisterAdminPasskey?: (customLabel?: string) => Promise<void> | void;
   onRemoveAdminPasskey?: (credentialId: string) => Promise<void> | void;
   onRegenerateRecoveryCodes?: () => Promise<void> | void;
   onDismissLatestRecoveryCodes?: () => void;
@@ -369,7 +366,6 @@ export const GovernanceTab: React.FC<GovernanceTabProps> = ({
   latestRecoveryCodes = [],
   isBusyPasskey = false,
   isRegeneratingRecovery = false,
-  onRegisterAdminPasskey,
   onRemoveAdminPasskey,
   onRegenerateRecoveryCodes,
   onDismissLatestRecoveryCodes,
@@ -381,7 +377,6 @@ export const GovernanceTab: React.FC<GovernanceTabProps> = ({
   const [settingsTab, setSettingsTab] = useState<SettingsSectionTab>('overview');
   const [copiedGeneratedPass, setCopiedGeneratedPass] = useState(false);
   const [showPortalPassInput, setShowPortalPassInput] = useState(false);
-  const [newPasskeyLabel, setNewPasskeyLabel] = useState('');
   const [copiedRecoveryBatch, setCopiedRecoveryBatch] = useState(false);
   const [permissionSearch, setPermissionSearch] = useState('');
   const [securityEventFilter, setSecurityEventFilter] = useState<'all' | 'admin_failed' | 'failed_login' | 'cross_tenant_access_denied'>('all');
@@ -1181,7 +1176,7 @@ export const GovernanceTab: React.FC<GovernanceTabProps> = ({
       <AdminPageHeader
         icon={<ShieldCheck className="w-5 h-5" />}
         title="الأمان والنسخ الاحتياطي"
-        description={`إدارة البوابة الأمنية، البصمة، سياسات الجلسات، المزامنة السحابية، والنسخ الاحتياطي الشامل · الحساب النشط: ${
+        description={`إدارة البوابة الأمنية، وسائل الدخول الآمن، سياسات الجلسات، المزامنة السحابية، والنسخ الاحتياطي الشامل · الحساب النشط: ${
           adminSession?.admin?.username ? `@${adminSession.admin.username}` : ROLE_LABELS[adminSession?.role || 'STAFF'].title
         }`}
         secondaryActions={
@@ -1583,56 +1578,69 @@ export const GovernanceTab: React.FC<GovernanceTabProps> = ({
             </SectionCard>
           )}
 
-          {/* Primary Biometric Passkey & Recovery Codes Card */}
+          {/* Practical Cross-Device Sign-In Methods & Recovery Codes Card */}
           <SectionCard padding="lg" className="space-y-4 border-emerald-500/35">
             <div className="border-b border-[#334448] pb-3 flex items-center justify-between gap-2 flex-wrap">
               <div>
                 <h3 className="text-sm sm:text-base font-black text-white flex items-center gap-2">
-                  <Fingerprint className="w-4 h-4 text-emerald-400" />
-                  <span>الدخول الأساسي بالبصمة (Passkey) وأكواد الاسترداد</span>
+                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                  <span>وسائل الدخول الموثّقة وأكواد الاسترداد</span>
                 </h3>
                 <p className="text-[11px] text-[#93A1AA] mt-0.5 leading-relaxed">
-                  البصمة (Face ID / بصمة الإصبع / Windows Hello) هي وسيلة الدخول الأساسية لبوابة الإدارة، مع بقاء كلمة المرور ورمز PIN وأكواد الاسترداد كخيارات احتياطية دائمة.
+                  دخول عملي يعمل بسلاسة على جميع الأجهزة والمتصفحات بدون قيود البصمة المرتبطة بجهاز واحد.
                 </p>
               </div>
-              <StatusBadge tone={passkeysList.length > 0 ? 'emerald' : 'amber'} size="xs">
-                {passkeysList.length > 0 ? `مفعّلة (${passkeysList.length})` : 'غير مسجلة بعد'}
+              <StatusBadge tone="emerald" size="xs">
+                متعدد الأجهزة
               </StatusBadge>
             </div>
 
-            {!isWebAuthnSupported() && (
-              <div className="p-3 rounded-xl bg-amber-950/50 border border-amber-500/40 text-amber-200 text-xs leading-relaxed">
-                متصفحك الحالي أو سياق التشغيل لا يدعم WebAuthn. يرجى فتح المنصة عبر رابط HTTPS أو متصفح حديث لتفعيل البصمة.
-              </div>
-            )}
-
-            {/* Enrolled Biometric Devices */}
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-[#C5CDD2]">الأجهزة المسجّلة بالبصمة ({passkeysList.length})</span>
-              </div>
-
-              {passkeysList.length === 0 ? (
-                <div className="p-3.5 rounded-xl bg-[#1E2B33] border border-[#334448] text-xs text-[#93A1AA] flex items-center justify-between gap-3 flex-wrap">
-                  <span>لم يتم ربط بصمة أي جهاز بعد. فعّل بصمة جهازك الآن لتسجيل الدخول بضغطة واحدة.</span>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+              <div className="p-3 rounded-xl bg-[#1E2B33] border border-[#334448] space-y-1">
+                <div className="flex items-center gap-1.5 font-bold text-white">
+                  <KeyRound className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <span>كلمة المرور الإدارية</span>
                 </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                <p className="text-[11px] text-[#93A1AA] leading-relaxed">
+                  الوسيلة المباشرة الأساسية للدخول من أي جهاز أو متصفح حتى بدون إنترنت.
+                </p>
+              </div>
+              <div className="p-3 rounded-xl bg-[#1E2B33] border border-emerald-500/25 space-y-1">
+                <div className="flex items-center gap-1.5 font-bold text-white">
+                  <Cloud className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                  <span>حساب جوجل المعتمد</span>
+                </div>
+                <p className="text-[11px] text-[#93A1AA] leading-relaxed">
+                  دخول سريع بضغطة واحدة عبر التحقق السحابي على أي جهاز دون حفظ بصمات محلية.
+                </p>
+              </div>
+              <div className="p-3 rounded-xl bg-[#1E2B33] border border-[#334448] space-y-1">
+                <div className="flex items-center gap-1.5 font-bold text-white">
+                  <Lock className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                  <span>رمز PIN السريع</span>
+                </div>
+                <p className="text-[11px] text-[#93A1AA] leading-relaxed">
+                  {pinRequired ? 'مفعّل لفتح شاشة القفل وتأكيد العمليات الحساسة.' : 'خيار اختياري يمكنك تفعيله أدناه متى رغبت.'}
+                </p>
+              </div>
+            </div>
+
+            {passkeysList.length > 0 && (
+              <div className="pt-2 border-t border-[#334448] space-y-2 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-[#C5CDD2]">بصمات سابقة محفوظة ({passkeysList.length})</span>
+                  <span className="text-[10px] text-[#93A1AA]">تم إيقاف طلب البصمة تلقائياً — يمكنك حذف السجلات القديمة</span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                   {passkeysList.map((pk) => (
                     <div
                       key={pk.id}
-                      className="p-3 rounded-xl bg-[#1E2B33] border border-emerald-500/30 flex items-center justify-between gap-2.5 text-xs"
+                      className="p-2.5 rounded-xl bg-[#1E2B33] border border-[#334448] flex items-center justify-between gap-2 text-xs"
                     >
-                      <div className="min-w-0 flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
-                          <Fingerprint className="w-4 h-4" />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="font-bold text-white truncate">{pk.label || 'جهاز الإدارة الموثوق'}</div>
-                          <div className="text-[10px] text-[#93A1AA] mt-0.5">
-                            أُضيفت: {formatDateTimeAr(pk.createdAt)}
-                            {pk.lastUsedAt ? ` • آخر دخول: ${formatDateTimeAr(pk.lastUsedAt)}` : ''}
-                          </div>
+                      <div className="min-w-0">
+                        <div className="font-bold text-white truncate">{pk.label || 'سجل بصمة قديم'}</div>
+                        <div className="text-[10px] text-[#93A1AA] mt-0.5">
+                          أُضيفت: {formatDateTimeAr(pk.createdAt)}
                         </div>
                       </div>
                       {isSuperAdmin && onRemoveAdminPasskey && (
@@ -1641,7 +1649,7 @@ export const GovernanceTab: React.FC<GovernanceTabProps> = ({
                           disabled={isBusyPasskey}
                           onClick={() => void onRemoveAdminPasskey(pk.id)}
                           className="p-1.5 rounded-lg text-[#93A1AA] hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer disabled:opacity-50"
-                          title="إلغاء ربط هذه البصمة"
+                          title="حذف سجل البصمة القديم"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -1649,38 +1657,8 @@ export const GovernanceTab: React.FC<GovernanceTabProps> = ({
                     </div>
                   ))}
                 </div>
-              )}
-
-              {onRegisterAdminPasskey && (
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-end gap-2.5 pt-1 text-xs">
-                  <div className="flex-1">
-                    <label className="block text-[#C5CDD2] font-bold mb-1">اسم تعريفي للجهاز (اختياري)</label>
-                    <input
-                      type="text"
-                      disabled={!isSuperAdmin || isBusyPasskey}
-                      value={newPasskeyLabel}
-                      onChange={(e) => setNewPasskeyLabel(e.target.value)}
-                      placeholder="مثال: جوال المدير أو لابتوب المكتب..."
-                      className="kh-input disabled:opacity-50"
-                    />
-                  </div>
-                  <Button
-                    type="button"
-                    variant="luxury"
-                    size="md"
-                    disabled={!isSuperAdmin || !isWebAuthnSupported() || isBusyPasskey}
-                    loading={isBusyPasskey}
-                    leftIcon={<Fingerprint className="w-4 h-4" />}
-                    onClick={async () => {
-                      await onRegisterAdminPasskey(newPasskeyLabel.trim() || undefined);
-                      setNewPasskeyLabel('');
-                    }}
-                  >
-                    {isSuperAdmin ? 'تفعيل / إضافة بصمة هذا الجهاز' : 'مخصص للمدير العام فقط'}
-                  </Button>
-                </div>
-              )}
-            </div>
+              </div>
+            )}
 
             {/* Single-Use Recovery Codes */}
             <div className="pt-3 border-t border-[#334448] space-y-3 text-xs">
@@ -1691,7 +1669,7 @@ export const GovernanceTab: React.FC<GovernanceTabProps> = ({
                     <span>أكواد الاسترداد الاحتياطية (تُستخدم لمرة واحدة)</span>
                   </div>
                   <p className="text-[11px] text-[#93A1AA] mt-0.5">
-                    تُستخدم كحل طوارئ للدخول إلى الإدارة إذا غيّرت جهازك أو تعذر استخدام البصمة.
+                    تُستخدم كحل طوارئ للدخول إلى الإدارة في حال نسيان كلمة المرور أو تعذر الوصول لحساب جوجل المعتمد.
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -1987,7 +1965,7 @@ export const GovernanceTab: React.FC<GovernanceTabProps> = ({
             <SectionCard padding="lg" className="space-y-5">
               <div className="border-b border-[#334448] pb-3 flex items-center justify-between gap-2 flex-wrap">
                 <h3 className="text-sm font-black text-white flex items-center gap-2">
-                  <Fingerprint className="w-4 h-4 text-amber-400" />
+                  <KeyRound className="w-4 h-4 text-amber-400" />
                   <span>التحقق الثنائي (PIN) ومفتاح MFA المركزي</span>
                 </h3>
                 <StatusBadge tone={pinRequired ? 'emerald' : 'neutral'} size="xs">

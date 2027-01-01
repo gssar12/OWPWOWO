@@ -819,7 +819,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <div className="min-w-0">
               <div className="font-black text-white truncate">الأمان والنسخ الاحتياطي</div>
               <div className="text-[11px] text-[#93A1AA] mt-0.5 truncate">
-                السياسات، البصمة، والنسخ السحابي
+                السياسات، الدخول الآمن، والنسخ السحابي
               </div>
             </div>
           </div>

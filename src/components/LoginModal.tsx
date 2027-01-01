@@ -21,7 +21,6 @@ import {
   ArrowUpCircle,
   Loader2,
   Gauge,
-  Fingerprint,
   LifeBuoy,
   ShieldAlert
 } from 'lucide-react';
@@ -35,7 +34,7 @@ import {
   fetchAdminBootstrapStatus,
   claimAdminBootstrap,
   loginAdminUnifiedOnServer,
-  loginAdminBiometricOnServer,
+  loginAdminWithVerifiedGoogle,
   loginAdminRecoveryOnServer,
   loginWorkshopOnServer,
   fetchWorkshopBootstrapStatus,
@@ -54,14 +53,7 @@ import { LoginVisualPanel } from './LoginVisualPanel';
 import { LoginIntroCurtain } from './LoginIntroCurtain';
 import luxuryAtelierEditorialImg from '../assets/images/ghurza_editorial_login_4k_1798299659856.jpg';
 import { normalizeNumericDigits, setOfflineAdminGateUnlocked } from '../utils/offlineAuth';
-import {
-  generateRecoveryCodes,
-  isPlatformBiometricAvailable,
-  isWebAuthnSupported,
-  mapWebAuthnErrorToArabic,
-  registerAdminBiometricCredential,
-  type BiometricRegistrationResult
-} from '../utils/biometricAuth';
+import { generateRecoveryCodes } from '../utils/biometricAuth';
 import { useOnlineStatus } from '../utils/usePWAInstall';
 import { copyTextToClipboard } from '../utils/clipboard';
 import {
@@ -176,10 +168,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const [showBootMasterPass, setShowBootMasterPass] = useState(true);
   const [bootSecurityPin, setBootSecurityPin] = useState('');
   const [showBootPin, setShowBootPin] = useState(true);
-  const [bootEnableBiometric, setBootEnableBiometric] = useState(true);
-  const [platformBiometricReady, setPlatformBiometricReady] = useState(false);
-  const [adminBiometricConfigured, setAdminBiometricConfigured] = useState(false);
-  const [adminAuthMethod, setAdminAuthMethod] = useState<'biometric' | 'password' | 'recovery'>('password');
+  const [adminAuthMethod, setAdminAuthMethod] = useState<'password' | 'recovery'>('password');
   const [recoveryCodeInput, setRecoveryCodeInput] = useState('');
   const [setupRecoveryCodes, setSetupRecoveryCodes] = useState<string[] | null>(null);
   const [copiedRecoveryCodes, setCopiedRecoveryCodes] = useState(false);
@@ -194,7 +183,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const [copiedDomainHost, setCopiedDomainHost] = useState(false);
   const [isSyncingCloudVault, setIsSyncingCloudVault] = useState(false);
   const [isCheckingAdminBootstrap, setIsCheckingAdminBootstrap] = useState(true);
-  const [biometricDeviceMismatchHint, setBiometricDeviceMismatchHint] = useState(false);
+  const [isGoogleQuickSigningIn, setIsGoogleQuickSigningIn] = useState(false);
 
   // Server-backed demo & stress-test workshop state
   const [demoWorkshopInfo, setDemoWorkshopInfo] = useState<
@@ -315,14 +304,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     }
 
     setIsCheckingAdminBootstrap(true);
-    setBiometricDeviceMismatchHint(false);
     setUnauthorizedDomainHost(null);
     setCopiedDomainHost(false);
-
-    isPlatformBiometricAvailable().then((avail) => {
-      setPlatformBiometricReady(avail || isWebAuthnSupported());
-      setBootEnableBiometric(avail);
-    });
 
     fetchAdminBootstrapStatus()
       .then((st) => {
@@ -334,8 +317,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         setHasLocalAdminVault(Boolean(st.hasLocalAdminVault));
         setCloudBootstrapInitialized(Boolean(st.cloudBootstrapInitialized));
         setAdminPinRequired(st.pinRequired);
-        setAdminBiometricConfigured(st.biometricConfigured);
-        setAdminAuthMethod(st.biometricConfigured ? 'biometric' : 'password');
+        setAdminAuthMethod('password');
       })
       .finally(() => {
         setIsCheckingAdminBootstrap(false);
@@ -605,7 +587,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
           setShowAdminSetupForm(false);
           setCloudBootstrapInitialized(true);
           setHasLocalAdminVault(false);
-          setAdminAuthMethod(adminBiometricConfigured ? 'biometric' : 'password');
+          setAdminAuthMethod('password');
           setAdminUsername(targetUser);
           setAdminPassword(cleanPass);
           setAdminErrorMsg(
@@ -692,8 +674,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       setHasLocalAdminVault(Boolean(st.hasLocalAdminVault));
       setCloudBootstrapInitialized(Boolean(st.cloudBootstrapInitialized));
       setAdminPinRequired(st.pinRequired);
-      setAdminBiometricConfigured(st.biometricConfigured);
-      setAdminAuthMethod(st.biometricConfigured ? 'biometric' : 'password');
+      setAdminAuthMethod('password');
     } finally {
       setIsCheckingAdminBootstrap(false);
     }
@@ -750,10 +731,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       setHasLocalAdminVault(Boolean(st.hasLocalAdminVault || pullRes.hasVault));
       setCloudBootstrapInitialized(Boolean(st.cloudBootstrapInitialized || pullRes.seededCloud));
       setAdminPinRequired(st.pinRequired);
-      setAdminBiometricConfigured(st.biometricConfigured);
       if (!st.needsSetup) {
         setShowAdminSetupForm(false);
-        setAdminAuthMethod(st.biometricConfigured ? 'biometric' : 'password');
+        setAdminAuthMethod('password');
         return { ok: true, alreadyInitializedRemotely: true, seededCloud: pullRes.seededCloud };
       }
       return { ok: true, alreadyInitializedRemotely: false, seededCloud: pullRes.seededCloud };
@@ -770,7 +750,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const handleLinkGoogleForAdminSync = async () => {
     setAdminErrorMsg('');
     setAdminSuccessMsg('');
-    setBiometricDeviceMismatchHint(false);
     const syncRes = await ensureCloudVaultSyncedOnThisDevice();
     if (!syncRes.ok) {
       setAdminErrorMsg(syncRes.error || 'تعذر ربط حساب جوجل.');
@@ -798,7 +777,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       return;
     }
     if (cleanPass.length < 8 || !/[A-Za-z]/.test(cleanPass) || !/\d/.test(cleanPass)) {
-      setAdminErrorMsg('كلمة المرور الاحتياطية يجب أن لا تقل عن 8 خانات وتحتوي على حروف إنجليزية وأرقام.');
+      setAdminErrorMsg('كلمة مرور الإدارة يجب أن لا تقل عن 8 خانات وتحتوي على حروف إنجليزية وأرقام.');
       return;
     }
     if (cleanPin && !/^\d{4,8}$/.test(cleanPin)) {
@@ -818,31 +797,15 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       }
       if (cloudSync.alreadyInitializedRemotely) {
         setAdminSuccessMsg(
-          'الإدارة مفعّلة مسبقاً وتمت مزامنة بياناتك على هذا الجهاز الآن. سجّل الدخول باستخدام البصمة أو كلمة المرور.'
+          'الإدارة مفعّلة مسبقاً وتمت مزامنة بياناتك على هذا الجهاز الآن. يمكنك الدخول بكلمة المرور أو عبر حساب جوجل المعتمد.'
         );
         return;
-      }
-
-      let enrolledPasskey: BiometricRegistrationResult | undefined;
-      if (bootEnableBiometric && isWebAuthnSupported()) {
-        try {
-          enrolledPasskey = await registerAdminBiometricCredential({
-            username: 'superadmin',
-            displayName: 'المدير العام — غُرزة'
-          });
-        } catch (bioErr) {
-          setAdminErrorMsg(
-            `${mapWebAuthnErrorToArabic(bioErr)} يمكنك إلغاء خيار البصمة مؤقتاً والمتابعة بكلمة المرور أو المحاولة مجدداً.`
-          );
-          return;
-        }
       }
 
       const generatedCodes = generateRecoveryCodes(4);
       const res = await claimAdminBootstrap({
         masterPassword: cleanPass,
         securityPin: cleanPin || undefined,
-        passkey: enrolledPasskey,
         recoveryCodes: generatedCodes
       });
       if (!res.success) {
@@ -855,8 +818,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
           setHasLocalAdminVault(Boolean(st.hasLocalAdminVault));
           setCloudBootstrapInitialized(Boolean(st.cloudBootstrapInitialized));
           setAdminPinRequired(st.pinRequired);
-          setAdminBiometricConfigured(st.biometricConfigured);
-          setAdminAuthMethod(st.biometricConfigured ? 'biometric' : 'password');
+          setAdminAuthMethod('password');
         }
         setAdminErrorMsg(res.error || 'تعذر حفظ وتثبيت بيانات الأمان سحابياً.');
         return;
@@ -868,8 +830,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       setHasLocalAdminVault(true);
       setCloudBootstrapInitialized(true);
       setAdminPinRequired(Boolean(res.pinRequired));
-      setAdminBiometricConfigured(Boolean(enrolledPasskey));
-      setAdminAuthMethod(enrolledPasskey ? 'biometric' : 'password');
+      setAdminAuthMethod('password');
 
       const loginRes = await loginAdminUnifiedOnServer({
         username: 'superadmin',
@@ -885,9 +846,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         setSetupRecoveryCodes(generatedCodes);
         setShowAdminSetupForm(true);
         setAdminSuccessMsg(
-          enrolledPasskey
-            ? 'تم تفعيل البصمة وتثبيت كلمة المرور سحابياً عبر جميع الأجهزة بنجاح — تم إغلاق التعيين الأولي نهائياً.'
-            : 'تم تثبيت كلمة المرور وأكواد الاسترداد سحابياً عبر جميع الأجهزة بنجاح — تم إغلاق التعيين الأولي نهائياً.'
+          'تم تثبيت كلمة المرور وأكواد الاسترداد سحابياً عبر جميع الأجهزة بنجاح — تم إغلاق التعيين الأولي نهائياً.'
         );
       } else {
         setShowAdminSetupForm(false);
@@ -919,29 +878,21 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     }
   };
 
-  // Primary Biometric Sign-In (Fingerprint / Face ID / Windows Hello)
-  const handleAdminBiometricLogin = async () => {
+  // Cross-Device Verified Google Admin Quick Sign-In (server-verified Firebase ID Token)
+  const handleAdminGoogleQuickLogin = async () => {
     setAdminErrorMsg('');
     setAdminSuccessMsg('');
-    setBiometricDeviceMismatchHint(false);
+    setUnauthorizedDomainHost(null);
+    if (!isOnline) {
+      setAdminErrorMsg('يتطلب الدخول السريع بحساب جوجل اتصالاً بالإنترنت. يمكنك استخدام كلمة المرور محلياً.');
+      return;
+    }
     try {
+      setIsGoogleQuickSigningIn(true);
       setIsSubmittingAuth(true);
-      if (isOnline && !hasLocalAdminVault && (cloudBootstrapInitialized || !backendAvailable)) {
-        const cloudSync = await ensureCloudVaultSyncedOnThisDevice();
-        if (!cloudSync.ok) {
-          setAdminErrorMsg(cloudSync.error || 'تعذر مزامنة بيانات الإدارة على هذا الجهاز.');
-          return;
-        }
-      }
-
-      let res = await loginAdminBiometricOnServer();
-      if (res.needsCloudSync && isOnline) {
-        const cloudSync = await ensureCloudVaultSyncedOnThisDevice();
-        if (!cloudSync.ok) {
-          setAdminErrorMsg(cloudSync.error || res.error || 'يرجى مزامنة هذا الجهاز بحساب جوجل أولاً.');
-          return;
-        }
-        res = await loginAdminBiometricOnServer();
+      const res = await loginAdminWithVerifiedGoogle();
+      if (res.unauthorizedDomainHost) {
+        setUnauthorizedDomainHost(res.unauthorizedDomainHost);
       }
       if (res.isLocked) {
         const rem = res.remainingSeconds || 60;
@@ -951,25 +902,25 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         return;
       }
       if (!res.success) {
-        if (res.biometricDeviceMismatch) {
-          setBiometricDeviceMismatchHint(true);
-        }
-        setAdminErrorMsg(res.error || 'تعذر التحقق بالبصمة.');
+        setAdminErrorMsg(res.error || 'تعذر الدخول بحساب جوجل المعتمد.');
         return;
+      }
+      if (auth.currentUser) {
+        setFirebaseUser(auth.currentUser);
       }
       const resolvedRole = (res.role || 'SUPER_ADMIN') as AdminRole;
       setAdminAuthenticated(true, resolvedRole);
-      setAdminSuccessMsg('تم التحقق بالبصمة بنجاح! جاري فتح لوحة الإدارة...');
+      setAdminSuccessMsg('تم التحقق بحساب جوجل المعتمد بنجاح! جاري فتح لوحة الإدارة...');
       addSecurityLog({
-        id: generateSecureId('sec-bio', 4),
+        id: generateSecureId('sec-gadmin', 4),
         timestamp:
           new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) +
           ' - ' +
           new Date().toISOString().slice(0, 10),
         type: 'admin_success',
-        identifier: 'biometric-passkey',
-        ipOrDevice: 'بوابة الإدارة (البصمة)',
-        details: 'تم تسجيل الدخول بنجاح عبر بصمة الجهاز.'
+        identifier: res.email || 'verified-google-admin',
+        ipOrDevice: 'بوابة الإدارة (حساب جوجل المعتمد)',
+        details: 'تم تسجيل الدخول بنجاح عبر التحقق السحابي بحساب جوجل الإداري.'
       });
       setTimeout(() => {
         if (onOpenAdmin) {
@@ -979,6 +930,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         }
       }, 140);
     } finally {
+      setIsGoogleQuickSigningIn(false);
       setIsSubmittingAuth(false);
     }
   };
@@ -1027,7 +979,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       setAdminAuthenticated(true, resolvedRole);
       setRecoveryCodeInput('');
       setAdminSuccessMsg(
-        `تم التحقق برمز الاسترداد! (متبقي ${res.remainingRecoveryCodes ?? 0} أكواد). يمكنك إعادة تفعيل بصمتك من الإعدادات.`
+        `تم التحقق برمز الاسترداد! (متبقي ${res.remainingRecoveryCodes ?? 0} أكواد). يمكنك تحديث كلمة المرور أو تجديد الأكواد من إعدادات الأمان.`
       );
       setTimeout(() => {
         if (onOpenAdmin) {
@@ -1924,7 +1876,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                         <span>{adminSuccessMsg || 'تم تفعيل أمان الإدارة بنجاح!'}</span>
                       </div>
                       <p className="text-xs text-[#2B6B4D] dark:text-[#E6ECEF] leading-relaxed">
-                        احتفظ بأكواد الاسترداد التالية في مكان آمن. يُستخدم كل رمز لمرة واحدة فقط إذا غيّرت الجهاز أو تعذر استخدام البصمة أو كلمة المرور:
+                        احتفظ بأكواد الاسترداد التالية في مكان آمن. يُستخدم كل رمز لمرة واحدة فقط في حال نسيان كلمة المرور أو تعذر الوصول لحساب جوجل المعتمد:
                       </p>
                     </div>
 
@@ -1990,7 +1942,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           <>
                             <div>
                               <span className="font-bold text-[#0E2C33] dark:text-[#F2F4F5]">التفعيل الدائم عبر كل الأجهزة: </span>
-                              سيُطلب تأكيد حساب جوجل الخاص بالإدارة عند الحفظ لتثبيت البصمة وكلمة المرور تلقائياً على جميع أجهزتك وروابط الاستضافة.
+                              سيُطلب تأكيد حساب جوجل الخاص بالإدارة عند الحفظ لتثبيت كلمة المرور وتفعيل الدخول السريع تلقائياً على جميع أجهزتك.
                             </div>
                             <button
                               type="button"
@@ -2043,35 +1995,13 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       </div>
                     )}
 
-                    {isWebAuthnSupported() && (
-                      <label className="flex items-start gap-3 p-3.5 rounded-2xl bg-white dark:bg-[#244951] border border-[#DFD4C0] dark:border-[#345E67] hover:border-[#B68B59] dark:hover:border-[#E08A3C] transition-colors cursor-pointer shadow-[0_2px_8px_-2px_rgba(14,44,51,0.05)]">
-                        <input
-                          type="checkbox"
-                          checked={bootEnableBiometric}
-                          onChange={(e) => setBootEnableBiometric(e.target.checked)}
-                          className="mt-1 w-4 h-4 accent-[#0E2C33] dark:accent-[#E08A3C] rounded cursor-pointer shrink-0"
-                        />
-                        <div className="min-w-0 flex-1 space-y-0.5">
-                          <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#0E2C33] dark:text-[#F2F4F5]">
-                            <Fingerprint className="w-4 h-4 text-[#8C6134] dark:text-[#F0A85E] shrink-0" />
-                            <span>تفعيل بصمة الجهاز كدخول أساسي (Face ID / بصمة الإصبع)</span>
-                          </div>
-                          <p className="text-[11px] text-[#5B6569] dark:text-[#A9B7C0] leading-relaxed">
-                            {platformBiometricReady
-                              ? 'سيُطلب منك لمس البصمة أو تأكيد Face ID مباشرة عند الحفظ، وتصبح وسيلتك الأساسية في كل دخول.'
-                              : 'يمكنك تفعيل البصمة الآن أو لاحقاً من إعدادات الأمان داخل لوحة الإدارة.'}
-                          </p>
-                        </div>
-                      </label>
-                    )}
-
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <label
                           htmlFor="boot-master-pass-input"
                           className="block text-xs font-bold text-[#0E2C33] dark:text-[#F2F4F5]"
                         >
-                          كلمة المرور الاحتياطية للإدارة (4 خانات فأكثر)
+                          كلمة مرور الإدارة الأساسية (8 خانات فأكثر)
                         </label>
                         <button
                           type="button"
@@ -2098,7 +2028,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                             setCopiedGeneratedPass(false);
                             setAdminErrorMsg('');
                           }}
-                          placeholder="تُستخدم عند تعذر البصمة أو على جهاز جديد"
+                          placeholder="أدخل كلمة مرور قوية (حروف إنجليزية وأرقام)"
                           className="w-full min-h-[54px] lg:min-h-[52px] pr-14 lg:pr-13 pl-24 py-3 text-[16px] sm:text-sm bg-white dark:bg-[#141E26] border border-[#DFD4C0] dark:border-[#345E67] rounded-2xl text-[#0E2C33] dark:text-[#F2F4F5] placeholder:text-[#8E9699] dark:placeholder:text-[#7E968F] focus:outline-none focus:border-[#B68B59] dark:focus:border-[#E08A3C] focus:ring-4 focus:ring-[#C6A276]/18 font-mono transition-all duration-150 text-right shadow-[0_2px_8px_-2px_rgba(14,44,51,0.06)]"
                         />
                         <span className="w-9 h-9 lg:w-8 lg:h-8 rounded-xl bg-[#F4EEE3] dark:bg-[#264B53] text-[#7D7466] dark:text-[#A9B7C0] group-focus-within:bg-[#0E2C33] group-focus-within:text-[#DFC2A0] dark:group-focus-within:bg-[#E08A3C] dark:group-focus-within:text-[#141E26] transition-colors duration-150 flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
@@ -2211,8 +2141,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                         </>
                       ) : (
                         <>
-                          {bootEnableBiometric && <Fingerprint className="w-4 h-4 text-[#DFC2A0] shrink-0" />}
-                          <span>{bootEnableBiometric ? 'حفظ وتفعيل البصمة الآن' : 'حفظ الكلمة والدخول'}</span>
+                          <span>حفظ الكلمة والدخول</span>
                           <ArrowLeft className="w-4 h-4 text-[#DFC2A0] transition-transform duration-150 group-hover:-translate-x-1" />
                         </>
                       )}
@@ -2246,7 +2175,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 )}
 
                 {/* ================================================================= */}
-                {/* 3) دخول إدارة المنصة (البصمة أولاً + كلمة المرور/PIN + رمز استرداد) */}
+                {/* 3) دخول إدارة المنصة (كلمة المرور/PIN + حساب جوجل المعتمد + استرداد) */}
                 {/* ================================================================= */}
                 {isAdminMode && !isCheckingAdminBootstrap && !isAdminSetupVisible && (
                   <div
@@ -2294,34 +2223,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           <AlertCircle className="w-4 h-4 text-[#C24554] dark:text-[#E87E8B] shrink-0" />
                           <span>{adminErrorMsg}</span>
                         </div>
-                        {biometricDeviceMismatchHint && (
-                          <div className="flex flex-wrap items-center gap-2 pt-1">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setAdminAuthMethod('password');
-                                setAdminErrorMsg('');
-                                setBiometricDeviceMismatchHint(false);
-                              }}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#FAF7F2] dark:bg-[#244951] dark:hover:bg-[#264B53] border border-[#C6A276]/60 dark:border-[#E08A3C]/60 text-[#0E2C33] dark:text-[#F2F4F5] font-bold text-[11px] cursor-pointer transition-colors"
-                            >
-                              <KeyRound className="w-3.5 h-3.5 text-[#8C6134] dark:text-[#F0A85E]" />
-                              <span>الدخول بكلمة المرور الاحتياطية الآن</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setAdminAuthMethod('recovery');
-                                setAdminErrorMsg('');
-                                setBiometricDeviceMismatchHint(false);
-                              }}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#FAF7F2] dark:bg-[#244951] dark:hover:bg-[#264B53] border border-[#DFD4C0] dark:border-[#345E67] text-[#5B6569] dark:text-[#A9B7C0] font-semibold text-[11px] cursor-pointer transition-colors"
-                            >
-                              <LifeBuoy className="w-3.5 h-3.5 text-[#8C6134] dark:text-[#F0A85E]" />
-                              <span>استخدام رمز استرداد</span>
-                            </button>
-                          </div>
-                        )}
                       </div>
                     )}
 
@@ -2429,71 +2330,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       </div>
                     )}
 
-                    {/* أ) الدخول الأساسي بالبصمة */}
-                    {adminAuthMethod === 'biometric' && (
-                      <div className="space-y-4">
-                        <div className="p-5 rounded-2xl bg-white dark:bg-[#244951] border border-[#DFD4C0] dark:border-[#345E67] text-center space-y-3 shadow-[0_6px_20px_-8px_rgba(14,44,51,0.12)]">
-                          <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-[#0E2C33] to-[#1E2B33] text-[#DFC2A0] flex items-center justify-center shadow-lg border border-[#C6A276]/45">
-                            <Fingerprint className="w-8 h-8" />
-                          </div>
-                          <div className="space-y-1">
-                            <h3 className="text-sm font-extrabold text-[#0E2C33] dark:text-[#F2F4F5]">
-                              الدخول بالبصمة الموثقة
-                            </h3>
-                            <p className="text-xs text-[#5B6569] dark:text-[#A9B7C0] leading-relaxed">
-                              افتح لوحة إدارة المنصة مباشرة عبر بصمة الإصبع أو Face ID دون الحاجة لإدخال كلمة المرور.
-                            </p>
-                          </div>
-
-                          <button
-                            type="button"
-                            disabled={adminLockoutSec > 0 || isSubmittingAuth}
-                            onClick={handleAdminBiometricLogin}
-                            className="group w-full min-h-[56px] lg:min-h-[54px] px-6 py-3.5 rounded-2xl bg-gradient-to-l from-[#0E2C33] via-[#123942] to-[#0B2329] hover:from-[#123740] hover:via-[#1E2B33] hover:to-[#0E2D35] hover:-translate-y-px text-[#FBF3E2] border border-[#C6A276]/55 text-[15px] lg:text-sm font-extrabold shadow-[0_16px_30px_-12px_rgba(14,44,51,0.6)] transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed active:scale-[0.985] atelier-gold-sheen"
-                          >
-                            {isSubmittingAuth ? (
-                              <>
-                                <Loader2 className="w-4 h-4 animate-spin text-[#DEC5A4] shrink-0" />
-                                <span>جاري قراءة البصمة...</span>
-                              </>
-                            ) : (
-                              <>
-                                <Fingerprint className="w-5 h-5 text-[#DFC2A0] shrink-0" />
-                                <span>الدخول الآن بالبصمة</span>
-                                <ArrowLeft className="w-4 h-4 text-[#DFC2A0] transition-transform duration-150 group-hover:-translate-x-1" />
-                              </>
-                            )}
-                          </button>
-                        </div>
-
-                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setAdminAuthMethod('password');
-                              setAdminErrorMsg('');
-                            }}
-                            className="min-h-[38px] text-[#0E2C33] hover:text-[#8C6134] dark:text-[#F2F4F5] dark:hover:text-[#F0A85E] font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5"
-                          >
-                            <KeyRound className="w-3.5 h-3.5 text-[#8C6134] dark:text-[#F0A85E]" />
-                            <span>الدخول بكلمة المرور{adminPinRequired ? ' + PIN' : ''}</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setAdminAuthMethod('recovery');
-                              setAdminErrorMsg('');
-                            }}
-                            className="min-h-[38px] text-[#5B6569] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5"
-                          >
-                            <LifeBuoy className="w-3.5 h-3.5 text-[#8C6134] dark:text-[#F0A85E]" />
-                            <span>استخدام رمز استرداد</span>
-                          </button>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* ب) الدخول بكلمة المرور (+ PIN إن كان مفعلاً) */}
+                    {/* أ) الدخول بكلمة المرور (+ PIN إن كان مفعلاً) + الدخول السريع بحساب جوجل المعتمد */}
                     {adminAuthMethod === 'password' && (
                       <form onSubmit={handleAdminLogin} className="space-y-4 lg:space-y-3.5">
                         <div className="space-y-1.5">
@@ -2658,22 +2495,35 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                           )}
                         </button>
 
-                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
-                          {adminBiometricConfigured ? (
+                        {isOnline && (
+                          <div className="space-y-2.5 pt-0.5">
+                            <div className="flex items-center gap-2.5 text-[11px] text-[#7D7466] dark:text-[#8FA0A8]">
+                              <span className="h-px flex-1 bg-[#E5DAC6] dark:bg-[#345E67]" />
+                              <span className="font-semibold">أو الدخول السريع عبر جميع الأجهزة</span>
+                              <span className="h-px flex-1 bg-[#E5DAC6] dark:bg-[#345E67]" />
+                            </div>
                             <button
                               type="button"
-                              onClick={() => {
-                                setAdminAuthMethod('biometric');
-                                setAdminErrorMsg('');
-                              }}
-                              className="min-h-[38px] text-[#0E2C33] hover:text-[#8C6134] dark:text-[#F2F4F5] dark:hover:text-[#F0A85E] font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                              disabled={adminLockoutSec > 0 || isSubmittingAuth || isGoogleQuickSigningIn}
+                              onClick={() => void handleAdminGoogleQuickLogin()}
+                              className="w-full min-h-[48px] px-4 py-2.5 rounded-2xl bg-[#FAF7F2] hover:bg-[#F3ECE0] dark:bg-[#1E3A42] dark:hover:bg-[#254750] border border-[#C6A276]/60 dark:border-[#C6A276]/40 text-[#0E2C33] dark:text-[#F2F4F5] text-xs font-extrabold transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed shadow-[0_2px_10px_-4px_rgba(14,44,51,0.12)]"
                             >
-                              <Fingerprint className="w-4 h-4 text-[#8C6134] dark:text-[#F0A85E]" />
-                              <span>العودة للدخول بالبصمة</span>
+                              {isGoogleQuickSigningIn ? (
+                                <>
+                                  <Loader2 className="w-4 h-4 animate-spin text-[#8C6134] dark:text-[#F0A85E] shrink-0" />
+                                  <span>جاري التحقق من حساب جوجل المعتمد...</span>
+                                </>
+                              ) : (
+                                <>
+                                  <ShieldCheck className="w-4 h-4 text-[#8C6134] dark:text-[#F0A85E] shrink-0" />
+                                  <span>الدخول السريع بحساب جوجل المعتمد</span>
+                                </>
+                              )}
                             </button>
-                          ) : (
-                            <span />
-                          )}
+                          </div>
+                        )}
+
+                        <div className="flex flex-wrap items-center justify-end gap-2 pt-0.5 text-xs">
                           <button
                             type="button"
                             onClick={() => {
@@ -2689,13 +2539,13 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       </form>
                     )}
 
-                    {/* ج) الدخول برمز الاسترداد الاحتياطي */}
+                    {/* ب) الدخول برمز الاسترداد الاحتياطي */}
                     {adminAuthMethod === 'recovery' && (
                       <form onSubmit={handleAdminRecoveryLogin} className="space-y-4">
                         <div className="p-3.5 rounded-2xl bg-[#F4EEE3] dark:bg-[#244951] border border-[#DFD4C0] dark:border-[#345E67] text-xs text-[#4B4439] dark:text-[#A9B7C0] leading-relaxed flex items-start gap-2.5">
                           <ShieldAlert className="w-4 h-4 text-[#8C6134] dark:text-[#F0A85E] shrink-0 mt-0.5" />
                           <span>
-                            أدخل أحد أكواد الاسترداد المحفوظة (مثل <span className="font-mono font-bold text-[#0E2C33] dark:text-[#F2F4F5]">GHRZ-XXXX-XXXX</span>). بعد الدخول يمكنك تسجيل بصمة هذا الجهاز من إعدادات الأمان.
+                            أدخل أحد أكواد الاسترداد المحفوظة (مثل <span className="font-mono font-bold text-[#0E2C33] dark:text-[#F2F4F5]">GHRZ-XXXX-XXXX</span>). بعد الدخول يمكنك تحديث كلمة المرور وتجديد الأكواد من إعدادات الأمان.
                           </span>
                         </div>
 
@@ -2743,30 +2593,28 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                         </button>
 
                         <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
-                          {adminBiometricConfigured && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setAdminAuthMethod('biometric');
-                                setAdminErrorMsg('');
-                              }}
-                              className="min-h-[38px] text-[#0E2C33] hover:text-[#8C6134] dark:text-[#F2F4F5] dark:hover:text-[#F0A85E] font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5"
-                            >
-                              <Fingerprint className="w-4 h-4 text-[#8C6134] dark:text-[#F0A85E]" />
-                              <span>الدخول بالبصمة</span>
-                            </button>
-                          )}
                           <button
                             type="button"
                             onClick={() => {
                               setAdminAuthMethod('password');
                               setAdminErrorMsg('');
                             }}
-                            className="min-h-[38px] text-[#5B6569] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                            className="min-h-[38px] text-[#0E2C33] hover:text-[#8C6134] dark:text-[#F2F4F5] dark:hover:text-[#F0A85E] font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5"
                           >
                             <KeyRound className="w-3.5 h-3.5 text-[#8C6134] dark:text-[#F0A85E]" />
                             <span>الدخول بكلمة المرور</span>
                           </button>
+                          {isOnline && (
+                            <button
+                              type="button"
+                              disabled={adminLockoutSec > 0 || isSubmittingAuth || isGoogleQuickSigningIn}
+                              onClick={() => void handleAdminGoogleQuickLogin()}
+                              className="min-h-[38px] text-[#5B6569] hover:text-[#0E2C33] dark:text-[#A9B7C0] dark:hover:text-[#F2F4F5] font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                            >
+                              <ShieldCheck className="w-3.5 h-3.5 text-[#8C6134] dark:text-[#F0A85E]" />
+                              <span>الدخول بحساب جوجل المعتمد</span>
+                            </button>
+                          )}
                         </div>
                       </form>
                     )}

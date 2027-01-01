@@ -5,7 +5,7 @@ import {
   TrendingUp, LayoutGrid, Menu, X, Bell, CreditCard, ClipboardList, Package,
   Settings, UserPlus, ChevronRight, ChevronDown, Sparkles, KeyRound,
   LogOut, ShieldAlert, RotateCcw, Unlock, RefreshCw, Check,
-  Sliders, Wallet, LifeBuoy, Activity, Globe, Fingerprint
+  Sliders, Wallet, LifeBuoy, Activity, Globe
 } from 'lucide-react';
 import {
   TailorShop, User, PlatformAnnouncement, AdminActionLog, SubscriptionPlanId,
@@ -69,8 +69,8 @@ import {
   getAdminInactivityLimitMs, setAdminInactivityMinutes, fetchAdminBootstrapStatus,
   fetchAdminSecurityOverview, updateAdminSecurityPolicyOnServer, clearServerLockoutsOnServer,
   revokeAllAdminSessionsOnServer, fetchSecuritySnapshotFromServer,
-  fetchAdminPasskeysOverview, registerAdminBiometricPasskey, removeAdminBiometricPasskey,
-  regenerateAdminRecoveryCodesOnServer, loginAdminBiometricOnServer, tryBridgeServerAdminSessionFromFirebase,
+  fetchAdminPasskeysOverview, removeAdminBiometricPasskey,
+  regenerateAdminRecoveryCodesOnServer, loginAdminWithVerifiedGoogle, tryBridgeServerAdminSessionFromFirebase,
   type AdminPasskeySummary, type ServerSecurityOverview, type ServerSecurityPolicy
 } from '../utils/authStorage';
 import {
@@ -454,7 +454,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [latestRecoveryCodes, setLatestRecoveryCodes] = useState<string[]>([]);
   const [isBusyPasskey, setIsBusyPasskey] = useState<boolean>(false);
   const [isRegeneratingRecovery, setIsRegeneratingRecovery] = useState<boolean>(false);
-  const [isUnlockingWithBiometric, setIsUnlockingWithBiometric] = useState<boolean>(false);
+  const [isUnlockingWithGoogle, setIsUnlockingWithGoogle] = useState<boolean>(false);
   const [stressDataVersion, setStressDataVersion] = useState<number>(0);
   const cloudPushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const globalSearchContainerRef = useRef<HTMLDivElement | null>(null);
@@ -901,15 +901,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
   };
 
-  const handleUnlockWithBiometric = async () => {
+  const handleUnlockWithGoogle = async () => {
     setLockScreenError('');
     if (lockScreenLockoutSec > 0) {
       setLockScreenError(`شاشة القفل معلقة مؤقتاً للأمان. يرجى الانتظار ${lockScreenLockoutSec} ثانية.`);
       return;
     }
-    setIsUnlockingWithBiometric(true);
+    setIsUnlockingWithGoogle(true);
     try {
-      const res = await loginAdminBiometricOnServer();
+      const res = await loginAdminWithVerifiedGoogle();
       if (res.success) {
         lastActivityRef.current = Date.now();
         const refreshedSession = getVerifiedAdminSession();
@@ -918,23 +918,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         setLockScreenPasswordInput('');
         setLockScreenPinInput('');
         setLockScreenError('');
-        showToast('تم فك قفل الجلسة بالبصمة واستئناف العمل بنجاح');
+        showToast('تم فك قفل الجلسة بحساب جوجل المعتمد بنجاح');
         addSecurityLog({
-          id: generateSecureId('sec-unlock-bio', 4),
+          id: generateSecureId('sec-unlock-google', 4),
           timestamp: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' - ' + new Date().toISOString().slice(0, 10),
           type: 'admin_success',
-          identifier: res.role || 'SUPER_ADMIN',
-          ipOrDevice: 'شاشة فك القفل بالبصمة',
-          details: 'تم إلغاء قفل الجلسة بنجاح عبر التحقق البيومتري (Passkey).'
+          identifier: res.email || res.role || 'SUPER_ADMIN',
+          ipOrDevice: 'شاشة فك القفل بحساب جوجل المعتمد',
+          details: 'تم إلغاء قفل الجلسة بنجاح عبر التحقق بحساب جوجل الإداري المعتمد.'
         });
       } else {
         if (res.isLocked) {
           setLockScreenLockoutSec(res.remainingSeconds || 60);
         }
-        setLockScreenError(res.error || 'تعذر التحقق بالبصمة. يمكنك استخدام كلمة المرور أو PIN.');
+        setLockScreenError(res.error || 'تعذر التحقق بحساب جوجل. يمكنك استخدام كلمة المرور أو PIN.');
       }
     } finally {
-      setIsUnlockingWithBiometric(false);
+      setIsUnlockingWithGoogle(false);
     }
   };
 
@@ -1746,27 +1746,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setPasskeysList(pkInfo.passkeys);
     setRecoveryCodesCount(pkInfo.recoveryCodesCount);
     setHasRecoveryCodes(pkInfo.hasRecoveryCodes);
-  };
-
-  const handleRegisterAdminPasskey = async (customLabel?: string) => {
-    if (adminSession?.role !== 'SUPER_ADMIN') {
-      showToast('تفعيل البصمة الإدارية مخصص للمدير العام الأعلى فقط.');
-      return;
-    }
-    setIsBusyPasskey(true);
-    try {
-      const res = await registerAdminBiometricPasskey(customLabel);
-      if (!res.success) {
-        showToast(res.error || 'تعذر تسجيل بصمة هذا الجهاز.');
-        return;
-      }
-      await handleRefreshPasskeysOverview();
-      logAdminAction('تفعيل بصمة الدخول الإدارية', 'بوابة الإدارة', res.passkey?.label || 'جهاز موثوق');
-      setAdminActionLogs(getAdminActionLogs());
-      showToast('تم تفعيل بصمة هذا الجهاز كوسيلة دخول أساسية للإدارة بنجاح');
-    } finally {
-      setIsBusyPasskey(false);
-    }
   };
 
   const handleRemoveAdminPasskey = async (credentialId: string) => {
@@ -3456,7 +3435,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 latestRecoveryCodes={latestRecoveryCodes}
                 isBusyPasskey={isBusyPasskey}
                 isRegeneratingRecovery={isRegeneratingRecovery}
-                onRegisterAdminPasskey={handleRegisterAdminPasskey}
                 onRemoveAdminPasskey={handleRemoveAdminPasskey}
                 onRegenerateRecoveryCodes={handleRegenerateRecoveryCodes}
                 onDismissLatestRecoveryCodes={() => setLatestRecoveryCodes([])}
@@ -4881,18 +4859,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </StatusBadge>
             </div>
 
-            {passkeysList.length > 0 && adminSession?.role === 'SUPER_ADMIN' && (
+            {adminSession?.role === 'SUPER_ADMIN' && (typeof navigator === 'undefined' || navigator.onLine) && (
               <div className="mb-3">
                 <Button
                   type="button"
                   variant="luxury"
                   size="lg"
                   fullWidth
-                  loading={isUnlockingWithBiometric}
-                  leftIcon={<Fingerprint className="w-5 h-5" />}
-                  onClick={() => void handleUnlockWithBiometric()}
+                  loading={isUnlockingWithGoogle}
+                  leftIcon={<ShieldCheck className="w-5 h-5" />}
+                  onClick={() => void handleUnlockWithGoogle()}
                 >
-                  فتح القفل الآن بالبصمة
+                  فتح القفل بحساب جوجل المعتمد
                 </Button>
               </div>
             )}
